@@ -1475,7 +1475,11 @@ function voiceLine(msg){
   if(!(VOX.idx&&VOX.idx[sp])){const gi=CREW.findIndex(x=>x.name===sp);if(gi>=0)sp=['Hank','Jack','Zeke','Eddie','Walt','Frank','Ray','Dan'][gi];}
   voxSay(sp,m[2]);
 }
-const pick=a=>a[(Math.random()*a.length)|0];
+const _said=new Map();
+const pick=a=>{const n=a.length;if(n<3||typeof a[0]!=='string'||a[0].length<14)return a[(Math.random()*n)|0];
+  const now=performance.now(),c=a.filter(x=>now-(_said.get(x)||-1e9)>420000);
+  const L=c.length?c:a.slice().sort((x,y)=>(_said.get(x)||-1e9)-(_said.get(y)||-1e9)).slice(0,Math.max(2,n>>2));
+  const r=L[(Math.random()*L.length)|0];_said.set(r,now);return r;};
 /*VOC*/const VOC={"op": ["Bandit,", "Fighter,", "Bogey,", "Contact,", "Enemy fighter,", "Heads up,", "Messerschmitt,", "Jerry,", "Hostile,", "Trouble,", "Unfriendly,", "One-oh-nine,"], "fm": {"single": ["lone fighter,", "single bandit,", "just one,", "one on his own,"], "abreast": ["line abreast,", "two abreast,", "three abreast,", "four abreast,"], "string": ["in a string,", "line astern,", "one behind the other,"], "pincer": ["from both sides,", "pincer move,", "splitting left and right,"], "dive": ["diving out of the sun,", "diving from above,", "dropping on us,"], "low": ["climbing from below,", "coming up under us,", "low and rising,"]}, "tl": ["coming in!", "closing fast!", "watch it!", "stay sharp!", "here they come!", "get ready!", "he is turning in!", "eyes open!", "lining up on us!", "about to open fire!", "approaching fast!", "do not let him through!"]};/*ENDVOC*/
 const CHK={};
 let GCALL={},gidN=0;
@@ -1492,6 +1496,7 @@ function pickTac(type,k){const r=Math.random();
   if(type==='side')return r<.45?'pincer':(r<.7?'string':'dive');
   return r<.35?'string':(r<.6?'abreast':(r<.85?'dive':'low'));}
 function radio(msg){
+  {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14)return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
   const d=document.createElement('div');d.textContent=msg;radioEl.appendChild(d);
   while(radioEl.children.length>4)radioEl.removeChild(radioEl.firstChild);
@@ -2236,12 +2241,12 @@ function youKillBeat(){
   if(ksT.length>=3&&!ksOn){ksOn=1;setTimeout(()=>{ksOn=0;},30000);setTimeout(()=>{if(state==='play')radio(pick(['Hank: Three in a minute. You are on fire, kid.','Zeke: Somebody give that gunner a medal!','Pilot: Nice work back there. Keep it going.','Dan: Radio room. I can hear the cheering from here.','Walt: They are not going to like this.']));},1200);}
 }
 const FQ=['Hank: Stay on him! Do not let him slip away!','Zeke: He is turning! Watch your lead!','Walt: That one is smoking, finish him!','Eddie: I cannot hit anything! They move too fast!','Hank: Lead him, Eddie. Aim where he is going, not where he is.','Jack: Tracers everywhere! Keep your head down!','Frank: Nose gun is hot! They keep coming!','Ray: Cheek gun, firing! Got him in my sights!','Dan: Radio room, I see him! Taking the shot!','Zeke: Reloading! Cover me!','Walt: He broke off! Where did he go?','Hank: Do not chase them! Hold your sector!','Pilot: Steady, boys. Short bursts, short bursts.','Jack: He is under us! Coming around!','Frank: That was close. He nearly clipped the wing.','Eddie: I think I hit him! Did you see that?','Hank: Good shooting! Keep the pressure on!','Zeke: Another one coming around, same side!','Walt: They are regrouping. Do not relax.','Hank: Stay sharp. The quiet seconds are the dangerous ones.'];
-let chT=12,chLast='';
+let chT=12,chLast='',chKT=0;
 function chatter(dt){
   if(state!=='play')return;
   chT-=dt;if(chT>0)return;
   for(const f of fighters)if(f.state==='fly'&&f.m.position.length()<800){chT=3;if(performance.now()>exBusy&&Math.random()<.18){const L=FQ.filter(lineOk);if(L.length){radio(pick(L));chT=rnd(6,10);}}return;}
-  chT=rnd(14,26);
+  chT=rnd(16,34);
   let pool=CHAT.slice();
   const tense=CREW.some(g=>g.gugup>1)||P.hp<60;
   if(!tense&&performance.now()>exBusy&&Math.random()<.45){const okE=EXCH.filter(x=>x!==exLast&&x.every(lineOk));if(okE.length){const e=pick(okE);exLast=e;exch(e);chT=rnd(20,32);return;}}
@@ -2258,6 +2263,13 @@ function chatter(dt){
     if(holeS.length>6)pool.push('Zeke: Wind is coming in through that hole. Cold.','Eddie: Look at all those holes in the skin...');
     if(P.e.some(v=>v<=0))pool.push('Pilot: Three engines are enough. We will drop a little.','Pilot: Running on fewer engines. Everyone keep sharp.');
     if(wingmen.some(w=>w.ok&&w.base.z>230))pool.push('Walt: One ship is straggling. We do not leave him.');
+    {const al=Math.round(AL/100)*100,mn=Math.floor(mt/60),wl=wingmen.filter(w=>w.ok),wn=wl.length?pick(wl).name:null,k=stats.kills;
+     pool.push(`Pilot: Altitude ${al} feet. Holding steady.`,`Ray: ${mn} minutes since we left the ground. Keep watching your sectors.`,`Pilot: ${mn>25?'Long day already':'Still early'}, boys. Stay focused.`,`Ray: Altitude ${al}. Air temperature is brutal, check your heaters.`);
+     if(wn)pool.push(`${wn}: Fortress 1, I am off your ${Math.random()<.5?'left':'right'} wing. All good here.`,`Pilot: ${wn} is holding station nicely.`,`Hank: ${wn} is flying a clean formation today.`);
+     if(k>=1)pool.push(`Zeke: ${k} down on this run. They will think twice.`,`Frank: That is ${k} for the gunner. I am keeping a tally.`);
+     if(k===0&&mt>180)pool.push('Eddie: No contact yet. I do not trust it.','Hank: Quiet sky. Enjoy it, they will come.');
+     if(P.hp>=90&&mt>240)pool.push('Pilot: She is flying like new. Not a scratch.','Walt: Not a scratch on us so far. Do not say it twice.');
+     if(stats.kills>0&&!fighters.length&&mt-(chKT||0)>0)pool.push('Hank: They broke off. Check your guns, check your sector.','Jack: Quiet again. My ears are still ringing.','Zeke: That was a busy minute. Anyone hurt?');}
   }
   if(P.hp<60)pool.push('Pilot: She is heavy. But she is still flying.','Hank: Hear that? The airframe is groaning.');
   if(stats.lost>0)pool.push('Walt: That empty slot in the formation... do not look.');
