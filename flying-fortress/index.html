@@ -2538,7 +2538,7 @@ function launch(o,vi,vo){
   startGame();
 }
 function startGame(){
-  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;
+  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}});
   stats.elost=0;
@@ -2578,7 +2578,7 @@ const ctrF=()=>{const w=weather==='over'?.35:weather==='fog'?.3:weather==='haze'
 function endMission(kind){
   if(state==='end')return;
   if(NET.role==='client'&&NET.started)return;
-  recAdd(kind);
+  recAdd(kind||'land');
   kind=kind||'land';
   state='end';firing=false;landPh='';
   if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;endlessDebrief(kind);return;}
@@ -2703,11 +2703,19 @@ function showTheatrePick(){
 }
 const RECK='kubuTerbangRec1';
 function recGet(){let r={};try{r=JSON.parse(localStorage.getItem(RECK)||'{}')||{};}catch(e){}return Object.assign({sorties:0,landed:0,downed:0,kills:0,mine:0,aces:0,shots:0,hits:0,best:0,coop:0,endless:0},r);}
+let recSent=null;
 function recAdd(kind){
-  try{const r=recGet();r.sorties++;if(kind==='down')r.downed++;else r.landed++;if(endless)r.endless++;
-    r.kills+=stats.kills|0;r.mine+=YOU.kills|0;r.aces+=stats.aceK|0;r.shots+=stats.shots|0;r.hits+=stats.hits|0;r.best=Math.max(r.best,YOU.kills|0);if(NET.role)r.coop++;
+  try{const r=recGet(),o=recSent||{kills:0,mine:0,aces:0,shots:0,hits:0};
+    const c={kills:stats.kills|0,mine:YOU.kills|0,aces:stats.aceK|0,shots:stats.shots|0,hits:stats.hits|0};
+    for(const k in c){if(c[k]<o[k])o[k]=0;}
+    r.kills+=c.kills-o.kills;r.mine+=c.mine-o.mine;r.aces+=c.aces-o.aces;r.shots+=c.shots-o.shots;r.hits+=c.hits-o.hits;r.best=Math.max(r.best,c.mine);
+    if(kind){r.sorties++;if(kind==='down')r.downed++;else r.landed++;if(endless)r.endless++;if(NET.role)r.coop++;recSent=null;}else recSent=c;
     localStorage.setItem(RECK,JSON.stringify(r));}catch(e){}
 }
+/* autosave: simpan rekod tanpa perlu pemain buat apa-apa */
+setInterval(()=>{if(state==='play'&&!(NET.role==='client'))recAdd();},20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='play'||state==='landing'||state==='down')&&NET.role!=='client')recAdd();});
+addEventListener('pagehide',()=>{if((state==='play'||state==='landing'||state==='down')&&NET.role!=='client')recAdd();});
 function showRecords(){
   const r=recGet(),acc=r.shots?Math.round(100*r.hits/r.shots):0;
   const row=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #3a3420;font-size:13px"><span>${a}</span><b style="color:#ffc24a">${b}</b></div>`;
