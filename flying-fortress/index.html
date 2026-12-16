@@ -1209,7 +1209,26 @@ function tone(f0,f1,dur,gain,type){
   const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);
 }
-const sndShot=()=>{noiseBurst(0.07,'bandpass',2400,900,0.26);tone(150,55,0.06,0.2);};
+let shotBus=null,earF=0,earT=0,shotN=0;
+function sndShot(){
+  if(!AC||muted)return;
+  if(!shotBus){const sh=AC.createWaveShaper(),c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;c[i]=Math.tanh(x*2.6)/Math.tanh(2.6);}sh.curve=c;sh.oversample='2x';
+    const gb=AC.createGain();gb.gain.value=1.1;gb.connect(sh);sh.connect(master);shotBus=gb;}
+  const t=AC.currentTime,dt=Math.max(0,t-earT);earT=t;earF=Math.max(0,earF-dt*.18)+.014;if(earF>1)earF=1;shotN++;
+  const nz=(dur,type,f0,f1,gain,q)=>{const sr=AC.createBufferSource();sr.buffer=noiseBuf;sr.playbackRate.value=rnd(.85,1.15);
+    const f=AC.createBiquadFilter();f.type=type;f.Q.value=q||.7;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);sr.connect(f);f.connect(g);g.connect(shotBus);sr.start(t,Math.random()*.5,dur+.05);};
+  const tn=(f0,f1,dur,gain,type)=>{const o=AC.createOscillator();o.type=type||'sine';const k=rnd(.94,1.06);o.frequency.setValueAtTime(f0*k,t);o.frequency.exponentialRampToValueAtTime(f1*k,t+dur);
+    const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);o.connect(g);g.connect(shotBus);o.start(t);o.stop(t+dur+.02);};
+  nz(.045,'highpass',2600,900,.5,.5);          // retak muncung
+  nz(.11,'bandpass',900,260,.85,.9);           // badan letupan
+  nz(.26,'lowpass',700,90,.38);                // ekor ledakan
+  tn(120,34,.12,.95,'sine');tn(78,28,.16,.55,'triangle'); // dentum dada
+  if(shotN%2===0){const f=rnd(2600,4200);tn(f,f*.7,.05,.05,'square');} // kelongsong
+  if(shotN%3===0)nz(.03,'bandpass',rnd(1400,2200),900,.07,6); // derak tali peluru
+  // telinga redam bila tembak panjang
+  const base=0.55,duck=base*(1-.42*earF);master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(duck,t,.03);master.gain.setTargetAtTime(base,t+.22,.7);
+}
 const sndBoom=g=>{noiseBurst(1.1,'lowpass',1400,70,0.9*g);tone(90,30,0.7,0.5*g);};
 function metalPing(g){
   if(!AC||muted)return;const f=rnd(650,2300),t=AC.currentTime,d=rnd(.09,.2);
@@ -1315,12 +1334,35 @@ function tracerize(b,team){if(team==='e'||team==='c'){b.mesh.scale.set(1,1,1);b.
 const bGeo=new THREE.BoxGeometry(0.2,0.2,12);
 const bullets=[],bpool=[];
 for(let i=0;i<520;i++){const m=new THREE.Mesh(bGeo,bMat.p);m.visible=false;scene.add(m);bpool.push({mesh:m,pos:new V3(),prev:new V3(),vel:new V3(),life:0,team:'p',dmg:1,owner:null});}
+let npcT=0;const _cw=new THREE.Vector3(),_cr=new THREE.Vector3();
+function sndNpc(team,pos,owner){
+  if(!AC||muted||owner===YOU||team==='cp'||!shotBus&&!master)return;
+  const t0=AC.currentTime;if(t0-npcT<.04)return;
+  camera.getWorldPosition(_cw);const d=_cw.distanceTo(pos);if(d>650)return;
+  const en=team==='e'||team==='c'||team==='t';
+  npcT=t0;
+  const g=(en?.55:.8)/(1+d/(en?22:16)),dl=Math.min(d/340,1.6),t=t0+dl;
+  _cr.set(1,0,0).applyQuaternion(camera.quaternion);_cw.copy(pos).sub(camera.getWorldPosition(new THREE.Vector3()));
+  const pan=Math.max(-1,Math.min(1,_cw.dot(_cr)/(d+1)));
+  const out=AC.createGain();out.gain.value=1;let tail=out;
+  if(AC.createStereoPanner){const sp=AC.createStereoPanner();sp.pan.value=pan*.9;out.connect(sp);tail=sp;}
+  tail.connect(master);
+  const cut=Math.max(500,5200/(1+d/70));
+  const sr=AC.createBufferSource();sr.buffer=noiseBuf;sr.playbackRate.value=rnd(.8,1.2);
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.7;
+  const ng=AC.createGain();const dur=en?.09:.13;ng.gain.setValueAtTime(g*(en?.7:.9),t);ng.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  sr.connect(f);f.connect(ng);ng.connect(out);sr.start(t,Math.random()*.5,dur+.05);
+  const o=AC.createOscillator();o.type='sine';const k=rnd(.93,1.07),f0=(en?150:110)*k;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.34,t+.1);
+  const og=AC.createGain();og.gain.setValueAtTime(g*.8,t);og.gain.exponentialRampToValueAtTime(.0008,t+.12);o.connect(og);og.connect(out);o.start(t);o.stop(t+.14);
+}
 function spawnBulletV(team,pos,vel,life,dmg,owner){
+  sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
   b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(vel);b.life=life;b.dmg=dmg;
   b.mesh.position.copy(pos);tracerize(b,team);tmp3.copy(pos).add(vel);b.mesh.lookAt(tmp3);bullets.push(b);
 }
 function spawnBullet(team,pos,dir,speed,life,dmg,owner){
+  sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
   b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(dir).multiplyScalar(speed);b.life=life;b.dmg=dmg;
   b.mesh.position.copy(pos);tracerize(b,team);tmp3.copy(pos).add(dir);b.mesh.lookAt(tmp3);bullets.push(b);
@@ -2239,7 +2281,7 @@ function playerShoot(){
   rec[side>0?1:0]=1;
   tmp3.set(single?.08:side*.3*fovK,MZ.y-.05,-0.95);camera.localToWorld(tmp3);spawnPart('spark',tmp3.x,tmp3.y,tmp3.z,side*1.4+rnd(-.4,.4),rnd(-1.6,-.6),rnd(-.4,.4),0.07,0,0.5,0);
   ejectCasing(single?.06:side*.3*fovK,MZ.y+.04);
-  stats.shots++;sndShot();shake=Math.max(shake,0.1);
+  stats.shots++;sndShot();shake=Math.max(shake,0.16);
 }
 
 /* ---------- pendaratan ---------- */
