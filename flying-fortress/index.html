@@ -856,6 +856,8 @@ const sightH=new THREE.Group();sightH.visible=false;camera.add(sightH);sightH.po
  const HF=.13,TK=.013;bar(2*HF+TK,TK,0,HF);bar(2*HF+TK,TK,0,-HF);bar(TK,2*HF+TK,-HF,0);bar(TK,2*HF+TK,HF,0);
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),bolt);b.position.set(x*HF,y*HF,.018);sightH.add(b);});
  const ringG=new THREE.Mesh(new THREE.TorusGeometry(.108,.005,8,48),fDark);sightH.add(ringG);
+ const ped=new THREE.Mesh(new THREE.BoxGeometry(.05,1,.04),fMat);sightH.add(ped);sightH.userData.ped=ped;
+ const clamp1=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,.06),fDark);clamp1.position.set(0,-.225,0);sightH.add(clamp1);
  const body=new THREE.Mesh(new THREE.BoxGeometry(.11,.06,.05),fMat);body.position.set(0,-.245,-.02);sightH.add(body);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,.03,24),fDark);base.position.set(0,-.2,0);sightH.add(base);
  const lens=new THREE.Mesh(new THREE.CircleGeometry(.07,24).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2a2218,shininess:80,specular:0x998866}));lens.position.set(0,-.178,0);sightH.add(lens);
@@ -864,16 +866,21 @@ const ringS=new THREE.Group();ringS.visible=false;camera.add(ringS);ringS.positi
 {const rt=new THREE.Mesh(new THREE.TorusGeometry(.1,.011,8,48),fMat);rt.position.z=0;ringS.add(rt);
  const rt2=new THREE.Mesh(new THREE.TorusGeometry(.03,.007,6,24),fMat);rt2.position.z=0;ringS.add(rt2);
  [0,1,2,3].forEach(k=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.008,.07,.008),fMat);sp.position.z=0;sp.rotation.z=k*Math.PI/2;sp.position.x=Math.sin(k*Math.PI/2)*-.065;sp.position.y=Math.cos(k*Math.PI/2)*.065;ringS.add(sp);});
- const post=new THREE.Mesh(new THREE.BoxGeometry(.016,1.3,.016),fMat);post.position.set(0,-.75,0);ringS.add(post);
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.02,1,.02),fMat);ringS.add(post);ringS.userData.post=post;
  const bd=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),new THREE.MeshBasicMaterial({color:0xffc24a}));bd.position.set(0,0,0);ringS.add(bd);
 }
-// tali peluru dan kotak peluru
+// tali peluru dan kotak peluru: tali naik dari kotak peluru di bawah, menyusur dulang suapan ke penerima
 const beltGrp=new THREE.Group();barrels.add(beltGrp);
+const canM=new THREE.MeshPhongMaterial({color:0x3a4a2c,shininess:30,specular:0x333333});
 [-1,1].forEach(sd=>{
-  const can=new THREE.Mesh(new THREE.BoxGeometry(.1,.07,.14),fMat);can.position.set(sd*.19,-.5,-.82);can.userData.sd=sd;beltGrp.add(can);
-  const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(sd*.19,-.47,-.84),new THREE.Vector3(sd*.2,-.33,-.8),new THREE.Vector3(sd*.115,-.36,-.99));
-  for(let k=0;k<44;k++){const q=c.getPoint(k/43);const m=new THREE.Mesh(new THREE.CylinderGeometry(.0052,.0052,.03,7),k%5===2?new THREE.MeshPhongMaterial({color:0xaa3322,shininess:60}):brassMat);m.position.copy(q);m.rotation.z=Math.PI/2+sd*.2;m.userData.sd=sd;beltGrp.add(m);
-    const l=new THREE.Mesh(new THREE.BoxGeometry(.006,.012,.016),gunMat);l.position.copy(q);l.position.x+=sd*.014;l.userData.sd=sd;beltGrp.add(l);}
+  const can=new THREE.Mesh(new THREE.BoxGeometry(.13,.1,.17),canM);can.position.set(sd*.45,-.66,-.88);can.userData.sd=sd;beltGrp.add(can);
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(.135,.018,.175),fDark);lid.position.set(sd*.45,-.605,-.88);lid.userData.sd=sd;beltGrp.add(lid);
+  const c=new THREE.CatmullRomCurve3([[.45,-.6,-.9],[.455,-.52,-.95],[.435,-.455,-.975],[.355,-.36,-.975],[.28,-.33,-.975]].map(q=>new THREE.Vector3(sd*q[0],q[1],q[2])));
+  const N=70;
+  for(let k=0;k<N;k++){const q=c.getPoint(k/(N-1)),tg=c.getTangent(k/(N-1));
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.0062,.0062,.034,7),k%5===2?new THREE.MeshPhongMaterial({color:0xaa3322,shininess:60}):brassMat);
+    m.position.copy(q);m.rotation.z=Math.PI/2;m.rotation.y=-Math.atan2(tg.z,tg.x)*0+0;m.userData.sd=sd;beltGrp.add(m);
+    const l=new THREE.Mesh(new THREE.BoxGeometry(.012,.014,.018),gunMat);l.position.copy(q);l.position.y-=.012;l.userData.sd=sd;beltGrp.add(l);}
 });
 const casings=[],casGeo=new THREE.CylinderGeometry(.007,.007,.028,6);
 for(let k=0;k<20;k++){const m=new THREE.Mesh(casGeo,brassMat);m.visible=false;barrels.add(m);casings.push({m,l:0,v:new THREE.Vector3()});}
@@ -885,12 +892,14 @@ let fovK=1;
 function fitSight(){const xs=Math.min(1.3,Math.max(.45,(innerWidth/innerHeight)/.62));frames.forEach(g=>g.scale.set(frameSc*xs*fovK,frameSc*fovK,frameSc*fovK));
   const H=innerHeight,W=innerWidth,sz=Math.min(.5*Math.min(W,H),230),rpx=.31*sz;
   const k=2*Math.tan(camera.fov*Math.PI/360)*.6/H;ringS.scale.setScalar(rpx*k/.1);sightH.scale.setScalar(rpx*k/.1);
+  {const sc=rpx*k/.1,ped=sightH.userData.ped,yT=-.23,yB=-.27/sc-.06;ped.scale.y=Math.max(.05,yT-yB);ped.position.y=(yT+yB)/2;
+   const post=ringS.userData.post,x1=.042/sc,y1=-.17/sc,x0=0,y0=-.1,L=Math.hypot(x1-x0,y1-y0);post.scale.y=L;post.position.set((x0+x1)/2,(y0+y1)/2,0);post.rotation.z=Math.atan2(x1-x0,-(y1-y0));}
 }
 let single=false;
 function setGunMode(i){
   single=RINGS.includes(i);
   gunGroups[0].visible=!single;gunGroups[1].position.x=single?.07:.2;mountBar.visible=!single;
-  beltGrp.children.forEach(m=>{m.visible=!single||m.userData.sd===1;if(m.userData.sd===1&&single&&m.userData.bx===undefined)m.userData.bx=m.position.x;});
+  beltGrp.children.forEach(m=>{m.visible=!single||m.userData.sd===1;});beltGrp.position.x=single?-.13:0;
   flashes[1].position.x=single?.09:.2;
   if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.15,-.27,-.95);hands[0].position.set(-.15,-.27,-.95);}
 }
