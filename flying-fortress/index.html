@@ -858,16 +858,20 @@ const refl=new THREE.Group();refl.visible=false;camera.add(refl);
  const gp=new THREE.Mesh(new THREE.PlaneGeometry(.14,.1),new THREE.MeshPhongMaterial({color:0xcfe8ee,transparent:true,opacity:.025,shininess:150,specular:0xffffff,depthWrite:false}));gp.position.set(0,0,-.6);refl.add(gp);}
 // ring sight (waist dan hidung): gelang, tiang, jaring
 const sightH=new THREE.Group();sightH.visible=false;camera.add(sightH);sightH.position.z=-.6;
-{const bar=(w,h,x,y,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d||.1),fDark);m.position.set(x,y,0);sightH.add(m);return m;};
- const IN=.122;bar(.04,.34,-(IN+.02),.02);bar(.04,.34,IN+.02,.02);bar(2*IN+.08,.05,0,IN+.025);bar(2*IN+.08,.024,0,-IN-.012,.06);
- [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.015,8,6),bolt);b.position.set(x*(IN+.02),y>0?IN+.04:-IN-.02,.055);sightH.add(b);});
- const ringG=new THREE.Mesh(new THREE.TorusGeometry(.108,.003,8,48),fDark);sightH.add(ringG);
+{const hm=new THREE.MeshPhongMaterial({color:0x2d3236,shininess:55,specular:0x7a8088}),hm2=new THREE.MeshPhongMaterial({color:0x1b1e21,shininess:30,specular:0x333333});
+ const bar=(w,h,x,y,d,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d||.05),m||hm);q.position.set(x,y,0);sightH.add(q);return q;};
+ const IN=.122,W=.034;
+ bar(W,.4,-(IN+W/2),.0,.06);bar(W,.4,IN+W/2,.0,.06);bar(2*IN+2*W,.03,0,IN+.015,.06);bar(2*IN+2*W,.03,0,-IN-.015,.06);
+ /* bingkai dalam kecil di sekeliling ring */
+ const IW=.1155;bar(.012,2*IW,-IW,0,.02,hm2);bar(.012,2*IW,IW,0,.02,hm2);bar(2*IW,.012,0,IW,.02,hm2);bar(2*IW,.012,0,-IW,.02,hm2);
+ [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.011,8,6),bolt);b.position.set(x*(IN+W/2),y*(IN+.012),.03);sightH.add(b);});
+ const ringG=new THREE.Mesh(new THREE.TorusGeometry(.108,.0024,8,48),fDark);sightH.add(ringG);
  const ped=new THREE.Mesh(new THREE.BoxGeometry(.05,1,.04),fMat);sightH.add(ped);sightH.userData.ped=ped;
  const clamp1=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,.06),fDark);clamp1.position.set(0,-.225,0);sightH.add(clamp1);
  const body=new THREE.Mesh(new THREE.BoxGeometry(.11,.06,.05),fMat);body.position.set(0,-.245,-.02);sightH.add(body);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,.03,24),fDark);base.position.set(0,-.2,0);sightH.add(base);
  const lens=new THREE.Mesh(new THREE.CircleGeometry(.07,24).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2a2218,shininess:80,specular:0x998866}));lens.position.set(0,-.178,0);sightH.add(lens);
- const hood=new THREE.Mesh(new THREE.BoxGeometry(.24,.02,.12),fDark);hood.position.set(0,.185,-.03);sightH.add(hood);}
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(.2,.012,.07),hm);hood.position.set(0,.16,-.01);sightH.add(hood);}
 const ringS=new THREE.Group();ringS.visible=false;camera.add(ringS);ringS.position.z=-.6;
 {const rt=new THREE.Mesh(new THREE.TorusGeometry(.1,.0055,8,48),fDark);rt.position.z=0;ringS.add(rt);
  const rt2=new THREE.Mesh(new THREE.TorusGeometry(.03,.0045,6,24),fDark);rt2.position.z=0;ringS.add(rt2);
@@ -908,13 +912,13 @@ function setGunMode(i){
   single=RINGS.includes(i);
   const F=fovK,gs=single?1.5:1.35,G=gs*F;
   gunGroups[0].visible=!single;mountBar.visible=!single;
-  gunGroups.forEach(g=>{g.scale.setScalar(single?G:G*.78);g.userData.fore.scale.z=single?.75:1.35;});
+  gunGroups.forEach(g=>{g.scale.setScalar(single?G:G*.78);g.userData.fore.scale.set(single?1:.5,single?1:.5,single?.75:1.5);});
   if(single){gunGroups[1].position.set(0,-.26*F,-1.0);}
   else{gunGroups[0].position.set(-.17*F,-.36*F,-1.0);gunGroups[1].position.set(.17*F,-.36*F,-1.0);}
   gunGroups.forEach((g,k)=>{const sd=k?1:-1;g.rotation.set(single?0:.1,single?-sd*.03:-sd*.05,0);});
   mountBar.position.set(0,-.36*F,-1.0);mountBar.scale.setScalar(G);
   beltGrp.children.forEach(bg=>{bg.visible=!single||bg.userData.sd===1;const g=gunGroups[bg.userData.sd>0?1:0];bg.position.copy(g.position);bg.rotation.copy(g.rotation);bg.scale.copy(g.scale);});
-  const tp=new THREE.Vector3(0,0,-(single?.97:1.29*1.35*.78/1.0)*(single?G:G)).applyEuler(gunGroups[1].rotation).add(gunGroups[1].position);const tipZ=tp.z;MZ.xd=Math.abs(tp.x);MZ.x1=0;MZ.y=single?-.26*F:tp.y;MZ.z=tipZ;
+  const tp=new THREE.Vector3(0,0,-(single?.97:1.29*1.5*.78)*G).applyEuler(gunGroups[1].rotation).add(gunGroups[1].position);const tipZ=tp.z;MZ.xd=Math.abs(tp.x);MZ.x1=0;MZ.y=single?-.26*F:tp.y;MZ.z=tipZ;
   flashes[0].position.set(-MZ.xd,MZ.y,tipZ+.1);flashes[1].position.set(single?MZ.x1:MZ.xd,MZ.y,tipZ+.1);
   if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.17,-.36,-.95);hands[0].position.set(-.17,-.36,-.95);}
 }
