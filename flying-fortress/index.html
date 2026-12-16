@@ -866,11 +866,14 @@ const sightH=new THREE.Group();sightH.visible=false;camera.add(sightH);sightH.po
  const IW=.1155;bar(.012,2*IW,-IW,0,.02,hm2);bar(.012,2*IW,IW,0,.02,hm2);bar(2*IW,.012,0,IW,.02,hm2);bar(2*IW,.012,0,-IW,.02,hm2);
  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.011,8,6),bolt);b.position.set(x*(IN+W/2),y*(IN+.012),.03);sightH.add(b);});
  const ringG=new THREE.Mesh(new THREE.TorusGeometry(.108,.0024,8,48),fDark);sightH.add(ringG);
- const ped=new THREE.Mesh(new THREE.BoxGeometry(.05,1,.04),fMat);sightH.add(ped);sightH.userData.ped=ped;
- const clamp1=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,.06),fDark);clamp1.position.set(0,-.225,0);sightH.add(clamp1);
- const body=new THREE.Mesh(new THREE.BoxGeometry(.11,.06,.05),fMat);body.position.set(0,-.245,-.02);sightH.add(body);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,.03,24),fDark);base.position.set(0,-.2,0);sightH.add(base);
- const lens=new THREE.Mesh(new THREE.CircleGeometry(.07,24).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2a2218,shininess:80,specular:0x998866}));lens.position.set(0,-.178,0);sightH.add(lens);
+ const blkM=new THREE.MeshPhongMaterial({color:0x2c3136,shininess:40,specular:0x6a7078,flatShading:true});
+ const ped=new THREE.Mesh(new THREE.CylinderGeometry(.1,.36,1,4,1).rotateY(Math.PI/4),blkM);ped.scale.z=.5;sightH.add(ped);sightH.userData.ped=ped;
+ const cupM=new THREE.MeshPhongMaterial({color:0x23272b,shininess:35,specular:0x555a60});
+ const cup=new THREE.Group();cup.position.set(0,-.33,.05);cup.scale.setScalar(.72);cup.rotation.x=-.5;sightH.add(cup);
+ const cr=new THREE.Mesh(new THREE.TorusGeometry(.19,.045,12,40).rotateX(Math.PI/2),cupM);cr.position.y=.05;cup.add(cr);
+ const cw=new THREE.Mesh(new THREE.CylinderGeometry(.215,.2,.16,40,1,true),cupM);cw.position.y=-.03;cup.add(cw);
+ const cd=new THREE.Mesh(new THREE.CircleGeometry(.19,32).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x14171a,shininess:80,specular:0x887755}));cd.position.y=-.02;cup.add(cd);
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.3),hm2);rail.position.set(.27,-.5,.02);rail.rotation.x=.9;sightH.add(rail);
  const hood=new THREE.Mesh(new THREE.BoxGeometry(.2,.012,.07),hm);hood.position.set(0,.16,-.01);sightH.add(hood);}
 const ringS=new THREE.Group();ringS.visible=false;camera.add(ringS);ringS.position.z=-.6;
 {const rt=new THREE.Mesh(new THREE.TorusGeometry(.1,.0055,8,48),fDark);rt.position.z=0;ringS.add(rt);
@@ -914,13 +917,13 @@ function setGunMode(i){
   gunGroups[0].visible=!single;mountBar.visible=!single;
   gunGroups.forEach(g=>{g.scale.setScalar(single?G:G*.78);g.userData.fore.scale.set(single?1:.5,single?1:.5,single?.75:1.5);});
   if(single){gunGroups[1].position.set(0,-.26*F,-1.0);}
-  else{gunGroups[0].position.set(-.17*F,-.36*F,-1.0);gunGroups[1].position.set(.17*F,-.36*F,-1.0);}
+  else{gunGroups[0].position.set(-.21*F,-.36*F,-1.0);gunGroups[1].position.set(.21*F,-.36*F,-1.0);}
   gunGroups.forEach((g,k)=>{const sd=k?1:-1;g.rotation.set(single?0:.1,single?-sd*.03:-sd*.05,0);});
   mountBar.position.set(0,-.36*F,-1.0);mountBar.scale.setScalar(G);
   beltGrp.children.forEach(bg=>{bg.visible=!single||bg.userData.sd===1;const g=gunGroups[bg.userData.sd>0?1:0];bg.position.copy(g.position);bg.rotation.copy(g.rotation);bg.scale.copy(g.scale);});
   const tp=new THREE.Vector3(0,0,-(single?.97:1.29*1.5*.78)*G).applyEuler(gunGroups[1].rotation).add(gunGroups[1].position);const tipZ=tp.z;MZ.xd=Math.abs(tp.x);MZ.x1=0;MZ.y=single?-.26*F:tp.y;MZ.z=tipZ;
   flashes[0].position.set(-MZ.xd,MZ.y,tipZ+.1);flashes[1].position.set(single?MZ.x1:MZ.xd,MZ.y,tipZ+.1);
-  if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.17,-.36,-.95);hands[0].position.set(-.17,-.36,-.95);}
+  if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.21,-.36,-.95);hands[0].position.set(-.21,-.36,-.95);}
 }
 function showFrames(i){applyFov();setGunMode(i);
   frames.forEach((g,j)=>g.visible=(j===i&&j!==1));/* turret bola: pandangan terbuka, tiada rangka */
