@@ -917,13 +917,13 @@ function setGunMode(i){
   gunGroups[0].visible=!single;mountBar.visible=!single;
   gunGroups.forEach(g=>{g.scale.setScalar(single?G:G*.78);g.userData.fore.scale.set(single?1:.85,single?1:.85,single?.75:1.3);});
   if(single){gunGroups[1].position.set(0,-.26*F,-1.0);}
-  else{gunGroups[0].position.set(-.16*F,-.34*F,-1.0);gunGroups[1].position.set(.16*F,-.34*F,-1.0);}
-  gunGroups.forEach((g,k)=>{const sd=k?1:-1;g.rotation.set(single?0:.1,single?-sd*.03:-sd*.05,0);});
+  else{gunGroups[0].position.set(-.26*F,-.34*F,-1.0);gunGroups[1].position.set(.26*F,-.34*F,-1.0);}
+  gunGroups.forEach((g,k)=>{const sd=k?1:-1;g.rotation.set(single?0:.1,single?-sd*.03:-sd*.03,0);});
   mountBar.position.set(0,-.36*F,-1.0);mountBar.scale.setScalar(G);
   beltGrp.children.forEach(bg=>{bg.visible=!single||bg.userData.sd===1;const g=gunGroups[bg.userData.sd>0?1:0];bg.position.copy(g.position);bg.rotation.copy(g.rotation);bg.scale.copy(g.scale);});
   const tp=new THREE.Vector3(0,0,-(single?.97:1.29*1.3*.78)*G).applyEuler(gunGroups[1].rotation).add(gunGroups[1].position);const tipZ=tp.z;MZ.xd=Math.abs(tp.x);MZ.x1=0;MZ.y=single?-.26*F:tp.y;MZ.z=tipZ;
   flashes[0].position.set(-MZ.xd,MZ.y,tipZ+.1);flashes[1].position.set(single?MZ.x1:MZ.xd,MZ.y,tipZ+.1);
-  if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.16,-.34,-.95);hands[0].position.set(-.16,-.34,-.95);}
+  if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.26,-.34,-.95);hands[0].position.set(-.26,-.34,-.95);}
 }
 function showFrames(i){applyFov();setGunMode(i);
   frames.forEach((g,j)=>g.visible=(j===i&&j!==1));/* turret bola: pandangan terbuka, tiada rangka */
