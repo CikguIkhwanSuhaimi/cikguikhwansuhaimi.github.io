@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:#0b0d09;overflow:hidden;font-family:"C
 #hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #vig{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.62) 100%)}
 #glare{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen}
-#sight{position:fixed;left:50%;top:50%;width:min(50vmin,230px);transform:translate(-50%,-50%);opacity:.85}
+#sight{position:fixed;left:50%;top:50%;width:min(34vmin,150px);transform:translate(-50%,-50%);opacity:.85}
 #sight *{stroke:var(--amber);fill:none;stroke-width:1.6}
 #tl{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));font-size:13px;line-height:1.35;text-shadow:0 1px 2px #000}
 #tl b{font-size:16px}
@@ -905,7 +905,7 @@ function casStep(dt){for(const c of casings){if(c.l<=0)continue;c.l-=dt;c.v.y-=1
 let frameSc=1;
 let fovK=1;
 function fitSight(){const xs=Math.min(1.3,Math.max(.45,(innerWidth/innerHeight)/.62));frames.forEach(g=>g.scale.set(frameSc*xs*fovK,frameSc*fovK,frameSc*fovK));
-  const H=innerHeight,W=innerWidth,sz=Math.min(.5*Math.min(W,H),230),rpx=.31*sz;
+  const H=innerHeight,W=innerWidth,sz=Math.min(.34*Math.min(W,H),150),rpx=.31*sz;
   const k=2*Math.tan(camera.fov*Math.PI/360)*.6/H;ringS.scale.setScalar(rpx*k/.1);sightH.scale.setScalar(rpx*k/.1);
   {const sc=rpx*k/.1,ped=sightH.userData.ped,yT=-.23,yB=-.317*fovK/sc-.06;ped.scale.y=Math.max(.05,yT-yB);ped.position.y=(yT+yB)/2;
    const post=ringS.userData.post,x1=0,y1=-.0804*fovK/sc,x0=0,y0=-.1,L=Math.hypot(x1-x0,y1-y0);post.scale.y=L;post.position.set((x0+x1)/2,(y0+y1)/2,0);post.rotation.z=Math.atan2(x1-x0,-(y1-y0));}
@@ -915,15 +915,15 @@ function setGunMode(i){
   single=RINGS.includes(i);
   const F=fovK,gs=single?1.5:1.35,G=gs*F;
   gunGroups[0].visible=!single;mountBar.visible=!single;
-  gunGroups.forEach(g=>{g.scale.setScalar(single?G:G*.78);g.userData.fore.scale.set(single?1:.5,single?1:.5,single?.75:1.5);});
+  gunGroups.forEach(g=>{g.scale.setScalar(single?G:G*.78);g.userData.fore.scale.set(single?1:.85,single?1:.85,single?.75:1.3);});
   if(single){gunGroups[1].position.set(0,-.26*F,-1.0);}
-  else{gunGroups[0].position.set(-.21*F,-.36*F,-1.0);gunGroups[1].position.set(.21*F,-.36*F,-1.0);}
+  else{gunGroups[0].position.set(-.16*F,-.34*F,-1.0);gunGroups[1].position.set(.16*F,-.34*F,-1.0);}
   gunGroups.forEach((g,k)=>{const sd=k?1:-1;g.rotation.set(single?0:.1,single?-sd*.03:-sd*.05,0);});
   mountBar.position.set(0,-.36*F,-1.0);mountBar.scale.setScalar(G);
   beltGrp.children.forEach(bg=>{bg.visible=!single||bg.userData.sd===1;const g=gunGroups[bg.userData.sd>0?1:0];bg.position.copy(g.position);bg.rotation.copy(g.rotation);bg.scale.copy(g.scale);});
-  const tp=new THREE.Vector3(0,0,-(single?.97:1.29*1.5*.78)*G).applyEuler(gunGroups[1].rotation).add(gunGroups[1].position);const tipZ=tp.z;MZ.xd=Math.abs(tp.x);MZ.x1=0;MZ.y=single?-.26*F:tp.y;MZ.z=tipZ;
+  const tp=new THREE.Vector3(0,0,-(single?.97:1.29*1.3*.78)*G).applyEuler(gunGroups[1].rotation).add(gunGroups[1].position);const tipZ=tp.z;MZ.xd=Math.abs(tp.x);MZ.x1=0;MZ.y=single?-.26*F:tp.y;MZ.z=tipZ;
   flashes[0].position.set(-MZ.xd,MZ.y,tipZ+.1);flashes[1].position.set(single?MZ.x1:MZ.xd,MZ.y,tipZ+.1);
-  if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.21,-.36,-.95);hands[0].position.set(-.21,-.36,-.95);}
+  if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.16,-.34,-.95);hands[0].position.set(-.16,-.34,-.95);}
 }
 function showFrames(i){applyFov();setGunMode(i);
   frames.forEach((g,j)=>g.visible=(j===i&&j!==1));/* turret bola: pandangan terbuka, tiada rangka */
