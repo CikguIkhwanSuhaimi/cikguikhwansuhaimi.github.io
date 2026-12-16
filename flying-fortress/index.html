@@ -856,9 +856,9 @@ const sightH=new THREE.Group();sightH.visible=false;camera.add(sightH);sightH.po
  const HF=.13,TK=.013;bar(2*HF+TK,TK,0,HF);bar(2*HF+TK,TK,0,-HF);bar(TK,2*HF+TK,-HF,0);bar(TK,2*HF+TK,HF,0);
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),bolt);b.position.set(x*HF,y*HF,.018);sightH.add(b);});
  const ringG=new THREE.Mesh(new THREE.TorusGeometry(.108,.005,8,48),fDark);sightH.add(ringG);
- const body=new THREE.Mesh(new THREE.BoxGeometry(.17,.12,.07),fMat);body.position.set(0,-.27,-.02);sightH.add(body);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.1,.115,.04,24),fDark);base.position.set(0,-.2,0);sightH.add(base);
- const lens=new THREE.Mesh(new THREE.CircleGeometry(.085,24).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2a2218,shininess:80,specular:0x998866}));lens.position.set(0,-.178,0);sightH.add(lens);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.11,.06,.05),fMat);body.position.set(0,-.245,-.02);sightH.add(body);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,.03,24),fDark);base.position.set(0,-.2,0);sightH.add(base);
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(.07,24).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2a2218,shininess:80,specular:0x998866}));lens.position.set(0,-.178,0);sightH.add(lens);
  const hood=new THREE.Mesh(new THREE.BoxGeometry(.2,.018,.1),fDark);hood.position.set(0,.14,-.02);sightH.add(hood);}
 const ringS=new THREE.Group();ringS.visible=false;camera.add(ringS);ringS.position.z=-.6;
 {const rt=new THREE.Mesh(new THREE.TorusGeometry(.1,.011,8,48),fMat);rt.position.z=0;ringS.add(rt);
@@ -894,7 +894,7 @@ function setGunMode(i){
   flashes[1].position.x=single?.09:.2;
   if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.15,-.27,-.95);hands[0].position.set(-.15,-.27,-.95);}
 }
-function showFrames(i){setGunMode(i);
+function showFrames(i){setGunMode(i);applyFov();
   frames.forEach((g,j)=>g.visible=(j===i&&j!==1));/* turret bola: pandangan terbuka, tiada rangka */
   refl.visible=REFL.includes(i);sightH.visible=[0,4,5].includes(i);ringS.visible=RINGS.includes(i);
   $('sight').style.display=RINGS.includes(i)?'none':'';
@@ -928,7 +928,7 @@ const SETK='kubuTerbangSet1',ENDK='kubuTerbangEndless1';
 let SET={frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}};
 const FOVV={normal:52,wide:68,ultra:82};
-function applyFov(){camera.fov=FOVV[SET.fov]||68;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);barrels.scale.setScalar(fovK);fitSight();}
+function applyFov(){const base=FOVV[SET.fov]||68;camera.fov=[2,3,5,6,7].includes(cur)?Math.min(base,54):base;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);barrels.scale.setScalar(fovK);fitSight();}
 applyFov();
 function applyFrame(){$('frame').style.display=SET.frame==='tiada'?'none':'';frames.forEach(g=>{g.children.forEach(c=>{});});const sc=SET.frame==='penuh'?1.5:SET.frame==='tiada'?0:1;frameSc=sc||.0001;fitSight();}
 let kcT=0,kcF=null,kcA=0,garageOn=false,gSel=0,gZ=1,mT=0,mI=0,mA=0;
