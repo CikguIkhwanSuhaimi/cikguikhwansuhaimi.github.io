@@ -857,7 +857,7 @@ function setGunMode(i){
   if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.15,-.27,-.95);hands[0].position.set(-.15,-.27,-.95);}
 }
 function showFrames(i){setGunMode(i);
-  frames.forEach((g,j)=>g.visible=(j===i));
+  frames.forEach((g,j)=>g.visible=(j===i&&j!==1));/* turret bola: pandangan terbuka, tiada rangka */
   refl.visible=REFL.includes(i);ringS.visible=RINGS.includes(i);
   $('sight').style.display=RINGS.includes(i)?'none':'';
   fitSight();
@@ -1096,7 +1096,7 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur);refl.visible=hv&&REFL.includes(cur);ringS.visible=hv&&RINGS.includes(cur);}
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur&&j!==1);refl.visible=hv&&REFL.includes(cur);ringS.visible=hv&&RINGS.includes(cur);}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
     camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
