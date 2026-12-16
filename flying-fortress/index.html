@@ -629,6 +629,20 @@ for(let g=0;g<3;g++){
   const cx=(g%2?1:-1)*rnd(900,1500),cy=rnd(-100,250),cz=rnd(-300,900);
   for(let k=0;k<3;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.position.set(cx+k*rnd(40,70),cy+rnd(-15,15),cz+k*rnd(25,45));scene.add(m);fars.push({m,vz:rnd(-5,5),oy:m.position.y});}
 }
+/* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan */
+{
+  const pos=[],nor=[],idx=[];
+  const addBox=(w,h,d,x,y,z,ox,oy,oz)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x+ox,y+oy,z+oz);const b=pos.length/3;const pa=g.attributes.position.array,na=g.attributes.normal.array;for(let i=0;i<pa.length;i++){pos.push(pa[i]);nor.push(na[i]);}for(const j of g.index.array)idx.push(b+j);};
+  const bomber1=(ox,oy,oz)=>{addBox(2.6,2.8,22,0,0,0,ox,oy,oz);addBox(31.6,.7,4.6,0,.2,-1,ox,oy,oz);addBox(9,.5,3,0,.6,10,ox,oy,oz);addBox(.6,5.5,4,0,3,10.4,ox,oy,oz);
+    [-10.6,-5.3,5.3,10.6].forEach(x=>addBox(1.7,1.7,4.6,x,-.2,-3.3,ox,oy,oz));};
+  const boxes=[[-1500,60,500,18],[1250,-20,-250,18],[-2300,130,-600,12],[2100,90,700,12],[-780,-40,-900,6]];
+  boxes.forEach(([cx,cy,cz,n])=>{
+    for(let k=0;k<n;k++){const r=k%3,row=(k/3)|0;
+      bomber1(cx+(r-1)*95+row*18+rnd(-12,12),cy+(r===1?-25:0)+row*-12+rnd(-8,8),cz+row*85+(r===1?-30:0)+rnd(-10,10));}
+  });
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(idx);
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x6a7058}));m.frustumCulled=false;scene.add(m);fars.push({m,vz:rnd(-1.5,1.5),oy:0});
+}
 const fighters=[],escorts=[];
 const wingmen=fleet.slice(1);
 
@@ -663,16 +677,30 @@ let cur=0,userYaw=0,userPitch=0,shake=0;
 const barrels=new THREE.Group();camera.add(barrels);
 const gunMat=new THREE.MeshPhongMaterial({color:0x2b2e28,shininess:45,specular:0x666666});
 const brassMat=new THREE.MeshPhongMaterial({color:0xb28b3c,shininess:70,specular:0x886622});
+const dkM=new THREE.MeshPhongMaterial({color:0x0b0c09,shininess:10});
 const gunGroups=[-1,1].map(sd=>{
   const g=new THREE.Group();g.position.set(sd*0.2,-0.33,-1.0);g.rotation.y=-sd*0.03;
-  const part=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m;};
-  part(new THREE.BoxGeometry(0.08,0.1,0.4),gunMat,0,0,0);
-  part(new THREE.CylinderGeometry(0.034,0.034,0.55,10).rotateX(Math.PI/2),gunMat,0,0,-0.45);
-  [-0.3,-0.45,-0.6].forEach(z=>part(new THREE.CylinderGeometry(0.039,0.039,0.03,10).rotateX(Math.PI/2),gunMat,0,0,z));
-  part(new THREE.CylinderGeometry(0.014,0.014,0.45,8).rotateX(Math.PI/2),gunMat,0,0,-0.95);
-  part(new THREE.CylinderGeometry(0.024,0.017,0.09,8).rotateX(Math.PI/2),gunMat,0,0,-1.2);
-  part(new THREE.BoxGeometry(0.03,0.1,0.03),gunMat,0,-0.09,0.14);
-  for(let i=0;i<9;i++)part(new THREE.BoxGeometry(0.036,0.03,0.05),i%2?brassMat:gunMat,sd*(0.075+0.02*i),-0.02-0.002*i*i,0.02);
+  const fore=new THREE.Group(),rear=new THREE.Group();g.add(fore);g.add(rear);g.userData.fore=fore;g.userData.rear=rear;
+  const part=(geo,mat,x,y,z,gr)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(gr||g).add(m);return m;};
+  /* penerima (bergerak lebih jauh bila tembak) */
+  part(new THREE.BoxGeometry(0.08,0.1,0.4),gunMat,0,0,0,rear);
+  part(new THREE.BoxGeometry(0.062,0.026,0.24),gunMat,0,0.062,0.0,rear);
+  part(new THREE.BoxGeometry(0.07,0.012,0.26),dkM,0,0.078,0.0,rear);
+  part(new THREE.BoxGeometry(0.092,0.03,0.05),gunMat,0,-0.01,0.21,rear);
+  part(new THREE.CylinderGeometry(0.009,0.009,0.05,8).rotateZ(Math.PI/2),gunMat,sd*0.062,0.02,-0.05,rear);
+  part(new THREE.SphereGeometry(0.014,8,6),gunMat,sd*0.092,0.02,-0.05,rear);
+  part(new THREE.BoxGeometry(0.03,0.1,0.03),gunMat,0,-0.09,0.14,rear);
+  part(new THREE.BoxGeometry(0.1,0.018,0.026),gunMat,0,-0.135,0.14,rear);
+  for(let i=0;i<9;i++)part(new THREE.BoxGeometry(0.036,0.03,0.05),i%2?brassMat:gunMat,sd*(0.075+0.02*i),-0.02-0.002*i*i,0.02,rear);
+  /* jaket laras berlubang, kolar, laras, penyembunyi api (bergerak sedikit) */
+  part(new THREE.CylinderGeometry(0.034,0.034,0.55,12).rotateX(Math.PI/2),gunMat,0,0,-0.45,fore);
+  [-0.2,-0.3,-0.45,-0.6,-0.7].forEach(z=>part(new THREE.CylinderGeometry(0.04,0.04,0.026,12).rotateX(Math.PI/2),gunMat,0,0,z,fore));
+  for(let k=0;k<11;k++){const z=-0.24-k*0.04;for(let a=0;a<8;a++){const th=a/8*Math.PI*2+(k%2?0.39:0);const h=part(new THREE.BoxGeometry(0.014,0.014,0.017),dkM,Math.cos(th)*0.0345,Math.sin(th)*0.0345,z,fore);h.rotation.z=th;}}
+  part(new THREE.CylinderGeometry(0.014,0.014,0.5,8).rotateX(Math.PI/2),gunMat,0,0,-0.98,fore);
+  part(new THREE.CylinderGeometry(0.026,0.018,0.1,10).rotateX(Math.PI/2),gunMat,0,0,-1.24,fore);
+  for(let k=0;k<3;k++)part(new THREE.BoxGeometry(0.008,0.03,0.04),dkM,0,0,-1.24+(k-1)*0.03,fore);
+  part(new THREE.BoxGeometry(0.07,0.082,0.02),gunMat,0,0,-0.72,fore);
+  part(new THREE.CylinderGeometry(0.006,0.006,0.1,6),gunMat,0,-0.075,-0.72,fore);
   barrels.add(g);return g;
 });
 const mountBar=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.035,0.05),gunMat);mountBar.position.set(0,-0.45,-1.0);barrels.add(mountBar);
@@ -823,6 +851,15 @@ const refl=new THREE.Group();refl.visible=false;camera.add(refl);
  [-1,1].forEach(sd=>{});
  const gp=new THREE.Mesh(new THREE.PlaneGeometry(.14,.1),new THREE.MeshPhongMaterial({color:0xcfe8ee,transparent:true,opacity:.025,shininess:150,specular:0xffffff,depthWrite:false}));gp.position.set(0,0,-.6);refl.add(gp);}
 // ring sight (waist dan hidung): gelang, tiang, jaring
+const sightH=new THREE.Group();sightH.visible=false;camera.add(sightH);sightH.position.z=-.6;
+{const bar=(w,h,x,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.03),fDark);m.position.set(x,y,0);sightH.add(m);return m;};
+ const HF=.13,TK=.013;bar(2*HF+TK,TK,0,HF);bar(2*HF+TK,TK,0,-HF);bar(TK,2*HF+TK,-HF,0);bar(TK,2*HF+TK,HF,0);
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),bolt);b.position.set(x*HF,y*HF,.018);sightH.add(b);});
+ const ringG=new THREE.Mesh(new THREE.TorusGeometry(.108,.005,8,48),fDark);sightH.add(ringG);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.17,.12,.07),fMat);body.position.set(0,-.27,-.02);sightH.add(body);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.1,.115,.04,24),fDark);base.position.set(0,-.2,0);sightH.add(base);
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(.085,24).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2a2218,shininess:80,specular:0x998866}));lens.position.set(0,-.178,0);sightH.add(lens);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(.2,.018,.1),fDark);hood.position.set(0,.14,-.02);sightH.add(hood);}
 const ringS=new THREE.Group();ringS.visible=false;camera.add(ringS);ringS.position.z=-.6;
 {const rt=new THREE.Mesh(new THREE.TorusGeometry(.1,.011,8,48),fMat);rt.position.z=0;ringS.add(rt);
  const rt2=new THREE.Mesh(new THREE.TorusGeometry(.03,.007,6,24),fMat);rt2.position.z=0;ringS.add(rt2);
@@ -844,9 +881,10 @@ let casI=0;
 function ejectCasing(x){const c=casings[casI++%casings.length];c.l=.8;c.m.visible=true;c.m.position.set(x,-.36,-.9);c.v.set((x<0?-1:1)*(.3+Math.random()*.25),.25+Math.random()*.25,.35+Math.random()*.3);c.m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);}
 function casStep(dt){for(const c of casings){if(c.l<=0)continue;c.l-=dt;c.v.y-=1.9*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*9;c.m.rotation.z+=dt*7;if(c.l<=0)c.m.visible=false;}}
 let frameSc=1;
-function fitSight(){const xs=Math.min(1.3,Math.max(.45,(innerWidth/innerHeight)/.62));frames.forEach(g=>g.scale.set(frameSc*xs,frameSc,frameSc));
+let fovK=1;
+function fitSight(){const xs=Math.min(1.3,Math.max(.45,(innerWidth/innerHeight)/.62));frames.forEach(g=>g.scale.set(frameSc*xs*fovK,frameSc*fovK,frameSc*fovK));
   const H=innerHeight,W=innerWidth,sz=Math.min(.5*Math.min(W,H),230),rpx=.31*sz;
-  const k=2*Math.tan(camera.fov*Math.PI/360)*.6/H;ringS.scale.setScalar(rpx*k/.1);
+  const k=2*Math.tan(camera.fov*Math.PI/360)*.6/H;ringS.scale.setScalar(rpx*k/.1);sightH.scale.setScalar(rpx*k/.1);
 }
 let single=false;
 function setGunMode(i){
@@ -858,7 +896,7 @@ function setGunMode(i){
 }
 function showFrames(i){setGunMode(i);
   frames.forEach((g,j)=>g.visible=(j===i&&j!==1));/* turret bola: pandangan terbuka, tiada rangka */
-  refl.visible=REFL.includes(i);ringS.visible=RINGS.includes(i);
+  refl.visible=REFL.includes(i);sightH.visible=[0,4,5].includes(i);ringS.visible=RINGS.includes(i);
   $('sight').style.display=RINGS.includes(i)?'none':'';
   fitSight();
 }
@@ -887,8 +925,11 @@ function setTurret(i,autoAim){
   $('tname').textContent='TURRET '+TURRETS[i].n;showFrames(i);
 }
 const SETK='kubuTerbangSet1',ENDK='kubuTerbangEndless1';
-let SET={frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
+let SET={frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}};
+const FOVV={normal:52,wide:68,ultra:82};
+function applyFov(){camera.fov=FOVV[SET.fov]||68;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);barrels.scale.setScalar(fovK);fitSight();}
+applyFov();
 function applyFrame(){$('frame').style.display=SET.frame==='tiada'?'none':'';frames.forEach(g=>{g.children.forEach(c=>{});});const sc=SET.frame==='penuh'?1.5:SET.frame==='tiada'?0:1;frameSc=sc||.0001;fitSight();}
 let kcT=0,kcF=null,kcA=0,garageOn=false,gSel=0,gZ=1,mT=0,mI=0,mA=0;
 const dispM=makeFighter('escort'),dispE=makeFighter('enemy');[dispM,dispE].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
@@ -1096,7 +1137,7 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur&&j!==1);refl.visible=hv&&REFL.includes(cur);ringS.visible=hv&&RINGS.includes(cur);}
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur&&j!==1);refl.visible=hv&&REFL.includes(cur);sightH.visible=hv&&[0,4,5].includes(cur);ringS.visible=hv&&RINGS.includes(cur);}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
     camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
@@ -2736,11 +2777,11 @@ function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
-  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
+  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
   <button id="bk" class="pri">BACK</button>`;
-  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();applyFrame();showSettings();}));
+  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();applyFrame();applyFov();showSettings();}));
   {const vs=$('vstat');if(vs)vs.textContent=VOX.st===2?'AI voices loaded ('+Object.keys(VOX.buf).length+')':VOX.st===1?'Loading voices...':VOX.st===-1?'AI voices failed to load, using phone voice':'Tap anywhere to load voices';
   const vt=$('vtest');if(vt)vt.addEventListener('click',()=>{initAudio();loadVox();VOX.busy=0;if(VOX.st===2){const sp=pick(['Hank','Eddie','Zeke','Walt','Dan','Frank']);voxSay(sp,pick(['Gun is clear.','Back in business.','Cleared. Firing again.']));}else if(VOX.st===-1)voiceLineTTS('Test: Radio check. Fortress one, loud and clear.');});}
   $('snd').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:0.55;$('mute').textContent='SOUND: '+(muted?'OFF':'ON');showSettings();});
@@ -3025,7 +3066,7 @@ function updateHud(){updGname();
 
 /* ---------- input ---------- */
 const view=$('view');let aimId=null,lx=0,ly=0;
-const SENS=()=>(52*D/innerHeight)*2.4*({low:.6,normal:1,high:1.6}[SET.sens]||1);
+const SENS=()=>(camera.fov*D/innerHeight)*2.4*({low:.6,normal:1,high:1.6}[SET.sens]||1);
 view.addEventListener('pointerdown',e=>{if(aimId!==null)return;aimId=e.pointerId;lx=e.clientX;ly=e.clientY;try{view.setPointerCapture(e.pointerId);}catch(_){}});
 view.addEventListener('pointermove',e=>{if(e.pointerId!==aimId)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(ext||garageOn){extYaw-=dx*.007;extPitch=clamp(extPitch+dy*.005,-1.3,1.3);}else{userYaw-=dx*SENS();userPitch-=dy*SENS();}});
 ['pointerup','pointercancel'].forEach(ev=>view.addEventListener(ev,e=>{if(e.pointerId===aimId)aimId=null;}));
@@ -3081,7 +3122,7 @@ function update(dt){
     if(over&&heat<0.45)over=false;
   }else{heat=0;over=false;}
   flashT-=dt;if(flashT<=0)flashes.forEach(f=>f.visible=false);
-  for(let i=0;i<2;i++){rec[i]=Math.max(0,rec[i]-dt*9);gunGroups[i].position.z=-1.0+rec[i]*0.05;hands[i].position.z=(single&&i===0?-.85:-.95)+rec[i]*0.04;}
+  for(let i=0;i<2;i++){rec[i]=Math.max(0,rec[i]-dt*9);{const gg=gunGroups[i];gg.position.z=-1.0+rec[i]*0.012;gg.userData.fore.position.z=rec[i]*0.012;gg.userData.rear.position.z=rec[i]*0.052;gg.userData.rear.position.y=rec[i]*0.004*(i?1:-1);gg.userData.fore.rotation.x=rec[i]*0.006;}hands[i].position.z=(single&&i===0?-.85:-.95)+rec[i]*0.04;}
   effects(dt);
   if(CL){netClientApply(dt);updateFleet(dt,time,true);}else{
   updateRoute(dt);chatter(dt);
