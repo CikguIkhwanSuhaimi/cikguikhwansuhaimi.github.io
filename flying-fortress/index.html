@@ -816,7 +816,7 @@ frames.forEach((g,i)=>{if(i!==1&&i!==7){const q=new THREE.Mesh(new THREE.PlaneGe
 
 /* ---- tingkap tetap: dinding diam dalam ruang, kamera berputar di dalamnya ---- */
 const PORTZ=2.4;const rig=new THREE.Group();scene.add(rig);rig.rotation.order='YXZ';
-const portals=[null,null,null,null,null,null,null,null];
+const portals=[null,null,null,null,null,null,null,null];const NOP=i=>i===4||i===5||i===7;
 const PCFG={2:{yaw:42,p0:-18,p1:18,bars:[],sill:1,pz:.75},3:{yaw:42,p0:-18,p1:18,bars:[],sill:1,pz:.75},4:{yaw:42,p0:-16,p1:22,bars:[],ring:1,pz:.6},5:{yaw:60,p0:-38,p1:16,bars:[{x:-26},{x:26},{y:-16}],pz:.55},6:{yaw:36,p0:-18,p1:18,bars:[],sill:1,pz:.65},7:{yaw:38,p0:18,p1:64,bars:[],pz:.5}};
 const PCEN=i=>{const c=PCFG[i];return c?(c.p0+c.p1)/2:0;};
 const ribM=new THREE.MeshPhongMaterial({color:0x56604a,shininess:25,specular:0x333333});
@@ -1164,7 +1164,7 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(cur===4||cur===5||cur===7?400:cur!==0?2.2:1.2):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada'&&!NOP(j);});barrels.visible=hv;NEARU.value=hv?(cur===4||cur===5||cur===7?400:cur!==0?2.2:1.2):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
     camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
@@ -2053,7 +2053,7 @@ function fitCr(){crEl.width=innerWidth;crEl.height=innerHeight;crN=0;}
 fitCr();addEventListener('resize',()=>{if(!crN)fitCr();});
 function addCrack(){
   let cv=crEl,pc=null;
-  if(cur>=2&&portals[cur]){pc=portals[cur].userData.cr;if(pc.n>=5)return;pc.n++;cv=pc.cv;}else{if(crN>=7)return;crN++;}
+  if(cur>=2&&portals[cur]&&!NOP(cur)){pc=portals[cur].userData.cr;if(pc.n>=5)return;pc.n++;cv=pc.cv;}else{if(crN>=7)return;crN++;}
   const g=cv.getContext('2d'),k=pc?cv.width/420:1;const x=cv.width*(.12+Math.random()*.76),y=cv.height*(.12+Math.random()*.76);
   g.save();g.lineCap='round';const n=6+((Math.random()*5)|0);
   for(let i=0;i<n;i++){let a=Math.random()*6.283,px=x,py=y,L=(30+Math.random()*120)*k;const seg=3+((Math.random()*4)|0);
@@ -2071,7 +2071,7 @@ function fitWet(){wetEl.width=innerWidth;wetEl.height=innerHeight;}fitWet();addE
 function wetTarget(){let w=weather==='fog'?.85:weather==='over'?.35:weather==='haze'?.18:weather==='dawn'?.22:weather==='night'?.12:0;
   w+=.4*Math.pow(Math.max(0,Math.sin(mt*.019+2.2)),2);if(AL<3500)w+=.25;return clamp(w,0,1);}
 function wetDraw(i,L){
-  const pt=i>=2&&portals[i]?portals[i].userData.wt:null,cv=pt?pt.cv:wetEl,g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const pt=i>=2&&portals[i]&&!NOP(i)?portals[i].userData.wt:null,cv=pt?pt.cv:wetEl,g=cv.getContext('2d'),W=cv.width,H=cv.height;
   g.clearRect(0,0,W,H);g.lineCap='round';
   for(const d of L){const x=d.x*W,y=d.y*H,r=Math.max(1.2,d.r*W*(pt?.2:.6)),sp=Math.hypot(d.vx,d.vy),sk=pt?.2:1;
     if(sp>.03*(pt?4:1)){g.strokeStyle='rgba(225,238,248,'+(.22*d.a)+')';g.lineWidth=r*.9;g.beginPath();g.moveTo(x-d.vx*W*.09*sk/(pt?4:1),y-d.vy*H*.09*sk/(pt?4:1));g.lineTo(x,y);g.stroke();}
