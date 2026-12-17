@@ -7772,7 +7772,7 @@ function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan
 }
 function glbLoad(){
   if(!THREE.GLTFLoader)return;
-  new THREE.GLTFLoader().load('b17.glb',gl=>{try{
+  new THREE.GLTFLoader().load('b17.json',gl=>{try{
     const S=gl.scene,get=n=>S.getObjectByName(n);
     GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
