@@ -119,6 +119,16 @@ const GUNM=new THREE.MeshLambertMaterial({color:0x1a1b17});
 const GPIV=[[[0,1.33,-3.4],.13,1.6],[[0,-1.16,.2],.14,1.6],[[-1.3,.24,3.0],0,1.0],[[1.3,.24,4.4],0,1.0],[[0,.48,12.6],.1,1.4],[[0,-1.0,-8.4],.2,1.5],[[-.9,.1,-8.6],0,.9],[[0,1.45,1.9],0,1.0]];
 const GGEO=GPIV.map(q=>({b:new THREE.CylinderGeometry(.028,.028,q[2],6).rotateX(Math.PI/2).translate(0,0,-q[2]/2),j:new THREE.CylinderGeometry(.05,.05,q[2]*.38,6).rotateX(Math.PI/2).translate(0,0,-q[2]*.19)}));
 const bayDoorMat=new THREE.MeshLambertMaterial({color:0x7c8473});
+function mergeByMat(grp){
+  const ms=grp.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!o.children.length&&o.visible&&!o.userData.keep);if(ms.length<2)return;
+  const key=m=>m.material.uuid,mk=m=>m.material,sameKey=m=>{const a=m.material;return a.type+'|'+(a.color?a.color.getHexString():'')+'|'+(a.shininess||0)+'|'+(a.map?a.map.uuid:'')+'|'+a.transparent+'|'+a.side;};
+  const G={};ms.forEach(m=>{const k=sameKey(m);(G[k]=G[k]||[]).push(m);});
+  for(const k in G){const L=G[k];if(L.length<2)continue;
+    const geos=L.map(m=>{m.updateMatrix();let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrix);return g;});
+    const atts=['position','normal','uv'].filter(a=>geos.every(g=>g.attributes[a]));let n=0;geos.forEach(g=>n+=g.attributes.position.count);
+    const out=new THREE.BufferGeometry();atts.forEach(a=>{const sz=geos[0].attributes[a].itemSize,arr=new Float32Array(n*sz);let o=0;geos.forEach(g=>{arr.set(g.attributes[a].array,o);o+=g.attributes[a].array.length;});out.setAttribute(a,new THREE.BufferAttribute(arr,sz));});
+    const mm=new THREE.Mesh(out,L[0].material);mm.renderOrder=L[0].renderOrder;L.forEach(m=>grp.remove(m));grp.add(mm);}
+}
 function makeB17(){
   const g=new THREE.Group();g.scale.z=BZ;g.add(new THREE.Mesh(B17GEO,B17MAT));
   const props=[],eng=[];
@@ -135,7 +145,7 @@ function makeB17(){
   g.userData.props=props;g.userData.eng=eng;
   const gg=new THREE.Group();g.add(gg);g.userData.gunGrp=gg;g.userData.gunPiv=GPIV.map((q,k)=>{
     const pv=new THREE.Group();pv.position.set(q[0][0],q[0][1],q[0][2]);
-    (q[1]?[-q[1],q[1]]:[0]).forEach(x=>{const bm=new THREE.Mesh(GGEO[k].b,GUNM),jm=new THREE.Mesh(GGEO[k].j,GUNM);bm.position.x=jm.position.x=x;pv.add(bm,jm);});
+    (q[1]?[-q[1],q[1]]:[0]).forEach(x=>{const bm=new THREE.Mesh(GGEO[k].b,GUNM),jm=new THREE.Mesh(GGEO[k].j,GUNM);bm.position.x=jm.position.x=x;pv.add(bm,jm);});mergeByMat(pv);
     gg.add(pv);return pv;});
   return g;
 }

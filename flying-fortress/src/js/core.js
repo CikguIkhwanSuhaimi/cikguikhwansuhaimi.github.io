@@ -124,7 +124,7 @@ function ctStep(dt){
 let landF=1,cruiseGround=false;setTimeout(()=>useCruiseGround(true),0);
 function pip(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;i++,j=i-1){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
 function useCruiseGround(on){
-  cruiseGround=on;
+  cruiseGround=on;ground.material.depthWrite=!on;
   ground.material.map=on?landTexD:groundTex;ground.material.needsUpdate=true;
   if(on){landTexD.repeat.set(GROUND_REP,GROUND_REP);groundTile=GTILE;ground.material.transparent=true;}
   else{ground.material.transparent=false;ground.material.opacity=1;seaMesh.visible=false;lightsMesh.visible=false;}
@@ -158,8 +158,23 @@ function placeCloud(c,far){
   while(n<20&&Math.abs(x)<150&&Math.abs(y)<100&&z>-320&&z<520);
   c.position.set(x,y,z);const s=rnd(160,520)*cloudMul;c.scale.set(s,s*0.55,1);
 }
-for(let i=0;i<130;i++){
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex[i%3],transparent:true,depthWrite:false,opacity:.92}));
-  sp.userData.deck=i>=96;placeCloud(sp,false);scene.add(sp);clouds.push(sp);
-}
+/* awan: 3 InstancedMesh billboard (satu draw call setiap tekstur) dan proksi Object3D untuk kedudukan/skala */
+const CLM={opacity:.92,color:new THREE.Color(0xffffff)};
+const CLV=`varying vec2 vUv;
+#include <fog_pars_vertex>
+void main(){vUv=uv;vec3 c=vec3(instanceMatrix[3]);vec2 s=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
+ vec4 mvPosition=modelViewMatrix*vec4(c,1.0);mvPosition.xy+=position.xy*s;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,CLF=`uniform sampler2D map;uniform float op;uniform vec3 col;varying vec2 vUv;
+#include <fog_pars_fragment>
+void main(){vec4 t=texture2D(map,vUv);gl_FragColor=vec4(t.rgb*col,t.a*op);
+#include <fog_fragment>
+}`;
+const cloudIM=cloudTex.map((t,k)=>{const u=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},op:{value:.92},col:{value:new THREE.Color(1,1,1)}}]);u.map.value=t;
+  const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:CLV,fragmentShader:CLF,transparent:true,depthWrite:false,fog:true});
+  const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),m,44);im.frustumCulled=false;im.count=0;scene.add(im);return im;});
+for(let i=0;i<130;i++){const sp=new THREE.Object3D();sp.material=CLM;sp.userData.deck=i>=96;sp.userData.k=i%3;placeCloud(sp,false);clouds.push(sp);}
+const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion();
+function cloudSync(){const n=[0,0,0];for(const c of clouds){const k=c.userData.k;_cm.compose(c.position,_cq,c.scale);cloudIM[k].setMatrixAt(n[k]++,_cm);}
+  cloudIM.forEach((im,k)=>{im.count=n[k];im.instanceMatrix.needsUpdate=true;im.material.uniforms.op.value=CLM.opacity;im.material.uniforms.col.value.copy(CLM.color);});}
 

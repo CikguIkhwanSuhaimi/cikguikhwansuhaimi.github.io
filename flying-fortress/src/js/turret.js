@@ -59,6 +59,7 @@ const gunGroups=[-1,1].map(sd=>{
 const mountBar=new THREE.Group();barrels.add(mountBar);
 {const mb=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.035,0.05),gunMat);mb.position.set(0,-.12,0);mountBar.add(mb);
  [-0.31,0.31].forEach(x=>{const r=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.25,0.03),gunMat);r.position.set(x,-.24,0);mountBar.add(r);});}
+gunGroups.forEach(g=>{mergeByMat(g.userData.fore);mergeByMat(g.userData.rear);mergeByMat(g);});mergeByMat(mountBar);
 const MZ={xd:.14,x1:0,y:-.36,z:-2.8};
 /* ---- tangan gunner ---- */
 const lethM=new THREE.MeshPhongMaterial({color:0x6b4a2a,shininess:18,specular:0x2a2018}),lethD=new THREE.MeshPhongMaterial({color:0x4a3220,shininess:12}),woolM=new THREE.MeshPhongMaterial({color:0xe2dcc8,shininess:4}),jackM=new THREE.MeshPhongMaterial({color:0x474a38,shininess:6});
@@ -241,6 +242,7 @@ const canM=new THREE.MeshPhongMaterial({color:0x3a4a2c,shininess:30,specular:0x3
     m.position.copy(q);m.rotation.z=Math.PI/2;bg.add(m);
     const l=new THREE.Mesh(new THREE.BoxGeometry(.012,.014,.018),gunMat);l.position.copy(q);l.position.y-=.012;bg.add(l);}
 });
+beltGrp.children.forEach(bg=>mergeByMat(bg));
 const casings=[],casGeo=new THREE.CylinderGeometry(.007,.007,.028,6);
 for(let k=0;k<20;k++){const m=new THREE.Mesh(casGeo,brassMat);m.visible=false;barrels.add(m);casings.push({m,l:0,v:new THREE.Vector3()});}
 let casI=0;
@@ -642,7 +644,9 @@ const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=
   const th=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.28,12),L(0x2a4a3a));th.position.set(.6,-.5,-4.6);ckpt.add(th);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.05,12),L(0x777a70));cap.position.set(.6,-.34,-4.6);ckpt.add(cap);}
  {ckpt.remove(pers.chk.q?pers.chk.q:new THREE.Object3D());}
  ckpt.userData.pers=pers;ckpt.userData.pf=pf;ckpt.userData.swing=swing;
- ckpt.userData.pf=pf;ckpt.userData.thr=thr;ckpt.userData.yk=yk;ckpt.userData.gsw=gsw;ckpt.userData.oxy=oxy;ckpt.userData.ped=ped;ckpt.userData.lv=[turbo,mix,prp];}
+ ckpt.userData.pf=pf;ckpt.userData.thr=thr;ckpt.userData.yk=yk;ckpt.userData.gsw=gsw;ckpt.userData.oxy=oxy;ckpt.userData.ped=ped;ckpt.userData.lv=[turbo,mix,prp];
+ {const seen=new Set();const mk=(v,d)=>{if(!v||d>8||seen.has(v))return;if(typeof v==='object')seen.add(v);if(v.isObject3D){v.userData.keep=1;}if(Array.isArray(v))v.forEach(x=>mk(x,d+1));else if(typeof v==='object'&&!v.isObject3D&&!v.isTexture&&!v.isMaterial)Object.values(v).forEach(x=>mk(x,d+1));};mk(ckpt.userData,0);
+  ckpt.traverse(o=>{if(o.isGroup||o===ckpt)mergeByMat(o);});}}
 /* animasi kokpit: tangan ikut tuas/yoke, kepala menoleh, tuas throttle ikut kuasa, dail hidup */
 const _ik=[new V3(),new V3(),new V3(),new V3(),new V3()],_UPV=new V3(0,1,0);
 function seg(m,a,b,L0){_ik[3].subVectors(b,a);const L=_ik[3].length();m.position.copy(a).addScaledVector(_ik[3],.5);m.quaternion.setFromUnitVectors(_UPV,_ik[3].normalize());m.scale.set(1,L/L0,1);}

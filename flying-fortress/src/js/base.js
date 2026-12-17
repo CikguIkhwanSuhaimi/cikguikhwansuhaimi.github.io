@@ -97,7 +97,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
       if(n<899&&Math.random()<.8&&!inA(jx+130,jz)){Q.set(0,0,0,1);S.set(rnd(180,260),rnd(.8,1.3),2.5);M4.compose(Vp.set(jx+130,0,jz),Q,S);hd.setMatrixAt(n++,M4);}
       if(n<899&&Math.random()<.8&&!inA(jx,jz+115)){Q.set(0,0,0,1);S.set(2.5,rnd(.8,1.3),rnd(160,230));M4.compose(Vp.set(jx,0,jz+115),Q,S);hd.setMatrixAt(n++,M4);}}
     hd.count=n;airfield.add(hd);
-    const tr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(5,1).translate(0,7,0),new THREE.MeshLambertMaterial({color:0x2f4a22}),700),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.4,.5,4,5).translate(0,2,0),new THREE.MeshLambertMaterial({color:0x3a2c20}),700);let m=0;
+    const tr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(5,0).translate(0,7,0),new THREE.MeshLambertMaterial({color:0x2f4a22}),700),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.4,.5,4,5).translate(0,2,0),new THREE.MeshLambertMaterial({color:0x3a2c20}),700);let m=0;
     for(let i=0;i<700;i++){let x,z;if(i<220){const p=crv.getPointAt(Math.random()),a=Math.random()*6.283,r=rnd(120,260);x=p.x+Math.cos(a)*r;z=p.z+Math.sin(a)*r;if(inA(x,z))continue;}
       else{const c=(i/12)|0;const cx=Math.sin(c*12.9)*2600,cz=Math.cos(c*7.3)*3000-1200;x=cx+rnd(-60,60);z=cz+rnd(-60,60);if(inA(x,z))continue;}
       const s=rnd(.7,1.5);Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}
@@ -126,7 +126,9 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     AFX.figs=new THREE.InstancedMesh(fig,VC,60);AFX.figs.count=0;airfield.add(AFX.figs);
     AFX.armM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.06,.7,6).translate(0,.35,0),new THREE.MeshLambertMaterial({color:0x524f3e}),20);AFX.armM.count=0;airfield.add(AFX.armM);}
   // lopak air (landasan basah)
-  {const m=new THREE.MeshBasicMaterial(pm({color:0xb6c2ca,transparent:true,opacity:.28,depthWrite:false}));for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),m);p.scale.set(rnd(1.5,5),1,rnd(2,7));p.position.set(rnd(-19,19),.16,-rnd(60,1500));p.visible=false;airfield.add(p);AFX.puddles.push(p);}}
+  {const m=new THREE.MeshBasicMaterial(pm({color:0xb6c2ca,transparent:true,opacity:.28,depthWrite:false}));for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),m);p.scale.set(rnd(1.5,5),1,rnd(2,7));p.position.set(rnd(-19,19),.16,-rnd(60,1500));p.visible=false;p.userData.keep=1;airfield.add(p);AFX.puddles.push(p);}}
+  AFX.amb.userData.keep=AFX.crash.userData.keep=1;
+  airfield.children.forEach(c=>{if(c.isGroup&&c!==AFX.sock.parent)mergeByMat(c);});mergeByMat(airfield);
 })();
 /* susun pangkalan setiap kali takeoff/landing (isi dinamik dari keadaan misi) */
 function afSetup(mode){

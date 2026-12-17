@@ -100,7 +100,7 @@ function update(dt){
   if(cruiseGround){seaMesh.position.y=ground.position.y-3;lightsMesh.position.y=ground.position.y+2;}
   if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;for(const f of fars)f.m.position.y+=P.sink*dt;}
   ambient(dt);
-  for(const c of clouds){c.position.z+=SPEED*dt;if(c.position.z>(c.userData.deck?1200:900))placeCloud(c,true);}
+  for(const c of clouds){c.position.z+=SPEED*dt;if(c.position.z>(c.userData.deck?1200:900))placeCloud(c,true);}cloudSync();
   groundStep(dt);ctStep(dt);targetStep(dt);
   updateHud();drawRadar();drawCompass();drawDmg(time);
 }
