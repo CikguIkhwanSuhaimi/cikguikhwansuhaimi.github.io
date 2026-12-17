@@ -1635,9 +1635,10 @@ function segDist2(a,b,c){
   const dx=a.x+abx*t-c.x,dy=a.y+aby*t-c.y,dz=a.z+abz*t-c.z;return dx*dx+dy*dy+dz*dz;
 }
 const inBox=(p,c)=>Math.abs(p.x-c.x)<15.5&&Math.abs(p.y-c.y+0.3)<2.6&&p.z-c.z>-10&&p.z-c.z<13;
+const BDRAG=.25;
 function updateBullets(dt){
   for(let i=bullets.length-1;i>=0;i--){
-    const b=bullets[i];b.prev.copy(b.pos);b.pos.addScaledVector(b.vel,dt);b.life-=dt;b.mesh.position.copy(b.pos);
+    const b=bullets[i];if(SPEED>1){const k=BDRAG*dt;b.vel.x-=b.vel.x*k;b.vel.y-=b.vel.y*k+9.8*dt;b.vel.z-=(b.vel.z-SPEED)*k;}b.prev.copy(b.pos);b.pos.addScaledVector(b.vel,dt);b.life-=dt;b.mesh.position.copy(b.pos);
     let dead=b.life<=0;
     if(!dead){
       if(b.team==='e'){
@@ -1935,7 +1936,7 @@ function killFighter(f,owner,cause){
   const MSGE={pilot:['Pilot hit!','Cockpit hit, he is done!','Right in the canopy!'],wing:['Wing is off!','His wing folded!','Wing came right off!'],tail:['Tail is gone!','Took his tail clean off!','Tail shot away!'],struct:['Blown apart!','He is coming apart!','Splashed one!','Fighter down!'],fire:['He is burning!','Smoking! He is on fire!','Flames from the engine!'],bail:['He is bailing out!','Chute! I see a chute!','Pilot is out!'],explode:['He exploded!','Whoa, that one blew up!','Fireball! He is gone!']};
   const MSG={pilot:'Pilot hit!',wing:'Wing off!',tail:'Tail gone!',struct:'Destroyed!',fire:'Burning!',bail:'He bailed out!',explode:'Exploded!'};
   if(owner){owner.kills++;
-    if(owner===YOU){vib([25,40,25]);youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
+    if(owner===YOU){vib([25,40,25]);gcKill(cause);youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
     else if(owner.kind==='crew')radio(`${owner.full}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='wing')radio(`${owner.name}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='escort'){stats.ek=(stats.ek||0)+1;radio('Mustang: '+pick(MSGE[cause]));}
@@ -2292,7 +2293,7 @@ function gunnerTick(g,o,dt,find){
       g.t=0.115;g.burst--;
       const f=find(g.sk.range);if(!f){g.burst=0;return;}
       const d=o.distanceTo(f.m.position);
-      gA.copy(f.m.position).addScaledVector(f.vel,d/650*g.sk.lead*(1+rnd(-.3,.3)));
+      {const tf=d/650;gA.copy(f.m.position).addScaledVector(f.vel,tf*g.sk.lead*(1+rnd(-.3,.3)));gA.z-=SPEED*BDRAG*tf*tf*.5*g.sk.lead;gA.y+=4.9*tf*tf*g.sk.lead;}
       gD.copy(gA).sub(o).normalize();
       const sc=g.sk.scatter*2.1*hm*(1+1.3*Math.min(1.5,g.gugup));
       gD.x+=rnd(-1,1)*sc;gD.y+=rnd(-1,1)*sc;gD.z+=rnd(-1,1)*sc;gD.normalize();
@@ -3202,7 +3203,7 @@ function launch(o,vi,vo){
   startGame();
 }
 function startGame(){
-  ckView=false;
+  ckView=false;gcReset();
   hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
@@ -3339,9 +3340,10 @@ function endMission(kind){
   <tr><td>Credit earned</td><td><b>+${earn}</b></td></tr></table>
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}
   ${MD.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">${MD.map(m=>'★ '+m).join('<br>')}</p>`:''}
+  ${gcHTML()}
   ${stats.tl&&stats.tl.length?`<details open style="text-align:left;font-size:11.5px;margin-top:8px"><summary>S-2 INTERROGATION · MISSION TIMELINE</summary>${stats.tl.map(x=>`<div><span style="color:var(--amber)">${x[0]}</span> · ${x[1]}</div>`).join('')}</details>`:''}
   <button id="go2">BASE</button>`;
-  $('screen').classList.remove('off');
+  $('screen').classList.remove('off');gcPlay();
   $('go2').addEventListener('click',showBase);
 }
 /* ---- skrin: pengenalan, pangkalan, peta ---- */
@@ -3810,6 +3812,38 @@ function targetStep(dt){
   if(U.grp&&!U.said2&&!U.imp.length&&U.nImp>8){U.said2=1;setTimeout(()=>{if(state==='play')radio(pick(['Jack: Bombs walking right across it! She is burning!','Jack: I see hits. Big fires down there.','Jack: Most of them went wide. Some hits on the edge.'].slice(bombPct>=70?0:2,bombPct>=70?2:3)));},2500);}
   if(tgtG.position.z>4200||state==='end'||state==='menu'){scene.remove(tgtG);tgtG=null;}
 }
+/* ---------- filem tempur: jurukamera Signal Corps di atas kapal merakam (penimbal 3 s), klip disimpan bila kau dapat kill; ditayang di debrief ---------- */
+const GC={W:132,H:0,ring:[],ri:0,acc:0,rec:null,clips:[]};
+function gcReset(){GC.clips.length=0;GC.rec=null;GC.ri=0;GC.ring.forEach(r=>r.ok=0);}
+function gcTick(dt){
+  if(state!=='play'||ext||ckOn||paused||(typeof photo!=='undefined'&&photo))return;
+  GC.acc+=dt;if(GC.acc<.1)return;GC.acc=0;
+  const src=renderer.domElement;if(!src.width)return;
+  if(!GC.H){GC.H=Math.round(GC.W*src.height/src.width);for(let i=0;i<30;i++){const c=document.createElement('canvas');c.width=GC.W;c.height=GC.H;GC.ring.push({c,g:c.getContext('2d'),ok:0});}}
+  const r=GC.ring[GC.ri];GC.ri=(GC.ri+1)%GC.ring.length;
+  try{r.g.drawImage(src,0,0,GC.W,GC.H);r.ok=1;r.tn=TNE[cur]||'';}catch(e){return;}
+  if(GC.rec){const c=document.createElement('canvas');c.width=GC.W;c.height=GC.H;c.getContext('2d').drawImage(r.c,0,0);GC.rec.f.push(c);if(--GC.rec.post<=0){GC.clips.push(GC.rec);GC.rec=null;}}
+}
+function gcKill(what){
+  if(GC.rec||GC.clips.length>=3||!GC.H)return;
+  const f=[];for(let k=0;k<GC.ring.length;k++){const r=GC.ring[(GC.ri+k)%GC.ring.length];if(!r.ok)continue;const c=document.createElement('canvas');c.width=GC.W;c.height=GC.H;c.getContext('2d').drawImage(r.c,0,0);f.push(c);}
+  if(f.length<6)return;GC.rec={f,post:12,t:tlClock(),tn:TNE[cur]||'',what};
+}
+function gcHTML(){if(!GC.clips.length)return'';
+  return `<div style="margin:10px 0 4px;text-align:left;font-size:11.5px;letter-spacing:.08em">COMBAT FILM · SIGNAL CORPS CAMERAMAN</div>
+  <div id="gcwrap" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${GC.clips.map((c,i)=>`<div style="text-align:center"><canvas data-gc="${i}" width="${GC.W+20}" height="${GC.H+16}" style="width:${Math.round((GC.W+20)*1.05)}px;filter:grayscale(1) sepia(.35) contrast(1.25) brightness(.95);border-radius:3px;background:#111"></canvas><div style="font-size:10px;opacity:.75">${c.t} HRS · ${c.tn.toUpperCase()}</div></div>`).join('')}</div>`;}
+function gcPlay(){
+  document.querySelectorAll('canvas[data-gc]').forEach(cv=>{const c=GC.clips[+cv.dataset.gc];if(!c)return;const g=cv.getContext('2d');let k=0,hold=0;
+    const step=()=>{if(!cv.isConnected)return;const W=cv.width,H=cv.height;g.fillStyle='#0c0c0c';g.fillRect(0,0,W,H);
+      for(let y=4;y<H;y+=14){g.fillStyle='#2a2a2a';g.fillRect(3,y,5,7);g.fillRect(W-8,y,5,7);}   /* lubang sproket */
+      const jx=(Math.random()-.5)*1.4,jy=(Math.random()-.5)*1.4;g.drawImage(c.f[k],10+jx,8+jy);
+      g.fillStyle=`rgba(255,255,255,${.03+Math.random()*.05})`;g.fillRect(10,8,GC.W,GC.H);   /* kelip filem */
+      for(let n=0;n<14;n++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.5)':'rgba(255,255,255,.35)';g.fillRect(10+Math.random()*GC.W,8+Math.random()*GC.H,1,1+Math.random()*2);}
+      if(Math.random()<.08){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(10+Math.random()*GC.W,8,1,GC.H);}   /* calar */
+      g.fillStyle='rgba(255,255,255,.8)';g.font='9px monospace';g.fillText(String(k).padStart(3,'0'),14,H-12);
+      if(k>=c.f.length-1){if(++hold>8){k=0;hold=0;}}else k++;setTimeout(step,100);};
+    step();});
+}
 /* ---------- mod endless ---------- */
 let endless=false,realCamp=null,endLeg=0,endBombSum=0;
 function startEndless(){
@@ -3834,8 +3868,8 @@ function endlessDebrief(kind){
   $('card').className='card';
   $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?'FORTRESS 1 IS DOWN':'Mission over'}</p>
   <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>Fortresses lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
-  <button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
-  $('screen').classList.remove('off');
+  ${gcHTML()}<button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
+  $('screen').classList.remove('off');gcPlay();
   $('again').addEventListener('click',()=>{endless=false;camp=realCamp;startEndless();});
   $('bk').addEventListener('click',showMenu);
 }
@@ -4595,7 +4629,7 @@ function frame(now){
   if(hitstop>0){hitstop-=dt;dt*=0.12;}
   if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
   if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
-  renderer.render(scene,camera);
+  renderer.render(scene,camera);gcTick(raw);
 }
 setTurret(0,false);
 requestAnimationFrame(frame);

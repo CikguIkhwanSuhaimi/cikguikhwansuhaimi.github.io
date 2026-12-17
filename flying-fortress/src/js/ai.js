@@ -164,7 +164,7 @@ function killFighter(f,owner,cause){
   const MSGE={pilot:['Pilot hit!','Cockpit hit, he is done!','Right in the canopy!'],wing:['Wing is off!','His wing folded!','Wing came right off!'],tail:['Tail is gone!','Took his tail clean off!','Tail shot away!'],struct:['Blown apart!','He is coming apart!','Splashed one!','Fighter down!'],fire:['He is burning!','Smoking! He is on fire!','Flames from the engine!'],bail:['He is bailing out!','Chute! I see a chute!','Pilot is out!'],explode:['He exploded!','Whoa, that one blew up!','Fireball! He is gone!']};
   const MSG={pilot:'Pilot hit!',wing:'Wing off!',tail:'Tail gone!',struct:'Destroyed!',fire:'Burning!',bail:'He bailed out!',explode:'Exploded!'};
   if(owner){owner.kills++;
-    if(owner===YOU){vib([25,40,25]);youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
+    if(owner===YOU){vib([25,40,25]);gcKill(cause);youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
     else if(owner.kind==='crew')radio(`${owner.full}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='wing')radio(`${owner.name}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='escort'){stats.ek=(stats.ek||0)+1;radio('Mustang: '+pick(MSGE[cause]));}
@@ -521,7 +521,7 @@ function gunnerTick(g,o,dt,find){
       g.t=0.115;g.burst--;
       const f=find(g.sk.range);if(!f){g.burst=0;return;}
       const d=o.distanceTo(f.m.position);
-      gA.copy(f.m.position).addScaledVector(f.vel,d/650*g.sk.lead*(1+rnd(-.3,.3)));
+      {const tf=d/650;gA.copy(f.m.position).addScaledVector(f.vel,tf*g.sk.lead*(1+rnd(-.3,.3)));gA.z-=SPEED*BDRAG*tf*tf*.5*g.sk.lead;gA.y+=4.9*tf*tf*g.sk.lead;}
       gD.copy(gA).sub(o).normalize();
       const sc=g.sk.scatter*2.1*hm*(1+1.3*Math.min(1.5,g.gugup));
       gD.x+=rnd(-1,1)*sc;gD.y+=rnd(-1,1)*sc;gD.z+=rnd(-1,1)*sc;gD.normalize();

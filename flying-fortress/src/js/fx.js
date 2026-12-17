@@ -117,9 +117,10 @@ function segDist2(a,b,c){
   const dx=a.x+abx*t-c.x,dy=a.y+aby*t-c.y,dz=a.z+abz*t-c.z;return dx*dx+dy*dy+dz*dz;
 }
 const inBox=(p,c)=>Math.abs(p.x-c.x)<15.5&&Math.abs(p.y-c.y+0.3)<2.6&&p.z-c.z>-10&&p.z-c.z<13;
+const BDRAG=.25;
 function updateBullets(dt){
   for(let i=bullets.length-1;i>=0;i--){
-    const b=bullets[i];b.prev.copy(b.pos);b.pos.addScaledVector(b.vel,dt);b.life-=dt;b.mesh.position.copy(b.pos);
+    const b=bullets[i];if(SPEED>1){const k=BDRAG*dt;b.vel.x-=b.vel.x*k;b.vel.y-=b.vel.y*k+9.8*dt;b.vel.z-=(b.vel.z-SPEED)*k;}b.prev.copy(b.pos);b.pos.addScaledVector(b.vel,dt);b.life-=dt;b.mesh.position.copy(b.pos);
     let dead=b.life<=0;
     if(!dead){
       if(b.team==='e'){

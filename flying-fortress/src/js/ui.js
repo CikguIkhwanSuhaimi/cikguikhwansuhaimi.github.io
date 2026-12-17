@@ -22,8 +22,8 @@ function endlessDebrief(kind){
   $('card').className='card';
   $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?'FORTRESS 1 IS DOWN':'Mission over'}</p>
   <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>Fortresses lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
-  <button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
-  $('screen').classList.remove('off');
+  ${gcHTML()}<button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
+  $('screen').classList.remove('off');gcPlay();
   $('again').addEventListener('click',()=>{endless=false;camp=realCamp;startEndless();});
   $('bk').addEventListener('click',showMenu);
 }

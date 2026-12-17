@@ -557,7 +557,7 @@ function launch(o,vi,vo){
   startGame();
 }
 function startGame(){
-  ckView=false;
+  ckView=false;gcReset();
   hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
@@ -694,9 +694,10 @@ function endMission(kind){
   <tr><td>Credit earned</td><td><b>+${earn}</b></td></tr></table>
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}
   ${MD.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">${MD.map(m=>'★ '+m).join('<br>')}</p>`:''}
+  ${gcHTML()}
   ${stats.tl&&stats.tl.length?`<details open style="text-align:left;font-size:11.5px;margin-top:8px"><summary>S-2 INTERROGATION · MISSION TIMELINE</summary>${stats.tl.map(x=>`<div><span style="color:var(--amber)">${x[0]}</span> · ${x[1]}</div>`).join('')}</details>`:''}
   <button id="go2">BASE</button>`;
-  $('screen').classList.remove('off');
+  $('screen').classList.remove('off');gcPlay();
   $('go2').addEventListener('click',showBase);
 }
 /* ---- skrin: pengenalan, pangkalan, peta ---- */
