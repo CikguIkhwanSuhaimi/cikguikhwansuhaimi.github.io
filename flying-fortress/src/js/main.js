@@ -91,7 +91,7 @@ function update(dt){
     if(climbV>0&&AL>=5500){AL=5500;climbV=0;alWarn=0;radio(pick(['Pilot: Level at eighteen thousand. Oxygen check, everyone.','Pilot: Bombing altitude. Leveling off. Check your oxygen.']));}
     if(cruiseGround)ground.position.y=-Math.max(300,AL);
   }
-  updateDrone(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
+  GALT.value=Math.max(0,AL*.8);updateDrone(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
   updateBullets(dt);
   updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);

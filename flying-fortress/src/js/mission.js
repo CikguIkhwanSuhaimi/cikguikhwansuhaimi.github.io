@@ -200,7 +200,7 @@ const WX={
   clear:{fog:.0002,fogc:0xcfe0ee,hemi:.8,sun:1.0,sunS:1500,cm:1,co:.92,cc:0xffffff,gl:1,sd:SD,sky:['#27589f','#5f98d4','#cfe0ee','#dfe8ef','#b9c8d6']},
   over:{fog:.00042,fogc:0xb9c4cc,hemi:.65,sun:.45,sunS:700,cm:1.7,co:1,cc:0xaab4be,gl:.25,sd:SD,sky:['#5b6b7c','#8d9aa7','#b9c2ca','#c5cdd3','#a9b4bd']},
   fog:{fog:.0012,fogc:0xc9d2d6,hemi:.6,sun:.25,sunS:480,cm:1.5,co:1,cc:0xbcc6cc,gl:.12,sd:SD,sky:['#8d99a3','#a9b3ba','#c4ccd1','#ccd3d7','#b7c0c6']},
-  haze:{fog:.0009,fogc:0xd5dde2,hemi:.75,sun:.6,sunS:900,cm:1.2,co:.95,cc:0xe6ecf0,gl:.5,sd:SD,sky:['#7d93aa','#a8bacb','#d3dde4','#dfe5e9','#c4ced6']},
+  haze:{fog:.0006,fogc:0xd5dde2,hemi:.75,sun:.6,sunS:900,cm:1.2,co:.95,cc:0xe6ecf0,gl:.5,sd:SD,sky:['#7d93aa','#a8bacb','#d3dde4','#dfe5e9','#c4ced6']},
   dawn:{fog:.0004,fogc:0xe0b090,hemi:.55,hc:0xf0c8a8,hg:0x5a4a48,sun:.9,sc:0xffa868,spc:0xffb070,sunS:2600,cm:1.2,co:.95,cc:0xffc8a0,gl:1,sd:[.25,.06,-.95],gnd:0xd8a888,rl:1,sky:['#1b2a52','#6a5d86','#f2a068','#f7c98e','#c9a186']},
   night:{fog:.00032,fogc:0x0b1224,hemi:.25,hc:0x6f86b8,hg:0x141a28,sun:.38,sc:0x7f95c8,spc:0xcfe0ff,sunS:420,cm:1.3,co:.85,cc:0x3d4a66,gl:.12,sd:[-.4,.55,-.6],gnd:0x161e2c,star:1,glow:1,rl:1,sky:['#02040b','#050a1a','#0c1630','#101b38','#0a1224']}
 };

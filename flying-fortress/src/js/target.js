@@ -99,9 +99,10 @@ function placeTarget(){
   const R=srand(900+ti*37),c=document.createElement('canvas');c.width=c.height=TPX;const g=c.getContext('2d');
   const L=tgtLayout(type,R);tgtDraw(g,L,type,dmg,R);
   const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;
-  const pm={transparent:true,opacity:0,depthWrite:false,polygonOffset:true,fog:false};
+  const pm={transparent:true,opacity:0,depthWrite:false,polygonOffset:true};
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(TGS,TGS).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial(Object.assign({map:tx,polygonOffsetFactor:-3,polygonOffsetUnits:-3},pm)));
   const cp=new THREE.Mesh(new THREE.PlaneGeometry(7200,7200).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial(Object.assign({map:cityTex(type,srand(77+ti)),polygonOffsetFactor:-2,polygonOffsetUnits:-2},pm)));
+  airFog(pl.material);airFog(cp.material);cp.renderOrder=-9;pl.renderOrder=-8;
   tgtG=new THREE.Group();tgtG.add(cp,pl);tgtG.userData={pl,cp,ctx:g,tx,type,cols:[],fx:[],fl:[],smk:null,imp:[],o:0,said:0};
   // binaan 3D (instanced): bangunan, tangki, menara penyejuk, cerobong, kapal; yang musnah tak dibina
   const dead=Math.min(.6,dmg/120),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sv=new THREE.Vector3(),V=new THREE.Vector3();
@@ -117,7 +118,7 @@ function placeTarget(){
   L.chim.forEach((t,i)=>{M4.compose(V.set(t.x,0,t.z),Q.set(0,0,0,1),Sv.set(4,t.h,4));ch.setMatrixAt(i,M4);});ch.count=L.chim.length;
   const sh=L.ships.filter(s=>!s.wag),sp=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x585b58}),Math.max(1,sh.length));
   sh.forEach((s,i)=>{Q.setFromAxisAngle(new THREE.Vector3(0,1,0),-(s.ry||0));M4.compose(V.set(s.x,0,s.z),Q,Sv.set(s.l,6,s.b));sp.setMatrixAt(i,M4);});sp.count=sh.length;
-  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;m.material.fog=false;m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];
+  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;airFog(m.material);m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];
   // asap dari serangan lebih awal (kumpulan lain mendahului kita) dan dari kerosakan kempen
   const before=!(mis&&mis.slot==='lead'&&mis.pos==='lead')&&Math.random()<.75;
   const nPre=(before?2+((Math.random()*4)|0):0)+(dmg>30?1:0);for(let k=0;k<nPre;k++){const x=rnd(-450,450),z=rnd(-450,450);tgtCol(x,z,rnd(.6,1.1));tgtCrater(g,(x+TGS/2)/TGS*TPX,(z+TGS/2)/TGS*TPX,9,true);}
@@ -150,7 +151,7 @@ function targetStep(dt){
   if(!tgtG)return;const U=tgtG.userData;
   tgtG.position.z+=SPEED*dt;tgtG.position.y=ground.position.y+3;
   U.o=Math.min(1,U.o+dt*.4);const vis=U.o*(weather==='fog'?.5:weather==='over'?.85:1);
-  const hz=weather==='clear'||weather==='dawn'?.78:weather==='haze'?.55:.45;U.pl.material.opacity=vis*hz;U.cp.material.opacity=vis*hz*.85;U.solid.forEach(m=>{m.material.opacity=vis*hz;});
+  U.pl.material.opacity=vis;U.cp.material.opacity=vis*.92;U.solid.forEach(m=>{m.material.opacity=vis;});
   const time=performance.now()/1000;let wx=(windV&&windV.x||0),wz=(windV&&windV.y||0);{const l=Math.hypot(wx,wz)||1;wx=wx/l*(l<.01?1:1);wz=wz/l;if(l<.01){wx=1;wz=0;}}
   // hentaman berjadual
   for(let i=U.imp.length-1;i>=0;i--){const m=U.imp[i];m.t-=dt;if(m.t<=0){tgtImpact(m.x,m.z,m.big);U.imp.splice(i,1);}}
