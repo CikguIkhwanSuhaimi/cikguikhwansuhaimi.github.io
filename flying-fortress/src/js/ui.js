@@ -95,7 +95,7 @@ function drawLive(){
 }
 setInterval(drawLive,500);
 let paused=false,pQ=[];
-function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&on)return;
+function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&state!=='takeoff'&&on)return;
   const solo=NET.role!=='host'&&NET.role!=='client';paused=on&&solo;
   $('pause').classList.toggle('on',on);firing=false;fb.classList.remove('on');
   $('pnote').textContent=solo?'':'Co-op: the battle keeps going while this menu is open.';
@@ -103,6 +103,7 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&on)r
   try{if(AC){if(paused)AC.suspend();else AC.resume();}}catch(e){}
   if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
 $('pausebtn').addEventListener('click',()=>setPause(true));
+$('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='takeoff')beginForm(true);},400);}});
 $('presume').addEventListener('click',()=>setPause(false));
 $('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
   try{recAdd();}catch(e){}

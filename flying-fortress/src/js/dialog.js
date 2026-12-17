@@ -33,7 +33,7 @@ function beat(k,arr){if(bt[k])return;bt[k]=1;exch(arr);}
 function beats(){
   if(state!=='play'||!mis)return;
   if(rstate==='in'){const f=rs/Math.max(sT,1);
-    if(f>.04)beat('a',['Control: Flying Fortress, Control. You are cleared to climb. Form up and good hunting.','Pilot: Control, wilco. Wheels up and forming on the lead.']);
+    if(f>.04)beat('a',['Control: Fortress group, Control. You are on course. Good hunting.','Pilot: Control, wilco. Climbing on course.']);
     if(f>.28)beat('b',['Ray: Coast ahead. We will be over enemy territory soon.','Pilot: Oxygen masks on. Everyone test your guns.','Hank: Short bursts only. Do not waste it.']);
     if(f>.55)beat('c',['Ray: Halfway to the target. The weather is holding.','Zeke: Halfway. I could really use that sandwich.']);
     if(f>.86)beat('d',['Frank: Initial point in two minutes. I will take the run from there.','Pilot: Roger. Everyone stay tight, we are going straight in.','Hank: Here we go. Eyes open, all of you.']);}

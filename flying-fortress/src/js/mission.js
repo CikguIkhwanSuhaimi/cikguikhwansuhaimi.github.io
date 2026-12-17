@@ -47,6 +47,74 @@ const airfield=new THREE.Group();airfield.visible=false;scene.add(airfield);cons
 })();
 const TA=34;
 let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,landSpT=0;
+/* ---- berlepas dan berkumpul (berskrip: urutan; dinamik: enjin, cuaca, wingman lambat/abort) ---- */
+let tkPh='',tkT=0,tkV=0,tkMsg=0,tkLead=null,climbV=0,formT=0;
+const TK_ROT=52;
+function startTakeoff(){
+  state='takeoff';tkPh='runup';tkT=0;tkV=0;tkMsg=0;firing=false;climbV=0;
+  $('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';$('tkskip').style.display='';
+  flakRate=0;AL=0;P.v=0;SPEED=0;
+  wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
+  gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
+  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);
+  tkLead=wingmen.find(w=>w.ok)||null;
+  if(tkLead){tkLead.m.visible=true;tkLead.tk={z:-560,v:40,y:0};}
+  setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
+}
+function updateTakeoff(dt){
+  tkT+=dt;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
+  const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
+  if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
+    tkLead.m.position.set(-2,L.y-(ground.position.y+3.4),L.z);tkLead.m.rotation.set(L.v>TK_ROT?.06:0,0,0);
+    if(L.z<-2600)tkLead.m.visible=false;}
+  if(tkPh==='runup'){
+    shake=Math.max(shake,.08);
+    say(1,.4,'Control: Fortress 1, Control. You are cleared for takeoff, runway two-seven.');
+    say(2,3,'Pilot: Cleared for takeoff. Brakes set, running them up.');
+    if(tkMsg<3&&tkT>5.5){tkMsg=3;const bad=P.e.findIndex(v=>v<50);if(bad>=0)radio(`Pilot: Number ${bad+1} is running rough. She will have to do.`);}
+    if(tkT>7){tkPh='roll';tkT=0;tkMsg=0;radio('Pilot: Brakes off. Here we go.');}
+  }else if(tkPh==='roll'){
+    tkV+=3.2*(.35+.65*pw)*dt*(1+Math.max(0,-windV.x)*.3);
+    const bump=Math.abs(Math.sin(tkT*9))*.05*Math.min(1,tkV/30);
+    ground.position.y=-(3.4+bump);airfield.position.set(0,-(3.4+bump),airfield.position.z+tkV*dt);
+    shake=Math.max(shake,.05+tkV/500);
+    if(tkMsg<1&&tkV>27){tkMsg=1;radio('Pilot: Sixty.');}
+    if(tkMsg<2&&tkV>37){tkMsg=2;radio('Pilot: Eighty.');}
+    if(tkMsg<3&&tkV>46){tkMsg=3;radio('Pilot: One hundred. Coming up.');}
+    if(tkV>=TK_ROT){tkPh='climb';tkT=0;tkMsg=0;radio('Pilot: Rotate. We are flying.');}
+  }else if(tkPh==='climb'){
+    tkV+=(70-tkV)*Math.min(1,dt*.3);
+    const alt=3.4+(3+2.2*pw)*tkT+.18*tkT*tkT;
+    ground.position.y=-alt;airfield.position.set(0,-alt,airfield.position.z+tkV*dt);
+    if(tkMsg<1&&tkT>3.5){tkMsg=1;gearGroup.visible=false;radio('Pilot: Gear up.');}
+    if(tkMsg<2&&tkT>9){tkMsg=2;radio(pick(['Pilot: Climbing out. Heading for the buncher beacon to assemble.','Pilot: Positive climb. Turning for the assembly point.']));}
+    if(tkMsg<3&&tkT>13&&(weather==='over'||weather==='fog')){tkMsg=3;radio('Pilot: Into the overcast. Instruments only now.');}
+    if(tkT>17){tkPh='fade';tkT=0;$('fade').style.opacity=1;}
+  }else if(tkPh==='fade'){if(tkT>1.5)beginForm(false);}
+}
+function beginForm(skip){
+  groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});
+  $('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';$('tkskip').style.display='none';
+  if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
+  P.v=90;SPEED=90;state='play';formT=0;
+  wingmen.forEach((w,wi)=>{w.base.set(WBASE[wi][0],WBASE[wi][1],WBASE[wi][2]);w.v=90;w.dtT=0;});
+  if(skip){AL=5500;climbV=0;rstate='in';wingmen.forEach(w=>{w.jn=null;if(w.ok)w.m.visible=true;});}
+  else{AL=2400;climbV=6;rstate='form';alWarn=9;
+    wingmen.forEach(w=>{if(!w.ok)return;w.m.visible=true;w.jn={o:new V3(rnd(-650,650),rnd(-380,-160),rnd(600,1500)),T:rnd(25,65),t:0,ab:Math.random()<.06?rnd(12,35):0};});
+    radio(pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.']));}
+  ground.position.y=-AL;clouds.forEach(c=>placeCloud(c,false));
+  setTurret(0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
+  CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play')radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
+}
+function formStep(dt){
+  formT+=dt;
+  for(const w of wingmen){if(!w.jn)continue;const j=w.jn;
+    if(j.ab&&j.t>j.ab&&!j.out){j.out=true;w.ok=false;w.abs=true;w.abt=true;const k=1+((Math.random()*4)|0);radio(`${w.name}: Aborting. Number ${k} is running rough. Returning to base.`);j.o0=j.o.clone().multiplyScalar(Math.pow(1-Math.min(1,j.t/j.T),2));j.t0=j.t;}}
+  const left=wingmen.filter(w=>w.jn&&!w.jn.out).length;
+  if((left===0&&formT>6)||formT>85){rstate='in';wingmen.forEach(w=>{if(w.jn&&!w.jn.out)w.jn=null;});
+    const n=wingmen.filter(w=>w.ok).length;
+    radio(n>=4?'Pilot: Group assembled. Departing on course for the coast.':n>0?`Pilot: ${n+1} ships in the box. That will have to do. Departing on course.`:'Pilot: Nobody made it up with us. We go alone.');}
+}
 function startLanding(){
   state='landing';landPh='fadeout';landT=0;landMsg=0;firing=false;
   $('fade').style.opacity=1;$('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';
@@ -276,10 +344,10 @@ function updateBombs(dt){
     if(b.delay>0){b.delay-=dt;if(b.delay>0)continue;b.m.visible=true;}
     b.vel.y-=28*dt;b.vel.z+=2.5*dt;b.pos.addScaledVector(b.vel,dt);b.m.position.copy(b.pos);
     tmp.copy(b.pos).add(b.vel);b.m.lookAt(tmp);
-    if(b.pos.y<-5380){
-      spawnPart('flash',b.pos.x,-5440,b.pos.z,0,0,0,520,380,.5,SPEED);
-      spawnPart('fire',b.pos.x,-5440,b.pos.z,0,8,0,380,260,1.6,SPEED);
-      spawnPart('smoke',b.pos.x,-5430,b.pos.z,0,18,0,700,520,6,SPEED);
+    if(b.pos.y<ground.position.y+120){
+      spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,520,380,.5,SPEED);
+      spawnPart('fire',b.pos.x,ground.position.y+60,b.pos.z,0,8,0,380,260,1.6,SPEED);
+      spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,700,520,6,SPEED);
       scene.remove(b.m);bombs.splice(i,1);
       if(!bombs.length&&bombDropped){radio(`Bombardier: Good hits on the target! ${bombPct}% on the mark.`);show(`Target bombed! ${bombPct}% accurate`);}
     }
@@ -298,9 +366,10 @@ function updateRoute(dt){
   const quiet=!queue.length&&!fl&&flakRate<.35&&(rstate==='in'||rstate==='out');
   ff+=((quiet?2.2:1)-ff)*Math.min(1,dt*.8);
   const pos0=routeAt(rs),gs=clamp(1+windV.x*pos0.hx+windV.y*pos0.hy,.6,1.4);
-  if(rstate==='in'||rstate==='out'||rstate==='bomb'){
+  if(rstate==='form')formStep(dt);
+  if(rstate==='in'||rstate==='out'||rstate==='bomb'||rstate==='form'){
     const dead=P.e.filter(v=>v<=0).length,adv=3.6*(SPEED/90)*ff*dt;
-    let burn=adv*KMU/2900*(bombDropped||rstate==='out'?.86:1)*(fl?1.12:1)*(1+.05*dead)*(fuelShort?.93:1);
+    let burn=rstate==='form'?.0012*dt:adv*KMU/2900*(bombDropped||rstate==='out'?.86:1)*(fl?1.12:1)*(1+.05*dead)*(fuelShort?.93:1);
     burn+=((P.leak[0]?1:0)+(P.leak[1]?1:0))*.0009*ff*dt;
     if(NET.role!=='client')fuel=Math.max(0,fuel-burn);
     const rem=Math.max(0,routeL-rs)*KMU/2900*.86/Math.max(.65,1-Math.hypot(windV.x,windV.y)*.6);
@@ -325,10 +394,10 @@ function updateRoute(dt){
       const k=Math.min(1,(T-4)/5);scene.fog.density=PK+(wxTr.f1-PK)*k;
       if(k>=1){const w=weather;wxTr=null;radio(w==='clear'?'Pilot: We are out of it. Clear sky. Watch the sun.':w==='fog'?'Pilot: Socked in now. Keep the wingtips in sight.':w==='over'?'Hank: Overcast up there. They can hide in it.':'Ray: Haze is getting thicker. Visibility going down.');}}}
   {const nf=wingmen.filter(w=>w.ok&&w.state==='form'&&Math.abs(w.base.z)<180).length;boxF=(1+nf)/5;
-   if(nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
+   if(rstate!=='form'&&nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
   // flak ikut zon
   if(rstate==='bomb')flakRate=bFlak();
-  else if(rstate==='finish')flakRate=0;
+  else if(rstate==='finish'||rstate==='form')flakRate=0;
   else{
     let k=0.06;
     for(const z of flz){const d=Math.hypot(pos.x-z.x,pos.y-z.y);
@@ -337,7 +406,7 @@ function updateRoute(dt){
     flakRate=Math.min(2.6,k);
   }
   // musuh dari lapangan terbang
-  if(rstate!=='finish'){
+  if(rstate!=='finish'&&rstate!=='form'){
     const capE=5+Math.min(4,(camp.m/5)|0);
     for(const a of afs){
       const dx=a.x-pos.x,dy=a.y-pos.y,d=Math.hypot(dx,dy);
@@ -358,7 +427,7 @@ function updateRoute(dt){
   }
   while(queue.length&&queue[0].t<=mt){const q=queue.shift();spawnFighter(q.type,q.s,q.af,q);}
   // pengiring Mustang ikut julat bahan api
-  const dB=Math.hypot(pos.x-BASE.x,pos.y-BASE.y),want=dB<escRange()&&rstate!=='finish';
+  const dB=Math.hypot(pos.x-BASE.x,pos.y-BASE.y),want=dB<escRange()&&rstate!=='finish'&&rstate!=='form';
   if(want&&!escOn&&escPlan){const ph=rstate==='out'?escPlan.out:escPlan.in;
     if(ph.miss){if(!ph.said){ph.said=1;setTimeout(()=>radio(pick(['Pilot: Rendezvous point and no little friends. We are on our own.','Ray: Escort never showed. They must have lost us in the weather.'])),20000);}}
     else{escWait+=dt;if(escWait>=ph.d){escOn=true;escWait=0;const n=2-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
@@ -390,7 +459,7 @@ function resetFleet(){
   chutes.splice(0).forEach(c=>{scene.remove(c.s);c.s.material.dispose();});
   debris.splice(0).forEach(d=>scene.remove(d.m));
   initComp(P);applyP();P.st.fill(0);SPEED=90;bombDropped=false;stats.ek=0;stats.ecl=0;$('bombinfo').textContent='';
-  landPh='';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
+  landPh='';tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
   bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;});
   wingmen.forEach((w,wi)=>{w.base.set(WBASE[wi][0],WBASE[wi][1],WBASE[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
@@ -406,12 +475,14 @@ function launch(o,vi,vo){
 }
 function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
-  wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
+  wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}});
   stats.elost=0;
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
+  wingmen.forEach(w=>{w.jn=null;});climbV=0;tkPh='';
+  if(NET.role!=='client'){startTakeoff();return;}
   radio('Fortress 1: Tight formation. All gunners, stand by!');
   CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play')radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},1500+i*1000));
 }
@@ -482,6 +553,7 @@ function endMission(kind){
   ensureCamp();
   const tg0=(mis&&camp.tg[mis.t])||0;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];
+    if(w.abt){notes.push(`${w.name} aborted with engine trouble`);return;}
     if(!w.abs)f.msn=(f.msn||0)+1;
     if(w.abs){f.out=Math.max(0,f.out-1);if(f.out===0){f.gen++;notes.push(`Replacement fortress arrived: ${fname(f)}`);}return;}
     if(!w.ok&&w.state!=='form'){

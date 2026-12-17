@@ -410,7 +410,7 @@ function loseWingman(w,cause){
 }
 function updateFleet(dt,time,vis){
   fleet.forEach((T,idx)=>{
-    if(!vis&&!T.isPlayer&&T.ok&&T.state==='form'&&!T.sayT&&T.m.position.z>230){T.sayT=1;radio(`${T.name}: Engines are failing, I am falling behind! Do not leave me!`);}
+    if(!vis&&!T.isPlayer&&T.ok&&T.state==='form'&&!T.sayT&&!T.jn&&T.m.position.z>230){T.sayT=1;radio(`${T.name}: Engines are failing, I am falling behind! Do not leave me!`);}
     if(T.state==='gone')return;
     const m=T.m;
     if(vis&&!T.isPlayer&&(!m.visible||!m.parent))return;
@@ -426,12 +426,17 @@ function updateFleet(dt,time,vis){
     }
     const work=T.e.filter(v=>v>0).length;
     if(!vis){T.v+=(90*(0.62+0.38*work/4)-T.v)*Math.min(1,dt*0.25);
-    T.sink=work>=3?0:(work===2?2.5:work===1?5:8);}
+    T.sink=work>=3?0:(work===2?2.5:work===1?5:8);
+    if(climbV>0)T.sink-=climbV*(work/4);}
     if(!T.isPlayer){if(!vis){
+      if(state==='takeoff')T.v=P.v;
       T.base.z=clamp(T.base.z+(P.v-T.v)*dt,-900,900);
       if(T.state==='form'&&!T.dtch&&T.base.z>=860&&(work<=1||(bombDropped&&work<=2))){T.dtT+=dt;if(T.dtT>25){T.dtch=true;ditchWingman(T);}}
       T.base.y=clamp(T.base.y+((P.sink||0)-T.sink)*dt,-500,500);
       m.position.set(T.base.x+Math.sin(time*.5+T.ph)*1.5,T.base.y+Math.sin(time*.7+T.ph)*1.2,T.base.z+Math.sin(time*.3+T.ph)*2);
+      if(T.jn&&state==='play'){const j=T.jn;j.t+=dt;
+        if(j.out){const k=Math.min(1,(j.t-j.t0)/22);m.position.addScaledVector(j.o0,1).add(tmp.set(k*k*-260*Math.sign(T.base.x||1),-k*k*240,k*k*1300));m.rotation.z+=.25*k*Math.sign(T.base.x||1);if(k>=1){scene.remove(m);T.state='gone';T.jn=null;}}
+        else{const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k);m.position.addScaledVector(j.o,r);m.rotation.z+=r*.3*Math.sign(-j.o.x);if(k>=1){T.jn=null;if(Math.random()<.5)radio(`${T.name}: ${pick(['In position.','Tucked in on your wing.','Closed up. Good to see you.'])}`);}}}
       {const L=(T.e[0]>0)+(T.e[1]>0),R=(T.e[2]>0)+(T.e[3]>0),bz=(L-R)*.035+(T.wl-T.wr)*.0012,tw=(100-T.tail)/100,hw=(100-T.hull)/100;
        m.rotation.z=Math.sin(time*.45+T.ph)*(0.04+.05*tw)+bz;m.rotation.x=Math.sin(time*1.3+T.ph)*.03*tw;m.rotation.y=(L-R)*.02+Math.sin(time*.9+T.ph)*.02*tw;
        if(hw>.4)m.position.y+=Math.sin(time*6+T.ph)*hw*.4;}}

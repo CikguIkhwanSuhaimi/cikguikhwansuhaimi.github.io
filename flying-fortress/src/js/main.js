@@ -65,18 +65,22 @@ function update(dt){
   for(const e of escorts.slice())updateEscort(e,dt,time);
   updateFleet(dt,time);}
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
+  if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
   if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}
   if(state==='play'&&rstate!=='finish'&&!CL){
     AL-=P.sink*dt*4;
     if(AL<3300&&alWarn<1){alWarn=1;radio('Pilot: We are losing altitude too fast. Passing eleven thousand.');}
     if(AL<1800&&alWarn<2){alWarn=2;radio('Pilot: We will never make the field like this. Prepare to ditch.');show('CRITICAL ALTITUDE');}
     if(AL<400)loseP('ditch');
+    if(climbV>0&&AL>=5500){AL=5500;climbV=0;alWarn=0;radio(pick(['Pilot: Level at eighteen thousand. Oxygen check, everyone.','Pilot: Bombing altitude. Leveling off. Check your oxygen.']));}
+    if(cruiseGround)ground.position.y=-Math.max(300,AL);
   }
   updateDrone(dt);
   updateBullets(dt);
   updateParts(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
   if(state==='landing')SPEED=landV;
+  if(state==='takeoff')SPEED=tkV;
   if(cruiseGround){seaMesh.position.y=ground.position.y-3;lightsMesh.position.y=ground.position.y+2;}
   if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;for(const f of fars)f.m.position.y+=P.sink*dt;}
   ambient(dt);
