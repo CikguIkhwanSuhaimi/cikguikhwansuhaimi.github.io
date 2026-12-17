@@ -1,0 +1,192 @@
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const D=Math.PI/180;
+const V3=THREE.Vector3;
+const tmp=new V3(),tmp2=new V3(),tmp3=new V3();
+let SPEED=90; // laju bomber (m/s): arah angin dan awan
+
+/* ---------- renderer & scene ---------- */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});}
+catch(e){$('card').innerHTML='<h1>FLYING FORTRESS</h1><p>WebGL is not available on this device.</p>';}
+if(!renderer)return;
+let pr=Math.min(window.devicePixelRatio||1,2);
+renderer.setPixelRatio(pr);
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0xcfe0ee,0.0002);
+const camera=new THREE.PerspectiveCamera(52,1,0.3,9000);
+camera.rotation.order='YXZ';
+scene.add(camera);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);addEventListener('orientationchange',resize);resize();
+let qual=1,cloudMul=1,wxGlare=1,nightGlow=false;
+const NET={role:null,api:undefined,room:null,code:'',nick:'',seq:0,tH:0,tC:0,fxq:[],wf:[],rdq:[],fxSeq:0,rdSeq:0,seenFx:0,seenRd:0,asg:{},rem:{},occ:new Set(),sn:[],lastQ:-1,hostT:0,wantT:0,landMsg:0,started:false,nid:0,want:-1,me:'',msg:'',pc:{}};
+
+
+const hemi=new THREE.HemisphereLight(0xdfeeff,0x6b7a62,0.8);scene.add(hemi);
+const sunDir=new V3(0.45,0.5,-0.7).normalize();
+const sunL=new THREE.DirectionalLight(0xfff0d0,1.0);sunL.position.copy(sunDir);scene.add(sunL);
+
+/* langit */
+const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyTex=new THREE.CanvasTexture(skyC);
+function drawSky(c){const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);[0,.38,.5,.58,1].forEach((o,i)=>gr.addColorStop(o,c[i]));g.fillStyle=gr;g.fillRect(0,0,4,256);skyTex.needsUpdate=true;}
+drawSky(['#27589f','#5f98d4','#cfe0ee','#dfe8ef','#b9c8d6']);
+{const sky=new THREE.Mesh(new THREE.SphereGeometry(6000,24,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-2;scene.add(sky);}
+function softTex(inner,outer){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,inner);gr.addColorStop(1,outer);
+  g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);
+}
+const texSoft=softTex('rgba(255,255,255,1)','rgba(255,255,255,0)');
+const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex('rgba(255,250,225,1)','rgba(255,240,200,0)'),blending:THREE.AdditiveBlending,fog:false,depthWrite:false,transparent:true}));
+sun.position.copy(sunDir).multiplyScalar(5000);sun.scale.set(1500,1500,1);scene.add(sun);
+
+/* tanah jauh */
+const GROUND_REP=4;const groundTex=(function(){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const cols=['#5f7a47','#6d8450','#7d8c55','#8a8a5c','#566e41','#9a9264','#4f6a3d'];
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=cols[(Math.random()*cols.length)|0];g.fillRect(x*32,y*32,32,32);}
+  g.strokeStyle='rgba(60,50,35,.35)';g.lineWidth=2;for(let i=0;i<10;i++){g.beginPath();g.moveTo(Math.random()*256,0);g.lineTo(Math.random()*256,256);g.stroke();}
+  g.strokeStyle='rgba(90,120,150,.5)';g.lineWidth=5;g.beginPath();g.moveTo(40,0);g.bezierCurveTo(120,80,60,150,170,256);g.stroke();
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);return t;
+})();
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:groundTex}));
+ground.position.y=-5500;scene.add(ground);let groundTile=3750;
+/* ---- tanah terperinci: ladang, hutan, sungai, jalan, kampung, bandar ---- */
+function srand(sd){let a=sd>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const GT=2048,GTILE=15000;
+const townList=[];
+const landTexD=(function(){
+  const R=srand(1943),c=document.createElement('canvas');c.width=c.height=GT;const g=c.getContext('2d');
+  const FC=['#46602f','#52703a','#627238','#756f3f','#8a7d45','#3b5428','#56742f','#7a7340','#9a8446','#6e5f36','#46662b'];
+  g.fillStyle='#46602f';g.fillRect(0,0,GT,GT);
+  const N=36,cs=GT/N;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const x=i*cs+R()*8-4,y=j*cs+R()*8-4,w=cs*(.75+R()*.5),h=cs*(.75+R()*.5);
+    g.fillStyle=FC[(R()*FC.length)|0];g.fillRect(x,y,w,h);
+    if(R()<.55){g.strokeStyle='rgba(40,52,30,.22)';g.lineWidth=1;const v=R()<.5,n=3+((R()*5)|0);for(let k=1;k<n;k++){g.beginPath();if(v){g.moveTo(x+w*k/n,y);g.lineTo(x+w*k/n,y+h);}else{g.moveTo(x,y+h*k/n);g.lineTo(x+w,y+h*k/n);}g.stroke();}}
+    g.strokeStyle='rgba(34,50,28,.55)';g.lineWidth=1.6;g.strokeRect(x,y,w,h);
+  }
+  for(let k=0;k<16;k++){const x=R()*GT,y=R()*GT,r=40+R()*90;for(let m=0;m<18;m++){g.fillStyle=R()<.5?'#2f4a2a':'#3a5630';g.beginPath();g.arc(x+(R()-.5)*r*1.4,y+(R()-.5)*r*1.4,r*(.25+R()*.4),0,6.283);g.fill();}}
+  const river=(y0,amp,ph,wd)=>{g.strokeStyle='#6b8796';g.lineWidth=wd;g.lineJoin='round';g.beginPath();for(let x=0;x<=GT;x+=16){const y=y0+Math.sin(x/GT*6.283*2+ph)*amp+Math.sin(x/GT*6.283*5+ph*2)*amp*.25;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.strokeStyle='rgba(20,40,50,.6)';g.lineWidth=1.4;g.stroke();};
+  river(520,150,.4,9);river(1500,110,2.1,6);
+  const tw=[[300,300,150],[1180,860,110],[1620,1620,170],[560,1360,80],[1700,380,95],[760,1850,70]];
+  tw.forEach(([x,y,r])=>townList.push([x,y,r]));
+  // jalan antara bandar
+  g.strokeStyle='rgba(190,178,140,.8)';g.lineWidth=2.2;
+  for(let i=0;i<tw.length;i++){const a=tw[i],b=tw[(i+1)%tw.length];g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2+(R()-.5)*160,(a[1]+b[1])/2+(R()-.5)*160,b[0],b[1]);g.stroke();}
+  // rel
+  g.strokeStyle='rgba(60,56,52,.8)';g.lineWidth=1.6;g.setLineDash([6,3]);g.beginPath();g.moveTo(tw[0][0],tw[0][1]);g.lineTo(tw[2][0],tw[2][1]);g.stroke();g.setLineDash([]);
+  const RF=['#a85a40','#b86a4a','#8c4a36','#6c7076','#c09a70','#5a5c64','#cdb890'];
+  const town=(x,y,r,dense)=>{
+    g.fillStyle='rgba(150,140,120,.6)';g.beginPath();g.arc(x,y,r*1.15,0,6.283);g.fill();
+    const n=Math.round(r*r*dense/70);
+    for(let k=0;k<n;k++){const a=R()*6.283,d=Math.sqrt(R())*r,hx=x+Math.cos(a)*d,hy=y+Math.sin(a)*d*.85,w=2+R()*3.2,h=2+R()*3.2;g.fillStyle=RF[(R()*RF.length)|0];g.fillRect(hx,hy,w,h);}
+    g.strokeStyle='rgba(205,195,170,.4)';g.lineWidth=1.4;for(let k=0;k<4;k++){g.beginPath();g.moveTo(x-r,y+(k-1.5)*r*.35);g.lineTo(x+r,y+(k-1.5)*r*.35+(R()-.5)*20);g.stroke();g.beginPath();g.moveTo(x+(k-1.5)*r*.35,y-r);g.lineTo(x+(k-1.5)*r*.35+(R()-.5)*20,y+r);g.stroke();}
+  };
+  tw.forEach(([x,y,r],i)=>town(x,y,r,i%2?1.3:1.7));
+  for(let k=0;k<34;k++){const x=R()*GT,y=R()*GT;town(x,y,12+R()*16,1.2);townList.push([x,y,16]);}
+  // kawasan industri
+  [[1500,1000],[420,820]].forEach(([x,y])=>{g.fillStyle='#6d6f6c';g.fillRect(x,y,70,46);for(let k=0;k<7;k++){g.fillStyle=k%2?'#85867f':'#5c5e5c';g.fillRect(x+(R()*60),y+(R()*38),8+R()*14,6+R()*10);}g.fillStyle='#3a3a3a';g.fillRect(x+58,y+4,3,3);});
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GROUND_REP,GROUND_REP);t.anisotropy=4;return t;
+})();
+const landLightsTex=(function(){
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),k=1024/GT;g.fillStyle='#000';g.fillRect(0,0,1024,1024);
+  g.globalCompositeOperation='lighter';
+  townList.forEach(([x,y,r])=>{const R2=srand((x*31+y*17)|0);const gr=g.createRadialGradient(x*k,y*k,0,x*k,y*k,r*k*1.1);gr.addColorStop(0,'rgba(255,190,100,.75)');gr.addColorStop(.6,'rgba(255,150,60,.25)');gr.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=gr;g.beginPath();g.arc(x*k,y*k,r*k*1.1,0,6.283);g.fill();});
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GROUND_REP,GROUND_REP);return t;
+})();
+const seaTex=(function(){
+  const R=srand(77),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#35525f';g.fillRect(0,0,256,256);
+  for(let k=0;k<260;k++){g.strokeStyle=`rgba(${150+R()*60|0},${180+R()*50|0},${195+R()*50|0},${.05+R()*.1})`;g.lineWidth=1;const x=R()*256,y=R()*256,l=6+R()*16;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+(R()-.5)*3);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(24,24);return t;
+})();
+const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:seaTex}));seaMesh.position.y=-5503;scene.add(seaMesh);seaMesh.visible=false;
+const lightsMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:landLightsTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));lightsMesh.position.y=-5498;scene.add(lightsMesh);lightsMesh.visible=false;
+const ctTex=(function(){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');const R=srand(5);
+  for(let k=0;k<70;k++){const x=R()*512,r=6+R()*14,a=.05+R()*.08;const gr=g.createRadialGradient(x,32+(R()-.5)*8,0,x,32,r);gr.addColorStop(0,`rgba(255,255,255,${a*2.2})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,0,2*r,64);}
+  const t=new THREE.CanvasTexture(c);return t;})();
+const ambCT=new THREE.Group();scene.add(ambCT);
+for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({map:ctTex,transparent:true,opacity:.0,depthWrite:false,fog:false,side:THREE.DoubleSide,color:0xffffff}));
+  const len=3000+Math.random()*4500;m.scale.set(len,1,260+Math.random()*180);m.rotation.y=(Math.random()-.5)*1.2+(i%2?.9:-.9);m.position.set((Math.random()-.5)*7000,900+Math.random()*1300,-2500-Math.random()*5000);m.userData.v=.9+Math.random()*.2;ambCT.add(m);}
+function ctStep(dt){
+  const op={clear:.55,haze:.3,over:.08,fog:0,dawn:.42,night:0}[weather]??.3;
+  ambCT.children.forEach(m=>{m.position.z+=SPEED*dt*m.userData.v;if(m.position.z>5500){m.position.z=-9000-Math.random()*2000;m.position.x=(Math.random()-.5)*7000;}
+    m.material.opacity+=(op*clamp(1-Math.abs(m.position.z)/9500,0,1)*.85-m.material.opacity)*Math.min(1,dt);});
+  ambCT.visible=state==='play'||state==='menu'||state==='end';
+}
+// ---- kompleks sasaran di tanah
+let tgtG=null;
+function makeTargetTex(idx,dmg){
+  const R=srand(900+idx*37),c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle='#4e4a40';g.fillRect(0,0,512,512);
+  g.fillStyle='#625d4f';for(let k=0;k<60;k++)g.fillRect(R()*512,R()*512,20+R()*50,12+R()*34);
+  g.strokeStyle='#2c2b28';g.lineWidth=3;for(let k=0;k<6;k++){g.beginPath();g.moveTo(0,70+k*70);g.lineTo(512,70+k*70+(R()-.5)*20);g.stroke();}
+  g.strokeStyle='#8a8271';g.lineWidth=1.6;g.setLineDash([8,6]);for(let k=0;k<4;k++){g.beginPath();g.moveTo(40+k*130,0);g.lineTo(60+k*120,512);g.stroke();}g.setLineDash([]);
+  const BC=['#7b7b78','#8f8c84','#6c6e6e','#a09a8c','#58595a'];
+  for(let k=0;k<26;k++){const w=26+R()*70,h=18+R()*46;g.fillStyle=BC[(R()*BC.length)|0];g.fillRect(40+R()*430,40+R()*430,w,h);}
+  for(let k=0;k<10;k++){g.fillStyle='#9ea09c';g.beginPath();g.arc(60+R()*400,60+R()*400,10+R()*14,0,6.283);g.fill();g.strokeStyle='#444';g.lineWidth=1.5;g.stroke();}
+  for(let k=0;k<5;k++){g.fillStyle='#262626';g.beginPath();g.arc(50+R()*410,50+R()*410,4,0,6.283);g.fill();}
+  const d=Math.min(1,dmg/60);for(let k=0;k<Math.round(d*26);k++){const x=R()*512,y=R()*512,r=14+R()*30;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(15,12,10,.9)');gr.addColorStop(1,'rgba(15,12,10,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+  // tepi lembut
+  const em=g.createRadialGradient(256,256,150,256,256,256);em.addColorStop(0,'rgba(0,0,0,0)');em.addColorStop(1,'rgba(78,74,64,0)');
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+}
+function placeTarget(){
+  if(tgtG){scene.remove(tgtG);tgtG=null;}
+  const mt_=makeTargetTex(mis?mis.t:0,(camp.tg&&mis&&camp.tg[mis.t])||0);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:mt_,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  tgtG=new THREE.Group();tgtG.add(pl);tgtG.userData.pl=pl;
+  [[-220,-160],[130,200],[260,-80],[-60,120]].forEach(([x,z])=>{const ch=new THREE.Mesh(new THREE.CylinderGeometry(3,5,90,8),new THREE.MeshBasicMaterial({color:0x2a2724}));ch.position.set(x,45,z);tgtG.add(ch);});
+  tgtG.position.set(0,ground.position.y+3,450-SPEED*(BOMB_DROP+19));scene.add(tgtG);
+}
+function targetStep(dt){
+  if(!tgtG)return;
+  tgtG.position.z+=SPEED*dt;tgtG.position.y=ground.position.y+3;
+  const pl=tgtG.userData.pl;pl.userData.o=Math.min(1,(pl.userData.o||0)+dt*.4);pl.material.opacity=pl.userData.o*(weather==='fog'?.5:weather==='over'?.85:1);
+  if(tgtG.position.z>3500||state==='end'||state==='menu'){scene.remove(tgtG);tgtG=null;}
+}
+let landF=1,cruiseGround=false;setTimeout(()=>useCruiseGround(true),0);
+function pip(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;i++,j=i-1){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+function useCruiseGround(on){
+  cruiseGround=on;
+  ground.material.map=on?landTexD:groundTex;ground.material.needsUpdate=true;
+  if(on){landTexD.repeat.set(GROUND_REP,GROUND_REP);groundTile=GTILE;ground.material.transparent=true;}
+  else{ground.material.transparent=false;ground.material.opacity=1;seaMesh.visible=false;lightsMesh.visible=false;}
+}
+function groundStep(dt){
+  if(!cruiseGround){groundTex.offset.y+=SPEED*dt/groundTile;return;}
+  const o=SPEED*dt/groundTile;landTexD.offset.y+=o;landLightsTex.offset.y+=o;seaTex.offset.y+=SPEED*dt/2500;
+  let want=1;
+  if(state==='play'&&mis&&LAND&&LAND.length&&(rstate==='in'||rstate==='out'||rstate==='bomb')){const q=routeAt(rs);want=LAND.some(pl=>pip(q.x,q.y,pl))?1:0;}
+  landF+=(want-landF)*Math.min(1,dt*.35);
+  const wx=WX[weather]||WX.clear,vis=weather==='fog'?.18:weather==='over'?.5:weather==='haze'?.75:1;
+  ground.material.opacity=clamp(landF,0,1);seaMesh.visible=landF<.98;
+  seaMesh.material.color.setHex(wx.gnd||0xffffff);
+  const nl=weather==='night'?1:weather==='dawn'?.35:0;
+  lightsMesh.visible=nl>0&&landF>.05;lightsMesh.material.opacity=nl*landF*vis;
+}
+
+/* awan (berbayang) */
+const cloudTex=[0,1,2].map(()=>{
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const bl=[];for(let i=0;i<18;i++)bl.push({x:rnd(55,200),y:rnd(100,165),r:rnd(32,72)});
+  for(const b of bl){const gr=g.createRadialGradient(b.x,b.y+10,0,b.x,b.y+10,b.r);gr.addColorStop(0,'rgba(150,170,195,.5)');gr.addColorStop(1,'rgba(150,170,195,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);}
+  for(const b of bl){const gr=g.createRadialGradient(b.x-6,b.y-12,0,b.x-6,b.y-12,b.r*.9);gr.addColorStop(0,'rgba(255,255,255,.78)');gr.addColorStop(.6,'rgba(248,251,255,.35)');gr.addColorStop(1,'rgba(248,251,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);}
+  return new THREE.CanvasTexture(c);
+});
+const clouds=[];
+function placeCloud(c,far){
+  const deck=c.userData.deck;let x,y,z,n=0;
+  if(deck){x=rnd(-3400,3400);y=rnd(-1250,-850);z=far?rnd(-3300,-2800):rnd(-3300,1100);const s=rnd(900,1800)*cloudMul;c.scale.set(s,s*.5,1);c.position.set(x,y,z);return;}
+  do{x=rnd(-1900,1900);y=rnd(-700,450);z=far?rnd(-2900,-2300):rnd(-2900,900);n++;}
+  while(n<20&&Math.abs(x)<150&&Math.abs(y)<100&&z>-320&&z<520);
+  c.position.set(x,y,z);const s=rnd(160,520)*cloudMul;c.scale.set(s,s*0.55,1);
+}
+for(let i=0;i<130;i++){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex[i%3],transparent:true,depthWrite:false,opacity:.92}));
+  sp.userData.deck=i>=96;placeCloud(sp,false);scene.add(sp);clouds.push(sp);
+}
+

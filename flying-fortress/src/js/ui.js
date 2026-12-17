@@ -1,0 +1,294 @@
+/* ---------- mod endless ---------- */
+let endless=false,realCamp=null,endLeg=0,endBombSum=0;
+function startEndless(){
+  applyTheatre('eur');realCamp=camp;camp=newCamp();camp.th='eur';camp.m=6;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
+  endless=true;endLeg=0;endBombSum=0;document.body.classList.remove('menu');$('screen').classList.remove('menu');
+  launch({t:(Math.random()*TGT.length)|0,wx:pickWx()},(Math.random()*3)|0,(Math.random()*3)|0);
+}
+function nextLeg(){bt={};fuel=1;fuelSaid=100;fuelShort=false;
+  endLeg++;endBombSum+=bombPct;camp.m=6+Math.floor(endLeg*1.3);
+  const t=(Math.random()*TGT.length)|0,vi=(Math.random()*3)|0,vo=(Math.random()*3)|0;
+  mis={t,wx:pickWx(),vi,vo};weather=mis.wx;applyWeather(weather);buildRoute(t,vi,vo);windX=rnd(-9,9);planMission({});
+  const df=dif();
+  afs=AFS.map(a=>({nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s)}));
+  flz=[...COAST.map(c=>({x:c.x,y:c.y,r:COR,k:.8})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[t].x,y:TGT[t].y,r:65,k:TGT[t].flak*.55}];
+  rs=0;rstate='in';wstate='fight';bombDropped=false;bombPct=0;ff=1;
+  show(`LEG ${endLeg+1}: ${TGT[t].n}`);radio('Navigator: Next leg. New target selected, we are not going home.');
+}
+function endlessDebrief(kind){
+  const score=Math.round(stats.kills*10+endLeg*150+endBombSum);
+  let best=0;try{best=+localStorage.getItem(ENDK)||0;if(score>best){localStorage.setItem(ENDK,String(score));}}catch(e){}
+  const nb=score>best;
+  $('card').className='card';
+  $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?'FORTRESS 1 IS DOWN':'Mission over'}</p>
+  <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>Fortresses lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
+  <button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
+  $('screen').classList.remove('off');
+  $('again').addEventListener('click',()=>{endless=false;camp=realCamp;startEndless();});
+  $('bk').addEventListener('click',showMenu);
+}
+
+const LETS={Hank:['Dear Hank, the harvest was good this year and the little ones keep asking when you are coming home. I tell them soon. Come back safe. Mary','Hank, the neighbours ask about you every Sunday after church. I tell them you are doing your duty and doing it well. We are waiting for you.'],
+Jack:['Jack, Mother has been baking again, enough for the whole street. Your sister says the cinema is not the same without you. Write when you can.','Dear Jack, I got a job at the factory, so do not worry about money. Just keep your head down in that little ball of yours.'],
+Zeke:['Zeke, your uncle opened a new diner and he saved you a stool at the counter. He says the first plate is on him. Hurry home. Love, Ma','Dear Zeke, I made your favourite pie and nobody would touch it until you got back. It is going stale. Please hurry.'],
+Eddie:['Dear Eddie, the garden is doing well and the dog sleeps by your door every night. Mother is knitting you socks, which will be too big. Come home for the harvest.','Eddie, the whole village has your picture in the window. Little Tom says he will be a gunner just like you. Do not tell him it is cold up there.'],
+Walt:['Dear Walt, it rained all week and I thought of you. Everything is quiet here, almost too quiet. Please write more often. Yours, Anne','Walt, the church bell rang for the good news from the front. I hope it brings you home sooner. I am saving every letter you send.'],
+Frank:['Frank, I sketched the house the way you like it, with the light on in the window. Everyone here is proud of you. Come home soon and we will fly kites.','Dear Frank, I got your last letter and read it three times. The lilacs are blooming. I want you to see them.'],
+Ray:['Ray, I found your old maps in the attic and I traced the route you took to school. It is a silly thing, but it made me smile. Come home and show me the stars again.','Dear Ray, your father tells everyone you are the best navigator in the air force. He says it even to strangers. We miss you.'],
+Dan:['Dan, I kept the radio on all night in case you were on it. It was only dance music, but I listened anyway. Come home safe.','Dear Dan, the shop is quiet without your humming. Mother says the house has gone silent. We keep the lamp lit for you.']};
+const LETR=['Dear {n}, the whole family is thinking of you. The house is quiet and the supper table feels too big. Come back safe.','{n}, the neighbours ask after you every week. We keep your room as you left it. Write when you can.','Dear {n}, spring is here and the fields are green. I hope this letter finds you well. Hurry home.'];
+function pickLetter(){const c=camp.crew.filter(r=>r.out===0);if(!c.length)return null;const r=c[(Math.random()*c.length)|0],a=LETS[r.nm];return{nm:r.nm,t:a?a[(Math.random()*a.length)|0]:LETR[(Math.random()*LETR.length)|0].replace('{n}',r.nm)};}
+
+function diaryText(l){
+  const R=pick,wx={clear:['Clear skies all the way.','Not a cloud in sight, which cuts both ways.','Bright and cold, visibility forever.'],over:['A lid of grey cloud all the way out.','Cloud thick as wool, the formation barely held together.','Overcast, and the sun never once showed.'],haze:['A dirty haze hung over the coast.','Visibility was poor, everything blurred together.'],fog:['Fog so thick the ground crew vanished at ten paces.','We climbed out of the fog half blind and hoped for the best.'],dawn:['We took off in the half-light with the sun just breaking.','Dawn colours on the wings as we formed up.'],night:['A moonlit sky made the whole formation glow.','It was dark as pitch and cold enough to crack metal.']};
+  const tgt=TGT[l.t].n.split(' ').slice(0,2).join(' ');
+  const o=[R(['Briefing at dawn: ','Up before sunrise. Target: ','They woke us in the dark for ','Today the board said ']) +tgt+'. '+R(wx[l.wx]||wx.clear)];
+  if(l.b<0)o.push(R(['We never reached the bomb run.','The bombs never left the bay.','Turned back before the target.']));
+  else if(l.b>=85)o.push(R(['Bombs went right on the money.','The bombardier grinned for an hour. A perfect run.','Smoke rose exactly where it should.']));
+  else if(l.b>=60)o.push(R(['A decent run, the target took a beating.','The bombs landed close enough to count.','Good enough, though not by much.']));
+  else o.push(R(['Flak ruined the run and the bombs fell wide.','Our bombs scattered. We will have to go back.','The smoke hid everything, a poor run.']));
+  if(l.k===0)o.push(R(['The fighters never came near us.','Not one bandit got close enough to shoot.','Empty sky, and I did not trust it.']));
+  else if(l.k<=2)o.push(R(['A couple of fighters tangled with us and we drove them off.','Only a few bandits, but they made noise.','We sent the few that attacked away with smoke on their tails.']));
+  else o.push(R(['The sky was full of fighters, and we claimed '+l.k+' of them.','We lost count of the scrap. The gunners claimed '+l.k+'.','It was a real fight, and '+l.k+' of them went down.']));
+  if(l.yk>0)o.push(R(['I took '+l.yk+' of them myself.','The kid on the gun scored '+l.yk+' today.','Our gunner downed '+l.yk+' on his own.']));
+  if(l.l>0)o.push(R(['We lost '+(l.l>1?l.l+' ships':'a ship')+' from the formation and nobody spoke about it on the way home.','The empty slot in the formation is all I can think about.','Count the chutes, the lieutenant said. We counted too few.']));
+  if(l.h>12)o.push(R(['The ground crew counted the holes in the skin and gave up.','We came home with more windows than we left with.']));
+  if(!l.ok)o.push('Fortress 1 did not come back. The pencil stops here.');
+  else o.push(R(['Hot meal and a cold cot.','Mail came when we landed. Small mercies.','Boots still on, asleep before supper.','Tomorrow there will be another one.','The coffee tasted better than it ever has.']));
+  return o.join(' ');
+}
+function showBase(){
+  applyTheatre(camp.th||'fic');
+  const c=camp;ensureCamp();
+  if(c.m>=TOUR)return showTour();
+  const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
+  const crow=c.crew.map((r,i)=>`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td></tr>`).join('');
+  const urow=Object.keys(UPN).map(k=>`<tr><td style="font-size:11.5px">${UPN[k][0]} L${lvl(k)}<br><span style="opacity:.7">${UPN[k][1]}</span></td><td>${lvl(k)>=3?'MAX':`<button class="sm" data-u="${k}" ${c.cr<upCost(k)?'disabled':''}>${upCost(k)}</button>`}</td></tr>`).join('');
+  const p=c.P;
+  $('card').className='card';
+  const letHtml=c.letter?`<div style="margin:8px 0;padding:10px 12px;background:rgba(232,220,180,.14);border:1px solid rgba(232,220,180,.5);text-align:left;font-size:12px;line-height:1.5;font-style:italic"><b style="font-style:normal;letter-spacing:1px">LETTER FOR ${c.letter.nm.toUpperCase()}</b><br>${c.letter.t}</div>`:'';
+  if(c.letter){delete c.letter;saveCamp();}
+  $('card').innerHTML=`<h1>BASE</h1><p class="sub">Mission ${c.m+1}/${TOUR} · credit <b>${c.cr}</b></p>${letHtml}
+  <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${p.e.map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
+  <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td></tr>${crow}</table>
+  <table style="font-size:11.5px;width:100%"><tr><td>Fortress</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
+  <table style="width:100%">${urow}</table>
+  <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
+  <details style="text-align:left;font-size:11.5px"><summary>Journal</summary>${c.log.slice().reverse().filter(l=>l.d).map(l=>`<div style="margin:6px 0"><b>Mission ${l.m}</b> · ${l.by||''}<br><i>${l.d}</i></div>`).join('')||'Nothing written yet.'}</details>
+  <details style="text-align:left;font-size:11.5px"><summary>Wall of honour (crew)</summary>${(c.fallen||[]).slice().reverse().map(x=>`<div>★ ${x.nm} · mission ${x.m} · ${x.fate==='kia'?'killed in action':'missing'}</div>`).join('')||'None.'}</details>
+  <details style="text-align:left;font-size:11.5px"><summary>Memorial (lost ships)</summary>${c.mem.slice().reverse().map(x=>`<div>${x.n} · mission ${x.m} · ${x.why}</div>`).join('')||'None.'}</details>
+  <p style="font-size:11px;opacity:.7;margin:4px 0">You: ${c.yk} enemies downed. Medals: ${c.med.length}.</p>
+  <button id="tomap">PICK MISSION</button>`;
+  document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();showBase();}}));
+  $('tomap').addEventListener('click',showMap);
+}
+function drawLive(){
+  const cv=$('lmap');if(!cv||cv.style.display==='none'||!mis)return;if(cv.height!==Math.round(640*MH/MW))cv.height=Math.round(640*MH/MW);
+  liveMap=true;drawMap(cv,{t:mis.t},mis.vi,mis.vo);liveMap=false;
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/MW,X=x=>x*k,Y=y=>H-y*k;
+  afs.forEach(a=>{if(a.on||a.ret.length){g.fillStyle='rgba(255,90,60,.35)';g.beginPath();g.arc(X(a.x),Y(a.y),a.rad*k,0,6.283);g.fill();}});
+  const T=TGT[mis.t];g.strokeStyle='#ffc24a';g.lineWidth=3;g.beginPath();g.arc(X(T.x),Y(T.y),16,0,6.283);g.stroke();g.fillStyle='#ffc24a';g.font='bold 18px Courier New';g.fillText('TARGET',X(T.x)+18,Y(T.y)+5);
+  const q=routeAt(rs);g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
+  g.fillStyle='#8cff6a';g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-5,0);g.lineTo(-9,9);g.closePath();g.fill();g.restore();
+  const nf=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,fl=fleet.filter(x=>x.ok).length;
+  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  Fortress ${fl}/5  Enemies near ${nf}  Mustang ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
+}
+setInterval(drawLive,500);
+let paused=false,pQ=[];
+function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&on)return;
+  const solo=NET.role!=='host'&&NET.role!=='client';paused=on&&solo;
+  $('pause').classList.toggle('on',on);firing=false;fb.classList.remove('on');
+  $('pnote').textContent=solo?'':'Co-op: the battle keeps going while this menu is open.';
+  $('pquit').textContent='QUIT TO MENU';$('pquit').dataset.k='';
+  try{if(AC){if(paused)AC.suspend();else AC.resume();}}catch(e){}
+  if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
+$('pausebtn').addEventListener('click',()=>setPause(true));
+$('presume').addEventListener('click',()=>setPause(false));
+$('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
+  try{recAdd();}catch(e){}
+  try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
+    camp.P={e:P.e.map(R),wl:R(P.wl),wr:R(P.wr),hull:R(P.hull),tail:R(P.tail)};camp.aborts=(camp.aborts||0)+1;
+    camp.log=camp.log||[];camp.log.push({m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:-1,k:stats.kills,l:stats.lost,ok:true,ab:1,yk:YOU.kills,h:holeS.length});if(camp.log.length>25)camp.log.shift();
+    camp.offers=null;saveCamp();}}catch(e){}
+  location.reload();});
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')setPause(!$('pause').classList.contains('on'));});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!$('pause').classList.contains('on'))setPause(true);});
+$('mapbtn').addEventListener('click',()=>{const cv=$('lmap');cv.style.display=cv.style.display==='none'?'block':'none';drawLive();});
+$('lmap').addEventListener('click',()=>{$('lmap').style.display='none';});
+$('extbtn').addEventListener('click',()=>{const L=extList();if(!ext){ext=true;extI=0;}else{extI++;if(extI>=L.length){ext=false;extI=0;}}
+  document.body.classList.toggle('ext',ext);$('extbtn').textContent=ext?'EXT: '+L[extI].n:'EXT';$('extz').style.display=ext?'inline-block':'none';});
+$('extz').addEventListener('click',()=>{extZ=extZ>1.5?.4:extZ*1.6;});
+function showTour(){
+  const c=camp;$('card').className='card';
+  $('card').innerHTML=`<h1>TOUR COMPLETE</h1><p class="sub">${TOUR} missions flown</p>
+  <table><tr><td>Enemies downed (formation)</td><td>${c.kills}</td></tr><tr><td>You</td><td>${c.yk}</td></tr><tr><td>Fortresses lost</td><td>${c.lost}</td></tr><tr><td>Medals</td><td>${c.med.length}</td></tr></table>
+  <p>You came home. Not all of your crew did.</p><button id="nw">NEW CAMPAIGN</button>`;
+  $('nw').addEventListener('click',showTheatrePick);
+}
+function pickWx(){const r=Math.random();return r<.30?'clear':r<.52?'over':r<.66?'haze':r<.76?'fog':r<.88?'dawn':'night';}
+/* angin, front cuaca, rancangan escort: nilai dinamik setiap misi */
+const WXTR={clear:['over','haze'],over:['clear','fog','haze'],haze:['clear','over'],fog:['over','haze'],dawn:[],night:[]};
+function mkWind(){const a=rnd(-.7,.7)+(Math.random()<.15?Math.PI:0),s=rnd(.04,.22);return{x:+(Math.cos(a)*s).toFixed(3),y:+(Math.sin(a)*s).toFixed(3)};}
+function mkFronts(wx){const fr=[];let w=wx;const n=(Math.random()<.45?1:0)+(Math.random()<.15?1:0);
+  for(let i=0;i<n;i++){const o=WXTR[w];if(!o||!o.length)break;w=o[(Math.random()*o.length)|0];fr.push({f:+(rnd(.12,.88)).toFixed(2),wx:w});}
+  return fr.sort((a,b)=>a.f-b.f);}
+let windV={x:0,y:0},fuel=1,fuelSaid=100,fuelOutT=0,escPlan=null,escWait=0,wxTr=null,boxF=1,boxSaid=5,fuelShort=false;
+function planMission(o){
+  windV=o.wd||mkWind();fuel=1;fuelSaid=100;fuelOutT=0;fuelShort=false;escWait=0;wxTr=null;boxF=1;boxSaid=5;
+  let fr=(o.fr||mkFronts(weather)).map(x=>({f:x.f,wx:x.wx}));
+  if(o.fr&&Math.random()<.25){fr=mkFronts(weather);}  /* ramalan cuaca boleh salah */
+  mis.fr=fr;
+  const ep=()=>{const bad=weather==='fog'||weather==='over'||weather==='night',r=Math.random();const miss=r<.05+(bad?.1:0);return{miss,d:miss?0:(r<.32?rnd(35,120):0)};};
+  escPlan={in:ep(),out:ep()};
+}
+const WXW={clear:'clear',over:'overcast',haze:'haze',fog:'fog',dawn:'dawn',night:'night'};
+function fcText(o){const w=o.wd||{x:0,y:0},s=Math.round(Math.hypot(w.x,w.y)*170),from=['W','SW','S','SE','E','NE','N','NW'][((Math.round((Math.atan2(-w.y,-w.x)/6.2832)*8)%8)+8)%8];
+  const fr=o.fr&&o.fr.length?o.fr.map(x=>`${WXW[x.wx]} ${x.f<.5?'on the way in':'on the way home'}`).join(', then '):'no change expected';
+  return `Winds aloft: from ${from} ~${s} mph${w.x>.06?' (headwind coming home)':w.x<-.06?' (headwind going in)':''}<br>Forecast: ${fr}`;}
+function genOffers(){
+  const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd);if(pool.length<3)pool=TGT.map((t,i)=>i);
+  const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
+  camp.offers=ids.map(t=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx)};});camp.offersM=camp.m;saveCamp();
+}
+function threatEst(t,vi,vo){
+  buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh==='eur'?.75:.35);let tot=0;
+  for(const a of AFS){let md=1e9;for(let s=0;s<=routeL;s+=15){const p=routeAt(s);md=Math.min(md,Math.hypot(p.x-a.x,p.y-a.y));}if(md<AR(a.s))tot+=a.s*3.4*d0;}
+  return Math.round(tot*0.55);
+}
+function drawMap(cv,o,vi,vo){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/MW,X=x=>x*k,Y=y=>H-y*k;
+  g.fillStyle='#14303c';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,194,74,.08)';g.lineWidth=1;
+  for(let x=0;x<=MW;x+=100){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),H);g.stroke();}
+  for(let y=0;y<=MH;y+=100){g.beginPath();g.moveTo(0,Y(y));g.lineTo(W,Y(y));g.stroke();}
+  LAND.forEach(p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.closePath();g.fillStyle='#3f4a2e';g.fill();g.strokeStyle='#8a9660';g.lineWidth=2;g.stroke();});
+  g.setLineDash([8,6]);g.strokeStyle='rgba(106,182,255,.75)';g.lineWidth=2;g.beginPath();g.arc(X(BASE.x),Y(BASE.y),escRange()*k,0,6.283);g.stroke();g.setLineDash([]);
+  AFS.forEach(a=>{g.strokeStyle='rgba(255,90,60,.45)';g.lineWidth=1;g.beginPath();g.arc(X(a.x),Y(a.y),(AR(a.s))*k,0,6.283);g.stroke();
+    g.fillStyle='#ff5a3c';g.beginPath();g.moveTo(X(a.x),Y(a.y)-9);g.lineTo(X(a.x)+8,Y(a.y)+6);g.lineTo(X(a.x)-8,Y(a.y)+6);g.closePath();g.fill();});
+  COAST.forEach(c=>{g.strokeStyle='rgba(255,154,58,.9)';g.lineWidth=2;g.setLineDash([3,4]);g.beginPath();g.arc(X(c.x),Y(c.y),COR*k,0,6.283);g.stroke();g.setLineDash([]);});
+  if(o){
+    buildRoute(o.t,vi,vo);g.strokeStyle='#ffc24a';g.lineWidth=3;g.setLineDash([10,6]);g.beginPath();
+    rpts.forEach((p,i)=>i?g.lineTo(X(p.x),Y(p.y)):g.moveTo(X(p.x),Y(p.y)));g.stroke();g.setLineDash([]);
+  }
+  g.fillStyle='#9ccf6a';g.fillRect(X(BASE.x)-9,Y(BASE.y)-9,18,18);g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText('BASE',X(BASE.x)-60,Y(BASE.y)+32);
+  const offs=liveMap?[]:(camp.offers||[]);
+  offs.forEach((of,i)=>{const T=TGT[of.t],sel=i===selO;g.fillStyle=sel?'#ffc24a':'#d9a23a';g.beginPath();g.arc(X(T.x),Y(T.y),sel?16:12,0,6.283);g.fill();
+    g.fillStyle='#1a1a10';g.font='bold 18px Courier New';g.fillText(String(i+1),X(T.x)-5,Y(T.y)+6);});
+  if(curTh==='eur'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';TGT.forEach(T=>{if(!offs.some(o=>TGT[o.t]===T))g.fillText(T.n.split(' ').slice(-1)[0],X(T.x)+6,Y(T.y)+4);g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
+}
+function showMap(){
+  applyTheatre(camp.th||'fic');const c=camp;if(!c.offers||c.offersM!==c.m)genOffers();
+  if(selO>2)selO=0;
+  $('card').className='card wide';
+  $('card').innerHTML=`<h1>MISSION ${c.m+1}/${TOUR}</h1>
+  <canvas id="mp" width="640" height="${Math.round(640*MH/MW)}" style="width:100%;border:1px solid var(--amber);touch-action:manipulation"></canvas>
+  <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: Mustang range.</p>
+  <div id="offs" style="display:flex;gap:5px;justify-content:center"></div>
+  <div id="mi" style="text-align:left;font-size:12px;line-height:1.45;margin-top:6px"></div>
+  <div style="font-size:12px;margin-top:4px">ENTRY <span id="vin"></span><br>EXIT <span id="vout"></span></div>
+  <button id="go">START MISSION</button><br><button id="bk" class="ghost">BASE</button>`;
+  const refresh=()=>{
+    const o=c.offers[selO],T=TGT[o.t];
+    $('offs').innerHTML=c.offers.map((x,i)=>`<button class="sm ${i===selO?'sel':''}" data-o="${i}">${i+1}. ${TGT[x.t].n.split(' ').slice(0,2).join(' ')}</button>`).join('');
+    const mk=(id,cur,key)=>{$(id).innerHTML=COAST.map((cc,i)=>`<button class="sm ${i===cur?'sel':''}" data-k="${key}" data-v="${i}">${cc.nm}</button>`).join(' ');};
+    mk('vin',selIn,'in');mk('vout',selOut,'out');
+    const th=threatEst(o.t,selIn,selOut),L=Math.round(routeL*KMU),dT=Math.round(Math.hypot(T.x-BASE.x,T.y-BASE.y)*KMU),er=Math.round(escRange()*KMU);
+    $('mi').innerHTML=`<b>${T.n}</b>${T.date?` <span style="opacity:.7">(${T.date})</span>`:''}${T.note?`<br><i style="font-size:11px;opacity:.85">${T.note}</i>`:''}<br>Route length ${L} km · target ${dT} km from base<br>Weather: ${WXN[o.wx]}${o.wx==='night'||o.wx==='dawn'?' (dark, cold)':''}<br>${fcText(o)}<br>Target damage: ${(c.tg&&c.tg[o.t])||0}%<br>Mustang: ${dT<er?'reaches the target':`<span style="color:#ff9a3a">will NOT reach the target</span> (range ${er} km)`}<br>Expected threat: ~${th} fighters${T.d>1.5?', heavy flak at target':''}`;
+    drawMap($('mp'),o,selIn,selOut);
+    document.querySelectorAll('#offs button').forEach(b=>b.addEventListener('click',()=>{selO=+b.dataset.o;refresh();}));
+    document.querySelectorAll('#vin button,#vout button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.k==='in')selIn=+b.dataset.v;else selOut=+b.dataset.v;refresh();}));
+  };
+  refresh();
+  $('mp').addEventListener('click',e=>{const r=$('mp').getBoundingClientRect(),px=(e.clientX-r.left)/r.width*MW,py=(1-(e.clientY-r.top)/r.height)*MH;
+    let bi=-1,bd=60;c.offers.forEach((x,i)=>{const d=Math.hypot(TGT[x.t].x-px,TGT[x.t].y-py);if(d<bd){bd=d;bi=i;}});if(bi>=0){selO=bi;refresh();}});
+  $('go').addEventListener('click',()=>{launch(c.offers[selO],selIn,selOut);});
+  $('bk').addEventListener('click',showBase);
+}
+showIntro();
+
+/* ---------- HUD ---------- */
+const rctx=$('radar').getContext('2d');
+function dot(c,R,RANGE,p,color,rad){
+  const d=Math.min(Math.hypot(p.x,p.z)/RANGE,1)*(R-6);const b=Math.atan2(p.x,-p.z);
+  rctx.fillStyle=color;rctx.beginPath();rctx.arc(c+d*Math.sin(b),c-d*Math.cos(b),rad,0,6.283);rctx.fill();
+}
+function drawRadar(){
+  const W=184,c=92,R=84,RANGE=2500;rctx.clearRect(0,0,W,W);
+  rctx.fillStyle='rgba(10,14,6,.55)';rctx.beginPath();rctx.arc(c,c,R,0,6.283);rctx.fill();
+  rctx.strokeStyle='rgba(255,194,74,.5)';rctx.lineWidth=2;rctx.stroke();
+  rctx.lineWidth=1;rctx.strokeStyle='rgba(255,194,74,.22)';rctx.beginPath();rctx.arc(c,c,R/2,0,6.283);rctx.moveTo(c,c-R);rctx.lineTo(c,c+R);rctx.moveTo(c-R,c);rctx.lineTo(c+R,c);rctx.stroke();
+  rctx.font='bold 10px monospace';rctx.textAlign='center';rctx.textBaseline='middle';
+  for(let h=1;h<=12;h++){const a=h/12*6.283,sx=Math.sin(a),cy=-Math.cos(a),mj=h%3===0;
+    rctx.strokeStyle=mj?'rgba(255,194,74,.7)':'rgba(255,194,74,.35)';rctx.lineWidth=mj?2:1;rctx.beginPath();rctx.moveTo(c+sx*R,c+cy*R);rctx.lineTo(c+sx*(R-(mj?7:4)),c+cy*(R-(mj?7:4)));rctx.stroke();
+    if(mj){rctx.fillStyle='rgba(255,194,74,.85)';rctx.fillText(h,c+sx*(R-15),c+cy*(R-15));}}
+  rctx.lineWidth=1;
+  {let nb=null,nd=1e9;for(const f of fighters){if(f.state==='dead'||f.net&&f.state!=='fly')continue;const q=f.m.position,d=Math.hypot(q.x,q.z);if(d<nd&&d<RANGE){nd=d;nb=q;}}
+   if(nb){let h=Math.round(Math.atan2(nb.x,-nb.z)/6.283*12);h=((h%12)+12)%12||12;const el=Math.atan2(nb.y,Math.hypot(nb.x,nb.z));
+     rctx.fillStyle='#ff5a3c';rctx.font='bold 11px monospace';rctx.fillText(`${h} ${el>.17?'HIGH':el<-.17?'LOW':'LEVEL'}`,c,c+R*.62);}}
+  const hf=2*Math.atan(Math.tan(26*D)*camera.aspect);const cb=-camera.rotation.y;
+  rctx.fillStyle='rgba(255,194,74,.22)';rctx.beginPath();rctx.moveTo(c,c);rctx.arc(c,c,R,cb-hf/2-Math.PI/2,cb+hf/2-Math.PI/2);rctx.closePath();rctx.fill();
+  rctx.fillStyle='#ffc24a';rctx.beginPath();rctx.moveTo(c,c-9);rctx.lineTo(c+6,c+7);rctx.lineTo(c-6,c+7);rctx.closePath();rctx.fill();
+  for(const w of wingmen)if(w.ok)dot(c,R,RANGE,w.m.position,'#9ccf6a',4);
+  for(const e of escorts)dot(c,R,RANGE,e.m.position,'#6ab6ff',3.5);
+  for(const f of fighters)dot(c,R,RANGE,f.m.position,f.state==='dead'?'#888':'#ff5a3c',f.state==='dead'?3:5);
+}
+const dctx=$('dmg').getContext('2d');
+const dcol=v=>v<=0?'#1a1a1a':v>66?'#8a9660':v>33?'#d9a23a':'#d9482e';
+function drawDmg(time){
+  dctx.clearRect(0,0,184,124);dctx.fillStyle='rgba(10,14,6,.5)';dctx.fillRect(0,0,184,124);
+  const R=(c,x,y,w,h)=>{dctx.fillStyle=c;dctx.fillRect(x,y,w,h);};
+  R(dcol(P.wl),8,56,76,18);R(dcol(P.wr),100,56,76,18);R(dcol(P.hull),84,12,16,86);R(dcol(P.tail),66,96,52,9);
+  for(let i=0;i<4;i++){
+    const x=[24,56,128,160][i];
+    dctx.fillStyle=dcol(P.e[i]);dctx.beginPath();dctx.arc(x,50,9,0,6.283);dctx.fill();
+    if(P.fire[i]&&((time*6)|0)%2){dctx.fillStyle='#ff7a2a';dctx.beginPath();dctx.arc(x,36,7,0,6.283);dctx.fill();}
+  }
+  if(P.leak[0])R('#9ad0ff',14,76,64,3);if(P.leak[1])R('#9ad0ff',106,76,64,3);
+  dctx.font='bold 9px monospace';dctx.textAlign='left';dctx.fillStyle=fuel<.15?((time*4|0)%2?'#ff5a3c':'#7a2a1a'):fuel<.3?'#d9a23a':'#e8e4d0';dctx.fillText('FUEL '+Math.round(fuel*100)+'%',6,118);
+  const TP=[[92,34],[92,76],[82,60],[102,64],[92,102],[92,12],[81,26],[92,50]];
+  TP.forEach(([x,y],i)=>{const jam=STN[i]&&STN[i].jam>0;dctx.lineWidth=1.6;dctx.strokeStyle=jam?'#ff5a3c':'#e8e4d0';dctx.fillStyle=i===cur?'#ffc24a':'rgba(10,14,6,.85)';dctx.beginPath();dctx.arc(x,y,5.5,0,6.283);dctx.fill();dctx.stroke();dctx.fillStyle=i===cur?'#1a1a10':'#e8e4d0';dctx.font='bold 7px Courier New';dctx.textAlign='center';dctx.fillText(String(i+1),x,y+2.6);});
+}
+let lastK=-1,lastHp=-1,lastF=-1,lastY=-1;
+const cmx=$('cmp').getContext('2d');
+function drawCompass(){
+  const W=320,H=34,g=cmx;g.clearRect(0,0,W,H);
+  if(state!=='play'&&state!=='down')return;
+  const look=-(TURRETS[cur].b+userYaw)/D,SP=1.9; // px per darjah
+  const nb=d=>{while(d>180)d-=360;while(d<-180)d+=360;return d;};
+  g.strokeStyle='rgba(255,194,74,.55)';g.fillStyle='rgba(255,194,74,.8)';g.lineWidth=1;g.font='9px Courier New';g.textAlign='center';
+  g.beginPath();g.moveTo(0,26);g.lineTo(W,26);g.stroke();
+  for(let a=-80;a<=80;a+=5){const x=W/2+nb(Math.round(look/5)*5+a-look)*SP;if(x<0||x>W)continue;const b=nb(Math.round(look/5)*5+a);
+    const big=b%15===0;g.beginPath();g.moveTo(x,26);g.lineTo(x,big?19:22);g.stroke();
+    if(b%30===0){const nm={0:'12',30:'1',60:'2',90:'3',120:'4',150:'5',180:'6','-30':'11','-60':'10','-90':'9','-120':'8','-150':'7'}[b];if(nm)g.fillText(nm,x,15);}}
+  g.fillStyle='#ff5a3c';
+  fighters.forEach(f=>{if(f.state!=='fly'||f.kind==='escort')return;const d=nb(bearingDeg(f.m.position)-look),x=W/2+d*SP;if(Math.abs(d)>84)return;
+    const r=f.m.position.length();g.globalAlpha=r>2500?.45:1;g.beginPath();g.moveTo(x,28);g.lineTo(x-3.5,33);g.lineTo(x+3.5,33);g.closePath();g.fill();g.globalAlpha=1;});
+  g.strokeStyle='#ffc24a';g.beginPath();g.moveTo(W/2,2);g.lineTo(W/2,8);g.stroke();
+}
+let gnK='';
+function updGname(){
+  const c=CREW[cur];if(!c)return;const k=c.full+'|'+c.kills+'|'+cur+'|'+(STN[cur]&&STN[cur].jam>0?1:0);if(k===gnK)return;gnK=k;
+  $('gname').innerHTML=`${c.full}<br><span style="opacity:.75">${TN[cur]} · ${c.kills} kills${STN[cur]&&STN[cur].jam>0?' · <span style="color:#ff5a3c">JAMMED</span>':''}</span>`;
+}
+function updateHud(){updGname();
+  if(stats.kills!==lastK||YOU.kills!==lastY){lastK=stats.kills;lastY=YOU.kills;$('kills').textContent=stats.kills;$('mine').textContent=YOU.kills?`(you ${YOU.kills})`:'';}
+  const h=Math.round(P.hp);if(h!==lastHp){lastHp=h;const b=$('hpbar');b.style.width=h+'%';b.style.background=h>60?'#8a9660':h>30?'#d9a23a':'#d9482e';}
+  const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`FORTRESS ${fl}/5`;}
+  const hb=document.querySelector('#heat i');hb.style.width=(heat*100)+'%';hb.style.background=over?'#ff5a3c':heat>0.7?'#ff9a3a':'#ffc24a';
+  const S=STN[cur],hl=$('heatl');hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':'GUNS';hl.classList.toggle('warn',over||S.jam>0);
+  $('clr').style.display=(state==='play'&&S.jam>0)?'block':'none';
+  hurtFlash=Math.max(0,hurtFlash-0.016);$('hurt').style.opacity=(state==='play'||state==='down')?Math.max(hurtFlash,hurtY?0.3:0):0;
+  document.querySelectorAll('#turrets button').forEach(b=>{
+    const i=+b.dataset.i;let ping=false;
+    if(i!==cur&&state==='play')for(const f of fighters){if(f.state==='fly'&&inArc(i,f.m.position)&&f.m.position.length()<650){ping=true;break;}}
+    b.classList.toggle('ping',ping);
+  });
+  // silau matahari
+  const gl=$('glare');camera.getWorldDirection(tmp);const dp=tmp.dot(sunDir);
+  if(dp>0.86){tmp2.copy(sunDir).multiplyScalar(1000).project(camera);
+    const x=(tmp2.x*.5+.5)*innerWidth,y=(-tmp2.y*.5+.5)*innerHeight;
+    gl.style.background=`radial-gradient(circle at ${x}px ${y}px,rgba(255,250,225,.95),rgba(255,240,200,.35) 22%,rgba(255,240,200,0) 62%)`;
+    gl.style.opacity=clamp((dp-.86)*9,0,.85)*wxGlare;
+  }else gl.style.opacity=0;
+}
+

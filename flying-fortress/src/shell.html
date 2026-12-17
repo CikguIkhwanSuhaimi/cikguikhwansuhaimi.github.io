@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Flying Fortress: B-17 Gunner</title>
+<meta name="claude:search" content="B-17 Flying Fortress gunner campaign game. Pick a target on the map, fly the route, switch turrets and shoot down fighters scrambling from enemy airfields. Guns can jam, Mustang escorts, flak, endless mode and a livery garage. Vertical 3D view for phones, WWII sim style.">
+<style>
+:root{--amber:#ffc24a;--olive:#8a9660;--red:#ff5a3c;--card:rgba(18,20,12,.88)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#0b0d09;overflow:hidden;font-family:"Courier New",ui-monospace,monospace;color:var(--amber);touch-action:none;overscroll-behavior:none}
+#view{position:fixed;inset:0;touch-action:none}
+#gl{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#vig{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.62) 100%)}
+#glare{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen}
+#sight{position:fixed;left:50%;top:50%;width:min(34vmin,150px);transform:translate(-50%,-50%);opacity:.85}
+#sight *{stroke:var(--amber);fill:none;stroke-width:1.6}
+#tl{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));font-size:13px;line-height:1.35;text-shadow:0 1px 2px #000}
+#tl b{font-size:16px}
+.bar{width:112px;height:7px;border:1px solid var(--amber);margin-top:5px;background:rgba(0,0,0,.4)}
+.bar i{display:block;height:100%;width:100%;background:var(--olive)}
+#tl small{font-size:10px;opacity:.8}
+body.ext #iceglass,body.ext #wet,body.ext #cracks,body.ext #wipe,body.ext #hitflash{display:none!important}
+body.ext #frame,body.ext #sight,body.ext #fire,body.ext #turrets,body.ext #clr,body.ext #heatw,body.ext #vig{display:none!important}
+body.menu #hud{display:none}
+#screen.menu{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.05) 38%,rgba(0,0,0,.55));justify-content:flex-start}
+#screen.menu::before,#screen.menu::after{content:'';position:fixed;left:0;right:0;height:7vh;background:#000;pointer-events:none}
+#screen.menu::before{top:0}#screen.menu::after{bottom:0}
+#screen.menu .card{background:none;border:none;max-width:330px;margin:12vh 0 0 6vw;text-align:left}
+.mtitle{font:700 46px Georgia,serif;letter-spacing:.12em;line-height:.95;color:#f4e3b0;text-shadow:0 2px 14px #000,0 0 30px rgba(255,170,70,.35)}
+#screen.menu .card button{display:block;width:100%;text-align:left;margin-top:9px;background:rgba(10,10,6,.55);color:var(--amber);border:1px solid rgba(255,194,74,.55);backdrop-filter:blur(2px)}
+#screen.menu .card button.pri{background:var(--amber);color:#1a1a10}
+#screen.garage{pointer-events:none;background:none;align-items:flex-end;padding:0}
+#screen.garage .card{pointer-events:auto;max-width:none;width:100%;max-height:52vh;overflow:auto;background:rgba(8,10,6,.86);text-align:left;border-left:0;border-right:0;border-bottom:0}
+#screen.garage .card button{margin-top:4px}
+#screen.garage .card button.pri{display:block;width:100%}
+.sw{display:inline-block;width:26px;height:26px;border:2px solid #222;border-radius:50%;margin:2px;padding:0!important;vertical-align:middle}
+.sw.sel{border-color:#fff}
+.card input{font:inherit;font-size:14px;background:#0c0e0a;color:var(--amber);border:1px solid var(--amber);padding:6px;width:100%;box-sizing:border-box}
+#pause{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);flex-direction:column;gap:12px}#pause.on{display:flex}#pause .pt{color:var(--amber);font-size:22px;letter-spacing:4px;margin-bottom:6px}#pause button{min-width:220px;padding:12px 16px;font:inherit;font-size:14px;background:rgba(0,0,0,.5);color:var(--amber);border:1px solid var(--amber);border-radius:4px}#pause .pn{color:#cbb;font-size:11px;max-width:260px;text-align:center;line-height:1.4}
+#mute,#mapbtn,#extbtn,#extz,#pausebtn{pointer-events:auto;margin-top:8px;background:rgba(0,0,0,.45);color:var(--amber);border:1px solid var(--amber);font:inherit;font-size:10px;padding:4px 7px;border-radius:3px}
+#radar{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));width:92px;height:92px;opacity:.95}
+#gname{position:absolute;right:10px;top:calc(174px + env(safe-area-inset-top));width:150px;text-align:right;font-size:10px;line-height:1.35;color:var(--amber);text-shadow:0 1px 3px #000;opacity:.9;pointer-events:none}
+#dmg{position:absolute;right:10px;top:calc(108px + env(safe-area-inset-top));width:92px;height:62px}
+#tname{position:absolute;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));font-size:14px;letter-spacing:2px;text-shadow:0 1px 2px #000;white-space:nowrap}
+#iceglass{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(ellipse at 50% 52%,rgba(215,232,245,0) 24%,rgba(218,234,246,.62) 55%,rgba(240,247,255,.98) 100%),repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 2px,transparent 2px 9px),repeating-linear-gradient(35deg,rgba(255,255,255,.06) 0 1px,transparent 1px 6px);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);-webkit-mask-image:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,.12) 18%,#000 72%);mask-image:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,.12) 18%,#000 72%)}
+#wet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#hitflash{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0;z-index:3}
+#wipe{pointer-events:auto;display:none;position:absolute;right:16px;bottom:calc(236px + env(safe-area-inset-bottom));padding:11px 14px;border-radius:4px;border:2px solid #bcd8ee;background:rgba(20,40,60,.75);color:#d6ecff;font:bold 13px "Courier New",monospace;letter-spacing:1px;touch-action:none;z-index:6}
+#callout{position:absolute;left:50%;top:21%;transform:translateX(-50%);font-size:18px;font-weight:bold;text-align:center;width:88%;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .3s;letter-spacing:.5px}
+#callout.on{opacity:1}
+#radio{position:absolute;left:12px;bottom:calc(112px + env(safe-area-inset-bottom));width:64%;font-size:11px;line-height:1.35;text-shadow:0 1px 2px #000}
+#radio div{transition:opacity .6s;color:#d8e6a8}
+#heatw{position:absolute;left:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:44%;font-size:11px;text-shadow:0 1px 2px #000}
+#heat{height:9px;border:1px solid var(--amber);background:rgba(0,0,0,.45);margin-bottom:3px}
+#heat i{display:block;height:100%;width:0;background:var(--amber)}
+#heatl.warn{color:var(--red);animation:bl .3s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+#fire{pointer-events:auto;position:absolute;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;border:3px solid var(--amber);background:rgba(160,40,20,.55);color:#fff;font:bold 15px "Courier New",monospace;letter-spacing:1px;touch-action:none}
+#cmp{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:min(50vw,190px);height:24px;opacity:.9;pointer-events:none}
+#fire.on{background:rgba(255,90,60,.85);transform:scale(.96)}
+#turrets{pointer-events:auto;position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+#turrets button{font:bold 8.5px "Courier New",monospace;color:var(--amber);background:rgba(0,0,0,.5);border:1px solid var(--amber);border-radius:4px;padding:11px 0;touch-action:none}
+#turrets button.act{background:var(--amber);color:#1a1a10}
+#turrets button.ping{animation:pg .7s ease-in-out infinite}
+@keyframes pg{50%{box-shadow:0 0 0 3px rgba(255,90,60,.9);border-color:var(--red)}}
+#frame{position:fixed;inset:0;width:100%;height:100%;opacity:.92}
+#frame path{vector-effect:non-scaling-stroke}
+#bombinfo{position:absolute;left:50%;transform:translateX(-50%);top:calc(34px + env(safe-area-inset-top));font-size:12px;letter-spacing:1px;color:#ff9a3a;text-shadow:0 1px 2px #000;white-space:nowrap}
+#fade{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1.3s;pointer-events:none}
+#frost{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(225,238,248,.22) 100%);transition:opacity 2s;opacity:.9}
+#wx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+#wx button{margin:0;padding:7px 10px;font-size:12px;background:transparent;color:var(--amber);border:1px solid var(--amber)}
+#wx button.sel{background:var(--amber);color:#1a1a10}
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,10,6,.9);padding:20px;overflow:auto}
+#screen.off{display:none}
+.card{max-width:350px;background:var(--card);border:1px solid var(--amber);padding:20px 18px;text-align:center}
+.card h1{margin:0 0 4px;font-size:26px;letter-spacing:3px}
+.card .sub{margin:0 0 12px;font-size:12px;opacity:.8}
+.card p{font-size:13px;line-height:1.5;margin:8px 0}
+.card button{margin-top:12px;font:bold 15px "Courier New",monospace;color:#1a1a10;background:var(--amber);border:0;padding:12px 26px;border-radius:3px}
+.card table{margin:8px auto;border-collapse:collapse}
+.card td{padding:2px 8px;text-align:left;font-size:12.5px}
+.card td:last-child{text-align:right}
+#hurt{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 35%,rgba(160,10,10,.6) 100%);opacity:0;transition:opacity .25s}
+#clr{pointer-events:auto;display:none;position:absolute;right:16px;bottom:calc(176px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:4px;border:2px solid #ff5a3c;background:rgba(40,10,6,.8);color:#ff9a3a;font:bold 13px "Courier New",monospace;letter-spacing:1px;touch-action:none;animation:bl .5s steps(2) infinite}
+.card.wide{max-width:390px}
+.card button.ghost{background:transparent;color:var(--amber);border:1px solid var(--amber);margin-top:8px;padding:9px 18px;font-size:13px}
+.card button.sm{background:transparent;color:var(--amber);border:1px solid var(--amber);font-size:11px;padding:6px 8px;margin:2px;border-radius:3px}
+.card button.sm.sel{background:var(--amber);color:#1a1a10}
+.card button:disabled{opacity:.35}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="view"><canvas id="gl"></canvas></div><div id="tfade" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5"></div>
+<div id="hud">
+  <div id="vig"></div>
+  <div id="glare"></div>
+  <div id="frost"></div>
+  <div id="hurt"></div>
+  <svg id="frame" viewBox="0 0 100 200" preserveAspectRatio="none">
+ <g id="fA" fill="none" stroke-linecap="round">
+  <path d="M8 -5Q17 100 8 205M92 -5Q83 100 92 205M-5 34Q50 24 105 34" stroke="#0c0e0a" stroke-width=".4"/>
+  <path d="M10 -5Q19 100 10 205M90 -5Q81 100 90 205M-5 36Q50 26 105 36" stroke="rgba(255,255,255,.16)" stroke-width=".8"/>
+ </g>
+ <g id="fW" style="display:none">
+  <path d="M0 0H100V7Q50 11 0 8Z" fill="#10120d"/><path d="M0 8Q50 11 100 7" stroke="rgba(255,255,255,.2)" stroke-width=".8" fill="none"/>
+  <path d="M0 0H8Q9.5 100 8 200H0Z" fill="#171b12"/><path d="M100 0H92Q90.5 100 92 200H100Z" fill="#171b12"/><path d="M8 0Q9.5 100 8 200M92 0Q90.5 100 92 200" stroke="#6a6c5c" stroke-width="1.5" stroke-dasharray="0 6" stroke-linecap="round" fill="none"/>
+ </g>
+ <g id="fT" style="display:none" fill="none" stroke-linecap="round">
+  <path d="M0 70Q26 120 0 200M100 70Q74 120 100 200M-5 24Q50 14 105 24" stroke="#0c0e0a" stroke-width="3"/>
+  <path d="M1.5 70Q27.5 120 1.5 200M98.5 70Q72.5 120 98.5 200" stroke="rgba(255,255,255,.16)" stroke-width=".8"/>
+ </g>
+<g id="fB" style="display:none"><path fill-rule="evenodd" fill="rgba(10,12,8,.38)" d="M-2 -2H102V202H-2Z M50 100m-50 0a50 78 0 1 0 100 0a50 78 0 1 0 -100 0Z"/><ellipse cx="50" cy="100" rx="50" ry="78" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/></g>
+ <g id="fN" style="display:none" fill="none" stroke-linecap="round">
+  <path d="M-5 128Q50 106 105 128M0 0Q30 60 12 200M100 0Q70 60 88 200M50 -5V112" stroke="#0c0e0a" stroke-width="3"/>
+  <path d="M2 0Q32 60 14 200M98 0Q68 60 86 200M52 -5V112" stroke="rgba(255,255,255,.16)" stroke-width=".8"/>
+ </g>
+</svg>
+<svg id="sight" viewBox="-100 -100 200 200"><circle r="62"/><circle r="7"/><path d="M0-62V-44M0 62V44M-62 0H-44M62 0H44M0-4V4M-4 0H4"/><circle r="1" style="fill:#ffc24a"/></svg>
+  <div id="tl">
+    <div id="wave"></div>
+    <div>KILLS <b id="kills">0</b> <small id="mine"></small></div>
+    <div class="bar"><i id="hpbar"></i></div><small>HULL</small><br>
+    <small id="fort">FORTRESS 5/5</small><br>
+    <small id="altl"></small><br>
+    <button id="mute">SOUND: ON</button> <button id="mapbtn">MAP</button> <button id="extbtn">EXT</button> <button id="pausebtn">II</button> <button id="extz" style="display:none">ZOOM</button>
+  </div>
+  <canvas id="lmap" width="640" height="461" style="display:none;position:absolute;left:8px;right:8px;top:64px;width:calc(100% - 16px);z-index:30;pointer-events:auto;border:2px solid var(--amber);background:#14303c"></canvas>
+  <canvas id="radar" width="184" height="184"></canvas>
+  <canvas id="dmg" width="184" height="124"></canvas><div id="gname"></div>
+  <div id="iceglass"></div><canvas id="wet"></canvas><canvas id="cracks"></canvas><div id="hitflash"></div>
+  <div id="tname">TOP</div>
+  <canvas id="cmp" width="320" height="34"></canvas>
+  <div id="bombinfo"></div>
+  <div id="callout"></div>
+  <div id="radio"></div>
+  <div id="heatw"><div id="heat"><i></i></div><span id="heatl">GUNS</span></div>
+  <button id="fire">FIRE</button>
+  <button id="clr">CLEAR JAM</button>
+  <button id="wipe">WIPE GLASS</button>
+  <div id="turrets">
+    <button data-i="0">1 TOP</button><button data-i="1">2 BALL</button><button data-i="2">3 WST-L</button><button data-i="3">4 WST-R</button><button data-i="4">5 TAIL</button><button data-i="5">6 CHIN</button><button data-i="6">7 CHK-L</button><button data-i="7">8 RADIO</button>
+  </div>
+</div>
+<div id="fade"></div>
+<div id="screen"><div class="card" id="card"><h1>FLYING FORTRESS</h1></div></div>
+<div id="pause"><div class="pt">PAUSED</div><div class="pn" id="pnote"></div><button id="presume">RESUME</button><button id="pquit">QUIT TO MENU</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!--MAIN-->
+</body>
+</html>

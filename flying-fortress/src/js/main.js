@@ -1,0 +1,86 @@
+/* ---------- input ---------- */
+const view=$('view');let aimId=null,lx=0,ly=0;
+const SENS=()=>(camera.fov*D/innerHeight)*2.4*({low:.6,normal:1,high:1.6}[SET.sens]||1);
+view.addEventListener('pointerdown',e=>{if(aimId!==null)return;aimId=e.pointerId;lx=e.clientX;ly=e.clientY;try{view.setPointerCapture(e.pointerId);}catch(_){}});
+view.addEventListener('pointermove',e=>{if(e.pointerId!==aimId)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(ext||garageOn){extYaw-=dx*.007;extPitch=clamp(extPitch+dy*.005,-1.3,1.3);}else{userYaw-=dx*SENS();userPitch-=dy*SENS();}});
+['pointerup','pointercancel'].forEach(ev=>view.addEventListener(ev,e=>{if(e.pointerId===aimId)aimId=null;}));
+view.addEventListener('contextmenu',e=>e.preventDefault());
+$('clr').addEventListener('pointerdown',e=>{e.preventDefault();const S=STN[cur];if(state==='play'&&S.jam>0){S.jam--;sndClick();if(S.jam<=0)radio('You: Gun is clear. Ready!');}});
+const fb=$('fire');
+fb.addEventListener('pointerdown',e=>{firing=true;fb.classList.add('on');try{fb.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>fb.addEventListener(ev,()=>{firing=false;fb.classList.remove('on');}));
+document.querySelectorAll('#turrets button').forEach(b=>b.addEventListener('click',()=>{if(state!=='play')return;const i=+b.dataset.i;if(i===6&&cur===6){setCheek(-TURRETS[6].side);cheekHold=true;}goTurret(i,true);}));
+const keys={};
+addEventListener('keydown',e=>{
+  keys[e.key]=true;
+  if(e.key===' '){firing=true;e.preventDefault();}
+  if((e.key==='r'||e.key==='R')&&state==='play'){const S=STN[cur];if(S.jam>0){S.jam--;sndClick();}}
+  if(state==='play'&&e.key.length===1&&'12345678'.includes(e.key))goTurret(+e.key-1,true);
+});
+addEventListener('keyup',e=>{keys[e.key]=false;if(e.key===' ')firing=false;});
+
+/* ---------- gelung utama ---------- */
+function washAt(){
+  let w=0;
+  for(const T of wingmen){if(!T.ok)continue;const q=T.m.position;
+    if(q.z<-5&&Math.abs(q.x)<90){const d=Math.hypot(q.x,q.y,q.z);if(d<150)w=Math.max(w,1-d/150);}}
+  for(const f of fighters){if(f.state!=='fly')continue;const d=f.m.position.length();if(d<70)w=Math.max(w,1-d/70);}
+  for(const e of escorts){const d=e.m.position.length();if(d<70)w=Math.max(w,1-d/70);}
+  return w;
+}
+function updateDrone(dt){
+  droneT-=dt;if(droneT>0||!AC)return;droneT=.4;
+  const work=P.e.filter(v=>v>0).length;const r=0.72+0.28*work/4;
+  drone.forEach(d=>d[0].frequency.setTargetAtTime(d[1]*r,AC.currentTime,.4));
+}
+let last=performance.now(),time=0,ema=0.016,qT=0;
+function update(dt){
+  time+=dt;netTick(dt);const CL=NET.role==='client'&&NET.started;
+  if(state==='menu'||state==='end'){userYaw+=dt*0.12;}
+  if(keys.ArrowLeft)userYaw+=1.3*dt;if(keys.ArrowRight)userYaw-=1.3*dt;if(keys.ArrowUp)userPitch+=1.0*dt;if(keys.ArrowDown)userPitch-=1.0*dt;
+  const wash=state==='play'?washAt():0;applyView(dt,time,wash);casStep(dt);
+  if(state==='play'){
+    const S=STN[cur];dryT-=dt;
+    if(firing&&!over&&!S.jam&&S.ammo>0){
+      fireTimer-=dt;
+      while(fireTimer<=0){
+        playerShoot();S.ammo--;fireTimer+=1/ROF;if(NET.role!=='client')heat+=HEAT_SHOT;
+        const fr=S.ammo/AMCAP[cur];
+        if(S.ammo<=0){S.ammo=0;radio('You: Out of ammo on this turret! Switch turrets.');show('OUT OF AMMO');break;}
+        if(fr<.2&&ammoWarn[cur]>0){ammoWarn[cur]=0;radio(`You: ${TNE[cur]} ammo is down to 20%.`);}
+        if(heat>=1){heat=1;over=true;break;}
+        if(NET.role!=='client'&&Math.random()<jamP(heat)){S.jam=3;sndJam();show('GUN JAMMED! Press CLEAR JAM');radio('You: Gun jammed!');break;}
+      }
+    }else{fireTimer=Math.min(fireTimer,0);if(firing&&S.ammo<=0&&dryT<=0){dryT=.4;sndClick();}}
+    heat=Math.max(0,heat-(firing&&!over?0.1:0.32)*dt);
+    if(over&&heat<0.45)over=false;
+  }else{heat=0;over=false;}
+  flashT-=dt;if(flashT<=0)flashes.forEach(f=>f.visible=false);
+  for(let i=0;i<2;i++){rec[i]=Math.max(0,rec[i]-dt*9);{const gg=gunGroups[i];gg.position.z=-1.0+rec[i]*0.012;gg.userData.fore.position.z=rec[i]*0.012;gg.userData.rear.position.z=rec[i]*0.052;gg.userData.rear.position.y=rec[i]*0.004*(i?1:-1);gg.userData.fore.rotation.x=rec[i]*0.006;}hands[i].position.z=(single&&i===0?-.85:-.95)+rec[i]*0.04;}
+  effects(dt);
+  if(CL){netClientApply(dt);updateFleet(dt,time,true);}else{
+  updateRoute(dt);chatter(dt);
+  if(state==='play'||state==='end')updateCrew(dt);
+  for(const f of fighters.slice())updateFighter(f,dt);
+  for(const e of escorts.slice())updateEscort(e,dt,time);
+  updateFleet(dt,time);}
+  if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
+  if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}
+  if(state==='play'&&rstate!=='finish'&&!CL){
+    AL-=P.sink*dt*4;
+    if(AL<3300&&alWarn<1){alWarn=1;radio('Pilot: We are losing altitude too fast. Passing eleven thousand.');}
+    if(AL<1800&&alWarn<2){alWarn=2;radio('Pilot: We will never make the field like this. Prepare to ditch.');show('CRITICAL ALTITUDE');}
+    if(AL<400)loseP('ditch');
+  }
+  updateDrone(dt);
+  updateBullets(dt);
+  updateParts(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
+  SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
+  if(state==='landing')SPEED=landV;
+  if(cruiseGround){seaMesh.position.y=ground.position.y-3;lightsMesh.position.y=ground.position.y+2;}
+  if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;for(const f of fars)f.m.position.y+=P.sink*dt;}
+  ambient(dt);
+  for(const c of clouds){c.position.z+=SPEED*dt;if(c.position.z>(c.userData.deck?1200:900))placeCloud(c,true);}
+  groundStep(dt);ctStep(dt);targetStep(dt);
+  updateHud();drawRadar();drawCompass();drawDmg(time);
+}

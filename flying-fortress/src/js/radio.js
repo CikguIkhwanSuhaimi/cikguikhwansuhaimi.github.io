@@ -1,0 +1,110 @@
+/* ---------- radio ---------- */
+const radioEl=$('radio');
+const TTS=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';let ttsV=null;
+let ttsL=[];
+function pickVoice(){if(!TTS)return;{const a=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const rk=v=>/en[-_]GB/i.test(v.lang)?0:/en[-_]US/i.test(v.lang)?1:2;ttsL=a.slice().sort((x,y)=>rk(x)-rk(y)||x.name.localeCompare(y.name));}const vs=speechSynthesis.getVoices();ttsV=vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}
+if(TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;let _vt=0;const _vp=setInterval(()=>{pickVoice();if(ttsV||++_vt>20)clearInterval(_vp);},500);
+const _unlock=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}removeEventListener('pointerdown',_unlock,true);removeEventListener('touchstart',_unlock,true);};
+addEventListener('pointerdown',_unlock,true);addEventListener('touchstart',_unlock,true);}
+let _vlast=0;
+const sndSquelch=()=>{if(!AC)return;noiseBurst(.07,'bandpass',2200,1800,.1);tone(1300,1000,.025,.05,'square');};
+const VP={Hank:[.62,.88,0],Jack:[.95,.98,1],Zeke:[1.1,1.12,2],Eddie:[1.5,1.22,3],Walt:[.7,.92,4],Frank:[1.0,1.05,5],Ray:[.85,1.0,6],Dan:[1.25,1.08,7],Pilot:[.7,.95,8],Navigator:[.9,1.0,6],Mustang:[1.15,1.2,9],Eagle:[.78,.95,10],Swallow:[1.05,1.1,11],Falcon:[.9,1.0,12],Hawk:[1.2,1.05,13]};
+function voiceLineTTS(msg){
+  if(!TTS||muted||!SET.voice)return;if(!ttsV)pickVoice();
+  const m=msg.match(/^([^:]{1,24}):\s*(.+)$/);if(!m)return;
+  if(speechSynthesis.speaking||speechSynthesis.pending){if(performance.now()-_vlast>9000)speechSynthesis.cancel();else return;}_vlast=performance.now();try{speechSynthesis.resume();}catch(e){}
+  const nm=m[1].replace(/^(Sgt|Cpl|Pvt|Lt)\.\s*/,'').split(' ')[0];
+  let h=0;for(const c of nm)h=(h*31+c.charCodeAt(0))%97;
+  const pr=VP[nm]||[.75+h/97*.7,.92+(h%7)/25,h];
+  const tense=P.hp<60||CREW.some(g=>g.gugup>1);
+  const u=new SpeechSynthesisUtterance(m[2].replace(/!\s/g,'! ... ').replace(/\.\.\.\s*$/,''));
+  const v=ttsL.length?ttsL[pr[2]%ttsL.length]:ttsV;
+  if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-GB';
+  u.pitch=clamp(pr[0]+(tense?.12:0)+(Math.random()-.5)*.08,.3,2);u.rate=clamp(pr[1]+(tense?.18:0)+(P.hp<35?.08:0)+(Math.random()-.5)*.06,.7,1.6);u.volume=.9;
+  let st=null;
+  u.onstart=()=>{sndSquelch();if(AC&&!muted)st=setInterval(()=>{noiseBurst(.12,'bandpass',1800+Math.random()*900,1800,.035);},110);};
+  u.onend=u.onerror=()=>{if(st){clearInterval(st);st=null;sndSquelch();}};
+  speechSynthesis.speak(u);
+}
+var VOX={st:0,idx:null,buf:{},busy:0};
+function loadVox(){if(VOX.st||!AC)return;VOX.st=1;fetch('audio/idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch('audio/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
+const VALIAS={'Fortress 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
+function voxKeys(I,t){
+  if(I[t])return[t];
+  if(CHK[t])return CHK[t].every(x=>I[x])?CHK[t]:null;
+  const t2=t.split(/(?<=[.!?])\s+/).filter(x=>!/\d/.test(x)).join(' ');if(t2&&I[t2])return[t2];
+  let m,k=null;const oc=n=>n+" o'clock";
+  if(m=t.match(/^Bandit, (\d+) o’clock (\w+)!$/))k=['Bandit,',oc(m[1]),m[2]+'!'];
+  else if(m=t.match(/^Fighter (\d+) o’clock (\w+), coming in!$/))k=['Fighter',oc(m[1]),m[2]+',','coming in!'];
+  else if(m=t.match(/^Bogey at (\d+) (\w+)!$/))k=['Bogey at',m[1],m[2]+'!'];
+  else if(m=t.match(/^(\d+) o’clock (\w+)! Watch it!$/))k=[oc(m[1]),m[2]+'!','Watch it!'];
+  else if(m=t.match(/^Enemy fighter, (\d+) (\w+)!$/))k=['Enemy fighter,',m[1],m[2]+'!'];
+  else if(m=t.match(/^Got one on the (\d+), (\w+), closing fast!$/))k=['Got one on the',m[1],m[2]+',','closing fast!'];
+  else if(m=t.match(/^Heads up, (\d+) o’clock (\w+)!$/))k=['Heads up,',oc(m[1]),m[2]+'!'];
+  return k&&k.every(x=>I[x])?k:null;
+}
+function voxSay(sp,t){
+  const I=VOX.idx&&VOX.idx[sp],B=VOX.buf[sp];if(!I||!B)return false;
+  const ks=voxKeys(I,t);if(!ks)return false;
+  const now=AC.currentTime;if(now<VOX.busy)return true;
+  const tense=P.hp<60||CREW.some(g=>g.gugup>1),rate=tense?1.07:1;
+  let at=now+.08,tot=0;
+  for(const k of ks)tot+=I[k][1]/rate+.02;
+  if(!VOX.ws){const c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*3.2)/Math.tanh(3.2);}VOX.ws=c;}
+  const vg=AC.createGain();vg.gain.value=1.6;
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=480;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2700;
+  const sh=AC.createWaveShaper();sh.curve=VOX.ws;
+  vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(master);
+  // dropout / fading seperti sinyal lemah
+  const T0=at,T1=at+tot;for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.6,t);vg.gain.linearRampToValueAtTime(.35+Math.random()*.4,t+.02);vg.gain.linearRampToValueAtTime(1.6,t+.05+Math.random()*.06);}
+  for(const k of ks){const [o,d]=I[k];const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
+  VOX.busy=at+.3;
+  // statik: hiss berterusan + retak
+  if(noiseBuf){const ns=AC.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;const nb=AC.createBiquadFilter();nb.type='bandpass';nb.frequency.value=2000;nb.Q.value=.6;const ng=AC.createGain();ng.gain.value=.085;
+    ns.connect(nb);nb.connect(ng);ng.connect(master);ns.start(T0-.06);ns.stop(T1+.12);
+    for(let t=T0;t<T1;t+=.03+Math.random()*.09){ng.gain.setValueAtTime(.05+Math.random()*.09+(Math.random()<.12?.22:0),t);}
+    ng.gain.setValueAtTime(.2,T0-.06);ng.gain.setValueAtTime(.2,T1);ng.gain.linearRampToValueAtTime(0,T1+.1);}
+  sndSquelch();setTimeout(sndSquelch,tot*1000+120);
+  return true;
+}
+function voiceLine(msg){
+  if(muted||!SET.voice)return;
+  const m=msg.match(/^([^:]{1,24}):\s*(.+)$/);if(!m)return;
+  if(VOX.st===-1||!AC)return voiceLineTTS(msg);
+  if(VOX.st!==2)return;
+  let sp=m[1].replace(/^(Sgt|Cpl|Pvt|Lt)\.\s*/,'').trim();sp=VALIAS[sp]||sp.split(' ')[0];
+  if(!(VOX.idx&&VOX.idx[sp])){const gi=CREW.findIndex(x=>x.name===sp);if(gi>=0)sp=['Hank','Jack','Zeke','Eddie','Walt','Frank','Ray','Dan'][gi];}
+  voxSay(sp,m[2]);
+}
+const _said=new Map();
+const pick=a=>{const n=a.length;if(n<3||typeof a[0]!=='string'||a[0].length<14)return a[(Math.random()*n)|0];
+  const now=performance.now(),c=a.filter(x=>now-(_said.get(x)||-1e9)>420000);
+  const L=c.length?c:a.slice().sort((x,y)=>(_said.get(x)||-1e9)-(_said.get(y)||-1e9)).slice(0,Math.max(2,n>>2));
+  const r=L[(Math.random()*L.length)|0];_said.set(r,now);return r;};
+/*VOC*/const VOC={"op": ["Bandit,", "Fighter,", "Bogey,", "Contact,", "Enemy fighter,", "Heads up,", "Messerschmitt,", "Jerry,", "Hostile,", "Trouble,", "Unfriendly,", "One-oh-nine,"], "fm": {"single": ["lone fighter,", "single bandit,", "just one,", "one on his own,"], "abreast": ["line abreast,", "two abreast,", "three abreast,", "four abreast,"], "string": ["in a string,", "line astern,", "one behind the other,"], "pincer": ["from both sides,", "pincer move,", "splitting left and right,"], "dive": ["diving out of the sun,", "diving from above,", "dropping on us,"], "low": ["climbing from below,", "coming up under us,", "low and rising,"]}, "tl": ["coming in!", "closing fast!", "watch it!", "stay sharp!", "here they come!", "get ready!", "he is turning in!", "eyes open!", "lining up on us!", "about to open fire!", "approaching fast!", "do not let him through!"]};/*ENDVOC*/
+const CHK={};
+let GCALL={},gidN=0;
+function composeCall(hr,hE,f){
+  const tac=f.tac||'single',ch=[pick(VOC.op)];let fm=null;
+  if(tac==='abreast'){const nm=['','','two abreast,','three abreast,','four abreast,'][Math.min(f.gk||1,4)];fm=nm&&Math.random()<.7?nm:pick(VOC.fm.abreast);}
+  else if(tac!=='single')fm=pick(VOC.fm[tac]);else if(Math.random()<.35)fm=pick(VOC.fm.single);
+  if(fm)ch.push(fm);ch.push(hr+" o'clock");const tl=Math.random()<.75?pick(VOC.tl):null;ch.push(hE+(tl?',':'!'));if(tl)ch.push(tl);
+  const txt=ch.join(' ');CHK[txt]=ch;return txt;
+}
+function pickTac(type,k){const r=Math.random();
+  if(k===1)return r<.5?'single':(r<.75?'dive':'low');
+  if(type==='head')return r<.45?'abreast':(r<.75?'string':'pincer');
+  if(type==='side')return r<.45?'pincer':(r<.7?'string':'dive');
+  return r<.35?'string':(r<.6?'abreast':(r<.85?'dive':'low'));}
+function radio(msg){
+  if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
+  {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14)return;radio._m.set(k,now);}
+  if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
+  const d=document.createElement('div');d.textContent=msg;radioEl.appendChild(d);
+  while(radioEl.children.length>4)radioEl.removeChild(radioEl.firstChild);
+  setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700);},5200);sndRadio();voiceLine(msg);
+}
+let coT=0;
+function show(msg){const c=$('callout');c.textContent=msg;c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
+
