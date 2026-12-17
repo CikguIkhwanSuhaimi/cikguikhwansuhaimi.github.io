@@ -317,9 +317,9 @@ function menuBattle(dt){
   for(const e of escorts.slice())if(e.state!=='fly'&&e.m.position.length()>4000){scene.remove(e.m);escorts.splice(escorts.indexOf(e),1);}
   mbT-=dt;mfT-=dt;
   const live=fighters.filter(f=>f.state==='fly').length;
-  if(mbT<=0&&live<3){mbT=rnd(11,20);const k=Math.random()<.45?2:1,ty=pick(['head','rear','side','rear']);
+  if(mbT<=0&&live<5){mbT=rnd(6,12);const k=Math.random()<.55?2:(Math.random()<.3?3:1),ty=pick(['head','rear','side','rear']);
     for(let i=0;i<k;i++){spawnFighter(ty,i?-1:1);const f=fighters[fighters.length-1];if(f){const tc=f.tgt.m.position;f.m.position.lerp(tc,.62);}}}
-  if(mfT<=0){mfT=rnd(2.5,6);if(Math.random()<.6)flakBurst(Math.random()<.25);}
+  if(mfT<=0){mfT=rnd(1.2,3.5);flakBurst(Math.random()<.4);}
   for(const f of fighters)if(f.state!=='fly'&&f.m.position.length()>3200)removeFighter(f);
 }
 function menuCamera(dt){
@@ -332,7 +332,9 @@ function menuCamera(dt){
     if(mT>(mShot?6.5:9)||(mShot&&(!fighters.includes(mShot.f)||mShot.f.m.position.length()>1900))){mT=0;const f=$('fade');f.style.opacity=.9;setTimeout(()=>{f.style.opacity=0;},260);
       const esc=escorts.filter(e=>e.state==='fly'&&e.m.position.length()<1600);
       camera.up.set(0,1,0);if(mShot&&mShot.hp)mShot.hp.visible=true;
-      if(near.length&&Math.random()<.72){const f=pick(near),k=pick(['chase','gun','nose','nose','flyby','bnose']);mShot={f,k};
+      const cls=fighters.filter(f=>f.state==='fly'&&f.m.position.length()<420);
+      if(cls.length&&Math.random()<.5){mShot={f:pick(cls),k:pick(['turret','turret','close'])};}
+      else if(near.length&&Math.random()<.72){const f=pick(near),k=pick(['chase','gun','nose','nose','flyby','bnose','turret']);mShot={f,k};
         if(k==='flyby'){const fw=f.fw||tmp.set(0,0,-1),fp=f.m.position;mShot.cp=new V3(fp.x+fw.x*320+rnd(-40,40),fp.y+fw.y*320+rnd(6,25),fp.z+fw.z*320+rnd(-40,40));}}
       else if(esc.length&&Math.random()<.55){mShot={f:pick(esc),k:pick(['chase','nose']),e:1};}
       else{mShot=null;mI=(mI+1)%seq.length;mA=rnd(0,6.28);}}
@@ -340,6 +342,12 @@ function menuCamera(dt){
       if(mShot.k==='chase'){camera.up.set(0,1,0);camera.position.set(fp.x-fw.x*26+up.x*5,fp.y-fw.y*26+up.y*5,fp.z-fw.z*26+up.z*5);camera.lookAt(fp.x+fw.x*60,fp.y+fw.y*60,fp.z+fw.z*60);}
       else if(mShot.k==='nose'){camera.up.copy(up);camera.position.set(fp.x-fw.x*.6+up.x*1.55,fp.y-fw.y*.6+up.y*1.55,fp.z-fw.z*.6+up.z*1.55);if(F.m.userData.prop&&!mShot.hp){mShot.hp=F.m.userData.prop;mShot.hp.visible=false;}camera.lookAt(fp.x+fw.x*120,fp.y+fw.y*120,fp.z+fw.z*120);}
       else if(mShot.k==='flyby'){camera.up.set(0,1,0);camera.position.copy(mShot.cp);camera.lookAt(fp);}
+      else if(mShot.k==='turret'){camera.up.set(0,1,0);const W2=mShot.w||(mShot.w=wingmen.find(w=>w.ok&&w.m.visible)||wingmen[0]),wp=W2.m.position;
+        const OW=[[0,1,0],[0,-1,0],[-1,0,0],[1,0,0],[0,.2,1],[0,-.4,-1],[-1,0,-.3],[0,1,.2]];let bk=0,bd=-9;const dv=new V3(),ow=new V3();
+        GUNPOS.forEach((g,k)=>{tmp.set(g[0],g[1],g[2]).add(wp);dv.copy(fp).sub(tmp).normalize();ow.set(OW[k][0],OW[k][1],OW[k][2]).normalize();const d=dv.dot(ow);if(d>bd){bd=d;bk=k;}});
+        const g=GUNPOS[bk];tmp.set(g[0],g[1],g[2]).add(wp);dv.copy(fp).sub(tmp).normalize();ow.set(OW[bk][0],OW[bk][1],OW[bk][2]).normalize();
+        camera.position.set(tmp.x-dv.x*1.7+ow.x*1.1,tmp.y-dv.y*1.7+ow.y*1.1+.3,tmp.z-dv.z*1.7+ow.z*1.1);camera.lookAt(fp);}
+      else if(mShot.k==='close'){camera.up.set(0,1,0);const T=F.tgt&&F.tgt.m?F.tgt.m.position:P.m.position;if(!mShot.cp){mShot.cp=new V3(T.x+rnd(-14,14),T.y+rnd(3,8),T.z+rnd(-6,10));}camera.position.copy(mShot.cp);camera.lookAt(fp);}
       else if(mShot.k==='bnose'){camera.up.set(0,1,0);const b=P.m.position;camera.position.set(b.x,b.y-1.3,b.z-13.5);camera.lookAt(fp);}
       else{camera.up.set(0,1,0);const W2=wingmen.find(w=>w.ok&&w.m.visible)||wingmen[1],g=W2.m.position,rr=fp.z>g.z;camera.position.set(g.x,g.y+(rr?.8:3.4),g.z+(rr?13.6:-1.5));camera.lookAt(fp.x,fp.y,fp.z);}
       const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,mShot.k==='nose'?0:-W*.12,0,W,H);return;}
