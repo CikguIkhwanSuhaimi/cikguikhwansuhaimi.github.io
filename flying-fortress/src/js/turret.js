@@ -300,7 +300,7 @@ function setTurret(i,autoAim){
   $('tname').textContent='TURRET '+TURRETS[i].n;showFrames(i);
 }
 const SETK='kubuTerbangSet1',ENDK='kubuTerbangEndless1';
-let SET={hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
+let SET={tlv:'cockpit',hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}};
 const FOVV={normal:52,wide:68,ultra:82};
 function applyFov(){const base=FOVV[SET.fov]||68;camera.fov=[2,3,5,6,7].includes(cur)?Math.min(base,54):base;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);fitSight();try{setGunMode(cur);}catch(e){}}
@@ -502,6 +502,35 @@ const FIGS=[
  [0,'stand',0x5b4a32,2,[0,-.72,-3.4],0],[1,null],[2,'stand',0x5b4a32,1,[-.3,-.72,3.0],Math.PI/2],[3,'stand',0x6a5a40,1,[.3,-.72,4.4],-Math.PI/2],
  [4,'kneel',0x5b4a32,2,[0,-.12,10.9],Math.PI,.8],[5,'kneel',0x6a5a40,2,[0,-1.0,-8.0],0],[6,'stand',0x5b4a32,1,[-.3,-.72,-6.9],Math.PI/2],[7,'sit',0x5b4a32,1,[.3,-.72,1.9],Math.PI]];
 const figs=[];FIGS.forEach(f=>{if(!f[1]){figs[f[0]]=new THREE.Group();return;}const g=mkFig(f[1],f[2],f[3]);g.position.set(...f[4]);g.rotation.y=f[5];if(f[6])g.scale.setScalar(f[6]);interior.add(g);figs[f[0]]=g;});
+/* ---------- kokpit (takeoff & landing): pandangan dari belakang dua juruterbang ---------- */
+const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=.85;scene.add(ckpt);
+{const L=c=>new THREE.MeshLambertMaterial({color:c}),ol=L(0x3f4630),dk=L(0x17180f),mt=L(0x6d6f66),bk=L(0x0c0d0a),rd=L(0xb02a1e),lt=L(0xcfc6a8);
+ const bx=(w,h,d,x,y,z,m,rx,ry,rz)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,rz||0);ckpt.add(q);return q;};
+ const cy=(r,h,x,y,z,m,rx,rz)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),m);q.position.set(x,y,z);q.rotation.set(rx||0,0,rz||0);ckpt.add(q);return q;};
+ const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;};
+ const dialG=(g,x,y,r,a,lbl)=>{g.fillStyle='#050604';g.beginPath();g.arc(x,y,r+4,0,6.283);g.fill();g.fillStyle='#0d0f0b';g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.strokeStyle='#8c8e80';g.lineWidth=3;g.stroke();
+   g.strokeStyle='#d9d2b0';g.lineWidth=1.4;for(let k=0;k<12;k++){const b=k/12*6.283;g.beginPath();g.moveTo(x+Math.cos(b)*r*.78,y+Math.sin(b)*r*.78);g.lineTo(x+Math.cos(b)*r*.92,y+Math.sin(b)*r*.92);g.stroke();}
+   g.strokeStyle='#f2ead0';g.lineWidth=2.6;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.75,y+Math.sin(a)*r*.75);g.stroke();g.fillStyle='#bfb898';g.font=`${Math.round(r*.32)}px monospace`;g.textAlign='center';g.fillText(lbl,x,y+r*.5);};
+ const panelT=tex(1024,460,g=>{g.fillStyle='#1b1d15';g.fillRect(0,0,1024,460);g.fillStyle='#24271c';g.fillRect(0,0,1024,40);
+   const L1=['ALT','SPD','ATT','DIR','RPM','RPM','MAN','MAN'];L1.forEach((l,k)=>dialG(g,70+k*126,110,48,(k*1.3)%6,l));
+   const L2=['TURN','VSI','OIL','CYL','FUEL','FUEL','TEMP','CLK'];L2.forEach((l,k)=>dialG(g,70+k*126,250,44,(k*.9+2)%6,l));
+   for(let k=0;k<16;k++){g.fillStyle=k%5===0?'#a83226':'#555848';g.fillRect(40+k*60,350,26,40);}g.fillStyle='#c9c0a0';g.font='18px monospace';g.fillText('IGNITION   BOOST   MIXTURE',260,425);});
+ const pnl=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.53),new THREE.MeshBasicMaterial({map:panelT}));pnl.position.set(0,-.02,-6.22);pnl.rotation.x=-.12;ckpt.add(pnl);
+ bx(1.24,.08,.36,0,.27,-6.18,bk);bx(1.26,.62,.06,0,-.06,-6.27,dk);                          /* glare shield, panel backing */
+ bx(.42,.12,.08,0,.38,-6.18,dk);const fb=tex(256,72,g=>{g.fillStyle='#141510';g.fillRect(0,0,256,72);for(let k=0;k<4;k++){g.fillStyle='#b8261b';g.fillRect(16+k*60,14,40,40);g.fillStyle='#ffd8c0';g.fillRect(30+k*60,26,12,12);}});
+ {const q=new THREE.Mesh(new THREE.PlaneGeometry(.4,.11),new THREE.MeshBasicMaterial({map:fb}));q.position.set(0,.38,-6.135);ckpt.add(q);}       /* feathering buttons */
+ [-.62,0,.62].forEach(x=>bx(x?.05:.06,.6,.05,x*.9,.62,-6.32,bk,x?0:0,0,x*.25));bx(1.3,.05,.05,0,.93,-6.25,bk);   /* windscreen frame */
+ [-1,1].forEach(sx=>{bx(.05,.05,1.9,sx*.7,.88,-5.3,bk);bx(.05,.05,1.9,sx*.73,.3,-5.3,bk);[-6.1,-5.4,-4.7].forEach(z=>bx(.05,.6,.05,sx*.72,.6,z,bk));
+   bx(.06,.92,2.0,sx*.74,-.2,-5.3,ol);bx(.18,.06,1.7,sx*.66,.3,-5.3,dk);});                                      /* side windows + walls */
+ bx(1.5,.06,2.1,0,.98,-5.3,ol);bx(.5,.07,.55,0,.92,-5.35,dk);                                                     /* ceiling + overhead panel */
+ bx(1.4,.04,2.2,0,-.66,-5.3,mt);                                                                                  /* floor */
+ bx(.22,.28,.62,0,-.32,-5.6,dk);[-.07,-.025,.025,.07].forEach(x=>{cy(.008,.18,x,-.1,-5.62,lt,-.4);const k=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),rd);k.position.set(x,-.02,-5.66);ckpt.add(k);}); /* throttles */
+ [-1,1].forEach(sx=>{const x=sx*.36;cy(.022,.62,x,-.38,-5.88,mt,.18);const w=new THREE.Mesh(new THREE.TorusGeometry(.13,.014,6,18,Math.PI),dk);w.position.set(x,-.06,-5.92);w.rotation.set(.3,0,Math.PI);ckpt.add(w);
+   bx(.22,.05,.05,x,-.08,-5.92,dk);bx(.42,.08,.46,x,-.36,-4.98,L(0x4e4a36));bx(.42,.62,.09,x,-.02,-4.74,L(0x4e4a36));});
+ const pf=[-1,1].map(sx=>{const g=mkFig('sit',sx<0?0x5b4a30:0x3a3c30,0);g.scale.setScalar(.84);g.position.set(sx*.4,-.5,-5.05);ckpt.add(g);return g;});
+ ckpt.userData.pf=pf;}
+let ckOn=false;
+function ckWant(){return SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done'));}
 const pilotsF=[-.6,.6].map(x=>{const g=mkFig('sit',0x6a5a40,0);g.scale.setScalar(.92);g.position.set(x*.62,-.46,-4.9);interior.add(g);return g;});
 {const bb=new THREE.Box3(),v=new THREE.Vector3();
   interior.children.slice().forEach(m=>{if(!m.isMesh||!m.geometry||m.userData.shell)return;const gt=m.geometry.type;if(gt==='LatheGeometry'||gt==='PlaneGeometry'||gt==='CircleGeometry'||(gt==='TorusGeometry'&&m.material.color&&m.material.color.getHexString()==='56603e'))return;
@@ -564,6 +593,12 @@ function applyView(dt,time,wash){
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
   {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(cur===4||cur===5||cur===7?400:cur!==0?2.2:1.2):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
+  {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'?'':'none';if(tv.style.display!==sv){tv.style.display=sv;tv.textContent='VIEW: '+(SET.tlv==='turret'?'TURRET':'COCKPIT');}}
+  {const want=ckWant()&&!ext;if(want!==ckOn){ckOn=want;ckpt.visible=want;if(want){userYaw=0;userPitch=-9*D;}else{$('frame').style.visibility='';if(state==='takeoff'||state==='landing')$('sight').style.display='none';}}
+   if(ckOn){userYaw=clamp(userYaw,-75*D,75*D);userPitch=clamp(userPitch,-35*D,25*D);const sh=shake*.012;
+     camera.position.set(Math.sin(time*1.3)*.004+rnd(-1,1)*sh,1.49+Math.sin(time*2.1)*.003+rnd(-1,1)*sh,-3.85*BZ);$('sight').style.display='none';camera.rotation.set(userPitch,userYaw,Math.sin(time*.8)*.004+rnd(-1,1)*sh*.4);
+     barrels.visible=false;ringS.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=3.6;$('frame').style.visibility='hidden';crEl.style.visibility='hidden';
+     const pf=ckpt.userData.pf;if(pf)pf.forEach((g,i)=>{g.rotation.y=Math.sin(time*.4+i*2)*.08;});}}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
     camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}

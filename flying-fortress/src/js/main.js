@@ -67,6 +67,7 @@ function update(dt){
   updateFleet(dt,time);}
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
+  if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')} ft · ${Math.round((state==='takeoff'?tkV:landV)*2.237)} mph`;if(ae.textContent!==tx)ae.textContent=tx;}
   if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}
   if(state==='play'&&rstate!=='finish'&&!CL){
     AL-=P.sink*dt*4;

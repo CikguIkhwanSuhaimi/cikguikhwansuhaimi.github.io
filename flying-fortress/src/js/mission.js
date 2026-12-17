@@ -105,7 +105,7 @@ function updateTakeoff(dt){
   }else if(tkPh==='climb'){
     tkV+=(70-tkV)*Math.min(1,dt*.3);
     const alt=3.4+(3+2.2*pw)*tkT+.18*tkT*tkT;
-    ground.position.y=-alt;airfield.position.set(0,-alt,airfield.position.z+tkV*dt);
+    ground.position.y=-alt;AL=alt;airfield.position.set(0,-alt,airfield.position.z+tkV*dt);
     if(tkMsg<1&&tkT>3.5){tkMsg=1;gearGroup.visible=false;radio('Pilot: Gear up.');}
     if(tkMsg<2&&tkT>9){tkMsg=2;radio(pick(['Pilot: Climbing out. Heading for the buncher beacon to assemble.','Pilot: Positive climb. Turning for the assembly point.']));}
     if(tkMsg<3&&tkT>13&&(weather==='over'||weather==='fog')){tkMsg=3;radio('Pilot: Into the overcast. Instruments only now.');}
@@ -170,7 +170,7 @@ function updateLanding(dt){
   if(landPh==='approach'){
     const sp=Math.min(1,landT/TA);
     const alt=altT+(105-altT)*Math.pow(1-sp,1.35);
-    ground.position.y=-alt;airfield.position.set(0,-alt,airfield.position.z+landV*dt);
+    ground.position.y=-alt;AL=alt;airfield.position.set(0,-alt,airfield.position.z+landV*dt);
     if(landMsg<1&&landT>3){landMsg=1;radio(landGear?'Pilot: Gear down. Three greens.':'Pilot: Gear will not come down! Belly landing!');}
     if(landMsg<2&&landT>14){landMsg=2;radio('Pilot: Full flaps. Speed 67.');}
     if(landMsg<3&&landT>25){landMsg=3;radio('Pilot: Runway threshold. Standby!');}
@@ -764,7 +764,7 @@ function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
-  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
+  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
   <button id="bk" class="pri">BACK</button>`;
