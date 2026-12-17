@@ -549,7 +549,7 @@ function aimGuns(m,gunners,dt){
 const oTmp=new V3();
 function updateCrew(dt){
   aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));
-  CREW.forEach((g,i)=>{if(i===cur||NET.occ.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
+  CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
   for(const w of wingmen){
     if(!w.ok)continue;
     w.gunners.forEach((g,k)=>{
