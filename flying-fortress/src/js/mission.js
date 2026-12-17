@@ -461,7 +461,6 @@ function updateRoute(dt){
     if(!mis.recalled){if(!tlCi&&rs>=rcum[1]){tlCi=1;tlAdd(`Crossed the ${COAST[mis.vi].nm}`);}if(!tlCo&&rs>=rcum[3]&&rstate==='out'){tlCo=1;tlAdd(`Out over the ${COAST[mis.vo].nm}`);}}
     if(rstate==='in'&&mis.rcl&&!mis.recalled&&rs>=mis.rcl*sT&&NET.role!=='client')doRecall();
     if(rstate==='in'&&rs>=sT-5){rs=sT;beginBomb();}
-    else if(rstate==='out'&&rs>=routeL-5&&endless){nextLeg();}
     else if(rstate==='out'&&rs>=routeL-5){rstate='finish';wstate='finish';rTmr=0;show('Home field in sight.');radio('Navigator: Home field ahead. Almost there.');
       fighters.forEach(f=>{if(f.state==='fly'&&f.kind!=='escort'){f.mode='egress';f.age=99;}});}
   }
@@ -607,7 +606,7 @@ function endMission(kind){
   recAdd(kind||'land');
   kind=kind||'land';
   state='end';firing=false;landPh='';
-  if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;endlessDebrief(kind);return;}
+  if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down')endlessDebrief(kind);else showShuttle(kind);return;}
   $('clr').style.display='none';$('hurt').style.opacity=0;
   const lostP=kind==='down';
   const acc=stats.shots?Math.round(100*stats.hits/stats.shots):0;

@@ -15,7 +15,47 @@ function nextLeg(){bt={};fuel=1;fuelSaid=100;fuelShort=false;
   rs=0;rstate='in';wstate='fight';bombDropped=false;bombPct=0;ff=1;
   show(`LEG ${endLeg+1}: ${TGT[t].n}`);radio('Navigator: Next leg. New target selected, we are not going home.');
 }
+/* Endless = shuttle run (gaya Operation Frantic): mendarat di pangkalan hadapan, isi minyak dan peluru, baiki sedikit, berlepas semula. Kerosakan terkumpul sampai jatuh. */
+const SHB=['Poltava, Ukraine (USSR)','Foggia, Italy','Thurleigh, England'];
+function showShuttle(kind){
+  endLeg++;endBombSum+=bombPct||0;const base=SHB[(endLeg-1)%3],R=[];
+  const fix=(T,who)=>{const b={h:T.hull,e:T.e.filter(v=>v<=0).length};T.hull=Math.min(100,T.hull+rnd(6,10));T.wl=Math.min(100,T.wl+rnd(4,8));T.wr=Math.min(100,T.wr+rnd(4,8));T.tail=Math.min(100,T.tail+rnd(4,8));
+    let ch=0;T.e=T.e.map(v=>{if(v<=0){if(Math.random()<.3){ch++;return 60;}return 0;}return Math.min(100,v+(v<65?10:4));});T.fire=[false,false,false,false];if(T.leak)T.leak=T.leak.map(l=>l&&Math.random()<.5);recomputeHp(T);
+    if(who)R.push(`${who}: hull ${Math.round(b.h)}% to ${Math.round(T.hull)}%${b.e?`, ${b.e} dead engine${b.e>1?'s':''}${ch?`, ${ch} changed`:', no spare engine'}`:''}`);return T;};
+  fix(P,'Fortress 1');camp.P={e:P.e.slice(),wl:P.wl,wr:P.wr,hull:P.hull,tail:P.tail};
+  camp.shW=wingmen.map((w,i)=>{const f=camp.fort[i];
+    if(f.out>=99){if(Math.random()<.22){f.out=0;f.gen++;R.push(`${fname(f)}: a straggler from another group joins you`);}return null;}
+    if(f.out>0){f.out--;if(!f.out)R.push(`${w.name}: repaired, rejoins the formation`);return null;}
+    if(!w.ok&&!w.abt){f.out=99;R.push(`${w.name}: did not make it`);return null;}
+    if(w.abt){return null;}
+    const T=fix({e:w.e.slice(),wl:w.wl,wr:w.wr,hull:w.hull,tail:w.tail,fire:w.fire.slice(),leak:(w.leak||[false,false]).slice()},null);
+    if(T.hp<38||T.e.filter(v=>v<=0).length>=2){f.out=1;R.push(`${w.name}: too badly shot up, stays behind for one leg`);return null;}
+    return T;});
+  // kru makin letih setiap leg
+  if(camp.crew)camp.crew.forEach(r=>{r.st=Math.min(95,(r.st||0)+rnd(5,9));});
+  const hp=Math.round(P.hp),eng=P.e.filter(v=>v>0).length;
+  $('card').className='card';
+  $('card').innerHTML=`<h1>SHUTTLE BASE</h1><p class="sub">${base} · leg ${endLeg} complete</p>
+  <p style="font-size:12px;text-align:left;margin:6px 0">Fuel and ammunition loaded. The ground crew here has few tools and fewer spare parts. Damage carries over.</p>
+  <table><tr><td>Fortress 1</td><td><b>${hp}%</b></td></tr><tr><td>Engines running</td><td><b>${eng}/4</b></td></tr><tr><td>Ships in the box</td><td><b>${1+camp.shW.filter(Boolean).length}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>Bombs on target</td><td><b>${bombPct||0}%</b></td></tr></table>
+  <p style="text-align:left;font-size:11.5px;margin:8px 0 0">${R.map(x=>'· '+x).join('<br>')}</p>
+  <p style="text-align:left;font-size:11.5px;opacity:.8;margin:6px 0 0">Crew is tired. Nerves are wearing thin.</p>
+  ${gcHTML()}<button id="shgo">TAKE OFF · LEG ${endLeg+1}</button><br><button id="shend" class="ghost">END THE RUN</button>`;
+  $('screen').classList.remove('off');gcPlay();
+  stats.shK=(stats.shK||0)+stats.kills;
+  $('shgo').addEventListener('click',()=>{shuttleGo();});
+  $('shend').addEventListener('click',()=>{stats.kills=stats.shK;stats.shK=0;endlessDebrief('land');});
+}
+function shuttleGo(){
+  camp.m=6+Math.floor(endLeg*1.3);const kk=stats.shK||0;
+  const t=(Math.random()*TGT.length)|0;launch({t,wx:pickWx()},(Math.random()*3)|0,(Math.random()*3)|0);
+  stats.shK=kk;
+  // pasang semula kerosakan wingmen yang terbang (startGame reset mereka)
+  wingmen.forEach((w,i)=>{const s=camp.shW&&camp.shW[i];if(!s||!w.ok)return;w.e=s.e.slice();w.wl=s.wl;w.wr=s.wr;w.hull=s.hull;w.tail=s.tail;w.leak=s.leak;recomputeHp(w);});
+  show(`LEG ${endLeg+1}: ${TGT[t].n}`);
+}
 function endlessDebrief(kind){
+  if(stats.shK){stats.kills+=stats.shK;stats.shK=0;}
   const score=Math.round(stats.kills*10+endLeg*150+endBombSum);
   let best=0;try{best=+localStorage.getItem(ENDK)||0;if(score>best){localStorage.setItem(ENDK,String(score));}}catch(e){}
   const nb=score>best;
