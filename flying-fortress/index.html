@@ -1212,7 +1212,8 @@ const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=
    const lth=[],msk=[];hd.children.forEach(c=>{const p=c.geometry&&c.geometry.parameters||{};if(c.geometry.type==='SphereGeometry'&&Math.abs(p.radius-.13)<.001)lth.push(c);else if(c.geometry.type==='BoxGeometry'&&(Math.abs(p.width-.025)<.001||Math.abs(p.width-.2)<.001))lth.push(c);
      else if(c.geometry.type==='CylinderGeometry'&&Math.abs(p.radiusTop-.035)<.001)lth.push(c);else if(c.geometry.type==='CylinderGeometry'&&Math.abs(p.radiusTop-.05)<.001)msk.push(c);});
    const om=new THREE.MeshLambertMaterial({color:0x4a4a30}),bm=new THREE.MeshLambertMaterial({color:0x3a2616}),hm=new THREE.MeshLambertMaterial({color:0x111111}),M=(gm,m,x,y,z,sx2,sy,sz)=>{const q=new THREE.Mesh(gm,m);q.position.set(x,y,z);if(sx2)q.scale.set(sx2,sy,sz);return q;};
-   const cap=new THREE.Group();cap.add(M(new THREE.CylinderGeometry(.13,.12,.07,16),om,0,.22,0,1,1,1.05),M(new THREE.CylinderGeometry(.15,.15,.012,16,1,false,Math.PI*.6,Math.PI*.8),bm,0,.19,-.03),M(new THREE.BoxGeometry(.2,.012,.01),bm,0,.2,-.13));
+   const cap=new THREE.Group();cap.add(M(new THREE.CylinderGeometry(.124,.12,.07,18),om,0,.245,0,1,1,1.08),M(new THREE.SphereGeometry(.14,18,8,0,6.283,0,Math.PI/2),om,0,.275,-.005,1,.32,1.12),M(new THREE.CylinderGeometry(.145,.145,.012,16,1,false,Math.PI*.6,Math.PI*.8),bm,0,.215,-.03),M(new THREE.BoxGeometry(.2,.012,.01),bm,0,.222,-.135));
+   const hair=M(new THREE.SphereGeometry(.12,16,10,0,6.283,0,Math.PI*.62),new THREE.MeshLambertMaterial({color:0x2a1d12}),0,.165,.008,1,1.02,1.08);hd.add(hair);
    const hs=new THREE.Group();hs.add(M(new THREE.TorusGeometry(.13,.01,6,16,Math.PI),hm,0,.14,0));[-1,1].forEach(s=>hs.add(M(new THREE.CylinderGeometry(.045,.045,.035,12).rotateZ(Math.PI/2),hm,s*.125,.14,0)));
    hs.add(M(new THREE.TorusGeometry(.07,.006,5,14),hm,0,.03,-.01,1,1,1));
    const fh=M(new THREE.SphereGeometry(.15,14,10,0,6.283,0,Math.PI/2),om,0,.18,0,1,.8,1.1);fh.visible=false;
@@ -1242,7 +1243,7 @@ const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=
        g2.fillStyle='#efe6cc';g2.beginPath();g2.ellipse(x,y,W*.012,H*.07,0,0,6.283);g2.fill();g2.fillRect(x-W*.012,y-H*.11,W*.024,H*.035);}
 });
    const bq=M(new THREE.CylinderGeometry(.205,.205,.17,20,1,true,-.62,1.24),new THREE.MeshLambertMaterial({map:bk.t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}),0,.93,0,1.15,1,.78);g.add(bq);
-   return{g,hd,arms,sx,ly:0,lp:0,ty:0,tp:0,lt:rnd(2,5),lth,msk,cap,hs,fh,fv,gg,bk};};
+   return{g,hd,arms,sx,ly:0,lp:0,ty:0,tp:0,lt:rnd(2,5),lth,msk,cap,hs,fh,fv,gg,bk,hair};};
  const pf=[mkP(-1,0x5b4a30),mkP(1,0x3a3c30)];
  /* --- butiran B-17G sebenar: pedestal penuh, panel sisi oksigen, panel jurutera, pedal, siling --- */
  const plate=(w,h,fn,x,y,z,ry,rx)=>{const t=tex(Math.round(w*900),Math.round(h*900),fn);const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,0,'YXZ');ckpt.add(q);return{q,t};};
@@ -1336,7 +1337,7 @@ function ckAnim(dt,time){
   ckS.rT=Math.max(0,ckS.rT-dt);if(ckS.fe)ckS.fe.t-=dt;if(ckS.fe&&ckS.fe.t<=0)ckS.fe=null;ckS.fl=Math.max(0,(ckS.fl||0)-dt);
   ckS.tj=(ckS.tj||0)-dt;if(ckS.tj<-rnd(2,5))ckS.tj=rnd(1.5,4);
   // perisai: topi crush + headset di bawah 10,000 ft; helmet kulit + topeng di atas; helmet flak + vest bila bertempur
-  {const hi=AL>3000,cbt=state==='play'&&(fl||flakRate>.3);pf.forEach(P2=>{if(!P2.lth)return;P2.lth.forEach(c=>c.visible=hi);P2.msk.forEach(c=>c.visible=hi);P2.cap.visible=!hi&&!cbt;P2.hs.visible=!hi||!cbt;P2.fh.visible=cbt;P2.fv.visible=cbt||(state==='play'&&rstate!=='form'&&AL>4500);});}
+  {const hi=AL>3000,cbt=state==='play'&&(fl||flakRate>.3);pf.forEach(P2=>{if(!P2.lth)return;P2.lth.forEach(c=>c.visible=hi);P2.msk.forEach(c=>c.visible=hi);P2.cap.visible=!hi&&!cbt;if(P2.hair)P2.hair.visible=!hi;P2.hs.visible=!hi||!cbt;P2.fh.visible=cbt;P2.fv.visible=cbt||(state==='play'&&rstate!=='form'&&AL>4500);});}
   // kepala ikut pejuang musuh di depan
   let tgt=null;if(state==='play'){let bd=1600;for(const f of fighters){if(f.state!=='fly')continue;const p=f.m.position;if(p.z<120){const d=p.length();if(d<bd){bd=d;tgt=p;}}}}
   const yokeGrip=(k,s)=>{const y=yk[k],p=y.p.position,a=ckS.pitch;return _ik[0].set(p.x+s*.11*Math.cos(ckS.roll),p.y+.62*Math.cos(a)+s*.11*Math.sin(ckS.roll),p.z+.62*Math.sin(a));};
