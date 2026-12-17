@@ -76,7 +76,7 @@ function startTakeoff(){
   flakRate=0;AL=0;P.v=0;SPEED=0;
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
-  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);
+  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);afSetup('take');
   tkLead=wingmen.find(w=>w.ok)||null;
   if(tkLead){tkLead.m.visible=true;tkLead.tk={z:-560,v:40,y:0};}
   setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
@@ -151,7 +151,7 @@ function beginApproach(){
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=landGear;airfield.visible=true;
   useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
-  ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));
+  ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));afSetup('land');
   setTurret(2,false);userPitch=-10*D;$('fade').style.opacity=0;$('frost').style.opacity=0;
   bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
 }
@@ -161,6 +161,7 @@ function touchdown(){
   shake=Math.max(shake,pw);sndBoom(.25);noiseBurst(.5,'lowpass',500,60,.5*pw);
   radio(landQ==='lembut'?'Pilot: Touchdown. Good landing.':landQ==='kasar'?'Pilot: Hard! Hold on!':'Pilot: Belly landing! Brace!');
   const a=-(landGear?3.4:2.7)+0.5;
+  afTouchdown();
   for(let i=0;i<14;i++)spawnPart('smoke',rnd(-6,6),a,rnd(-3,6),rnd(-3,3),rnd(1,4),0,7,15,rnd(1.4,2.4),landV);
 }
 function updateLanding(dt){
@@ -172,6 +173,7 @@ function updateLanding(dt){
     const alt=altT+(105-altT)*Math.pow(1-sp,1.35);
     ground.position.y=-alt;AL=alt;airfield.position.set(0,-alt,airfield.position.z+landV*dt);
     if(landMsg<1&&landT>3){landMsg=1;radio(landGear?'Pilot: Gear down. Three greens.':'Pilot: Gear will not come down! Belly landing!');}
+    if(!AFX.fired&&landT>8&&afDamaged()){AFX.fired=true;afFlare();radio(pick(['Pilot: Firing red flares. We are shot up, we land first.','Pilot: Red-red flares away. Tell them we are coming in hurt.']));}
     if(landMsg<2&&landT>14){landMsg=2;radio('Pilot: Full flaps. Speed 67.');}
     if(landMsg<3&&landT>25){landMsg=3;radio('Pilot: Runway threshold. Standby!');}
     if(sp>=1){landPh='rollout';landT=0;landSpT=0;touchdown();}
