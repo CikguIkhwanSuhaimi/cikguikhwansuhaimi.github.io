@@ -320,6 +320,7 @@ function ignite(T,i){
   else radio(`${T.name}: Number ${i+1} is on fire!`);
 }
 function damageAt(T,q,amt){
+  if(state==='menu')return;
   const pl=T.isPlayer;let ei=-1,bd=9;
   for(let i=0;i<4;i++){const dx=Math.abs(q.x-EX[i]);if(dx<1.7&&q.z<1&&q.z>-5.2&&q.y>-2.3&&q.y<0.9&&dx<bd){bd=dx;ei=i;}}
   if(ei>=0){
@@ -364,6 +365,7 @@ function sndInside(hull){
   sndWh=Math.min(1,sndWh+.12);
 }
 function hitFleet(T,p,dmg){
+  if(state==='menu'){sparks(p,3,0);return;}
   if(T.isPlayer&&NET.role==='host')netFx('h',p.x,p.y,p.z,dmg);
   sparks(p,3,0);
   if(T.isPlayer||camera.position.distanceTo(p)<260){const n=2+(dmg>1.3?3:0);for(let i=0;i<n;i++)spawnPart('spark',p.x,p.y,p.z,rnd(-6,6),rnd(1,8),rnd(12,34),rnd(1.1,2.4),0,rnd(.5,1.2),SPEED);if(dmg>1.3||Math.random()<.2)spawnDebris(p,new V3(0,0,SPEED+rnd(8,20)),rnd(.18,.4),.03,rnd(.18,.4),2.8);}

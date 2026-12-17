@@ -91,7 +91,7 @@ function diaryText(l){
   else o.push(R(['Hot meal and a cold cot.','Mail came when we landed. Small mercies.','Boots still on, asleep before supper.','Tomorrow there will be another one.','The coffee tasted better than it ever has.']));
   return o.join(' ');
 }
-function showBase(){
+function showBase(){$('screen').classList.remove('brief');
   applyTheatre(camp.th||'fic');
   const c=camp;ensureCamp();
   if(c.m>=TOUR)return showTour();
@@ -230,7 +230,7 @@ function drawMap(cv,o,vi,vo){
     g.fillStyle='#1a1a10';g.font='bold 18px Courier New';g.fillText(String(i+1),X(T.x)-5,Y(T.y)+6);});
   if(curTh==='eur'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';TGT.forEach(T=>{if(!offs.some(o=>TGT[o.t]===T))g.fillText(T.n.split(' ').slice(-1)[0],X(T.x)+6,Y(T.y)+4);g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
 }
-function showWake(){
+function showWake(){$('screen').classList.remove('brief');
   const c=camp,h=pick(['0300','0315','0330','0345','0400']);
   $('card').className='card';
   $('card').innerHTML=`<div class="mtitle" style="font-size:24px">${h} HOURS</div>
@@ -246,14 +246,14 @@ function yarn(cv){const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/MW,X=x=
 function showMap(reveal){
   applyTheatre(camp.th||'fic');const c=camp;if(!c.offers||c.offersM!==c.m)genOffers();
   if(selO>2)selO=0;
-  $('card').className='card wide';
+  $('card').className='card wide';$('screen').classList.add('brief');
   $('card').innerHTML=`<h1 style="margin-bottom:2px">BRIEFING · MISSION ${c.m+1}/${TOUR}</h1>
   <div style="position:relative;overflow:hidden"><div id="curt" style="position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#4a1d1a 0 14px,#5c2420 14px 28px);transition:transform 1.1s ease-in;transform:translateY(${reveal?'0':'-102%'})"></div><canvas id="mp" width="640" height="${Math.round(640*MH/MW)}" style="width:100%;border:1px solid var(--amber);touch-action:manipulation"></canvas></div>
   <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: Mustang range.</p>
   <div id="offs" style="display:flex;gap:5px;justify-content:center"></div>
   <div id="mi" style="margin-top:6px"></div>
   <div style="font-size:12px;margin-top:4px">ENTRY <span id="vin"></span><br>EXIT <span id="vout"></span></div>
-  <button id="go">START MISSION</button><br><button id="bk" class="ghost">BASE</button>`;
+  <div id="bfoot"><button id="go">START MISSION</button><button id="bk" class="ghost">BASE</button></div>`;
   const refresh=()=>{
     const o=c.offers[selO],T=TGT[o.t];
     $('offs').innerHTML=c.offers.map((x,i)=>`<button class="sm ${i===selO?'sel':''}" data-o="${i}">${i+1}. ${TGT[x.t].n.split(' ').slice(0,2).join(' ')}</button>`).join('');

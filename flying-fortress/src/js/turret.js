@@ -310,13 +310,29 @@ const dispM=makeFighter('escort'),dispE=makeFighter('enemy');[dispM,dispE].forEa
 function garageList(){return[
   {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
   {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15}];}
+let mbT=6,mfT=3,mShot=null;
+function menuBattle(dt){
+  if(garageOn){if(fighters.length)fighters.slice().forEach(removeFighter);return;}
+  mbT-=dt;mfT-=dt;
+  const live=fighters.filter(f=>f.state==='fly').length;
+  if(mbT<=0&&live<3){mbT=rnd(11,20);const k=Math.random()<.45?2:1,ty=pick(['head','rear','side','rear']);
+    for(let i=0;i<k;i++){spawnFighter(ty,i?-1:1);const f=fighters[fighters.length-1];if(f){const tc=f.tgt.m.position;f.m.position.lerp(tc,.62);}}}
+  if(mfT<=0){mfT=rnd(2.5,6);if(Math.random()<.6)flakBurst(Math.random()<.25);}
+  for(const f of fighters)if(f.state!=='fly'&&f.m.position.length()>3200)removeFighter(f);
+}
 function menuCamera(dt){
   mT+=dt;
   let o,R,pit,ang;
   if(garageOn){const L=garageList(),it=L[gSel];o=it.o.position;R=it.k*gZ;pit=extPitch;ang=extYaw+mT*.14;}
   else{
     const seq=[[P.m,.85,.18],[wingmen[0].m,1.0,.22],[P.m,3.2,.1],[wingmen[2].m,1.0,.15],[wingmen[1].m,.9,.26]];
-    if(mT>9){mT=0;mI=(mI+1)%seq.length;mA=rnd(0,6.28);const f=$('fade');f.style.opacity=.9;setTimeout(()=>{f.style.opacity=0;},260);}
+    const near=fighters.filter(f=>f.state==='fly'&&f.m.position.length()<1500);
+    if(mT>(mShot?6.5:9)||(mShot&&(!fighters.includes(mShot.f)||mShot.f.m.position.length()>1900))){mT=0;const f=$('fade');f.style.opacity=.9;setTimeout(()=>{f.style.opacity=0;},260);
+      if(near.length&&Math.random()<.6){mShot={f:pick(near),k:pick(['chase','gun','gun'])};}else{mShot=null;mI=(mI+1)%seq.length;mA=rnd(0,6.28);}}
+    if(mShot){const F=mShot.f,fp=F.m.position;
+      if(mShot.k==='chase'){const fw=F.fw||tmp.set(0,0,-1);camera.position.set(fp.x-fw.x*26,fp.y-fw.y*26+5,fp.z-fw.z*26);camera.lookAt(fp.x+fw.x*60,fp.y+fw.y*60,fp.z+fw.z*60);}
+      else{const g=wingmen[1].m.position;camera.position.set(g.x+2.5,g.y+2.2,g.z+6);camera.lookAt(fp.x,fp.y,fp.z);}
+      const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,-W*.12,0,W,H);return;}
     const q=seq[mI];o=q[0].position;R=46*q[1]*(1+.06*Math.sin(time*.4));pit=q[2];ang=mA+mT*.1;
   }
   camera.position.set(o.x+R*Math.sin(ang)*Math.cos(pit),o.y+R*Math.sin(pit),o.z+R*Math.cos(ang)*Math.cos(pit));camera.lookAt(o.x,o.y+.6,o.z);

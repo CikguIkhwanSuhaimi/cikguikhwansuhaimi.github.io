@@ -60,7 +60,8 @@ function update(dt){
   effects(dt);
   if(CL){netClientApply(dt);updateFleet(dt,time,true);}else{
   updateRoute(dt);chatter(dt);
-  if(state==='play'||state==='end')updateCrew(dt);
+  if(state==='play'||state==='end'||state==='menu')updateCrew(dt);
+  if(state==='menu')menuBattle(dt);
   for(const f of fighters.slice())updateFighter(f,dt);
   for(const e of escorts.slice())updateEscort(e,dt,time);
   updateFleet(dt,time);}

@@ -87,6 +87,8 @@ body.menu #hud{display:none}
 #hurt{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 35%,rgba(160,10,10,.6) 100%);opacity:0;transition:opacity .25s}
 #clr{pointer-events:auto;display:none;position:absolute;right:16px;bottom:calc(176px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:4px;border:2px solid #ff5a3c;background:rgba(40,10,6,.8);color:#ff9a3a;font:bold 13px "Courier New",monospace;letter-spacing:1px;touch-action:none;animation:bl .5s steps(2) infinite}
 .card.wide{max-width:390px}
+#screen.brief{padding:0;align-items:flex-start}#screen.brief .card{max-width:none;width:100%;min-height:100%;border:0;padding:10px 12px 0;box-sizing:border-box}
+#bfoot{position:sticky;bottom:0;display:flex;gap:8px;justify-content:center;background:rgba(8,10,6,.96);border-top:1px solid rgba(255,194,74,.5);margin:10px -12px 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}#bfoot button{margin:0;flex:1}#bfoot button.ghost{background:#14160f}#screen.brief .card h1{font-size:17px;letter-spacing:2px;margin:2px 0 6px}#bfoot #go{flex:2}
 .card button.ghost{background:transparent;color:var(--amber);border:1px solid var(--amber);margin-top:8px;padding:9px 18px;font-size:13px}
 .card button.sm{background:transparent;color:var(--amber);border:1px solid var(--amber);font-size:11px;padding:6px 8px;margin:2px;border-radius:3px}
 .card button.sm.sel{background:var(--amber);color:#1a1a10}

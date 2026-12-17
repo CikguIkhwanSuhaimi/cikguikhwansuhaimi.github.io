@@ -98,6 +98,7 @@ function pickTac(type,k){const r=Math.random();
   if(type==='side')return r<.45?'pincer':(r<.7?'string':'dive');
   return r<.35?'string':(r<.6?'abreast':(r<.85?'dive':'low'));}
 function radio(msg){
+  if(state==='menu')return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14)return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
@@ -106,5 +107,5 @@ function radio(msg){
   setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700);},5200);sndRadio();voiceLine(msg);
 }
 let coT=0;
-function show(msg){const c=$('callout');c.textContent=msg;c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
+function show(msg){if(state==='menu')return;const c=$('callout');c.textContent=msg;c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
 
