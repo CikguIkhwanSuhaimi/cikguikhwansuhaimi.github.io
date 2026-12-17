@@ -38,6 +38,7 @@ body.menu #hud{display:none}
 .sw{display:inline-block;width:26px;height:26px;border:2px solid #222;border-radius:50%;margin:2px;padding:0!important;vertical-align:middle}
 .sw.sel{border-color:#fff}
 .card input{font:inherit;font-size:14px;background:#0c0e0a;color:var(--amber);border:1px solid var(--amber);padding:6px;width:100%;box-sizing:border-box}
+#phbar{display:none;position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:61;justify-content:center;gap:8px}body.photo #phbar{display:flex}#phbar button,#phout button,#phout a{font:inherit;font-size:13px;padding:10px 14px;background:rgba(0,0,0,.6);color:var(--amber);border:1px solid var(--amber);border-radius:4px;text-decoration:none}body.photo>*:not(#view):not(#phbar):not(#phout):not(script){visibility:hidden!important}#phout{display:none;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.88);flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}#phout img{max-width:100%;max-height:70vh;border:1px solid var(--amber)}
 #pause{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);flex-direction:column;gap:12px}#pause.on{display:flex}#pause .pt{color:var(--amber);font-size:22px;letter-spacing:4px;margin-bottom:6px}#pause button{min-width:220px;padding:12px 16px;font:inherit;font-size:14px;background:rgba(0,0,0,.5);color:var(--amber);border:1px solid var(--amber);border-radius:4px}#pause .pn{color:#cbb;font-size:11px;max-width:260px;text-align:center;line-height:1.4}
 #mute,#mapbtn,#extbtn,#extz,#pausebtn,#tkskip{pointer-events:auto;margin-top:8px;background:rgba(0,0,0,.45);color:var(--amber);border:1px solid var(--amber);font:inherit;font-size:10px;padding:4px 7px;border-radius:3px}
 #radar{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));width:92px;height:92px;opacity:.95}
@@ -150,9 +151,12 @@ body.menu #hud{display:none}
 </div>
 <div id="fade"></div>
 <div id="screen"><div class="card" id="card"><h1>FLYING FORTRESS</h1></div></div>
-<div id="pause"><div class="pt">PAUSED</div><div class="pn" id="pnote"></div><button id="presume">RESUME</button><button id="pquit">QUIT TO MENU</button></div>
+<div id="phbar"><button id="phn">FORTRESS 1 ›</button><button id="phs">SNAP</button><button id="phx">DONE</button></div><div id="phout"><img id="phimg"><div class="pn">Long-press the photo to save it, or</div><a id="phdl">DOWNLOAD</a><button id="phclose">CLOSE</button></div>
+<div id="pause"><div class="pt">PAUSED</div><div class="pn" id="pnote"></div><button id="presume">RESUME</button><button id="pphoto">PHOTO MODE</button><button id="pquit">QUIT TO MENU</button></div>
 <script src="peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(location.hostname.endsWith('github.io')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);const m=document.createElement('meta');m.name='theme-color';m.content='#0b0c08';document.head.appendChild(m);
+const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -956,7 +960,7 @@ function setTurret(i,autoAim){
   $('tname').textContent='TURRET '+TURRETS[i].n;showFrames(i);
 }
 const SETK='kubuTerbangSet1',ENDK='kubuTerbangEndless1';
-let SET={frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
+let SET={hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}};
 const FOVV={normal:52,wide:68,ultra:82};
 function applyFov(){const base=FOVV[SET.fov]||68;camera.fov=[2,3,5,6,7].includes(cur)?Math.min(base,54):base;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);fitSight();try{setGunMode(cur);}catch(e){}}
@@ -1222,7 +1226,7 @@ function applyView(dt,time,wash){
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
     camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
-  if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;const o=kcF.m.position;camera.position.set(o.x+24*Math.sin(kcA),o.y+7,o.z+24*Math.cos(kcA));camera.lookAt(o);}
+  if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;if(!kcF.kc2&&kcT<1.3){kcF.kc2=1;kcA+=2.3;}const o=kcF.m.position,R2=kcF.kc2?14:26;camera.position.set(o.x+R2*Math.sin(kcA),o.y+(kcF.kc2?-3:7),o.z+R2*Math.cos(kcA));camera.lookAt(o);}
   document.body.classList.toggle('ext',ext||(kcT>0&&state==='play'));
   if(state==='menu')menuCamera(dt);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
   camera.updateMatrixWorld(true);
@@ -1231,6 +1235,7 @@ function applyView(dt,time,wash){
 /* ---------- audio ---------- */
 let AC=null,master=null,noiseBuf=null,muted=false,lastHit=0,lastHitM=0,lastRadioS=0,drone=[],droneT=0;
 document.addEventListener('pointerdown',()=>{try{initAudio();}catch(e){}},{once:true,capture:true});
+let vibT=0;function vib(p){if(SET.hap===false||!navigator.vibrate)return;try{navigator.vibrate(p);}catch(e){}}
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return;}
   try{
@@ -1626,7 +1631,7 @@ const stats={shots:0,hits:0,kills:0,lost:0};
 function pickTarget(sk){sk=sk===undefined?.5:sk;
   let tot=0;const c=[];
   const add=(T,w)=>{c.push([T,w]);tot+=w;};
-  add(P,1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)));
+  add(P,(1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.6,high:1.15,lead:.95}[mis&&mis.slot]||1));
   for(const x of wingmen){if(!x.ok)continue;add(x,1+sk*((x.hp<50?3:0)+(Math.abs(x.base.z)>180?3:0)+(x.e.filter(v=>v<=0).length?1.2:0)));}
   let r=Math.random()*tot;
   for(const t of c){r-=t[1];if(r<=0)return t[0];}
@@ -1728,7 +1733,7 @@ function killFighter(f,owner,cause){
   const MSGE={pilot:['Pilot hit!','Cockpit hit, he is done!','Right in the canopy!'],wing:['Wing is off!','His wing folded!','Wing came right off!'],tail:['Tail is gone!','Took his tail clean off!','Tail shot away!'],struct:['Blown apart!','He is coming apart!','Splashed one!','Fighter down!'],fire:['He is burning!','Smoking! He is on fire!','Flames from the engine!'],bail:['He is bailing out!','Chute! I see a chute!','Pilot is out!'],explode:['He exploded!','Whoa, that one blew up!','Fireball! He is gone!']};
   const MSG={pilot:'Pilot hit!',wing:'Wing off!',tail:'Tail gone!',struct:'Destroyed!',fire:'Burning!',bail:'He bailed out!',explode:'Exploded!'};
   if(owner){owner.kills++;
-    if(owner===YOU){youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
+    if(owner===YOU){vib([25,40,25]);youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
     else if(owner.kind==='crew')radio(`${owner.full}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='wing')radio(`${owner.name}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='escort'){stats.ek=(stats.ek||0)+1;radio('Mustang: '+pick(MSGE[cause]));}
@@ -1935,6 +1940,7 @@ function hitFleet(T,p,dmg){
   if(T.isPlayer||camera.position.distanceTo(p)<260){const n=2+(dmg>1.3?3:0);for(let i=0;i<n;i++)spawnPart('spark',p.x,p.y,p.z,rnd(-6,6),rnd(1,8),rnd(12,34),rnd(1.1,2.4),0,rnd(.5,1.2),SPEED);if(dmg>1.3||Math.random()<.2)spawnDebris(p,new V3(0,0,SPEED+rnd(8,20)),rnd(.18,.4),.03,rnd(.18,.4),2.8);}
   hq.copy(p).sub(T.m.position);
   if(T.isPlayer){
+    vib(dmg>=1.3?[70,30,50]:30);
     sndHitMe(1);shake=Math.max(shake,0.35);if(dmg>=1.3)bigHit(dmg);
     CREW.forEach(g=>{g.gugup=Math.max(g.gugup,2.5*g.sk.nerve);});
     if(Math.random()<0.12){const g=CREW[(Math.random()*CREW.length)|0];if(g.sk.nerve>.5)radio(`${g.full}: ${pick(['I am hit! I am hit!','They got me!','Ugh, I am hit!','Took one in the arm... still shooting!','Hit! Not bad, not good either!'])}`);}
@@ -2173,6 +2179,7 @@ function updateEscort(e,dt,time){
 /* ---------- flak & suasana ---------- */
 let flakRate=0.12,flakAcc=0,ambT=3;
 function flakBurst(near){
+  if(near&&state==='play')vib(22);
   const a=rnd(0,6.283),r=near?rnd(70,230):rnd(380,900),y=rnd(-80,120);
   const x=Math.cos(a)*r,z=Math.sin(a)*r*0.8-60;
   spawnPart('flash',x,y,z,0,0,0,near?16:22,6,0.16,SPEED);
@@ -2421,6 +2428,7 @@ let firing=false,fireTimer=0,heat=0,over=false,gunSide=0;
 const ROF=13,HEAT_SHOT=1/(ROF*5);
 function playerShoot(){
   if(ext||walk)return;
+  {const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}
   const side=single?1:((gunSide^=1)?1:-1);
   tmp.set(single?MZ.x1:side*MZ.xd,MZ.y,MZ.z-.1);camera.localToWorld(tmp);
   tmp2.set(0,0,-1).applyQuaternion(camera.quaternion);
@@ -2469,7 +2477,7 @@ let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,l
 let tkPh='',tkT=0,tkV=0,tkMsg=0,tkLead=null,climbV=0,formT=0;
 const TK_ROT=52;
 function startTakeoff(){
-  tlAdd('Takeoff');
+  tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron)`:''));
   state='takeoff';tkPh='runup';tkT=0;tkV=0;tkMsg=0;firing=false;climbV=0;
   $('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';$('tkskip').style.display='';
   flakRate=0;AL=0;P.v=0;SPEED=0;
@@ -2516,11 +2524,12 @@ function beginForm(skip){
   $('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';$('tkskip').style.display='none';
   if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
   P.v=90;SPEED=90;state='play';formT=0;
-  wingmen.forEach((w,wi)=>{w.base.set(WBASE[wi][0],WBASE[wi][1],WBASE[wi][2]);w.v=90;w.dtT=0;});
+  wingmen.forEach((w,wi)=>{w.base.set(WBASE[wi][0],WBASE[wi][1]+slotDy(),WBASE[wi][2]);w.v=90;w.dtT=0;});
   if(skip){AL=5500;climbV=0;rstate='in';wingmen.forEach(w=>{w.jn=null;if(w.ok)w.m.visible=true;});}
   else{AL=2400;climbV=6;rstate='form';alWarn=9;
     wingmen.forEach(w=>{if(!w.ok)return;w.m.visible=true;w.jn={o:new V3(rnd(-650,650),rnd(-380,-160),rnd(600,1500)),T:rnd(25,65),t:0,ab:Math.random()<.06?rnd(12,35):0};});
-    radio(pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.']));}
+    radio(pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.']));
+    if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.slot==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
   ground.position.y=-AL;clouds.forEach(c=>placeCloud(c,false));
   setTurret(0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
   CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play')radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
@@ -2760,7 +2769,14 @@ function routeAt(s){
 }
 const dif=()=>{const d=mis?TGT[mis.t].d:1;return 1+0.04*camp.m+(d-1)*(curTh==='eur'?(d>=1.85?1.3:.75):.35);};
 const bFlak=()=>2.8*(1+(mis&&!endless?Math.max(0,TGT[mis.t].d-1.5)*.7:0));
-const escRange=()=>ESCB+ESCK*lvl('tank');
+const D43=(y,m,d)=>Date.UTC(y,m-1,d);
+function eraK(){if(curTh!=='eur'||!camp||!camp.date||endless)return 1;return camp.date<D43(1943,8,1)?.55:camp.date<D43(1943,12,1)?.8:1;}
+function escName(){return eraK()<1?'P-47 Thunderbolt':'P-51 Mustang';}
+const EVENTS=[{nm:'Blitz Week',d:D43(1943,7,24),tg:['Hamburg','Kiel','Wilhelmshaven'],k:1.2},{nm:'Schweinfurt-Regensburg',d:D43(1943,8,17),tg:['Schweinfurt','Regensburg'],k:1.45},
+ {nm:'Black Thursday',d:D43(1943,10,14),tg:['Schweinfurt'],k:1.6},{nm:'Big Week',d:D43(1944,2,20),tg:['Leuna','Regensburg'],k:1.35},{nm:'Big B',d:D43(1944,3,6),tg:['Berlin'],k:1.5}];
+function dueEvent(){if(curTh!=='eur'||!camp||endless)return null;camp.evDone=camp.evDone||{};
+  for(const e of EVENTS){if(camp.evDone[e.nm])continue;if(camp.date>=e.d&&camp.date-e.d<30*864e5){const t=TGT.findIndex(x=>e.tg.some(n=>x.n.startsWith(n)));if(t>=0)return{e,t};}}return null;}
+const escRange=()=>(ESCB+ESCK*lvl('tank'))*eraK();
 function activeE(){let n=queue.length;for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode!=='egress')n++;return n;}
 const bombLine=()=>{};
 /* ---- bom (berskrip) ---- */
@@ -2769,7 +2785,7 @@ const bombs=[];
 const bombGeo=new THREE.CylinderGeometry(0.22,0.22,1.3,8).rotateX(Math.PI/2),bombMat=new THREE.MeshLambertMaterial({color:0x3e4430});
 function dropBombs(){
   const _h=NET.role==='host';
-  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
+  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
   for(let i=0;i<8;i++){
     const m=new THREE.Mesh(bombGeo,bombMat);m.visible=false;scene.add(m);
     bombs.push({m,pos:new V3(i%2?.3:-.3,-1.9,-1.4+i*.65),vel:new V3(windX*.3+(100-bombPct)*rnd(-.12,.12),-4,0),delay:i*0.14});
@@ -2921,7 +2937,7 @@ function resetFleet(){
   initComp(P);applyP();P.st.fill(0);SPEED=90;bombDropped=false;stats.ek=0;stats.ecl=0;$('bombinfo').textContent='';
   landPh='';tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
   bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;});
-  wingmen.forEach((w,wi)=>{w.base.set(WBASE[wi][0],WBASE[wi][1],WBASE[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
+  wingmen.forEach((w,wi)=>{w.base.set(WBASE[wi][0],WBASE[wi][1]+slotDy(),WBASE[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
   stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
 }
@@ -2929,7 +2945,8 @@ function resetFleet(){
 function launch(o,vi,vo){
   applyTheatre(camp.th||'fic');ensureCamp();windX=rnd(-9,9);mis={t:o.t,wx:o.wx,vi,vo};weather=o.wx;buildRoute(o.t,vi,vo);planMission(o);
   const df=dif();
-  afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)*(o.ty==='div'?1.25:1)),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:I.sk,S:0,L:0};});
+  const evk=o.ev?((EVENTS.find(e=>e.nm===o.ev)||{k:1}).k):1;
+  afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)*(o.ty==='div'?1.25:1)*evk),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:Math.min(.85,I.sk+(o.ev?.08:0)),S:0,L:0};});
   flz=[...COAST.map((c,i)=>({x:c.x,y:c.y,r:COR,k:.8*(1+.1*Math.min(4,(camp.ru.in[i]||0)+(camp.ru.out[i]||0)))})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[o.t].x,y:TGT[o.t].y,r:65,k:TGT[o.t].flak*.55*(1-(camp.tg[o.t]||0)*.004)}];
   startGame();
 }
@@ -3029,7 +3046,7 @@ function endMission(kind){
     }});
   if(camp.mem.length>20)camp.mem.splice(0,camp.mem.length-20);
   if(mis&&bombDropped&&!mis.sec){for(const k in camp.tg)camp.tg[k]=Math.max(0,camp.tg[k]-6);camp.tg[mis.t]=Math.min(100,(camp.tg[mis.t]||0)+Math.round(bombPct*.6));}
-  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length,dt:fmtDate(camp.date),ty:mis&&mis.ty||'std',rc:mis&&mis.recalled?1:0,sec:mis&&mis.sec?1:0,tl:(stats.tl||[]).slice(0,16)};camp.date+=(mis&&mis.recalled?1:2+((Math.random()*5)|0))*864e5;try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
+  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length,dt:fmtDate(camp.date),ty:mis&&mis.ty||'std',rc:mis&&mis.recalled?1:0,ev:mis&&mis.ev||'',sec:mis&&mis.sec?1:0,tl:(stats.tl||[]).slice(0,16)};camp.date+=(mis&&mis.recalled?2:7+((Math.random()*7)|0))*864e5;if(mis&&mis.ev&&!mis.recalled){camp.evDone=camp.evDone||{};camp.evDone[mis.ev]=1;}try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
   const bp=bombDropped?bombPct*(mis&&mis.sec?.6:1):(mis&&mis.ty==='div'&&mis.divDone?55:0);
   const earn=Math.round((bp*.45+stats.kills*3+alive*3+(lostP?0:15))*(1-tg0/170)*(mis&&mis.recalled?.3:1))+25*(stats.aceK||0);
   if(mis&&mis.recalled)notes.push('Mission RECALLED: it does not count toward the tour');
@@ -3142,7 +3159,7 @@ function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
-  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
+  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
   <button id="bk" class="pri">BACK</button>`;
@@ -3249,7 +3266,7 @@ function showBook(i){
   $('card').innerHTML=`<div style="background:linear-gradient(#efe6cf,#e4d8ba);color:#2a2317;font-family:Georgia,'Times New Roman',serif;text-align:left;padding:16px 16px 12px;border-radius:2px;box-shadow:0 4px 14px rgba(0,0,0,.65);min-height:420px">
    <div style="text-align:center;font-size:11px;letter-spacing:3px;opacity:.7">CHAPTER ${l.m}</div>
    <div style="text-align:center;font-size:19px;font-weight:bold;margin:4px 0 2px">${T.n}</div>
-   <div style="text-align:center;font-style:italic;font-size:12px;opacity:.8">${l.dt||''}${l.rc?' · recalled':l.ty==='div'?' · diversion':l.ty==='max'?' · maximum effort':l.ty==='milk'?' · milk run':''}</div>
+   <div style="text-align:center;font-style:italic;font-size:12px;opacity:.8">${l.dt||''}${l.ev?' · '+l.ev:''}${l.rc?' · recalled':l.ty==='div'?' · diversion':l.ty==='max'?' · maximum effort':l.ty==='milk'?' · milk run':''}</div>
    <div style="text-align:center;margin:8px 0 10px;opacity:.5">❦</div>
    <p style="font-size:14px;line-height:1.6;margin:0"><span style="float:left;font-size:42px;line-height:.9;padding:4px 6px 0 0;color:#7a2418">${first}</span>${rest}</p>
    ${st?`<p style="font-size:14px;line-height:1.6;margin:10px 0 0">${st}</p>`:''}
@@ -3326,6 +3343,15 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&stat
 $('pausebtn').addEventListener('click',()=>setPause(true));
 $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='takeoff')beginForm(true);},400);}});
 $('presume').addEventListener('click',()=>setPause(false));
+let photo=false;
+$('pphoto').addEventListener('click',()=>{photo=true;ext=true;extI=0;$('pause').classList.remove('on');document.body.classList.add('photo');});
+$('phx').addEventListener('click',()=>{photo=false;ext=false;document.body.classList.remove('photo');$('pause').classList.add('on');});
+$('phn').addEventListener('click',()=>{extI++;});
+$('phs').addEventListener('click',()=>{try{photoView();renderer.render(scene,camera);const u=renderer.domElement.toDataURL('image/jpeg',.92);$('phimg').src=u;$('phout').style.display='flex';
+  const a=$('phdl');a.href=u;a.download='flying-fortress-'+Date.now()+'.jpg';}catch(e){show('Photo failed');}});
+$('phclose').addEventListener('click',()=>{$('phout').style.display='none';});
+function photoView(){barrels.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=0;const L=extList(),it=L[extI%L.length],o=it.o.position,R=it.k*extZ;
+  camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o);camera.updateMatrixWorld(true);$('phn').textContent=it.n.toUpperCase()+' ›';}
 $('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
   try{recAdd();}catch(e){}
   try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
@@ -3359,11 +3385,14 @@ let tlKm=0,tlMin=0,tlCi=0,tlCo=0,tlFirst=0;
 function tlFront(w){tlAdd('Weather front: '+(WXW[w]||w));}
 function tlClock(){const m=450+tlMin+tlKm/290*60;return String(Math.floor(m/60)%24).padStart(2,'0')+String(Math.round(m%60)%60).padStart(2,'0');}
 function tlAdd(t){if(!stats.tl)stats.tl=[];if(stats.tl.length<24)stats.tl.push([tlClock(),t]);}
+function pickSlot(){const m=camp?camp.m||0:5,r=Math.random(),lead=.12+Math.min(.33,m*.018),low=Math.max(.2,.55-m*.015);return r<lead?'lead':r<lead+low?'low':'high';}
+const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON ("Purple Heart Corner")'};
+function slotDy(){return({lead:0,high:-55,low:55})[mis&&mis.slot]||0;}
 function planMission(o){tlKm=0;tlMin=0;tlCi=0;tlCo=0;tlFirst=0;stats.tl=[];
   windV=o.wd||mkWind();fuel=1;fuelSaid=100;fuelOutT=0;fuelShort=false;escWait=0;wxTr=null;boxF=1;boxSaid=5;
   let fr=(o.fr||mkFronts(weather)).map(x=>({f:x.f,wx:x.wx}));
   if(o.fr&&Math.random()<.25){fr=mkFronts(weather);}  /* ramalan cuaca boleh salah */
-  mis.fr=fr;mis.ty=o.ty||'std';
+  mis.fr=fr;mis.ty=o.ty||'std';mis.slot=o.slot||pickSlot();mis.ev=o.ev||null;
   mis.rcl=!endless&&Math.random()<((weather==='fog'||weather==='over')?.1:.04)?rnd(.2,.55):0;
   const ep=()=>{const bad=weather==='fog'||weather==='over'||weather==='night',r=Math.random();const miss=r<.05+(bad?.1:0);return{miss,d:miss?0:(r<.32?rnd(35,120):0)};};
   escPlan={in:ep(),out:ep()};
@@ -3375,6 +3404,7 @@ function fcText(o){const w=o.wd||{x:0,y:0},s=Math.round(Math.hypot(w.x,w.y)*170)
 function misType(t){const T=TGT[t],d=Math.hypot(T.x-BASE.x,T.y-BASE.y);if(T.d>=1.85)return'max';if(T.d<=1.15&&d<escRange()*.95)return'milk';return'std';}
 const MTN={milk:['MILK RUN','#8fd06a'],std:['STANDARD','#e8e4d0'],max:['MAXIMUM EFFORT','#ff7a4a'],div:['DIVERSION','#7ab8ff']};
 function crewReact(o){const T=TGT[o.t],n=T.n.split(' ')[0],ty=o.ty||'std';
+  if(o.ev)return pick([`Hank: ${n}. The whole Air Force is going. That means they know it will hurt.`,`Zeke: ${o.ev}... somebody upstairs gave it a name. That is never good.`,`Walt: Max effort. Every ship that can fly.`]);
   const L={max:[`Zeke: ${n}. Oh, brother.`,`Eddie: ${n}? That is the one everybody talks about...`,`Hank: ${n}. Write your letters tonight, boys.`,`Walt: Deep one. Half the Luftwaffe lives on that road.`],
    milk:[`Eddie: France? That is a milk run, right?`,`Hank: No such thing as a milk run, kid.`,`Zeke: Short trip. Home for supper, maybe.`,`Ray: Escort all the way there and back. I like it.`],
    div:[`Frank: A diversion? We carry the bombs to scare them and bring nobody home a target?`,`Hank: We are the bait today. Fly loud, look big.`,`Ray: Our job is to pull their fighters away from the main force.`],
@@ -3384,7 +3414,8 @@ function genOffers(){
   const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd);if(pool.length<3)pool=TGT.map((t,i)=>i);
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
-  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t)};});camp.offersM=camp.m;saveCamp();
+  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:pickSlot()};});
+  {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:pickSlot()};}}camp.offersM=camp.m;saveCamp();
 }
 function threatEst(t,vi,vo){
   buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh==='eur'?.75:.35);let tot=0;
@@ -3433,7 +3464,7 @@ function showMap(reveal){
   $('card').className='card wide';$('screen').classList.add('brief');
   $('card').innerHTML=`<h1 style="margin-bottom:2px">BRIEFING · MISSION ${c.m+1}/${TOUR}</h1>
   <div style="position:relative;overflow:hidden"><div id="curt" style="position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#4a1d1a 0 14px,#5c2420 14px 28px);transition:transform 1.1s ease-in;transform:translateY(${reveal?'0':'-102%'})"></div><canvas id="mp" width="640" height="${Math.round(640*MH/MW)}" style="width:100%;border:1px solid var(--amber);touch-action:manipulation"></canvas></div>
-  <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: Mustang range.</p>
+  <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: escort range.</p>
   <div id="offs" style="display:flex;gap:5px;justify-content:center"></div>
   <div id="mi" style="margin-top:6px"></div>
   <div style="font-size:12px;margin-top:4px">ENTRY <span id="vin"></span><br>EXIT <span id="vout"></span></div>
@@ -3455,13 +3486,14 @@ function showMap(reveal){
      <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${mt[0]}</div>
      <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:3px;font-size:11px;opacity:.6">SECRET</div>
      <div style="font-size:10px;letter-spacing:1px;padding-right:96px">HQ 8TH AIR FORCE · FIELD ORDER No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
+     ${o.ev?`<div style="color:#a8221a;font-weight:bold;letter-spacing:2px;margin-top:4px">OPERATION: ${o.ev.toUpperCase()}</div>`:''}
      <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">MISSION ${c.m+1}: ${T.n.toUpperCase()}</div>
      ${T.note?`<i>${T.note}</i>`:''}
      ${fo(1,'TARGET',`${T.n}${T.date?` (${T.date})`:''}. Route ${L} km, target ${dT} km out.${ty==='div'?'<br><b>Feint only: turn back at the IP, no bombing.</b>':''} Target damage so far ${(c.tg&&c.tg[o.t])||0}%.`)}
      ${fo(2,'ENEMY (S-2)',`Estimate ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
      ${fo(3,'WEATHER',`${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
-     ${fo(4,'FRIENDLY FORCES',`P-51 escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).`)}
-     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
+     ${fo(4,'FRIENDLY FORCES',`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
+     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.<br>Your ship flies in the <b>${SLOTN[o.slot||(o.slot=pickSlot())]}</b>.`)}
      <div style="margin-top:10px;font-family:Georgia,serif;font-style:italic;color:#3a2f8a;font-size:12.5px;transform:rotate(-1deg)">${o._re}</div></div>`;
     if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
      +card('S-2 INTELLIGENCE',`${Math.max(0,Math.round(th*.75*(ty==='div'?1.25:1)))}-${Math.round(th*1.3*(ty==='div'?1.25:1))} fighters expected${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over ${u.map(x=>x[0]).join(', ')}</span>`:''})()}<br>Target damage ${(c.tg&&c.tg[o.t])||0}%${T.d>1.5?' · heavy flak':''}`)
@@ -3920,7 +3952,8 @@ function frame(now){
   if(qT>3&&ema>0.034&&qual>.5){qual=.5;pr=1;resize();}
   let dt=Math.min(0.05,raw);
   if(hitstop>0){hitstop-=dt;dt*=0.12;}
-  if(!paused)update(dt);
+  if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
+  if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
   renderer.render(scene,camera);
 }
 setTurret(0,false);

@@ -260,7 +260,8 @@ function frame(now){
   if(qT>3&&ema>0.034&&qual>.5){qual=.5;pr=1;resize();}
   let dt=Math.min(0.05,raw);
   if(hitstop>0){hitstop-=dt;dt*=0.12;}
-  if(!paused)update(dt);
+  if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
+  if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
   renderer.render(scene,camera);
 }
 setTurret(0,false);

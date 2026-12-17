@@ -299,7 +299,7 @@ function setTurret(i,autoAim){
   $('tname').textContent='TURRET '+TURRETS[i].n;showFrames(i);
 }
 const SETK='kubuTerbangSet1',ENDK='kubuTerbangEndless1';
-let SET={frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
+let SET={hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}};
 const FOVV={normal:52,wide:68,ultra:82};
 function applyFov(){const base=FOVV[SET.fov]||68;camera.fov=[2,3,5,6,7].includes(cur)?Math.min(base,54):base;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);fitSight();try{setGunMode(cur);}catch(e){}}
@@ -565,7 +565,7 @@ function applyView(dt,time,wash){
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
     camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
-  if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;const o=kcF.m.position;camera.position.set(o.x+24*Math.sin(kcA),o.y+7,o.z+24*Math.cos(kcA));camera.lookAt(o);}
+  if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;if(!kcF.kc2&&kcT<1.3){kcF.kc2=1;kcA+=2.3;}const o=kcF.m.position,R2=kcF.kc2?14:26;camera.position.set(o.x+R2*Math.sin(kcA),o.y+(kcF.kc2?-3:7),o.z+R2*Math.cos(kcA));camera.lookAt(o);}
   document.body.classList.toggle('ext',ext||(kcT>0&&state==='play'));
   if(state==='menu')menuCamera(dt);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
   camera.updateMatrixWorld(true);

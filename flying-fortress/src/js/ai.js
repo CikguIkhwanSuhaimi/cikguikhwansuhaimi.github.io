@@ -62,7 +62,7 @@ const stats={shots:0,hits:0,kills:0,lost:0};
 function pickTarget(sk){sk=sk===undefined?.5:sk;
   let tot=0;const c=[];
   const add=(T,w)=>{c.push([T,w]);tot+=w;};
-  add(P,1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)));
+  add(P,(1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.6,high:1.15,lead:.95}[mis&&mis.slot]||1));
   for(const x of wingmen){if(!x.ok)continue;add(x,1+sk*((x.hp<50?3:0)+(Math.abs(x.base.z)>180?3:0)+(x.e.filter(v=>v<=0).length?1.2:0)));}
   let r=Math.random()*tot;
   for(const t of c){r-=t[1];if(r<=0)return t[0];}
@@ -164,7 +164,7 @@ function killFighter(f,owner,cause){
   const MSGE={pilot:['Pilot hit!','Cockpit hit, he is done!','Right in the canopy!'],wing:['Wing is off!','His wing folded!','Wing came right off!'],tail:['Tail is gone!','Took his tail clean off!','Tail shot away!'],struct:['Blown apart!','He is coming apart!','Splashed one!','Fighter down!'],fire:['He is burning!','Smoking! He is on fire!','Flames from the engine!'],bail:['He is bailing out!','Chute! I see a chute!','Pilot is out!'],explode:['He exploded!','Whoa, that one blew up!','Fireball! He is gone!']};
   const MSG={pilot:'Pilot hit!',wing:'Wing off!',tail:'Tail gone!',struct:'Destroyed!',fire:'Burning!',bail:'He bailed out!',explode:'Exploded!'};
   if(owner){owner.kills++;
-    if(owner===YOU){youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
+    if(owner===YOU){vib([25,40,25]);youKillBeat();show('Kill! '+MSG[cause]);if(Math.random()<.4){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead&&CREW.indexOf(gg)!==cur)radio(`${gg.name}: ${pick(['Nice shooting!','Got him!','That one is going down!','Beautiful shot!','You hit him square on!','Good kill!','One less to worry about.','Keep them coming!','Right on the money!'])}`);}}
     else if(owner.kind==='crew')radio(`${owner.full}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='wing')radio(`${owner.name}: ${pick(MSGE[cause])}`);
     else if(owner.kind==='escort'){stats.ek=(stats.ek||0)+1;radio('Mustang: '+pick(MSGE[cause]));}
@@ -371,6 +371,7 @@ function hitFleet(T,p,dmg){
   if(T.isPlayer||camera.position.distanceTo(p)<260){const n=2+(dmg>1.3?3:0);for(let i=0;i<n;i++)spawnPart('spark',p.x,p.y,p.z,rnd(-6,6),rnd(1,8),rnd(12,34),rnd(1.1,2.4),0,rnd(.5,1.2),SPEED);if(dmg>1.3||Math.random()<.2)spawnDebris(p,new V3(0,0,SPEED+rnd(8,20)),rnd(.18,.4),.03,rnd(.18,.4),2.8);}
   hq.copy(p).sub(T.m.position);
   if(T.isPlayer){
+    vib(dmg>=1.3?[70,30,50]:30);
     sndHitMe(1);shake=Math.max(shake,0.35);if(dmg>=1.3)bigHit(dmg);
     CREW.forEach(g=>{g.gugup=Math.max(g.gugup,2.5*g.sk.nerve);});
     if(Math.random()<0.12){const g=CREW[(Math.random()*CREW.length)|0];if(g.sk.nerve>.5)radio(`${g.full}: ${pick(['I am hit! I am hit!','They got me!','Ugh, I am hit!','Took one in the arm... still shooting!','Hit! Not bad, not good either!'])}`);}
@@ -609,6 +610,7 @@ function updateEscort(e,dt,time){
 /* ---------- flak & suasana ---------- */
 let flakRate=0.12,flakAcc=0,ambT=3;
 function flakBurst(near){
+  if(near&&state==='play')vib(22);
   const a=rnd(0,6.283),r=near?rnd(70,230):rnd(380,900),y=rnd(-80,120);
   const x=Math.cos(a)*r,z=Math.sin(a)*r*0.8-60;
   spawnPart('flash',x,y,z,0,0,0,near?16:22,6,0.16,SPEED);

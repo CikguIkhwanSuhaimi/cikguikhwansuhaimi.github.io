@@ -1,6 +1,7 @@
 /* ---------- audio ---------- */
 let AC=null,master=null,noiseBuf=null,muted=false,lastHit=0,lastHitM=0,lastRadioS=0,drone=[],droneT=0;
 document.addEventListener('pointerdown',()=>{try{initAudio();}catch(e){}},{once:true,capture:true});
+let vibT=0;function vib(p){if(SET.hap===false||!navigator.vibrate)return;try{navigator.vibrate(p);}catch(e){}}
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return;}
   try{
