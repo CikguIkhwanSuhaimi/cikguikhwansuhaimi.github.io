@@ -117,37 +117,6 @@ function ctStep(dt){
     m.material.opacity+=(op*clamp(1-Math.abs(m.position.z)/9500,0,1)*.85-m.material.opacity)*Math.min(1,dt);});
   ambCT.visible=state==='play'||state==='menu'||state==='end';
 }
-// ---- kompleks sasaran di tanah
-let tgtG=null;
-function makeTargetTex(idx,dmg){
-  const R=srand(900+idx*37),c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
-  g.fillStyle='#4e4a40';g.fillRect(0,0,512,512);
-  g.fillStyle='#625d4f';for(let k=0;k<60;k++)g.fillRect(R()*512,R()*512,20+R()*50,12+R()*34);
-  g.strokeStyle='#2c2b28';g.lineWidth=3;for(let k=0;k<6;k++){g.beginPath();g.moveTo(0,70+k*70);g.lineTo(512,70+k*70+(R()-.5)*20);g.stroke();}
-  g.strokeStyle='#8a8271';g.lineWidth=1.6;g.setLineDash([8,6]);for(let k=0;k<4;k++){g.beginPath();g.moveTo(40+k*130,0);g.lineTo(60+k*120,512);g.stroke();}g.setLineDash([]);
-  const BC=['#7b7b78','#8f8c84','#6c6e6e','#a09a8c','#58595a'];
-  for(let k=0;k<26;k++){const w=26+R()*70,h=18+R()*46;g.fillStyle=BC[(R()*BC.length)|0];g.fillRect(40+R()*430,40+R()*430,w,h);}
-  for(let k=0;k<10;k++){g.fillStyle='#9ea09c';g.beginPath();g.arc(60+R()*400,60+R()*400,10+R()*14,0,6.283);g.fill();g.strokeStyle='#444';g.lineWidth=1.5;g.stroke();}
-  for(let k=0;k<5;k++){g.fillStyle='#262626';g.beginPath();g.arc(50+R()*410,50+R()*410,4,0,6.283);g.fill();}
-  const d=Math.min(1,dmg/60);for(let k=0;k<Math.round(d*26);k++){const x=R()*512,y=R()*512,r=14+R()*30;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(15,12,10,.9)');gr.addColorStop(1,'rgba(15,12,10,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
-  // tepi lembut
-  const em=g.createRadialGradient(256,256,150,256,256,256);em.addColorStop(0,'rgba(0,0,0,0)');em.addColorStop(1,'rgba(78,74,64,0)');
-  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
-}
-function placeTarget(){
-  if(tgtG){scene.remove(tgtG);tgtG=null;}
-  const mt_=makeTargetTex(mis?mis.t:0,(camp.tg&&mis&&camp.tg[mis.t])||0);
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:mt_,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-  tgtG=new THREE.Group();tgtG.add(pl);tgtG.userData.pl=pl;
-  [[-220,-160],[130,200],[260,-80],[-60,120]].forEach(([x,z])=>{const ch=new THREE.Mesh(new THREE.CylinderGeometry(3,5,90,8),new THREE.MeshBasicMaterial({color:0x2a2724}));ch.position.set(x,45,z);tgtG.add(ch);});
-  tgtG.position.set(0,ground.position.y+3,450-SPEED*(BOMB_DROP+19));scene.add(tgtG);
-}
-function targetStep(dt){
-  if(!tgtG)return;
-  tgtG.position.z+=SPEED*dt;tgtG.position.y=ground.position.y+3;
-  const pl=tgtG.userData.pl;pl.userData.o=Math.min(1,(pl.userData.o||0)+dt*.4);pl.material.opacity=pl.userData.o*(weather==='fog'?.5:weather==='over'?.85:1);
-  if(tgtG.position.z>3500||state==='end'||state==='menu'){scene.remove(tgtG);tgtG=null;}
-}
 let landF=1,cruiseGround=false;setTimeout(()=>useCruiseGround(true),0);
 function pip(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;i++,j=i-1){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
 function useCruiseGround(on){

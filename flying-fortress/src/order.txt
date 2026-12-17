@@ -9,6 +9,7 @@ effects
 dialog
 mission
 base
+target
 ui
 main
 net

@@ -389,7 +389,7 @@ const bombs=[];
 const bombGeo=new THREE.CylinderGeometry(0.22,0.22,1.3,8).rotateX(Math.PI/2),bombMat=new THREE.MeshLambertMaterial({color:0x3e4430});
 function dropBombs(){
   const _h=NET.role==='host';
-  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead'&&mis.pos==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
+  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead'&&mis.pos==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);if(tgtG&&tgtG.userData.smk)bombPct=Math.round(bombPct*.82);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
   for(let i=0;i<8;i++){
     const m=new THREE.Mesh(bombGeo,bombMat);m.visible=false;scene.add(m);
     bombs.push({m,pos:new V3(i%2?.3:-.3,-1.9,-1.4+i*.65),vel:new V3(windX*.3+(100-bombPct)*rnd(-.12,.12),-4,0),delay:i*0.14});
@@ -408,6 +408,7 @@ function updateBombs(dt){
     b.vel.y-=28*dt;b.vel.z+=2.5*dt;b.pos.addScaledVector(b.vel,dt);b.m.position.copy(b.pos);
     tmp.copy(b.pos).add(b.vel);b.m.lookAt(tmp);
     if(b.pos.y<ground.position.y+120){
+      if(tgtG)tgtGroupBombs(b.pos.x-tgtG.position.x,b.pos.z-tgtG.position.z);
       spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,520,380,.5,SPEED);
       spawnPart('fire',b.pos.x,ground.position.y+60,b.pos.z,0,8,0,380,260,1.6,SPEED);
       spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,700,520,6,SPEED);
