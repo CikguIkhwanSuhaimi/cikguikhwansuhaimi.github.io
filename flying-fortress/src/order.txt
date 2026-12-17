@@ -12,6 +12,8 @@ base
 target
 gcam
 k13
+strag
+snd3d
 ui
 main
 net

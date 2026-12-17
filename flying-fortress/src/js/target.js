@@ -1,7 +1,7 @@
 /* ---------- sasaran di tanah: kompleks ikut jenis, bandar keliling, kerosakan kekal, asap, smoke screen, flak darat, bom kumpulan ---------- */
 let tgtG=null;
 const TGS=1200,TPX=1024;   /* kompleks 1200 m = 1024 px */
-function tgtType(n){n=n||'';if(/U-boat/i.test(n))return'pens';if(/Harbour|Shipyard/i.test(n))return'harbor';if(/oil/i.test(n))return'oil';if(/Rail/i.test(n))return'rail';if(/Berlin|Industrial Centre/i.test(n))return'city';return'factory';}
+function tgtType(n){n=n||'';if(/U-boat|Coastal/i.test(n))return'pens';if(/Harbour|Shipyard/i.test(n))return'harbor';if(/oil/i.test(n))return'oil';if(/Rail/i.test(n))return'rail';if(/Berlin|Industrial Centre/i.test(n))return'city';return'factory';}
 function tgtLayout(type,R){
   const L={rects:[],tanks:[],towers:[],chim:[],water:[],ships:[],rails:[],cranes:[]};
   const rect=(x,z,w,d,h,c,k)=>L.rects.push({x,z,w,d,h,c,k:k||'flat'});

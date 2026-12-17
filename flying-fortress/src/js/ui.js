@@ -17,6 +17,15 @@ function nextLeg(){bt={};fuel=1;fuelSaid=100;fuelShort=false;
 }
 /* Endless = shuttle run (gaya Operation Frantic): mendarat di pangkalan hadapan, isi minyak dan peluru, baiki sedikit, berlepas semula. Kerosakan terkumpul sampai jatuh. */
 const SHB=['Poltava, Ukraine (USSR)','Foggia, Italy','Thurleigh, England'];
+/* tour tamat kerana nasib kau (tetapan Realistic) */
+function showOver(){const c=camp,o=c.over;const T={pow:['PRISONER OF WAR','You spent the rest of the war in Stalag Luft IV. Your tour ended there.'],interned:['INTERNED','You sat out the war in a neutral country. The crew wrote to you once.'],
+  evade:['EVADER','The Resistance hid you for weeks and walked you over the Pyrenees. Evaders were sent home and not allowed to fly over Europe again.'],lost:['MISSING AT SEA','Air-Sea Rescue searched for two days. Your name went on the Wall of the Missing.'],kia:['KILLED IN ACTION','Your name is on the memorial at the base.']}[o.f]||['TOUR OVER',''];
+  $('screen').classList.remove('brief');$('card').className='card';
+  $('card').innerHTML=`<h1>${T[0]}</h1><p class="sub">${fmtDate(o.d)} · mission ${o.m} of ${tourN()}</p><p style="font-size:12.5px;text-align:left;line-height:1.5">${T[1]}</p>
+  <table><tr><td>Missions flown</td><td><b>${o.m}</b></td></tr><tr><td>Crew kills</td><td><b>${c.kills||0}</b></td></tr><tr><td>Medals</td><td><b>${(c.med||[]).length}</b></td></tr></table>
+  <button id="ovnew">NEW CAMPAIGN</button><br><button id="ovbook" class="ghost">CREW JOURNAL</button><br><button id="ovmenu" class="ghost">MAIN MENU</button>`;
+  $('screen').classList.remove('off');
+  $('ovnew').addEventListener('click',()=>showTheatrePick());$('ovmenu').addEventListener('click',showMenu);$('ovbook').addEventListener('click',()=>{try{showBook();}catch(e){}});}
 function showShuttle(kind){
   endLeg++;endBombSum+=bombPct||0;const base=SHB[(endLeg-1)%3],R=[];
   const fix=(T,who)=>{const b={h:T.hull,e:T.e.filter(v=>v<=0).length};T.hull=Math.min(100,T.hull+rnd(6,10));T.wl=Math.min(100,T.wl+rnd(4,8));T.wr=Math.min(100,T.wr+rnd(4,8));T.tail=Math.min(100,T.tail+rnd(4,8));
@@ -134,7 +143,7 @@ function diaryText(l){
 function showBase(){$('screen').classList.remove('brief');
   applyTheatre(camp.th||'fic');
   const c=camp;ensureCamp();
-  if(c.m>=TOUR)return showTour();
+  if(c.over)return showOver();if(c.m>=tourN())return showTour();
   const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
   if(c.stDay!==c.m){c.stDay=c.m;c.crew.forEach(r=>{r.st=Math.max(0,(r.st||0)-5);});}
   const stc=s=>s>=70?'#ff5a3c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
@@ -145,7 +154,7 @@ function showBase(){$('screen').classList.remove('brief');
   const letHtml=c.letter?`<div style="margin:8px 0;padding:10px 12px;background:rgba(232,220,180,.14);border:1px solid rgba(232,220,180,.5);text-align:left;font-size:12px;line-height:1.5;font-style:italic"><b style="font-style:normal;letter-spacing:1px">LETTER FOR ${c.letter.nm.toUpperCase()}</b><br>${c.letter.t}</div>`:'';
   if(c.letter){delete c.letter;saveCamp();}
   ensureCamp();
-  $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${TOUR} · credit <b>${c.cr}</b></p>${letHtml}
+  $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${tourN()} · credit <b>${c.cr}</b></p>${letHtml}
   <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${p.e.map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
   <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td><td>Nerves</td></tr>${crow}</table>
   <table style="font-size:11.5px;width:100%"><tr><td>Fortress</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
@@ -212,7 +221,7 @@ $('extbtn').addEventListener('click',()=>{const L=extList();if(!ext){ext=true;ex
 $('extz').addEventListener('click',()=>{extZ=extZ>1.5?.4:extZ*1.6;});
 function showTour(){
   const c=camp;$('card').className='card';
-  $('card').innerHTML=`<h1>TOUR COMPLETE</h1><p class="sub">${TOUR} missions flown</p>
+  $('card').innerHTML=`<h1>TOUR COMPLETE</h1><p class="sub">${tourN()} missions flown</p>
   <table><tr><td>Enemies downed (formation)</td><td>${c.kills}</td></tr><tr><td>You</td><td>${c.yk}</td></tr><tr><td>Fortresses lost</td><td>${c.lost}</td></tr><tr><td>Medals</td><td>${c.med.length}</td></tr></table>
   <p>You came home. Not all of your crew did.</p><button id="nw">NEW CAMPAIGN</button>`;
   $('nw').addEventListener('click',showTheatrePick);
@@ -263,7 +272,7 @@ function crewReact(o){const T=TGT[o.t],n=T.n.split(' ')[0],ty=o.ty||'std';
    std:[`Jack: ${n}. Could be worse.`,`Walt: ${n} again? They will be waiting.`,`Zeke: ${n}. I have heard of it. Not good things.`,`Dan: ${n}. Long day.`]};
   return pick(L[ty]);}
 function genOffers(){
-  const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd);if(pool.length<3)pool=TGT.map((t,i)=>i);
+  const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd&&(!TGT[i].from||(camp.date&&camp.date>=TGT[i].from)));if(pool.length<3)pool=TGT.map((t,i)=>i);
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
   const SL=pickSlot(),PO=pickPos();
@@ -303,7 +312,7 @@ function showWake(){$('screen').classList.remove('brief');
   $('card').className='card';
   $('card').innerHTML=`<div class="mtitle" style="font-size:24px">${h} HOURS</div>
   <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['A flashlight in your face. "Mission today. Breakfast in thirty."','The CQ shakes your bunk. "Up. Briefing at five."','Rain on the tin roof. Somebody is already coughing in the dark.','Cold Nissen hut. The stove went out hours ago.'])}<br><i style="opacity:.8">${pick(['Powdered eggs again.','Real eggs. That means a long one.','Coffee tastes like the stove.','Nobody talks much at breakfast.'])}</i></p>
-  <p style="font-size:12px;opacity:.75">Mission ${c.m+1} of ${TOUR}</p>
+  <p style="font-size:12px;opacity:.75">Mission ${c.m+1} of ${tourN()}</p>
   <button id="wk" class="pri">TO THE BRIEFING ROOM</button>`;
   $('wk').addEventListener('click',()=>showMap(true));
 }
@@ -315,7 +324,7 @@ function showMap(reveal){
   applyTheatre(camp.th||'fic');const c=camp;if(!c.offers||c.offersM!==c.m)genOffers();
   if(selO>2)selO=0;
   $('card').className='card wide';$('screen').classList.add('brief');
-  $('card').innerHTML=`<h1 style="margin-bottom:2px">BRIEFING · MISSION ${c.m+1}/${TOUR}</h1>
+  $('card').innerHTML=`<h1 style="margin-bottom:2px">BRIEFING · MISSION ${c.m+1}/${tourN()}</h1>
   <div style="position:relative;overflow:hidden"><div id="curt" style="position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#4a1d1a 0 14px,#5c2420 14px 28px);transition:transform 1.1s ease-in;transform:translateY(${reveal?'0':'-102%'})"></div><canvas id="mp" width="640" height="${Math.round(640*MH/MW)}" style="width:100%;border:1px solid var(--amber);touch-action:manipulation"></canvas></div>
   <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: escort range.</p>
   <div id="offs" style="display:flex;gap:5px;justify-content:center"></div>

@@ -59,7 +59,7 @@ function voxSay(sp,t){
   if(!VOX.ws){const c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*3.2)/Math.tanh(3.2);}VOX.ws=c;}
   const vg=AC.createGain();vg.gain.value=1.6;
   const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=480;
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2700;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=(state==='play'&&AL>3000)?2250:2700;   /* topeng oksigen: suara lebih tersekat */
   const sh=AC.createWaveShaper();sh.curve=VOX.ws;
   vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(master);
   // dropout / fading seperti sinyal lemah

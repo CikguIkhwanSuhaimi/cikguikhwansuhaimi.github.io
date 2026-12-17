@@ -140,7 +140,7 @@ function formStep(dt){
 function startLanding(){
   state='landing';landPh='fadeout';landT=0;landMsg=0;firing=false;
   $('fade').style.opacity=1;$('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';
-  radio('Pilot: Field in sight. We are going home.');
+  radio(SG.res&&SG.res.kind==='neut'?(SG.res.to==='Switzerland'?'Pilot: Swiss field ahead. Gear down. For us the war is over.':'Pilot: Swedish field ahead. Gear down. We made it, boys.'):'Pilot: Field in sight. We are going home.');
   flakRate=0;
 }
 function beginApproach(){
@@ -220,7 +220,7 @@ function applyWeather(k){
 }
 
 /* ---------- kempen: peta, laluan, gelombang emergent ---------- */
-let BASE={x:250,y:300};const CAMPKEY='kubuTerbangKempen1',TOUR=25;let MW=1000,MH=720,KMU=1,ESCB=450,ESCK=130,COR=55,ARA=105,ARB=22,curTh='fic';
+let BASE={x:250,y:300};const CAMPKEY='kubuTerbangKempen1',tourN=()=>(camp&&camp.tour)||25;let MW=1000,MH=720,KMU=1,ESCB=450,ESCK=130,COR=55,ARA=105,ARB=22,curTh='fic';
 let LAND=[
  [[20,60],[60,35],[170,70],[262,135],[302,232],[322,330],[292,440],[240,545],[160,605],[92,520],[62,380],[30,240]],
  [[520,0],[640,35],[780,18],[1000,0],[1000,720],[560,720],[538,640],[598,560],[566,470],[604,380],[560,300],[592,220],[538,130],[498,62]]
@@ -258,7 +258,8 @@ const EURTGT=[
  GLT('Schweinfurt Ball-Bearing Works',10.23,50.05,3.4,2.3,'14 Okt 1943','"Black Thursday": 60 of 291 B-17s lost. No escort for half the route.'),
  GLT('Regensburg Messerschmitt Plant',12.1,49.02,3.0,2.1,'17 Aug 1943','Struck together with Schweinfurt, the bombers flew on to North Africa afterwards.'),
  GLT('Leuna-Merseburg (synthetic oil)',11.98,51.35,3.2,2.0,'12 May 1944','Synthetic fuel works. The thickest flak and fighters in central Germany.'),
- GLT('Berlin',13.4,52.52,3.4,2.2,'6 Mar 1944','First large-scale daylight raid on the capital. P-51s escorted all the way to the target.')
+ GLT('Berlin',13.4,52.52,3.4,2.2,'6 Mar 1944','First large-scale daylight raid on the capital. P-51s escorted all the way to the target.'),
+ Object.assign(GLT('Normandy Coastal Defences',-0.4,49.3,1.2,.9,'6 Jun 1944','D-Day. Bombing the beach defences minutes before the landings, through overcast. Few fighters, the sky is full of Allied aircraft.'),{from:Date.UTC(1944,4,25)})
 ];
 const GLA=(nm,lon,lat,s)=>({nm,x:GLX(lon),y:GLY(lat),s});
 const EURAFS=[GLA('Abbeville-Drucat',1.85,50.13,3),GLA('St-Omer',2.25,50.75,3),GLA('Lille-Nord',3.1,50.57,2),GLA('Schiphol',4.76,52.31,2),GLA('Woensdrecht',4.34,51.45,1),GLA('Leeuwarden',5.76,53.23,2),GLA('Deelen',5.88,52.06,1),GLA('Venlo',6.17,51.37,2),
@@ -377,7 +378,7 @@ const D43=(y,m,d)=>Date.UTC(y,m-1,d);
 function eraK(){if(curTh!=='eur'||!camp||!camp.date||endless)return 1;return camp.date<D43(1943,8,1)?.55:camp.date<D43(1943,12,1)?.8:1;}
 function escName(){return eraK()<1?'P-47 Thunderbolt':'P-51 Mustang';}
 const EVENTS=[{nm:'Blitz Week',d:D43(1943,7,24),tg:['Hamburg','Kiel','Wilhelmshaven'],k:1.2},{nm:'Schweinfurt-Regensburg',d:D43(1943,8,17),tg:['Schweinfurt','Regensburg'],k:1.45},
- {nm:'Black Thursday',d:D43(1943,10,14),tg:['Schweinfurt'],k:1.6},{nm:'Big Week',d:D43(1944,2,20),tg:['Leuna','Regensburg'],k:1.35},{nm:'Big B',d:D43(1944,3,6),tg:['Berlin'],k:1.5}];
+ {nm:'Black Thursday',d:D43(1943,10,14),tg:['Schweinfurt'],k:1.6},{nm:'Big Week',d:D43(1944,2,20),tg:['Leuna','Regensburg'],k:1.35},{nm:'Big B',d:D43(1944,3,6),tg:['Berlin'],k:1.5},{nm:'D-Day',d:D43(1944,6,6),tg:['Normandy'],k:.6}];
 function dueEvent(){if(curTh!=='eur'||!camp||endless)return null;camp.evDone=camp.evDone||{};
   for(const e of EVENTS){if(camp.evDone[e.nm])continue;if(camp.date>=e.d&&camp.date-e.d<30*864e5){const t=TGT.findIndex(x=>e.tg.some(n=>x.n.startsWith(n)));if(t>=0)return{e,t};}}return null;}
 const escRange=()=>(ESCB+ESCK*lvl('tank'))*eraK();
@@ -556,7 +557,7 @@ function launch(o,vi,vo){
   startGame();
 }
 function startGame(){
-  ckView=false;gcReset();K13.said=0;flk.lock=0;flk.turnT=rnd(40,70);flk.chaff=0;
+  ckView=false;gcReset();sgReset();K13.said=0;flk.lock=0;flk.turnT=rnd(40,70);flk.chaff=0;
   hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
@@ -574,10 +575,10 @@ function startGame(){
 }
 function loseP(cause){
   if(state!=='play')return;
-  state='down';downT=0;firing=false;P.ok=false;P.state='lost';dnCause=cause;downSign=Math.random()<.5?-1:1;
+  state='down';downT=0;firing=false;P.ok=false;P.state='lost';dnCause=cause;downSign=Math.random()<.5?-1:1;SG.res={kind:'down',where:cause==='ditch'?'sea':sgWhere()};SG.wantJump=false;
   tlAdd(cause==='ditch'?'Fortress 1 ditched':'Fortress 1 shot down');
   show('FORTRESS 1 IS DOWN!');
-  radio(cause==='ditch'?'Pilot: No power left. Ditching! Brace!':'Pilot: Lost control! Everybody out! BAIL OUT!');
+  if(!SG.bailSaid)radio(cause==='ditch'?'Pilot: No power left. Ditching! Brace!':'Pilot: Lost control! Everybody out! BAIL OUT!');SG.bailSaid=0;
   shake=1;sndBoom&&sndBoom(.5);
 }
 /* ---- crew cedera ---- */
@@ -603,12 +604,14 @@ const ctrF=()=>{const w=weather==='over'?.35:weather==='fog'?.3:weather==='haze'
 function endMission(kind){
   if(state==='end')return;
   if(NET.role==='client'&&NET.started)return;
-  recAdd(kind||'land');
+  if(SG.res&&SG.res.kind==='neut')kind='neut';
+  recAdd(kind==='neut'?'down':kind||'land');
   kind=kind||'land';
   state='end';firing=false;landPh='';
-  if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down')endlessDebrief(kind);else showShuttle(kind);return;}
+  if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down'||kind==='neut')endlessDebrief('down');else showShuttle(kind);return;}
   $('clr').style.display='none';$('hurt').style.opacity=0;
-  const lostP=kind==='down';
+  const lostP=kind==='down'||kind==='neut',WH=(SG.res&&SG.res.where)||'occ',ditch=lostP&&dnCause==='ditch'&&kind!=='neut';
+  const cFate=()=>kind==='neut'?'interned':ditch?(Math.random()<.8?'rescued':'lost'):sgFate(WH);
   const acc=stats.shots?Math.round(100*stats.hits/stats.shots):0;
   const wk=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+g.kills,0),0);
   const wc=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+(g.claims||0),0),0);
@@ -620,10 +623,10 @@ function endMission(kind){
   const notes=[];
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];
-    if(g.sub){r.out=Math.max(0,r.out-1);if(g.hurt===3||(lostP&&Math.random()>sv))notes.push(`${g.full} killed`);else if(g.hurt===2)notes.push(`${g.full} badly wounded`);return;}
+    if(g.sub){r.out=Math.max(0,r.out-1);if(lostP){const f=cFate();if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${FATE_TXT[f]}`);}return;}
     let fate='ok';
-    if(g.hurt===3)fate='kia';else if(lostP&&Math.random()>sv)fate='pow';
-    if(fate!=='ok'){notes.push(`${r.full} ${fate==='kia'?'killed in action':'missing (captured)'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
+    if(g.hurt===3)fate='kia';else if(lostP){const f=cFate();fate=f==='back'||f==='rescued'?'ok':f;if(fate==='ok'&&f==='rescued')notes.push(`${r.full} ${FATE_TXT.rescued}`);}
+    if(fate!=='ok'){notes.push(`${r.full} ${FATE_TXT[fate]||'missing'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
     else{
       r.msn++;r.xp+=1+lvl('hosp');r.k=(r.k||0)+(g.kills||0);promote(r,notes);
       if(g.hurt===2){r.out=Math.max(1,3-lvl('hosp'));notes.push(`${r.full} badly wounded, hospital for ${r.out} missions`);}
@@ -631,7 +634,10 @@ function endMission(kind){
     }
   });
   {const sc=netScore();if(sc.length>1)notes.push('Co-op scoreboard: '+sc.map(x=>x[0]+' '+x[1]).join(', '));}
-  if(lostP&&dnCause==='ditch')notes.push('A rescue boat picked up the surviving crew');
+  if(lostP){const yf=kind==='neut'?'interned':ditch?(Math.random()<.85?'rescued':'lost'):sgFate(WH,1);
+    notes.unshift(`You ${FATE_TXT[yf].replace(/^was /,'were ')}${kind==='neut'?' in '+SG.res.to:''}.`);
+    if(yf!=='back'&&yf!=='rescued'){if(SET.fate==='easy'){const dd=Math.round(rnd(20,60));camp.date=(camp.date||0)+dd*864e5;notes.push(yf==='pow'||yf==='interned'?`You escaped and reached England after ${dd} days.`:`You turned up in England ${dd} days later.`);}
+      else camp.over={f:yf,m:camp.m+1,d:camp.date,to:SG.res&&SG.res.to||'',k:(camp.kills||0)};}}
   if(hurtY)notes.push(hurtY>1?'You were badly hurt but recovered in hospital':'You were lightly hurt');
   const dmgNow={e:P.e.slice(),wl:P.wl,wr:P.wr,hull:P.hull,tail:P.tail};
   const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
@@ -669,10 +675,10 @@ function endMission(kind){
   if(!lostP&&P.hp<45)MD.push('Battered Ship Medal: came home in a wreck');
   if(stats.shots>60&&acc>=15)MD.push(`Sharp Eye Medal: ${acc}% accuracy`);
   if(!(mis&&mis.recalled))camp.m++;
-  if(camp.m%5===0&&camp.m<TOUR)camp.letter=pickLetter();
+  if(camp.m%5===0&&camp.m<tourN())camp.letter=pickLetter();
   if(camp.m===5)MD.push('Air Ribbon: 5 missions');
   if(camp.m===10)MD.push('Air Medal: 10 missions');
-  if(camp.m>=TOUR)MD.push('Tour Complete Medal: 25 missions');
+  if(camp.m>=tourN())MD.push(`Tour Complete Medal: ${tourN()} missions`);
   MD.forEach(m=>camp.med.push(m));
   try{intelUpdate(notes);}catch(e){}
   try{stressUpdate(notes,lostP);}catch(e){}
@@ -680,7 +686,7 @@ function endMission(kind){
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
   $('card').className='card';
-  $('card').innerHTML=`<h1>DEBRIEF</h1><p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${lostP?'FORTRESS 1 IS DOWN':`Flying Fortress is home: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
+  $('card').innerHTML=`<h1>DEBRIEF</h1><p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${kind==='neut'?'INTERNED IN '+((SG.res&&SG.res.to)||'').toUpperCase():lostP?'FORTRESS 1 IS DOWN':`Flying Fortress is home: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
   <table><tr><td></td><td>Claimed</td><td>Confirmed</td></tr>
   <tr><td>You (${acc}% accuracy)</td><td>${YOU.claims||0}</td><td>${YOU.kills}</td></tr>
   ${rows}
@@ -730,9 +736,10 @@ function showTheatrePick(){
   const mk=(id,t,d)=>`<button id="th_${id}" class="${id==='eur'?'pri':''}">${t}<br><small style="opacity:.8;font-weight:normal">${d}</small></button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">CHOOSE THEATRE</div><p style="font-size:12px;margin:10px 0 4px">Each campaign is locked to one theatre.</p>
   ${mk('eur','EUROPE 1943-44','Real map: Thurleigh to Wilhelmshaven, Schweinfurt, Regensburg, Berlin. Missions unlock as you progress.')}
+  ${mk('e44','EUROPE 1944','Start March 1944: Big B, P-51s all the way, chaff, D-Day, K-13 sights later in the year. 30-mission tour.')}
   ${mk('fic','FICTIONAL THEATRE','Original fictional map, 5 targets.')}<button id="bk" class="ghost">BACK</button>`;
-  const go=id=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');applyTheatre(id);camp=newCamp();camp.th=id;saveCamp();saved=camp;showMap();};
-  $('th_eur').addEventListener('click',()=>go('eur'));$('th_fic').addEventListener('click',()=>go('fic'));$('bk').addEventListener('click',showMenu);
+  const go=(id,y)=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');applyTheatre(id);camp=newCamp();camp.th=id;if(y===1944){camp.date=Date.UTC(1944,2,1);camp.tour=30;}saveCamp();saved=camp;showMap();};
+  $('th_e44').addEventListener('click',()=>go('eur',1944));$('th_eur').addEventListener('click',()=>go('eur'));$('th_fic').addEventListener('click',()=>go('fic'));$('bk').addEventListener('click',showMenu);
 }
 const RECK='kubuTerbangRec1';
 function recGet(){let r={};try{r=JSON.parse(localStorage.getItem(RECK)||'{}')||{};}catch(e){}return Object.assign({sorties:0,landed:0,downed:0,kills:0,mine:0,aces:0,shots:0,hits:0,best:0,coop:0,endless:0},r);}
@@ -768,7 +775,7 @@ function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
-  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
+  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">If Fortress 1 goes down (your own fate)</p>${o('fate','real','Realistic (POW or interned ends the tour)')}${o('fate','easy','You always make it back')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
   <button id="bk" class="pri">BACK</button>`;
