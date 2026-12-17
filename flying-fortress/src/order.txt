@@ -1,4 +1,5 @@
 core
+gltfload
 models
 turret
 audio
@@ -14,6 +15,7 @@ gcam
 k13
 strag
 snd3d
+b17glb
 ui
 main
 net

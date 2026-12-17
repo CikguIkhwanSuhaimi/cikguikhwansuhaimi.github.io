@@ -1,3 +1,4 @@
+const GLB={on:false,mats:{},hull:null,lo:null,gear:null,wup:null,props:[],hubs:[]};const B17S=[];   /* model GLB + semua kumpulan B-17 */
 /* ---------- model: geometri digabung, warna kamuflaj ---------- */
 const COL={gl2:[.17,.23,.26],olive:[.33,.36,.23],grey:[.68,.71,.72],dark:[.16,.18,.15],glass:[.15,.21,.24],metal:[.38,.4,.38],blue:[.1,.18,.48],white:[.95,.95,.95],yel:[.85,.7,.2],red:[.75,.12,.1],gtop:[.36,.42,.38],gbot:[.65,.72,.76],stop:[.72,.75,.77],sbot:[.82,.84,.86]};
 function mergeGeos(items){
@@ -142,7 +143,7 @@ function makeB17(){
   ENGX.forEach(x=>{const z=Math.abs(x)>5.5?-2.2:-2.8;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff8a3a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.8}));sp.scale.set(2.8,2.8,1);sp.position.set(x,-0.2,z+2.2);sp.visible=false;g.add(sp);glows.push(sp);});
   g.userData.glows=glows;
   g.userData.doors=[-1,1].map(sx=>{const d=new THREE.Mesh(new THREE.BoxGeometry(.5,.035,4.3),bayDoorMat);d.position.set(sx*.26,-1.25,.4);g.add(d);return d;});
-  g.userData.props=props;g.userData.eng=eng;
+  g.userData.props=props;g.userData.eng=eng;B17S.push(g);
   const gg=new THREE.Group();g.add(gg);g.userData.gunGrp=gg;g.userData.gunPiv=GPIV.map((q,k)=>{
     const pv=new THREE.Group();pv.position.set(q[0][0],q[0][1],q[0][2]);
     (q[1]?[-q[1],q[1]]:[0]).forEach(x=>{const bm=new THREE.Mesh(GGEO[k].b,GUNM),jm=new THREE.Mesh(GGEO[k].j,GUNM);bm.position.x=jm.position.x=x;pv.add(bm,jm);});mergeByMat(pv);
@@ -250,6 +251,7 @@ function artFn(i){return(g,tally)=>{
   for(let k=0;k<n;k++){const x=12+(k%13)*18,y=k<13?136:148;g.fillRect(x,y,12,7);g.strokeRect(x,y,12,7);}
 };}
 function livery(g,i){
+  g.userData.livI=i;if(GLB.on){glbApplyTo(g,i,g===bomber);return;}
   g.updateMatrixWorld(true);const body=g.children[0],V=THREE.Vector3;
   const place=(m,o,d,off)=>{rcL.set(o,d);rcL.far=40;const h=rcL.intersectObject(body,false)[0];if(!h)return false;const n=h.face.normal.clone();m.position.copy(h.point).addScaledVector(n,off||.03);m.lookAt(m.position.clone().add(n));g.add(m);return true;};
   const mat=t=>new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
@@ -267,7 +269,7 @@ function livery(g,i){
 }
 function refreshLivery(){
   const t=[camp.m,...camp.fort.map(f=>f.msn||0)],gn=[1,...camp.fort.map(f=>f.gen)];
-  [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
+  [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);if(GLB.on)m.children[0].material=glbMats(GLB.hull.src,LIVD[i].scheme,m===bomber);else m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
 }
 const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]].map(g=>[g[0],g[1],g[2]*BZ]);
 const bomber=makeB17();bomber.children[0].material=B17OWN;livery(bomber,0);scene.add(bomber);

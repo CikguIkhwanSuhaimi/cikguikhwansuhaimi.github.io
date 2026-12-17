@@ -1,0 +1,82 @@
+/* ---------- Model B-17G sebenar (GLB, "Boeing B-17 Flying Fortress" oleh helijah, CC-BY-4.0) ---------- */
+/* Dimuat selepas permainan bermula; bila siap, badan semua B-17 ditukar, kipas/gear/turret/kokpit diselaraskan. */
+const GLB_CREDIT='B-17 model: "Boeing B-17 Flying Fortress" by helijah (sketchfab.com/helijah), CC BY 4.0';
+function glbMerge(obj){ // gabung mesh anak jadi satu geometri berkumpulan + senarai bahan
+  const ms=[];obj.updateMatrixWorld(true);obj.traverse(o=>{if(o.isMesh)ms.push(o);});
+  let nv=0,ni=0;ms.forEach(m=>{nv+=m.geometry.attributes.position.count;ni+=m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count;});
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);const g=new THREE.BufferGeometry(),mats=[];let ov=0,oi=0;
+  const inv=new THREE.Matrix4().copy(obj.matrixWorld).invert(),M=new THREE.Matrix4(),NM=new THREE.Matrix3(),v=new THREE.Vector3();
+  ms.forEach((m,k)=>{const G=m.geometry,c=G.attributes.position.count;M.multiplyMatrices(inv,m.matrixWorld);NM.getNormalMatrix(M);
+    for(let i=0;i<c;i++){v.fromBufferAttribute(G.attributes.position,i).applyMatrix4(M);P.set([v.x,v.y,v.z],(ov+i)*3);
+      if(G.attributes.normal){v.fromBufferAttribute(G.attributes.normal,i).applyMatrix3(NM).normalize();N.set([v.x,v.y,v.z],(ov+i)*3);}
+      if(G.attributes.uv){U[(ov+i)*2]=G.attributes.uv.getX(i);U[(ov+i)*2+1]=G.attributes.uv.getY(i);}}
+    const st=oi;if(G.index){for(let i=0;i<G.index.count;i++)I[oi++]=G.index.getX(i)+ov;}else{for(let i=0;i<c;i++)I[oi++]=ov+i;}
+    let mi=mats.indexOf(m.material);if(mi<0){mi=mats.length;mats.push(m.material);}g.addGroup(st,oi-st,mi);ov+=c;});
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));
+  g.computeBoundingSphere();g.computeBoundingBox();return{g,src:mats};}
+/* bahan: cat olive (OD) diwarna semula dari logam kosong, ikut arah permukaan; versi kapal sendiri ada potongan NEARU */
+function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.mats[key])return GLB.mats[key];
+  const glass=srcM.transparent||srcM.opacity<1;
+  const m=new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:srcM.color.getHex(),shininess:glass?90:scheme==='od'?14:46,specular:glass?0x99a0a4:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.38:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
+  if(m.map)m.map.encoding=renderer.outputEncoding;
+  const od=scheme==='od'&&!glass&&srcM.name==='tex';
+  m.onBeforeCompile=sh=>{
+    if(own){sh.uniforms.uNear=NEARU;}
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;vON=normal;');
+    let f=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;':''));
+    if(own)f=f.replace('void main() {','void main() {\nif(uNear>0.0&&distance(vWP,cameraPosition)<uNear)discard;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=(gl_FrontFacing?1.0:-1.0);');
+    if(od)f=f.replace('#include <map_fragment>',`#include <map_fragment>
+      {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/max(mx,.001);
+       float metal=(1.0-smoothstep(.2,.28,sat))*smoothstep(.25,.4,mx)*(1.0-smoothstep(.9,.95,mx));float up=smoothstep(-.25,.25,normalize(vON).y);
+       vec3 od=mix(vec3(.47,.49,.46),vec3(.29,.30,.19),up)*(.78+.3*mx);diffuseColor.rgb=mix(c,od,metal);}`);
+    sh.fragmentShader=f;};
+  m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'');
+  return GLB.mats[key]=m;}
+const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
+function glbApplyTo(g,i,own){
+  if(i===undefined)i=g.userData.livI||0;if(own===undefined)own=g===bomber;
+  const body=g.children[0],scheme=(LIVD[i]&&LIVD[i].scheme)||'od';
+  body.geometry=GLB.hull.g;body.material=glbMats(GLB.hull.src,scheme,own);
+  // buang decal lama (nombor kod, ekor, kesan ekzos) — model ada tanda sendiri; nose art diletak semula
+  g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
+  if(g.userData.doors)g.userData.doors.forEach(d=>d.visible=false);
+  g.userData.props.forEach((pg,k)=>{pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
+    const p=new THREE.Mesh(GLB.props[k].g,glbMats(GLB.props[k].src,'metal',false));pg.add(p);const h=GLB.hubs[k];pg.position.set(h.x,h.y,h.z);});
+  g.userData.eng.forEach((e,k)=>{const h=GLB.hubs[k];e.set(h.x,h.y+.1,h.z+2.4);});
+  if(g.userData.glows)g.userData.glows.forEach((s,k)=>{const h=GLB.hubs[k];s.position.set(h.x,h.y,h.z+2.6);});
+  if(g.userData.gunPiv)g.userData.gunPiv.forEach((pv,k)=>pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]));
+  if(!g.userData.wup){const w=new THREE.Mesh(GLB.wup.g,glbMats(GLB.wup.src,scheme,own));g.add(w);g.userData.wup=w;}
+  glbNoseArt(g,i);
+}
+function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan baharu)
+  g.updateMatrixWorld(true);const body=g.children[0];const D=LIVD[i];if(!D)return;
+  const cv=mkCv(256,160,artFn(i));cv.redraw(0);const mt=new THREE.MeshLambertMaterial({map:cv.tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+  [-1,1].forEach(sd=>{const o=g.localToWorld(new THREE.Vector3(sd*6,.2,-9.15)),d=new THREE.Vector3(-sd,0,0).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));rcL.set(o,d);rcL.far=12;const h=rcL.intersectObject(body,false)[0];if(!h)return;
+    const n=h.face.normal.clone().transformDirection(body.matrixWorld);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),mt);m.position.copy(h.point).addScaledVector(n,.025);m.lookAt(m.position.clone().add(n));scene.add(m);g.attach(m);});
+  g.userData.liv={redraw:(t)=>cv.redraw(t)};
+}
+function glbLoad(){
+  if(!THREE.GLTFLoader)return;
+  new THREE.GLTFLoader().load('b17.glb',gl=>{try{
+    const S=gl.scene,get=n=>S.getObjectByName(n);
+    GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));
+    for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
+    // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
+    const Z=x=>x/BZ;
+    const NT=[[0,2.15,Z(-5.0)],[0,-1.6,Z(-.17)],[-.55,.15,Z(2.3)],[.55,.15,Z(2.3)],[0,.06,Z(10.55)],[0,-.55,Z(-9.95)],[-.5,-.1,Z(-9.3)],[0,1.0,Z(-1.0)]];
+    TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
+    const NP=[[[0,1.45,Z(-5.0)],.13,1.6],[[0,-1.6,Z(-.17)],.14,1.6],[[-1.0,.06,Z(2.5)],0,1.0],[[1.0,.06,Z(2.5)],0,1.0],[[0,.02,Z(10.9)],.1,1.4],[[0,-1.6,Z(-10.3)],.2,1.5],[[-1.05,-.26,Z(-9.4)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
+    NP.forEach((q,k)=>{GPIV[k][0]=q[0];});
+    NT.forEach((t,k)=>{GUNPOS[k][0]=NP[k][0][0]*.6;GUNPOS[k][1]=NP[k][0][1];GUNPOS[k][2]=NP[k][0][2]*BZ;});
+    GLB.hubs.forEach((h,k)=>{ENGX[k]=h.x;});
+    CKZ=-3.39;CKY=-.34;ckpt.position.z=CKZ;ckpt.position.y=.85+CKY;
+    GLB.on=true;B17S.forEach(g=>glbApplyTo(g));
+    // gear kapal sendiri (takeoff/landing)
+    gearGroup.children.slice().forEach(c=>gearGroup.remove(c));gearGroup.add(new THREE.Mesh(GLB.gear.g,glbMats(GLB.gear.src,'metal',true)));
+    // skuadron lain (LOD rendah) dan kapal parkir
+    const loM=glbMats(GLB.lo.src,'od',false);sqShips.forEach(f=>{f.m.geometry=GLB.lo.g;f.m.material=loM;});
+    if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=3.13;}
+    if(typeof tkLead!=='undefined'&&tkLead&&tkLead.children&&tkLead.children[0]){}
+    GLB.on=true;setTurret(cur,false);
+  }catch(e){console.warn('GLB',e);}},undefined,e=>console.warn('GLB load',e));
+}

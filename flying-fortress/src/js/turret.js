@@ -505,7 +505,7 @@ const FIGS=[
  [4,'kneel',0x5b4a32,2,[0,-.12,10.9],Math.PI,.8],[5,'kneel',0x6a5a40,2,[0,-1.0,-8.0],0],[6,'stand',0x5b4a32,1,[-.3,-.72,-6.9],Math.PI/2],[7,'sit',0x5b4a32,1,[.3,-.72,1.9],Math.PI]];
 const figs=[];FIGS.forEach(f=>{if(!f[1]){figs[f[0]]=new THREE.Group();return;}const g=mkFig(f[1],f[2],f[3]);g.position.set(...f[4]);g.rotation.y=f[5];if(f[6])g.scale.setScalar(f[6]);interior.add(g);figs[f[0]]=g;});
 /* ---------- kokpit (takeoff & landing): pandangan dari belakang dua juruterbang ---------- */
-const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=.85;scene.add(ckpt);
+let CKZ=0,CKY=0;const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=.85;scene.add(ckpt);
 {const L=c=>new THREE.MeshLambertMaterial({color:c}),ol=L(0x3f4630),dk=L(0x17180f),mt=L(0x6d6f66),bk=L(0x0c0d0a),rd=L(0xb02a1e),lt=L(0xcfc6a8);
  const bx=(w,h,d,x,y,z,m,rx,ry,rz)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,rz||0);ckpt.add(q);return q;};
  const cy=(r,h,x,y,z,m,rx,rz)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),m);q.position.set(x,y,z);q.rotation.set(rx||0,0,rz||0);ckpt.add(q);return q;};
@@ -777,7 +777,7 @@ function applyView(dt,time,wash){
    const fb2=$('fire');if(state==='play'){const fd=ckOn?'none':'';if(fb2.style.display!==fd)fb2.style.display=fd;}}
   {const want=ckWant()&&!ext;if(want!==ckOn){ckOn=want;ckpt.visible=want;if(want){userYaw=0;userPitch=-9*D;const ps=ckpt.userData.pers;if(ps){ps.tally.redraw();ps.mem.redraw();}(ckpt.userData.pf||[]).forEach(q=>q.bk&&q.bk.redraw());}else{$('frame').style.visibility='';if(state==='takeoff'||state==='landing')$('sight').style.display='none';}}
    if(ckOn){userYaw=clamp(userYaw,-100*D,100*D);userPitch=clamp(userPitch,-35*D,25*D);const sh=shake*.012;
-     camera.position.set(Math.sin(time*1.3)*.004+rnd(-1,1)*sh,1.49+Math.sin(time*2.1)*.003+rnd(-1,1)*sh,-3.85*BZ);$('sight').style.display='none';camera.rotation.set(userPitch,userYaw,Math.sin(time*.8)*.004+rnd(-1,1)*sh*.4);
+     camera.position.set(Math.sin(time*1.3)*.004+rnd(-1,1)*sh,1.49+CKY+Math.sin(time*2.1)*.003+rnd(-1,1)*sh,-3.85*BZ+CKZ);$('sight').style.display='none';camera.rotation.set(userPitch,userYaw,Math.sin(time*.8)*.004+rnd(-1,1)*sh*.4);
      barrels.visible=false;ringS.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=3.6;$('frame').style.visibility='hidden';$('glare').style.opacity=0;crEl.style.visibility='hidden';
      ckAnim(dt,time);}}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
