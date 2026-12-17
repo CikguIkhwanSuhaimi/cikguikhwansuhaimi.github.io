@@ -32,6 +32,17 @@ function updateDrone(dt){
   droneT-=dt;if(droneT>0||!AC)return;droneT=.4;
   const work=P.e.filter(v=>v>0).length;const r=0.72+0.28*work/4;
   drone.forEach(d=>d[0].frequency.setTargetAtTime(d[1]*r,AC.currentTime,.4));
+  if(!ENG.g)return;const t=AC.currentTime,fly=state==='play'||state==='takeoff'||state==='landing'||state==='down';
+  let pw=fly?1:state==='menu'&&!garageOn?.35:0;
+  if(state==='takeoff')pw=tkPh==='runup'?.75:tkPh==='roll'||tkPh==='climb'?1.05:.9;
+  if(state==='landing')pw=landPh==='approach'?.75:landPh==='rollout'?.5:landPh==='stop'||landPh==='done'||landPh==='fadeout'?.15:.6;
+  const ins=ckOn?1.15:(cur===4)?.85:1;  /* ekor jauh dari enjin */
+  ENG.g.gain.setTargetAtTime(muted?0:.28*pw*ins,t,.5);if(droneG)droneG.gain.setTargetAtTime(.11*(fly?1:state==='menu'?.5:.2),t,.5);
+  ENG.lp.frequency.setTargetAtTime(200+120*pw,t,.5);
+  ENG.e.forEach((E,i)=>{const al=fly?P.e[i]>0:true,k=(al?1:0)*(0.85+.15*pw)*(state==='takeoff'&&tkPh==='runup'?.8:1),f=E.b*(.8+.25*pw)*(1+Math.sin(time*.13+i*1.7)*.004);
+    E.og.gain.setTargetAtTime(al?.25:0,t,al?.4:1.6);E.o.frequency.setTargetAtTime(f*k||E.b*.3,t,al?.6:2.5);E.s.frequency.setTargetAtTime(f*3*k||1,t,.6);E.am.frequency.setTargetAtTime(f*.5,t,.6);});
+  const spd=state==='play'?1:state==='takeoff'||state==='landing'?Math.min(1.1,(P.v||0)/75):0;
+  ENG.r.gain.setTargetAtTime(muted?0:(.05+.06*spd)*(fly?1:0),t,.5);ENG.rl.gain.setTargetAtTime(muted?0:.025*spd*(fly?1:0),t,.5);
 }
 let last=performance.now(),time=0,ema=0.016,qT=0;
 function update(dt){

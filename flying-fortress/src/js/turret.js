@@ -756,7 +756,8 @@ function applyView(dt,time,wash){
   userPitch=clamp(userPitch,T.pl[0]*D,T.pl[1]*D);
   camera.position.set(T.p[0],T.p[1],T.p[2]);
   if(AC&&wGain){const t=AC.currentTime,nh=holeS.length+(P.leak&&(P.leak[0]||P.leak[1])?6:0);sndWh=Math.max(0,sndWh-dt*.25);
-    wGain.gain.setTargetAtTime((cur===2||cur===3||cur===7)?.1:(cur===4||cur===6)?.07:.05,t,.15);
+    {const sp=state==='play'?1:state==='takeoff'||state==='landing'?Math.min(1.1,(P.v||0)/75):state==='menu'?.5:0;
+     wGain.gain.setTargetAtTime(sp*(ckOn?.06:(cur===2||cur===3||cur===7)?.16:(cur===4||cur===6)?.11:.08),t,.25);}
     {const lv=muted?0:Math.min(.07,nh*.0016+sndWh*.03),gust=0.62+0.2*Math.sin(time*2.3)+0.12*Math.sin(time*5.9+2)+0.06*Math.sin(time*13.1),fb=(1500+Math.min(1400,nh*25)+sndWh*400)*(1+.05*Math.sin(time*3.1)+.035*Math.sin(time*8.3+1));
       whGain.gain.setTargetAtTime(lv*gust,t,.15);whF.frequency.setTargetAtTime(fb,t,.2);
       if(wh3Gain){wh3Gain.gain.setTargetAtTime(lv*.55*(0.6+0.4*Math.sin(time*3.7+1.3)),t,.18);wh3F.frequency.setTargetAtTime(fb*1.6*(1+.04*Math.sin(time*6.1)),t,.2);}}}

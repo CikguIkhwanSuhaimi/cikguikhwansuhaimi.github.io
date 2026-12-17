@@ -1,5 +1,5 @@
 /* ---------- audio ---------- */
-let AC=null,master=null,noiseBuf=null,muted=false,lastHit=0,lastHitM=0,lastRadioS=0,drone=[],droneT=0;
+const ENG={e:[],g:null};let droneG=null;let AC=null,master=null,noiseBuf=null,muted=false,lastHit=0,lastHitM=0,lastRadioS=0,drone=[],droneT=0;
 document.addEventListener('pointerdown',()=>{try{initAudio();}catch(e){}},{once:true,capture:true});
 let vibT=0;function vib(p){if(SET.hap===false||!navigator.vibrate)return;try{navigator.vibrate(p);}catch(e){}}
 function initAudio(){
@@ -9,7 +9,15 @@ function initAudio(){
     master=AC.createGain();master.gain.value=muted?0:0.55;master.connect(AC.destination);setTimeout(loadVox,300);
     noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;
-    const dg=AC.createGain();dg.gain.value=0.11;lp.connect(dg);dg.connect(master);
+    const dg=AC.createGain();dg.gain.value=0.11;lp.connect(dg);dg.connect(master);droneG=dg;
+    const elp=AC.createBiquadFilter();elp.type='lowpass';elp.frequency.value=260;elp.Q.value=.7;const eg=AC.createGain();eg.gain.value=0;elp.connect(eg);eg.connect(master);ENG.g=eg;ENG.lp=elp;
+    for(let i=0;i<4;i++){const o=AC.createOscillator();o.type='sawtooth';const b=[44.6,45.3,45.9,46.4][i];o.frequency.value=b;const og=AC.createGain();og.gain.value=.25;
+      const s=AC.createOscillator();s.type='sine';s.frequency.value=b*3;const sg=AC.createGain();sg.gain.value=.35;   /* blade-pass 3 bilah */
+      const am=AC.createOscillator();am.frequency.value=b/2;const ag=AC.createGain();ag.gain.value=.08;am.connect(ag);ag.connect(og.gain);  /* letusan silinder */
+      o.connect(og);s.connect(sg);sg.connect(og);og.connect(elp);o.start();s.start();am.start();ENG.e.push({o,s,am,og,b});}
+    const rn=AC.createBufferSource();rn.buffer=noiseBuf;rn.loop=true;rn.playbackRate.value=.5;const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=110;const rg=AC.createGain();rg.gain.value=0;
+    const rl=AC.createOscillator();rl.frequency.value=5.3;const rlg=AC.createGain();rlg.gain.value=0;rl.connect(rlg);rlg.connect(rg.gain);rl.start();
+    rn.connect(rf);rf.connect(rg);rg.connect(master);rn.start();ENG.r=rg;ENG.rl=rlg;
     [50,51.7,100.4,102].forEach(f=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();drone.push([o,f]);});
     const ns=AC.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;
     const wf=AC.createBiquadFilter();wf.type='bandpass';wf.frequency.value=700;wf.Q.value=0.4;
