@@ -99,6 +99,7 @@ function callout(f){
   const p=f.m.position,T=f.tgt;
   const b=((bearingDeg(p)%360)+360)%360;const hr=Math.round(b/30)%12||12;
   const h=p.y>20?'tinggi':p.y<-12?'rendah':'sama aras',hE=p.y>20?'high':p.y<-12?'low':'level';
+  stats.clk=stats.clk||{};{const k=hr+' '+hE;stats.clk[k]=(stats.clk[k]||0)+1;}
   show(f.ace?'ENEMY ACE! Red marks on the tail!':`Bandit at ${hr} o’clock, ${hE}!`+(T&&!T.isPlayer?` Attacking ${T.name}.`:''));
   if(f.ace)radio(pick(['Hank: Ace! Red stripes! Careful, he knows what he is doing.','Hank: Red marks on the tail. That is an experten. Stay sharp.','Zeke: Look at the paint on that one. He is somebody.']));
   for(let i=0;i<CREW.length;i++){if(i!==cur&&inArc(i,p)&&Math.random()<0.6){radio(`${CREW[i].full}: ${composeCall(hr,hE,f)}`);break;}}
@@ -155,7 +156,7 @@ function hitFighter(f,b){
   if(f.hp<=0)killFighter(f,b.owner,'struct');
 }
 function killFighter(f,owner,cause){
-  cause=cause||'struct';
+  cause=cause||'struct';if(f.af)f.af.L=(f.af.L||0)+1;
   stats.kills++;hitstop=0.1;if(SET.killcam&&owner===YOU&&state==='play'&&!ext){kcT=2.8;kcF=f;kcA=rnd(0,6.28);}if(f.ace){stats.aceK=(stats.aceK||0)+1;show('ACE DOWN!');radio(pick(['Hank: That ace is down! We did it!','Hank: The red-tail is gone! I do not believe it.','Zeke: We got the ace! Somebody write that down!']));}stats.cs=stats.cs||{};stats.cs[cause]=(stats.cs[cause]||0)+1;
   resolveClaims(f,true,owner);
   if(f.gid)for(const o of fighters)if(o!==f&&o.gid===f.gid&&o.state==='fly'&&o.mode!=='egress'&&Math.random()<(1-(o.sk||.5))*.55){o.mode='egress';o.t=0;o.burst=0;}

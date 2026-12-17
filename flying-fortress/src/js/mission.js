@@ -302,7 +302,29 @@ function promote(r,notes){
 function ensureCamp(){
   if(!camp.fort)camp.fort=WNAMES.map(n=>({n,out:0,gen:1}));
   if(!camp.mem)camp.mem=[];if(!camp.log)camp.log=[];if(!camp.tg)camp.tg={};
+  if(!camp.af)camp.af={};if(!camp.ru)camp.ru={in:[0,0,0],out:[0,0,0]};
 }
+/* ---- perisikan: susut tenaga, kemahiran ikut lapangan, musuh ikut laluan kita ---- */
+function intelUpdate(notes){
+  if(!mis||endless)return;
+  let hv=null;
+  for(const a of afs){const I=afInfo(a.nm),S=a.S||0,L=a.L||0;
+    I.str=clamp(I.str+(1-I.str)*.12-L*.045,.45,1.5);
+    I.sk=clamp(I.sk+(.3-I.sk)*.05+(S-L)*.006-L*.018,.12,.78);I.l+=L;
+    if(S>0&&(!hv||S>hv.S))hv={nm:a.nm,S,L};}
+  for(const k of ['in','out'])camp.ru[k]=camp.ru[k].map((v,i)=>+(v*.6+(i===(k==='in'?mis.vi:mis.vo)?1:0)).toFixed(2));
+  const ck=Object.entries(stats.clk||{}).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  const parts=[];
+  if(ck.length)parts.push('attacks mostly from '+ck.map(x=>`${x[0]} (${x[1]})`).join(' and '));
+  if(hv)parts.push(`heaviest opposition from ${hv.nm}: ${hv.S} up, ${hv.L} lost`);
+  const ci=mis.vi===mis.vo?mis.vi:-1;
+  if(ci>=0&&camp.ru.in[ci]+camp.ru.out[ci]>=2.4)parts.push(`the enemy is reinforcing the ${COAST[ci].nm} route`);
+  if(parts.length)notes.push('S-2 intelligence: '+parts.join('; '));
+}
+function afInfo(nm){ensureCamp();return camp.af[nm]||(camp.af[nm]={str:1,sk:.3,l:0});}
+function coastNear(a){let bi=0,bd=1e9;COAST.forEach((c,i)=>{const d=Math.hypot(c.x-a.x,c.y-a.y);if(d<bd){bd=d;bi=i;}});return{i:bi,d:bd};}
+function reinf(a){const c=coastNear(a);if(c.d>AR(a.s)*1.8)return 1;const u=(camp.ru.in[c.i]||0)+(camp.ru.out[c.i]||0);return 1+.1*Math.min(4,u);}
+function afStrength(a){return afInfo(a.nm).str*reinf(a);}
 const ROM=['','','II','III','IV','V','VI','VII'];
 const fname=f=>f.n+(f.gen>1?' '+(ROM[f.gen]||f.gen):'');
 function buildRoute(t,vi,vo){
@@ -419,7 +441,7 @@ function updateRoute(dt){
         a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF);
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
         const type=ang<65?'head':ang>115?'rear':'side',sg=r>=0?1:-1;
-        const tac=pickTac(type,k),gid=++gidN,G={sk:rollSkill(),T:null,sun:Math.random()<.55};
+        const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0),0,.92):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
         for(let j=0;j<k;j++){const dly=tac==='abreast'?1.5+j*rnd(.2,.5):(tac==='string'?1.5+j*rnd(3,6.5):1.5+j*rnd(2,4.5));queue.push({t:mt+dly,type,s:tac==='pincer'?(j%2?-1:1):(type==='side'?sg:0),af:a,tac,j,k,gid,G});}
         queue.sort((p,q)=>p.t-q.t);
       }
@@ -463,14 +485,14 @@ function resetFleet(){
   bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;});
   wingmen.forEach((w,wi)=>{w.base.set(WBASE[wi][0],WBASE[wi][1],WBASE[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
-  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
+  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
 }
 
 function launch(o,vi,vo){
   applyTheatre(camp.th||'fic');ensureCamp();windX=rnd(-9,9);mis={t:o.t,wx:o.wx,vi,vo};weather=o.wx;buildRoute(o.t,vi,vo);planMission(o);
   const df=dif();
-  afs=AFS.map(a=>({nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s)}));
-  flz=[...COAST.map(c=>({x:c.x,y:c.y,r:COR,k:.8})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[o.t].x,y:TGT[o.t].y,r:65,k:TGT[o.t].flak*.55*(1-(camp.tg[o.t]||0)*.004)}];
+  afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:I.sk,S:0,L:0};});
+  flz=[...COAST.map((c,i)=>({x:c.x,y:c.y,r:COR,k:.8*(1+.1*Math.min(4,(camp.ru.in[i]||0)+(camp.ru.out[i]||0)))})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[o.t].x,y:TGT[o.t].y,r:65,k:TGT[o.t].flak*.55*(1-(camp.tg[o.t]||0)*.004)}];
   startGame();
 }
 function startGame(){
@@ -584,6 +606,7 @@ function endMission(kind){
   if(camp.m===10)MD.push('Air Medal: 10 missions');
   if(camp.m>=TOUR)MD.push('Tour Complete Medal: 25 missions');
   MD.forEach(m=>camp.med.push(m));
+  try{intelUpdate(notes);}catch(e){}
   camp.offers=null;saveCamp();saved=camp;
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');

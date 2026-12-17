@@ -143,7 +143,7 @@ function planMission(o){
   escPlan={in:ep(),out:ep()};
 }
 const WXW={clear:'clear',over:'overcast',haze:'haze',fog:'fog',dawn:'dawn',night:'night'};
-function fcText(o){const w=o.wd||{x:0,y:0},s=Math.round(Math.hypot(w.x,w.y)*170),from=['W','SW','S','SE','E','NE','N','NW'][((Math.round((Math.atan2(-w.y,-w.x)/6.2832)*8)%8)+8)%8];
+function fcText(o){const w=o.wd||{x:0,y:0},s=Math.round(Math.hypot(w.x,w.y)*170),from=['N','NE','E','SE','S','SW','W','NW'][((Math.round((Math.atan2(-w.x,-w.y)/6.2832)*8)%8)+8)%8];
   const fr=o.fr&&o.fr.length?o.fr.map(x=>`${WXW[x.wx]} ${x.f<.5?'on the way in':'on the way home'}`).join(', then '):'no change expected';
   return `Winds aloft: from ${from} ~${s} mph${w.x>.06?' (headwind coming home)':w.x<-.06?' (headwind going in)':''}<br>Forecast: ${fr}`;}
 function genOffers(){
@@ -153,7 +153,9 @@ function genOffers(){
 }
 function threatEst(t,vi,vo){
   buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh==='eur'?.75:.35);let tot=0;
-  for(const a of AFS){let md=1e9;for(let s=0;s<=routeL;s+=15){const p=routeAt(s);md=Math.min(md,Math.hypot(p.x-a.x,p.y-a.y));}if(md<AR(a.s))tot+=a.s*3.4*d0;}
+  threatEst.vet=[];threatEst.weak=[];
+  for(const a of AFS){let md=1e9;for(let s=0;s<=routeL;s+=15){const p=routeAt(s);md=Math.min(md,Math.hypot(p.x-a.x,p.y-a.y));}
+    if(md<AR(a.s)){const I=afInfo(a.nm),st=afStrength(a);tot+=a.s*3.4*d0*st;if(I.sk>.42)threatEst.vet.push(a.nm);if(I.str<.75)threatEst.weak.push(a.nm);}}
   return Math.round(tot*0.55);
 }
 function drawMap(cv,o,vi,vo){
@@ -194,7 +196,7 @@ function showMap(){
     const mk=(id,cur,key)=>{$(id).innerHTML=COAST.map((cc,i)=>`<button class="sm ${i===cur?'sel':''}" data-k="${key}" data-v="${i}">${cc.nm}</button>`).join(' ');};
     mk('vin',selIn,'in');mk('vout',selOut,'out');
     const th=threatEst(o.t,selIn,selOut),L=Math.round(routeL*KMU),dT=Math.round(Math.hypot(T.x-BASE.x,T.y-BASE.y)*KMU),er=Math.round(escRange()*KMU);
-    $('mi').innerHTML=`<b>${T.n}</b>${T.date?` <span style="opacity:.7">(${T.date})</span>`:''}${T.note?`<br><i style="font-size:11px;opacity:.85">${T.note}</i>`:''}<br>Route length ${L} km · target ${dT} km from base<br>Weather: ${WXN[o.wx]}${o.wx==='night'||o.wx==='dawn'?' (dark, cold)':''}<br>${fcText(o)}<br>Target damage: ${(c.tg&&c.tg[o.t])||0}%<br>Mustang: ${dT<er?'reaches the target':`<span style="color:#ff9a3a">will NOT reach the target</span> (range ${er} km)`}<br>Expected threat: ~${th} fighters${T.d>1.5?', heavy flak at target':''}`;
+    $('mi').innerHTML=`<b>${T.n}</b>${T.date?` <span style="opacity:.7">(${T.date})</span>`:''}${T.note?`<br><i style="font-size:11px;opacity:.85">${T.note}</i>`:''}<br>Route length ${L} km · target ${dT} km from base<br>Weather: ${WXN[o.wx]}${o.wx==='night'||o.wx==='dawn'?' (dark, cold)':''}<br>${fcText(o)}<br>Target damage: ${(c.tg&&c.tg[o.t])||0}%<br>Mustang: ${dT<er?'reaches the target':`<span style="color:#ff9a3a">will NOT reach the target</span> (range ${er} km)`}<br>S-2 estimate: ${Math.max(0,Math.round(th*.75))}-${Math.round(th*1.3)} fighters${threatEst.vet.length?`<br>Experienced pilots at: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over: ${u.map(x=>x[0]).join(', ')}</span>`:''})()}${T.d>1.5?', heavy flak at target':''}`;
     drawMap($('mp'),o,selIn,selOut);
     document.querySelectorAll('#offs button').forEach(b=>b.addEventListener('click',()=>{selO=+b.dataset.o;refresh();}));
     document.querySelectorAll('#vin button,#vout button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.k==='in')selIn=+b.dataset.v;else selOut=+b.dataset.v;refresh();}));
