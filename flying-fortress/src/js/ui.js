@@ -78,9 +78,10 @@ function showBase(){
   <details style="text-align:left;font-size:11.5px"><summary>Wall of honour (crew)</summary>${(c.fallen||[]).slice().reverse().map(x=>`<div>★ ${x.nm} · mission ${x.m} · ${x.fate==='kia'?'killed in action':'missing'}</div>`).join('')||'None.'}</details>
   <details style="text-align:left;font-size:11.5px"><summary>Memorial (lost ships)</summary>${c.mem.slice().reverse().map(x=>`<div>${x.n} · mission ${x.m} · ${x.why}</div>`).join('')||'None.'}</details>
   <p style="font-size:11px;opacity:.7;margin:4px 0">You: ${c.yk} enemies downed. Medals: ${c.med.length}.</p>
-  <button id="tomap">PICK MISSION</button>`;
+  <button id="tomap" class="pri">PICK MISSION</button><button id="tomenu" class="ghost">MAIN MENU</button>`;
   document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();showBase();}}));
   $('tomap').addEventListener('click',showWake);
+  $('tomenu').addEventListener('click',()=>{saved=camp;showMenu();});
 }
 function drawLive(){
   const cv=$('lmap');if(!cv||cv.style.display==='none'||!mis)return;if(cv.height!==Math.round(640*MH/MW))cv.height=Math.round(640*MH/MW);
@@ -151,7 +152,7 @@ const WXW={clear:'clear',over:'overcast',haze:'haze',fog:'fog',dawn:'dawn',night
 function fcText(o){const w=o.wd||{x:0,y:0},s=Math.round(Math.hypot(w.x,w.y)*170),from=['N','NE','E','SE','S','SW','W','NW'][((Math.round((Math.atan2(-w.x,-w.y)/6.2832)*8)%8)+8)%8];
   const fr=o.fr&&o.fr.length?o.fr.map(x=>`${WXW[x.wx]} ${x.f<.5?'on the way in':'on the way home'}`).join(', then '):'no change expected';
   return `Winds aloft: from ${from} ~${s} mph${w.x>.06?' (headwind coming home)':w.x<-.06?' (headwind going in)':''}<br>Forecast: ${fr}`;}
-function misType(t){const T=TGT[t],d=Math.hypot(T.x-BASE.x,T.y-BASE.y);if(T.d>=1.85)return'max';if(T.d<=1.15&&d<escRange()*1.05)return'milk';return'std';}
+function misType(t){const T=TGT[t],d=Math.hypot(T.x-BASE.x,T.y-BASE.y);if(T.d>=1.85)return'max';if(T.d<=1.15&&d<escRange()*.95)return'milk';return'std';}
 const MTN={milk:['MILK RUN','#8fd06a'],std:['STANDARD','#e8e4d0'],max:['MAXIMUM EFFORT','#ff7a4a'],div:['DIVERSION','#7ab8ff']};
 function crewReact(o){const T=TGT[o.t],n=T.n.split(' ')[0],ty=o.ty||'std';
   const L={max:[`Zeke: ${n}. Oh, brother.`,`Eddie: ${n}? That is the one everybody talks about...`,`Hank: ${n}. Write your letters tonight, boys.`,`Walt: Deep one. Half the Luftwaffe lives on that road.`],
@@ -214,7 +215,7 @@ function showMap(reveal){
   <div style="position:relative;overflow:hidden"><div id="curt" style="position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#4a1d1a 0 14px,#5c2420 14px 28px);transition:transform 1.1s ease-in;transform:translateY(${reveal?'0':'-102%'})"></div><canvas id="mp" width="640" height="${Math.round(640*MH/MW)}" style="width:100%;border:1px solid var(--amber);touch-action:manipulation"></canvas></div>
   <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: Mustang range.</p>
   <div id="offs" style="display:flex;gap:5px;justify-content:center"></div>
-  <div id="mty" style="margin:4px 0;font-size:12px"></div><div id="mi" style="text-align:left;font-size:11.5px;line-height:1.4;margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:5px"></div>
+  <div id="mi" style="margin-top:6px"></div>
   <div style="font-size:12px;margin-top:4px">ENTRY <span id="vin"></span><br>EXIT <span id="vout"></span></div>
   <button id="go">START MISSION</button><br><button id="bk" class="ghost">BASE</button>`;
   const refresh=()=>{
@@ -225,9 +226,24 @@ function showMap(reveal){
     const th=threatEst(o.t,selIn,selOut),L=Math.round(routeL*KMU),dT=Math.round(Math.hypot(T.x-BASE.x,T.y-BASE.y)*KMU),er=Math.round(escRange()*KMU);
     const card=(t,b)=>`<div style="border:1px solid rgba(255,194,74,.35);border-radius:4px;padding:5px 6px;background:rgba(0,0,0,.25)"><div style="color:var(--amber);font-size:10px;letter-spacing:1px;margin-bottom:2px">${t}</div>${b}</div>`;
     const ty=o.ty||'std',mt=MTN[ty];if(o._re===undefined||o._ro!==o.t)o._re=crewReact(o),o._ro=o.t;
-    $('mty').innerHTML=`<span style="border:1px solid ${mt[1]};color:${mt[1]};padding:2px 7px;border-radius:3px;font-weight:bold;letter-spacing:1px">${mt[0]}</span><div style="font-style:italic;opacity:.85;margin-top:5px">${o._re}</div>`;
+    const stc={milk:'#2f7a2a',std:'#5a4a2a',max:'#b0241c',div:'#24569a'}[ty];
     const bad=o.wx==='fog'||o.wx==='over';
-    $('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
+    const fo=(n,h,b)=>`<div style="margin:7px 0 0"><b>${n}. ${h}</b><div style="padding-left:14px">${b}</div></div>`;
+    const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);
+    const mul=ty==='div'?1.25:1,dd=T.date?T.date.split(' ').slice(-1)[0]:'';
+    $('mi').innerHTML=`<div style="position:relative;text-align:left;background:linear-gradient(#ece2c8,#e2d6b8);color:#2a2317;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
+     <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${mt[0]}</div>
+     <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:3px;font-size:11px;opacity:.6">SECRET</div>
+     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">HQ 8TH AIR FORCE · FIELD ORDER No. ${100+c.m*3+selO}</div>
+     <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">MISSION ${c.m+1}: ${T.n.toUpperCase()}</div>
+     ${T.note?`<i>${T.note}</i>`:''}
+     ${fo(1,'TARGET',`${T.n}${T.date?` (${T.date})`:''}. Route ${L} km, target ${dT} km out.${ty==='div'?'<br><b>Feint only: turn back at the IP, no bombing.</b>':''} Target damage so far ${(c.tg&&c.tg[o.t])||0}%.`)}
+     ${fo(2,'ENEMY (S-2)',`Estimate ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
+     ${fo(3,'WEATHER',`${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
+     ${fo(4,'FRIENDLY FORCES',`P-51 escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).`)}
+     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
+     <div style="margin-top:10px;font-family:Georgia,serif;font-style:italic;color:#3a2f8a;font-size:12.5px;transform:rotate(-1deg)">${o._re}</div></div>`;
+    if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
      +card('S-2 INTELLIGENCE',`${Math.max(0,Math.round(th*.75*(ty==='div'?1.25:1)))}-${Math.round(th*1.3*(ty==='div'?1.25:1))} fighters expected${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over ${u.map(x=>x[0]).join(', ')}</span>`:''})()}<br>Target damage ${(c.tg&&c.tg[o.t])||0}%${T.d>1.5?' · heavy flak':''}`)
      +card('WEATHER',`${WXN[o.wx]}<br>${fcText(o)}${bad?'<br>Target may be covered. Base may close in later.':''}`)
      +card('ESCORT',`Mustangs ${dT<er?'reach the target':`<span style="color:#ff9a3a">turn back before the target</span>`}<br>Range ${er} km`);
