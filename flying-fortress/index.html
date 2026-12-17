@@ -979,6 +979,20 @@ function menuBattle(dt){
   if(mfT<=0){mfT=rnd(1.2,3.5);flakBurst(Math.random()<.4);}
   for(const f of fighters)if(f.state!=='fly'&&f.m.position.length()>3200)removeFighter(f);
 }
+/* elak kamera masuk dalam badan pesawat (nampak tembus) */
+const _cf=new V3(),_cl=new V3(),_cd=new V3();
+function camFix(own){
+  _cd.set(0,0,-1).applyQuaternion(camera.quaternion);_cf.copy(camera.position).addScaledVector(_cd,120);
+  for(const m of [P.m,...wingmen.filter(w=>w.m.visible&&w.m.parent).map(w=>w.m)]){
+    _cl.copy(camera.position);m.worldToLocal(_cl);const x=_cl.x,y=_cl.y,z=_cl.z;let ch=false;
+    if(z>-12.5&&z<14){const r=Math.hypot(x/1.25,y/1.35);if(r<1.5){const k=1.5/Math.max(r,.01);_cl.x=x*k||1.9;_cl.y=y*k;ch=true;}}
+    if(Math.abs(x)<16.5&&z>-6&&z<1.5&&Math.abs(y+.4)<1.1&&Math.abs(x)>1.5){_cl.y=y>-.4?.75:-1.6;ch=true;}
+    if(z>8.5&&z<14.5&&Math.abs(x)<.9&&y>0&&y<4.6){_cl.x=x>=0?1.2:-1.2;ch=true;}
+    if(z>9&&z<13.5&&Math.abs(x)<6.5&&Math.abs(y-.6)<.6&&Math.abs(x)>.9){_cl.y=y>.6?1.35:-.15;ch=true;}
+    if(ch){m.localToWorld(_cl);camera.position.copy(_cl);}}
+  for(const f of [...fighters,...escorts]){if(f===own||!f.m.visible)continue;_cd.copy(camera.position).sub(f.m.position);const d=_cd.length();if(d<5.5){camera.position.copy(f.m.position).addScaledVector(_cd.normalize(),5.5);}}
+  camera.lookAt(_cf);
+}
 function menuCamera(dt){
   mT+=dt;
   let o,R,pit,ang;
@@ -1007,6 +1021,7 @@ function menuCamera(dt){
       else if(mShot.k==='close'){camera.up.set(0,1,0);const T=F.tgt&&F.tgt.m?F.tgt.m.position:P.m.position;if(!mShot.cp){mShot.cp=new V3(T.x+rnd(-14,14),T.y+rnd(3,8),T.z+rnd(-6,10));}camera.position.copy(mShot.cp);camera.lookAt(fp);}
       else if(mShot.k==='bnose'){camera.up.set(0,1,0);const b=P.m.position;camera.position.set(b.x,b.y-1.3,b.z-13.5);camera.lookAt(fp);}
       else{camera.up.set(0,1,0);const W2=wingmen.find(w=>w.ok&&w.m.visible)||wingmen[1],g=W2.m.position,rr=fp.z>g.z;camera.position.set(g.x,g.y+(rr?.8:3.4),g.z+(rr?13.6:-1.5));camera.lookAt(fp.x,fp.y,fp.z);}
+      camFix(mShot.k==='nose'?F:null);
       const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,mShot.k==='nose'?0:-W*.12,0,W,H);return;}
     camera.up.set(0,1,0);
     const q=seq[mI];o=q[0].position;R=46*q[1]*(1+.06*Math.sin(time*.4));pit=q[2];ang=mA+mT*.1;
