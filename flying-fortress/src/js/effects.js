@@ -34,7 +34,8 @@ function wetDraw(i,L){
 }
 function updWet(dt){
   wetLv+=(wetTarget()-wetLv)*Math.min(1,dt*.15);
-  if(state!=='play'||ext){wetEl.style.visibility='hidden';return;}
+  if(state!=='play'||ext||ckOn){wetEl.style.visibility='hidden';crEl.style.visibility=ckOn?'hidden':'';return;}
+  crEl.style.visibility='';
   wetEl.style.visibility=cur<2?'visible':'hidden';
   const L=WET[cur]||(WET[cur]=[]);
   const pk=cur>=2?4:1;if(L.length<70*pk&&Math.random()<dt*wetLv*16*pk)L.push({x:Math.random(),y:Math.random(),r:.006+Math.random()*.01,vx:0,vy:0,a:1});
@@ -117,7 +118,7 @@ function effects(dt){
     if(h>.8&&!hissed){hissed=1;if(AC&&!muted)noiseBurst(.45,'highpass',4000,2500,.05);}}
   if(h<.5)hissed=0;
   if(state==='play'&&hv){const cold=weather==='night'?1.5:weather==='dawn'?1.3:weather==='fog'?1.2:1;frost=Math.min(1,frost+dt*.0042*cold*(AL>3000?1:.25));frost=Math.max(0,frost-h*dt*.025);}
-  frEl.style.opacity=hv&&state==='play'?Math.min(1,frost*1.15):0;wpEl.style.display=hv&&state==='play'&&frost>.3?'block':'none';
+  frEl.style.opacity=hv&&state==='play'&&!ckOn?Math.min(1,frost*1.15):0;wpEl.style.display=hv&&state==='play'&&!ckOn&&frost>.3?'block':'none';
   musicTick(dt);
 }
 function ambient(dt){
