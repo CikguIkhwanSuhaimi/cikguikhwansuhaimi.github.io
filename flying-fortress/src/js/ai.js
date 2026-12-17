@@ -620,12 +620,24 @@ function updateEscort(e,dt,time){
 
 /* ---------- flak & suasana ---------- */
 let flakRate=0.12,flakAcc=0,ambT=3;
-function flakBurst(near){
+const flk={lock:0,turnT:60,chaff:0,box:0};
+function flakStep(dt){
+  if(flakRate>.3&&state==='play'){flk.lock=Math.min(1,flk.lock+dt*(rstate==='bomb'?1/22:1/50));
+    if(rstate!=='bomb'){flk.turnT-=dt;if(flk.turnT<=0){flk.turnT=rnd(35,70);if(flk.lock>.4){flk.lock*=.3;if(Math.random()<.6)radio(pick(['Pilot: Turning a few degrees. Throw their gunners off.','Pilot: Slight turn left, make them work for it.','Pilot: Changing altitude a little. They are getting our range.']));}}}
+    const ch=endless||!!(camp&&camp.date&&camp.date>=Date.UTC(1943,11,20));
+    if(ch&&!flk.chaff&&flakRate>.8){flk.chaff=1;radio(pick(['Dan: Throwing chaff out the chute. Let their radar chew on that.','Dan: Chaff going out. Bundles of foil, every few seconds.']));}}
+  else flk.lock=Math.max(0,flk.lock-dt*.15);
+}
+function flakNear(){const wx=weather==='over'||weather==='fog'?.7:weather==='night'?.75:1,ch=flk.chaff?.72:1;return Math.random()<clamp(.1+.55*flk.lock,0,.7)*wx*ch;}
+/* asap flak kumpulan di hadapan: kita terbang menembusinya */
+function flakCloud(n){for(let k=0;k<n;k++){const x=rnd(-450,450),y=rnd(-60,90),z=rnd(-3200,-300);spawnPart('flak',x,y,z,(windV.x||0)*30,rnd(.2,1),0,rnd(12,20),14,rnd(22,32),SPEED);}}
+function flakBurst(near,box){
   if(near&&state==='play')vib(22);
-  const a=rnd(0,6.283),r=near?rnd(70,230):rnd(380,900),y=rnd(-80,120);
-  const x=Math.cos(a)*r,z=Math.sin(a)*r*0.8-60;
+  const a=rnd(0,6.283),r=near?rnd(70,230):rnd(380,900);let y=rnd(-80,120);
+  let x=Math.cos(a)*r,z=Math.sin(a)*r*0.8-60;
+  if(box){x=rnd(-420,420);y=rnd(-50,70);z=rnd(-1600,-200);}
   spawnPart('flash',x,y,z,0,0,0,near?16:22,6,0.16,SPEED);
-  spawnPart('flak',x,y,z,rnd(-1,1),rnd(1,3),0,rnd(10,16),11,rnd(4,6),SPEED);
+  spawnPart('flak',x,y,z,rnd(-1,1)+(windV.x||0)*30,rnd(1,3),0,rnd(10,16),13,rnd(12,18),SPEED);
   spawnPart('fire',x,y,z,0,0,0,near?10:14,9,.32,SPEED);spawnPart('fire',x+rnd(-2,2),y+rnd(-2,2),z,0,1,0,near?6:9,7,.5,SPEED);
   for(let k=0;k<(near?14:6);k++)spawnPart('spark',x,y,z,rnd(-70,70),rnd(-70,70),rnd(-70,70),1.1,0,rnd(.25,.5),SPEED);
   if(near)spawnPart('flak',x+rnd(-4,4),y+rnd(-3,3),z+rnd(-4,4),0,1,0,rnd(7,11),9,rnd(3.5,5),SPEED);

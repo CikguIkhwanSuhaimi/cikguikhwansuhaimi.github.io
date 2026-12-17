@@ -435,7 +435,7 @@ function beginBomb(){
       else if(Math.random()<.6){mis.sec=1;tlAdd('Primary covered, secondary target');radio('Pilot: Primary is covered solid. Lead is taking us to the secondary.');}
       else{mis.home=1;rstate='out';wstate='fight';tlAdd('Target covered, bombs brought home');radio('Pilot: Cannot see a thing down there. Lead says bring the bombs home.');return;}}}
   if(NET.role==='host')netFx('t',0,0,0,0);
-  bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;flakRate=bFlak();placeTarget();
+  bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;flakRate=bFlak();placeTarget();flakCloud(70);
   show('BOMB RUN! Hold it straight and level!');radio('Bombardier: Target in sight! Bomb bay doors open!');radio(pick(['Hank: Heaviest flak yet! Hold her steady!','Hank: You could walk on this flak! Straight and level!','Zeke: Whole sky is exploding! Keep her steady!']));
 }
 function updateRoute(dt){
@@ -557,7 +557,7 @@ function launch(o,vi,vo){
   startGame();
 }
 function startGame(){
-  ckView=false;gcReset();
+  ckView=false;gcReset();K13.said=0;flk.lock=0;flk.turnT=rnd(40,70);flk.chaff=0;
   hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
@@ -769,7 +769,7 @@ function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
-  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
+  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
   <button id="bk" class="pri">BACK</button>`;

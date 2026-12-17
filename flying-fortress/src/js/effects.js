@@ -123,7 +123,7 @@ function effects(dt){
 }
 function ambient(dt){
   if(state==='landing')return;
-  flakAcc+=dt*flakRate;while(flakAcc>=1){flakAcc--;const near=flakRate>.5&&Math.random()<.45;flakBurst(near);}
+  flakStep(dt);flakAcc+=dt*flakRate;while(flakAcc>=1){flakAcc--;const bx=rstate==='bomb'&&Math.random()<.4;const near=!bx&&flakRate>.5&&flakNear();flakBurst(near,bx);}
   ambT-=dt;
   if(ambT<=0){ambT=rnd(5,11);
     const a=rnd(0,6.283),r=rnd(900,1700);tmp.set(Math.cos(a)*r,rnd(-120,260),Math.sin(a)*r);
