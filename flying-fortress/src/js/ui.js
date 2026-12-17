@@ -406,7 +406,7 @@ function updateHud(){updGname();
   });
   // silau matahari
   const gl=$('glare');camera.getWorldDirection(tmp);const dp=tmp.dot(sunDir);
-  if(dp>0.86){tmp2.copy(sunDir).multiplyScalar(1000).project(camera);
+  if(dp>0.86&&!ckOn){tmp2.copy(sunDir).multiplyScalar(1000).project(camera);
     const x=(tmp2.x*.5+.5)*innerWidth,y=(-tmp2.y*.5+.5)*innerHeight;
     gl.style.background=`radial-gradient(circle at ${x}px ${y}px,rgba(255,250,225,.95),rgba(255,240,200,.35) 22%,rgba(255,240,200,0) 62%)`;
     gl.style.opacity=clamp((dp-.86)*9,0,.85)*wxGlare;

@@ -522,7 +522,13 @@ const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=
  [-.62,0,.62].forEach(x=>bx(x?.05:.06,.6,.05,x*.9,.62,-6.32,bk,x?0:0,0,x*.25));bx(1.3,.05,.05,0,.93,-6.25,bk);   /* windscreen frame */
  [-1,1].forEach(sx=>{bx(.05,.05,1.9,sx*.7,.88,-5.3,bk);bx(.05,.05,1.9,sx*.73,.3,-5.3,bk);[-6.1,-5.4,-4.7].forEach(z=>bx(.05,.6,.05,sx*.72,.6,z,bk));
    bx(.06,.92,2.0,sx*.74,-.2,-5.3,ol);bx(.18,.06,1.7,sx*.66,.3,-5.3,dk);});                                      /* side windows + walls */
- bx(1.5,.06,2.1,0,.98,-5.3,ol);bx(.5,.07,.55,0,.92,-5.35,dk);                                                     /* ceiling + overhead panel */
+ bx(1.5,.06,3.9,0,.98,-4.4,ol);bx(.5,.07,.55,0,.92,-5.35,dk);                                                     /* ceiling + overhead panel */
+ [-1,1].forEach(sx=>{bx(.06,1.7,1.9,sx*.76,.15,-3.55,ol);bx(.05,.05,1.9,sx*.73,.95,-3.55,bk);for(let z=-4.3;z<=-2.7;z+=.4)bx(.02,1.6,.04,sx*.72,.15,z,dk);});   /* solid walls behind the side windows */
+ bx(1.5,1.7,.06,0,.15,-2.6,ol);                                                                                   /* bulkhead behind */
+ [-1,1].forEach(sx=>{bx(.06,.36,3.9,sx*.8,1.1,-4.4,ol);bx(.3,.05,3.9,sx*.66,.97,-4.4,ol,0,0,sx*-.5);});bx(1.75,.06,4.0,0,1.27,-4.4,ol);   /* roof closes over the glazing */
+ {const gm=new THREE.MeshBasicMaterial({color:0xa8bcc0,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
+  for(const sx of [-1,1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.6,.62),gm);q.position.set(sx*.3,.62,-6.3);q.rotation.y=sx*.18;ckpt.add(q);
+    const w=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.56),gm);w.position.set(sx*.73,.6,-5.4);w.rotation.y=Math.PI/2;ckpt.add(w);}}   /* glazing */
  bx(1.4,.04,2.2,0,-.66,-5.3,mt);                                                                                  /* floor */
  bx(.22,.28,.62,0,-.32,-5.6,dk);[-.07,-.025,.025,.07].forEach(x=>{cy(.008,.18,x,-.1,-5.62,lt,-.4);const k=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),rd);k.position.set(x,-.02,-5.66);ckpt.add(k);}); /* throttles */
  [-1,1].forEach(sx=>{const x=sx*.36;cy(.022,.62,x,-.38,-5.88,mt,.18);const w=new THREE.Mesh(new THREE.TorusGeometry(.13,.014,6,18,Math.PI),dk);w.position.set(x,-.06,-5.92);w.rotation.set(.3,0,Math.PI);ckpt.add(w);
@@ -597,7 +603,7 @@ function applyView(dt,time,wash){
   {const want=ckWant()&&!ext;if(want!==ckOn){ckOn=want;ckpt.visible=want;if(want){userYaw=0;userPitch=-9*D;}else{$('frame').style.visibility='';if(state==='takeoff'||state==='landing')$('sight').style.display='none';}}
    if(ckOn){userYaw=clamp(userYaw,-75*D,75*D);userPitch=clamp(userPitch,-35*D,25*D);const sh=shake*.012;
      camera.position.set(Math.sin(time*1.3)*.004+rnd(-1,1)*sh,1.49+Math.sin(time*2.1)*.003+rnd(-1,1)*sh,-3.85*BZ);$('sight').style.display='none';camera.rotation.set(userPitch,userYaw,Math.sin(time*.8)*.004+rnd(-1,1)*sh*.4);
-     barrels.visible=false;ringS.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=3.6;$('frame').style.visibility='hidden';crEl.style.visibility='hidden';
+     barrels.visible=false;ringS.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=3.6;$('frame').style.visibility='hidden';$('glare').style.opacity=0;crEl.style.visibility='hidden';
      const pf=ckpt.userData.pf;if(pf)pf.forEach((g,i)=>{g.rotation.y=Math.sin(time*.4+i*2)*.08;});}}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
