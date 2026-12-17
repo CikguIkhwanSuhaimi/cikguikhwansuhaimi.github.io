@@ -351,6 +351,16 @@ function surfPt(p){
   for(const d of [-1,1]){const o=p.clone();o.y+=4*-d;rcH.set(o,new V3(0,d,0));rcH.far=8;const h=rcH.intersectObject(body,false);for(const x of h){const dd=x.point.distanceTo(p);if(dd<bd){bd=dd;best=x.point.clone();}}}
   return best;
 }
+const holeBigMat=new THREE.SpriteMaterial({map:texSoft,color:0x070707,transparent:true,opacity:.96,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+const rimMat=new THREE.SpriteMaterial({map:texSoft,color:0x9a9a92,transparent:true,opacity:.55,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
+const flapGeo=new THREE.PlaneGeometry(.55,.38).translate(0,.19,0),flapMat=new THREE.MeshLambertMaterial({color:0x8a8f80,side:THREE.DoubleSide});const flaps=[];
+function addFlak(m,local,big){const z=big?rnd(.9,1.6):rnd(.5,.8);const r=new THREE.Sprite(rimMat);r.scale.set(z*1.35,z*1.35,1);r.position.copy(local);r.renderOrder=4;m.add(r);
+  const h=new THREE.Sprite(holeBigMat);h.scale.set(z,z*rnd(.7,1),1);h.position.copy(local);h.renderOrder=5;m.add(h);(m.userData.flk||(m.userData.flk=[])).push(r,h);
+  if(m===bomber&&big&&flaps.length<6&&Math.random()<.55){const f=new THREE.Mesh(flapGeo,flapMat);f.position.copy(local);f.rotation.set(rnd(-1,1),rnd(0,6.28),0);f.userData.ph=rnd(0,6.28);f.userData.b=f.rotation.x;m.add(f);flaps.push(f);}}
+function flapStep(t){for(const f of flaps)f.rotation.x=f.userData.b+Math.sin(t*23+f.userData.ph)*.35+Math.sin(t*37+f.userData.ph*2)*.15;}
+function clearFlak(){for(const m of [bomber,...wingmen.map(w=>w.m)]){(m.userData.flk||[]).forEach(o=>m.remove(o));m.userData.flk=[];(m.userData.soot||[]).forEach(o=>m.remove(o));m.userData.soot=[];}flaps.splice(0).forEach(f=>bomber.remove(f));}
+const sootMat=new THREE.SpriteMaterial({map:texSoft,color:0x0b0a09,transparent:true,opacity:.75,depthWrite:false});
+function addSoot(T,i){const m=T.m;const s=new THREE.Sprite(sootMat);s.scale.set(2.2,1.4,1);s.position.set(ENGX[i],.15,(Math.abs(ENGX[i])>5.5?-2.2:-2.8)+1.6);m.add(s);(m.userData.soot||(m.userData.soot=[])).push(s);}
 function addHole(local,store){
   const sp=new THREE.Sprite(holeMat);const z=rnd(.28,.5);sp.scale.set(z,z,1);sp.position.copy(local);sp.renderOrder=5;bomber.add(sp);holeS.push(sp);
   if(store){camp.holes=camp.holes||[];camp.holes.push([local.x,local.y,local.z]);if(camp.holes.length>90){camp.holes.shift();const o=holeS.shift();bomber.remove(o);}}
@@ -365,6 +375,7 @@ function sndInside(hull){
   sndWh=Math.min(1,sndWh+.12);
 }
 function hitFleet(T,p,dmg){
+  if(!T.isPlayer&&dmg>=2&&state!=='menu'&&Math.random()<.5&&(T.m.userData.flk||[]).length<16){const lp=T.m.worldToLocal(p.clone());lp.y=clamp(lp.y,-1.1,1.2);addFlak(T.m,lp,dmg>=2.4);}
   if(state==='menu'){sparks(p,3,0);return;}
   if(T.isPlayer&&NET.role==='host')netFx('h',p.x,p.y,p.z,dmg);
   sparks(p,3,0);
@@ -376,7 +387,7 @@ function hitFleet(T,p,dmg){
     CREW.forEach(g=>{g.gugup=Math.max(g.gugup,2.5*g.sk.nerve);});
     if(Math.random()<0.12){const g=CREW[(Math.random()*CREW.length)|0];if(g.sk.nerve>.5)radio(`${g.full}: ${pick(['I am hit! I am hit!','They got me!','Ugh, I am hit!','Took one in the arm... still shooting!','Hit! Not bad, not good either!'])}`);}
     crewHit(hq,dmg);
-    {const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;addHole(lp,true);}sndInside(Math.abs(hq.x)<2.1&&hq.z<6.5);}
+    {const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;if(dmg>=1.6)addFlak(bomber,lp,dmg>=2.2);else addHole(lp,true);}sndInside(Math.abs(hq.x)<2.1&&hq.z<6.5);}
     if(Math.random()<0.25)try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
   }else sndHitMe(clamp(90/camera.position.distanceTo(p),0.05,0.6));
   damageAt(T,hq,dmg*6);
@@ -453,7 +464,7 @@ function updateFleet(dt,time,vis){
       if(!T.fire[i])continue;
       T.fireT[i]-=dt;
       if(T.fireT[i]<=0&&!T.spread[i]){
-        if(Math.random()<.65){T.fire[i]=false;radio(T.isPlayer?`Pilot: Fire is out. Feathering number ${i+1}.`:`${T.name}: Fire is out.`);}
+        if(Math.random()<.65){T.fire[i]=false;try{addSoot(T,i);}catch(e){}radio(T.isPlayer?`Pilot: Fire is out. Feathering number ${i+1}.`:`${T.name}: Fire is out.`);}
         else{T.spread[i]=true;radio(T.isPlayer?'Pilot: Fire is spreading to the wing!':`${T.name}: Fire is spreading to the wing!`);}
       }
       if(T.spread[i]){
@@ -498,7 +509,7 @@ function nearestAround(pos,range){
 }
 const gA=new V3(),gD=new V3();
 function gunnerTick(g,o,dt,find){
-  if(g.dead)return;
+  if(g.dead)return;if(g.ox>0){g.ox-=dt;g.burst=0;return;}
   const S=g.stn||(g.stn={ammo:700,jam:0,jamT:0});
   g.gugup=Math.max(0,g.gugup-dt);
   if(S.jam){S.jamT-=dt;g.burst=0;if(S.jamT<=0){S.jam=0;if(g.kind==='crew'&&Math.random()<.5)radio(`${g.name}: ${pick(['Gun is clear.','Back in business.','Cleared. Firing again.','Okay, she is shooting again.','Jam is cleared. Thank God.'])}`);}return;}

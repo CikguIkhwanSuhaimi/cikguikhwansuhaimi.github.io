@@ -1,6 +1,24 @@
 /* ---------- pemain ---------- */
 let firing=false,fireTimer=0,heat=0,over=false,gunSide=0;
 const ROF=13,HEAT_SHOT=1/(ROF*5);
+/* oksigen, suhu, sut berpemanas: prosedur sebenar B-17 di atas 10,000 ft */
+let o2T=60,hyp=0,o2Busy=0,suitOff=0;
+function oat(){return Math.round(15-6.5*Math.max(0,AL)/1000+(weather==='night'?-5:weather==='dawn'?-3:0));}
+function o2Step(dt){
+  if(state!=='play'||NET.role==='client'){hyp=0;return;}
+  if(AL>3050){o2T-=dt;if(o2T<=0&&!o2Busy){o2T=rnd(95,150);o2Check();}}
+  const cold=clamp((-oat()-20)/25,0,1);
+  if(hyp>0){hyp=Math.min(1,hyp+dt*.028);if(hyp>=1){hyp=0;$('o2btn').style.display='none';$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},2600);radio('Walt: Gunner is out cold! His hose is iced up. Plugging him into a walk-around bottle!');setTimeout(()=>radio('You: ...I am okay. I am okay. Thanks, Walt.'),3200);}}
+  else if(AL>4200&&Math.random()<dt*.0011*(.4+cold)){hyp=.05;$('o2btn').style.display='block';radio(pick(['You: Mask feels... funny. Can not get my breath.','You: Something is wrong with my oxygen...']));}
+  if(!suitOff&&AL>4200&&Math.random()<dt*.00025*(.5+cold)){suitOff=rnd(50,80);radio("You: My heated suit just died. It is freezing back here.");}
+  if(suitOff>0){suitOff-=dt;if(suitOff<=0){suitOff=0;radio(pick(['Dan: Found the bad plug on your suit. Try it now.','Dan: Swapped your suit lead. You should feel it warming up.']));}}
+  {const v=$('view');const f=hyp>0?`brightness(${(1-hyp*.55).toFixed(2)}) saturate(${(1-hyp*.7).toFixed(2)}) blur(${(hyp*1.6).toFixed(1)}px)`:'';if(v.style.filter!==f)v.style.filter=f;}
+}
+function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;const miss=Math.random()<.06?((Math.random()*CREW.length)|0):-1;
+  CREW.forEach((g,i)=>{if(i===cur||g.sub&&Math.random()<.2){}const ok=i!==miss;setTimeout(()=>{if(state!=='play')return;if(i===cur){radio(`You: ${TNE[i]}, oxygen okay.`);return;}
+    if(ok)radio(`${g.name}: ${TNE[i]}, ${pick(['oxygen okay.','okay.','oxygen fine.','check.'])}`);
+    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
+  setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
   if(ext||walk)return;
   {const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}
@@ -282,8 +300,17 @@ const jamP=h=>(0.00022+0.0011*h*h)*jamMul()*1.5;
 const sndClick=()=>{noiseBurst(.03,'highpass',3000,3000,.12);tone(900,600,.03,.06,'square');};
 const sndJam=()=>{noiseBurst(.14,'bandpass',900,300,.3);tone(240,90,.1,.15,'sawtooth');};
 function skOf(r){
-  const b=r.kind==='rook'?ROOKSK:BASESK[r.base],x=r.xp||0,ks=1-Math.min(.3,x*.03),kr=1-Math.min(.25,x*.025);
-  return{scatter:b.scatter*ks,react:[b.react[0]*kr,b.react[1]*kr],burst:b.burst,range:b.range,nerve:Math.max(0,b.nerve-Math.min(.4,x*.04)),lead:Math.min(1,b.lead+Math.min(.25,x*.025))};
+  const b=r.kind==='rook'?ROOKSK:BASESK[r.base],x=r.xp||0,ks=1-Math.min(.3,x*.03),kr=1-Math.min(.25,x*.025),st=(r.st||0)/100,cg=Math.min(.15,(r.k||0)*.012);
+  return{scatter:b.scatter*ks*(1+.6*st)*(1-cg),react:[b.react[0]*kr*(1+.4*st),b.react[1]*kr*(1+.4*st)],burst:b.burst,range:b.range,nerve:clamp(Math.max(0,b.nerve-Math.min(.4,x*.04))+.5*st-cg,0,1.2),lead:Math.min(1,b.lead+Math.min(.25,x*.025))};
+}
+const STN_=s=>s>=70?'FLAK HAPPY':s>=45?'shaken':s>=25?'tired':'steady';
+function stressUpdate(notes,lostP){
+  if(endless||!camp||!camp.crew)return;
+  const rough=stats.lost*6+(P.hp<50?10:P.hp<75?4:0)+Math.min(8,(holeS.length||0)/4)+(mis&&mis.ty==='max'?5:0)+(mis&&mis.pos==='tail'?3:0),quiet=stats.kills===0&&stats.lost===0;
+  CREW.forEach((g,i)=>{const r=camp.crew[i];if(!r||g.sub||r.out>0)return;const was=r.st||0;
+    let d=(quiet?-4:6)+rough-3*Math.min(3,g.kills||0)-(mis&&mis.ty==='milk'?4:0)+rnd(-2,3);r.st=clamp(Math.round(was+d),0,100);
+    if(r.st>=90){r.out=1;r.st=35;notes.push(`${r.full} grounded by the flight surgeon: combat fatigue. One week at the rest home.`);}
+    else if(was<70&&r.st>=70)notes.push(`${r.full} is flak happy. Consider the rest home.`);});
 }
 function applyRoster(){
   CREW.forEach((g,i)=>{
@@ -499,11 +526,12 @@ function updateRoute(dt){
   if(hudT<=0){hudT=.4;
     const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
     $('wave').innerHTML=`MISSION ${camp.m+1}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
-    $('altl').textContent=`ALT ${Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')} ft`;
+    $('altl').textContent=`ALT ${Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')} ft · ${oat()}°C`+(hyp>0?' · O2!':'');
   }
 }
 let rTmr=0,flakMsg=-99;
 function resetFleet(){
+  try{clearFlak();}catch(e){}
   fighters.slice().forEach(removeFighter);
   escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
   bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
@@ -526,6 +554,7 @@ function launch(o,vi,vo){
   startGame();
 }
 function startGame(){
+  hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
@@ -643,6 +672,7 @@ function endMission(kind){
   if(camp.m>=TOUR)MD.push('Tour Complete Medal: 25 missions');
   MD.forEach(m=>camp.med.push(m));
   try{intelUpdate(notes);}catch(e){}
+  try{stressUpdate(notes,lostP);}catch(e){}
   camp.offers=null;saveCamp();saved=camp;
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');

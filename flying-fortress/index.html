@@ -143,7 +143,7 @@ body.menu #hud{display:none}
   <div id="radio"></div>
   <div id="heatw"><div id="heat"><i></i></div><span id="heatl">GUNS</span></div>
   <button id="fire">FIRE</button>
-  <button id="clr">CLEAR JAM</button>
+  <button id="clr">CLEAR JAM</button><button id="o2btn" style="display:none;position:fixed;right:14px;bottom:44%;z-index:20;background:#1e5a9a;color:#fff;border:2px solid #9ad0ff;border-radius:50%;width:74px;height:74px;font:bold 13px monospace;pointer-events:auto">O2<br>MASK</button>
   <button id="wipe">WIPE GLASS</button>
   <div id="turrets">
     <button data-i="0">1 TOP</button><button data-i="1">2 BALL</button><button data-i="2">3 WST-L</button><button data-i="3">4 WST-R</button><button data-i="4">5 TAIL</button><button data-i="5">6 CHIN</button><button data-i="6">7 CHK-L</button><button data-i="7">8 RADIO</button>
@@ -1212,6 +1212,7 @@ function goTurret(i,auto){
 function applyView(dt,time,wash){
   const T=TURRETS[cur];
   if(T.yl<Math.PI)userYaw=clamp(userYaw,-T.yl,T.yl);else{while(userYaw>Math.PI)userYaw-=2*Math.PI;while(userYaw<-Math.PI)userYaw+=2*Math.PI;}
+  if(state==='play'&&(hyp>0||suitOff>0)){const k=hyp*.006+(suitOff>0?.0018:0);userYaw+=Math.sin(time*1.7)*k+Math.sin(time*4.3)*k*.4;userPitch+=Math.cos(time*1.3)*k*.8;}
   userPitch=clamp(userPitch,T.pl[0]*D,T.pl[1]*D);
   camera.position.set(T.p[0],T.p[1],T.p[2]);
   if(AC&&wGain){const t=AC.currentTime,nh=holeS.length+(P.leak&&(P.leak[0]||P.leak[1])?6:0);sndWh=Math.max(0,sndWh-dt*.25);
@@ -1560,7 +1561,7 @@ function pickTac(type,k){const r=Math.random();
 function radio(msg){
   if(state==='menu')return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
-  {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14)return;radio._m.set(k,now);}
+  {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
   const d=document.createElement('div');d.textContent=msg;radioEl.appendChild(d);
   while(radioEl.children.length>4)radioEl.removeChild(radioEl.firstChild);
@@ -1922,6 +1923,16 @@ function surfPt(p){
   for(const d of [-1,1]){const o=p.clone();o.y+=4*-d;rcH.set(o,new V3(0,d,0));rcH.far=8;const h=rcH.intersectObject(body,false);for(const x of h){const dd=x.point.distanceTo(p);if(dd<bd){bd=dd;best=x.point.clone();}}}
   return best;
 }
+const holeBigMat=new THREE.SpriteMaterial({map:texSoft,color:0x070707,transparent:true,opacity:.96,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+const rimMat=new THREE.SpriteMaterial({map:texSoft,color:0x9a9a92,transparent:true,opacity:.55,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
+const flapGeo=new THREE.PlaneGeometry(.55,.38).translate(0,.19,0),flapMat=new THREE.MeshLambertMaterial({color:0x8a8f80,side:THREE.DoubleSide});const flaps=[];
+function addFlak(m,local,big){const z=big?rnd(.9,1.6):rnd(.5,.8);const r=new THREE.Sprite(rimMat);r.scale.set(z*1.35,z*1.35,1);r.position.copy(local);r.renderOrder=4;m.add(r);
+  const h=new THREE.Sprite(holeBigMat);h.scale.set(z,z*rnd(.7,1),1);h.position.copy(local);h.renderOrder=5;m.add(h);(m.userData.flk||(m.userData.flk=[])).push(r,h);
+  if(m===bomber&&big&&flaps.length<6&&Math.random()<.55){const f=new THREE.Mesh(flapGeo,flapMat);f.position.copy(local);f.rotation.set(rnd(-1,1),rnd(0,6.28),0);f.userData.ph=rnd(0,6.28);f.userData.b=f.rotation.x;m.add(f);flaps.push(f);}}
+function flapStep(t){for(const f of flaps)f.rotation.x=f.userData.b+Math.sin(t*23+f.userData.ph)*.35+Math.sin(t*37+f.userData.ph*2)*.15;}
+function clearFlak(){for(const m of [bomber,...wingmen.map(w=>w.m)]){(m.userData.flk||[]).forEach(o=>m.remove(o));m.userData.flk=[];(m.userData.soot||[]).forEach(o=>m.remove(o));m.userData.soot=[];}flaps.splice(0).forEach(f=>bomber.remove(f));}
+const sootMat=new THREE.SpriteMaterial({map:texSoft,color:0x0b0a09,transparent:true,opacity:.75,depthWrite:false});
+function addSoot(T,i){const m=T.m;const s=new THREE.Sprite(sootMat);s.scale.set(2.2,1.4,1);s.position.set(ENGX[i],.15,(Math.abs(ENGX[i])>5.5?-2.2:-2.8)+1.6);m.add(s);(m.userData.soot||(m.userData.soot=[])).push(s);}
 function addHole(local,store){
   const sp=new THREE.Sprite(holeMat);const z=rnd(.28,.5);sp.scale.set(z,z,1);sp.position.copy(local);sp.renderOrder=5;bomber.add(sp);holeS.push(sp);
   if(store){camp.holes=camp.holes||[];camp.holes.push([local.x,local.y,local.z]);if(camp.holes.length>90){camp.holes.shift();const o=holeS.shift();bomber.remove(o);}}
@@ -1936,6 +1947,7 @@ function sndInside(hull){
   sndWh=Math.min(1,sndWh+.12);
 }
 function hitFleet(T,p,dmg){
+  if(!T.isPlayer&&dmg>=2&&state!=='menu'&&Math.random()<.5&&(T.m.userData.flk||[]).length<16){const lp=T.m.worldToLocal(p.clone());lp.y=clamp(lp.y,-1.1,1.2);addFlak(T.m,lp,dmg>=2.4);}
   if(state==='menu'){sparks(p,3,0);return;}
   if(T.isPlayer&&NET.role==='host')netFx('h',p.x,p.y,p.z,dmg);
   sparks(p,3,0);
@@ -1947,7 +1959,7 @@ function hitFleet(T,p,dmg){
     CREW.forEach(g=>{g.gugup=Math.max(g.gugup,2.5*g.sk.nerve);});
     if(Math.random()<0.12){const g=CREW[(Math.random()*CREW.length)|0];if(g.sk.nerve>.5)radio(`${g.full}: ${pick(['I am hit! I am hit!','They got me!','Ugh, I am hit!','Took one in the arm... still shooting!','Hit! Not bad, not good either!'])}`);}
     crewHit(hq,dmg);
-    {const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;addHole(lp,true);}sndInside(Math.abs(hq.x)<2.1&&hq.z<6.5);}
+    {const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;if(dmg>=1.6)addFlak(bomber,lp,dmg>=2.2);else addHole(lp,true);}sndInside(Math.abs(hq.x)<2.1&&hq.z<6.5);}
     if(Math.random()<0.25)try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
   }else sndHitMe(clamp(90/camera.position.distanceTo(p),0.05,0.6));
   damageAt(T,hq,dmg*6);
@@ -2024,7 +2036,7 @@ function updateFleet(dt,time,vis){
       if(!T.fire[i])continue;
       T.fireT[i]-=dt;
       if(T.fireT[i]<=0&&!T.spread[i]){
-        if(Math.random()<.65){T.fire[i]=false;radio(T.isPlayer?`Pilot: Fire is out. Feathering number ${i+1}.`:`${T.name}: Fire is out.`);}
+        if(Math.random()<.65){T.fire[i]=false;try{addSoot(T,i);}catch(e){}radio(T.isPlayer?`Pilot: Fire is out. Feathering number ${i+1}.`:`${T.name}: Fire is out.`);}
         else{T.spread[i]=true;radio(T.isPlayer?'Pilot: Fire is spreading to the wing!':`${T.name}: Fire is spreading to the wing!`);}
       }
       if(T.spread[i]){
@@ -2069,7 +2081,7 @@ function nearestAround(pos,range){
 }
 const gA=new V3(),gD=new V3();
 function gunnerTick(g,o,dt,find){
-  if(g.dead)return;
+  if(g.dead)return;if(g.ox>0){g.ox-=dt;g.burst=0;return;}
   const S=g.stn||(g.stn={ammo:700,jam:0,jamT:0});
   g.gugup=Math.max(0,g.gugup-dt);
   if(S.jam){S.jamT-=dt;g.burst=0;if(S.jamT<=0){S.jam=0;if(g.kind==='crew'&&Math.random()<.5)radio(`${g.name}: ${pick(['Gun is clear.','Back in business.','Cleared. Firing again.','Okay, she is shooting again.','Jam is cleared. Thank God.'])}`);}return;}
@@ -2396,6 +2408,12 @@ function chatter(dt){
   let pool=CHAT.slice();
   const tense=CREW.some(g=>g.gugup>1)||P.hp<60;
   if(!tense&&performance.now()>exBusy&&Math.random()<.45){const okE=EXCH.filter(x=>x!==exLast&&x.every(lineOk));if(okE.length){const e=pick(okE);exLast=e;exch(e);chT=rnd(20,32);return;}}
+  if(camp&&camp.crew&&Math.random()<.5){const pool2=[];
+    CREW.forEach((g,i)=>{const r=camp.crew[i];if(!r||g.sub)return;const st=r.st||0;
+      if(st>=60)pool2.push(`${g.name}: ${pick(['My hands will not stop shaking. Must be the cold.','How many more of these do I have? Somebody tell me.','I keep hearing flak even when there is none.','Do not talk to me right now. Just let me watch my sector.','I dreamed about the last one. All night.'])}`);
+      if((r.k||0)>=4)pool2.push(`${g.name}: ${pick(['Let them come. I know how they fly now.','Steady, everybody. We have done this before.','They are just men in airplanes. They bleed too.'])}`);});
+    const L=(camp.log||[]).filter(l=>(l.l>=2||!l.ok||l.h>25)&&TGT[l.t]);if(L.length){const l=pick(L),n=TGT[l.t].n.split(' ')[0];pool2.push(pick([`Hank: Anyone else thinking about ${n}?`,`Zeke: Nothing could be worse than ${n}. Nothing.`,`Walt: After ${n}, this is a picnic. Do not jinx it.`,`Jack: I still count the ships we lost at ${n}.`]));}
+    if(pool2.length&&Math.random()<.6){radio(pick(pool2));return;}}
   if(stats.lost>chSeen){chSeen=stats.lost;chT=rnd(22,32);radio('Walt: ...I did not see any chutes.');return;}
   if(tense)pool=['Hank: Focus. One at a time.','Walt: I am okay. I am okay.','Jack: My hands are shaking. It is fine.','Frank: Do not go quiet. Talk to me.','Pilot: All stations report. Who is hit?','Eddie: They are everywhere! Where are they all coming from?','Hank: Steady, Eddie. Pick one and follow it.','Zeke: Reloading! Cover my side!','Ray: Keep calling positions. I will log them.','Jack: Ball turret, all clear. Please say yes.','Dan: Radio room is fine. Just cold hands and a loud heart.'];
   else{
@@ -2428,6 +2446,24 @@ function chatter(dt){
 /* ---------- pemain ---------- */
 let firing=false,fireTimer=0,heat=0,over=false,gunSide=0;
 const ROF=13,HEAT_SHOT=1/(ROF*5);
+/* oksigen, suhu, sut berpemanas: prosedur sebenar B-17 di atas 10,000 ft */
+let o2T=60,hyp=0,o2Busy=0,suitOff=0;
+function oat(){return Math.round(15-6.5*Math.max(0,AL)/1000+(weather==='night'?-5:weather==='dawn'?-3:0));}
+function o2Step(dt){
+  if(state!=='play'||NET.role==='client'){hyp=0;return;}
+  if(AL>3050){o2T-=dt;if(o2T<=0&&!o2Busy){o2T=rnd(95,150);o2Check();}}
+  const cold=clamp((-oat()-20)/25,0,1);
+  if(hyp>0){hyp=Math.min(1,hyp+dt*.028);if(hyp>=1){hyp=0;$('o2btn').style.display='none';$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},2600);radio('Walt: Gunner is out cold! His hose is iced up. Plugging him into a walk-around bottle!');setTimeout(()=>radio('You: ...I am okay. I am okay. Thanks, Walt.'),3200);}}
+  else if(AL>4200&&Math.random()<dt*.0011*(.4+cold)){hyp=.05;$('o2btn').style.display='block';radio(pick(['You: Mask feels... funny. Can not get my breath.','You: Something is wrong with my oxygen...']));}
+  if(!suitOff&&AL>4200&&Math.random()<dt*.00025*(.5+cold)){suitOff=rnd(50,80);radio("You: My heated suit just died. It is freezing back here.");}
+  if(suitOff>0){suitOff-=dt;if(suitOff<=0){suitOff=0;radio(pick(['Dan: Found the bad plug on your suit. Try it now.','Dan: Swapped your suit lead. You should feel it warming up.']));}}
+  {const v=$('view');const f=hyp>0?`brightness(${(1-hyp*.55).toFixed(2)}) saturate(${(1-hyp*.7).toFixed(2)}) blur(${(hyp*1.6).toFixed(1)}px)`:'';if(v.style.filter!==f)v.style.filter=f;}
+}
+function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;const miss=Math.random()<.06?((Math.random()*CREW.length)|0):-1;
+  CREW.forEach((g,i)=>{if(i===cur||g.sub&&Math.random()<.2){}const ok=i!==miss;setTimeout(()=>{if(state!=='play')return;if(i===cur){radio(`You: ${TNE[i]}, oxygen okay.`);return;}
+    if(ok)radio(`${g.name}: ${TNE[i]}, ${pick(['oxygen okay.','okay.','oxygen fine.','check.'])}`);
+    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
+  setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
   if(ext||walk)return;
   {const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}
@@ -2709,8 +2745,17 @@ const jamP=h=>(0.00022+0.0011*h*h)*jamMul()*1.5;
 const sndClick=()=>{noiseBurst(.03,'highpass',3000,3000,.12);tone(900,600,.03,.06,'square');};
 const sndJam=()=>{noiseBurst(.14,'bandpass',900,300,.3);tone(240,90,.1,.15,'sawtooth');};
 function skOf(r){
-  const b=r.kind==='rook'?ROOKSK:BASESK[r.base],x=r.xp||0,ks=1-Math.min(.3,x*.03),kr=1-Math.min(.25,x*.025);
-  return{scatter:b.scatter*ks,react:[b.react[0]*kr,b.react[1]*kr],burst:b.burst,range:b.range,nerve:Math.max(0,b.nerve-Math.min(.4,x*.04)),lead:Math.min(1,b.lead+Math.min(.25,x*.025))};
+  const b=r.kind==='rook'?ROOKSK:BASESK[r.base],x=r.xp||0,ks=1-Math.min(.3,x*.03),kr=1-Math.min(.25,x*.025),st=(r.st||0)/100,cg=Math.min(.15,(r.k||0)*.012);
+  return{scatter:b.scatter*ks*(1+.6*st)*(1-cg),react:[b.react[0]*kr*(1+.4*st),b.react[1]*kr*(1+.4*st)],burst:b.burst,range:b.range,nerve:clamp(Math.max(0,b.nerve-Math.min(.4,x*.04))+.5*st-cg,0,1.2),lead:Math.min(1,b.lead+Math.min(.25,x*.025))};
+}
+const STN_=s=>s>=70?'FLAK HAPPY':s>=45?'shaken':s>=25?'tired':'steady';
+function stressUpdate(notes,lostP){
+  if(endless||!camp||!camp.crew)return;
+  const rough=stats.lost*6+(P.hp<50?10:P.hp<75?4:0)+Math.min(8,(holeS.length||0)/4)+(mis&&mis.ty==='max'?5:0)+(mis&&mis.pos==='tail'?3:0),quiet=stats.kills===0&&stats.lost===0;
+  CREW.forEach((g,i)=>{const r=camp.crew[i];if(!r||g.sub||r.out>0)return;const was=r.st||0;
+    let d=(quiet?-4:6)+rough-3*Math.min(3,g.kills||0)-(mis&&mis.ty==='milk'?4:0)+rnd(-2,3);r.st=clamp(Math.round(was+d),0,100);
+    if(r.st>=90){r.out=1;r.st=35;notes.push(`${r.full} grounded by the flight surgeon: combat fatigue. One week at the rest home.`);}
+    else if(was<70&&r.st>=70)notes.push(`${r.full} is flak happy. Consider the rest home.`);});
 }
 function applyRoster(){
   CREW.forEach((g,i)=>{
@@ -2926,11 +2971,12 @@ function updateRoute(dt){
   if(hudT<=0){hudT=.4;
     const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
     $('wave').innerHTML=`MISSION ${camp.m+1}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
-    $('altl').textContent=`ALT ${Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')} ft`;
+    $('altl').textContent=`ALT ${Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')} ft · ${oat()}°C`+(hyp>0?' · O2!':'');
   }
 }
 let rTmr=0,flakMsg=-99;
 function resetFleet(){
+  try{clearFlak();}catch(e){}
   fighters.slice().forEach(removeFighter);
   escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
   bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
@@ -2953,6 +2999,7 @@ function launch(o,vi,vo){
   startGame();
 }
 function startGame(){
+  hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
@@ -3070,6 +3117,7 @@ function endMission(kind){
   if(camp.m>=TOUR)MD.push('Tour Complete Medal: 25 missions');
   MD.forEach(m=>camp.med.push(m));
   try{intelUpdate(notes);}catch(e){}
+  try{stressUpdate(notes,lostP);}catch(e){}
   camp.offers=null;saveCamp();saved=camp;
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
@@ -3299,7 +3347,9 @@ function showBase(){$('screen').classList.remove('brief');
   const c=camp;ensureCamp();
   if(c.m>=TOUR)return showTour();
   const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
-  const crow=c.crew.map((r,i)=>`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td></tr>`).join('');
+  if(c.stDay!==c.m){c.stDay=c.m;c.crew.forEach(r=>{r.st=Math.max(0,(r.st||0)-5);});}
+  const stc=s=>s>=70?'#ff5a3c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
+  const crow=c.crew.map((r,i)=>`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td><td style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?` <button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
   const urow=Object.keys(UPN).map(k=>`<tr><td style="font-size:11.5px">${UPN[k][0]} L${lvl(k)}<br><span style="opacity:.7">${UPN[k][1]}</span></td><td>${lvl(k)>=3?'MAX':`<button class="sm" data-u="${k}" ${c.cr<upCost(k)?'disabled':''}>${upCost(k)}</button>`}</td></tr>`).join('');
   const p=c.P;
   $('card').className='card';
@@ -3308,7 +3358,7 @@ function showBase(){$('screen').classList.remove('brief');
   ensureCamp();
   $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${TOUR} · credit <b>${c.cr}</b></p>${letHtml}
   <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${p.e.map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
-  <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td></tr>${crow}</table>
+  <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td><td>Nerves</td></tr>${crow}</table>
   <table style="font-size:11.5px;width:100%"><tr><td>Fortress</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
   <table style="width:100%">${urow}</table>
   <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
@@ -3321,6 +3371,7 @@ function showBase(){$('screen').classList.remove('brief');
   $('tomap').addEventListener('click',showWake);
   $('tomenu').addEventListener('click',()=>{saved=camp;showMenu();});
   if($('book'))$('book').addEventListener('click',()=>showBook());
+  document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;saveCamp();showBase();}));
 }
 function drawLive(){
   const cv=$('lmap');if(!cv||cv.style.display==='none'||!mis)return;if(cv.height!==Math.round(640*MH/MW))cv.height=Math.round(640*MH/MW);
@@ -3343,6 +3394,7 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&stat
   try{if(AC){if(paused)AC.suspend();else AC.resume();}}catch(e){}
   if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
 $('pausebtn').addEventListener('click',()=>setPause(true));
+$('o2btn').addEventListener('pointerdown',e=>{e.preventDefault();if(hyp>0){hyp=Math.max(0,hyp-.34);if(hyp<.06){hyp=0;$('o2btn').style.display='none';$('view').style.filter='';radio(pick(['You: Ice in the mask. Got it out. Breathing again.','You: That is better. Oxygen flowing.']));}else if(AC&&!muted)noiseBurst(.15,'bandpass',1200,800,.06);}});
 $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='takeoff')beginForm(true);},400);}});
 $('presume').addEventListener('click',()=>setPause(false));
 let photo=false;
@@ -3691,7 +3743,7 @@ function update(dt){
   }
   updateDrone(dt);
   updateBullets(dt);
-  updateParts(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
+  updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
   if(state==='landing')SPEED=landV;
   if(state==='takeoff')SPEED=tkV;

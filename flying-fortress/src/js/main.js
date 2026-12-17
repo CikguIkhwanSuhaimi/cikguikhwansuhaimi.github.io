@@ -78,7 +78,7 @@ function update(dt){
   }
   updateDrone(dt);
   updateBullets(dt);
-  updateParts(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
+  updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
   if(state==='landing')SPEED=landV;
   if(state==='takeoff')SPEED=tkV;

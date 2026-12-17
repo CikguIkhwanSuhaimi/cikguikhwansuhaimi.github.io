@@ -550,6 +550,7 @@ function goTurret(i,auto){
 function applyView(dt,time,wash){
   const T=TURRETS[cur];
   if(T.yl<Math.PI)userYaw=clamp(userYaw,-T.yl,T.yl);else{while(userYaw>Math.PI)userYaw-=2*Math.PI;while(userYaw<-Math.PI)userYaw+=2*Math.PI;}
+  if(state==='play'&&(hyp>0||suitOff>0)){const k=hyp*.006+(suitOff>0?.0018:0);userYaw+=Math.sin(time*1.7)*k+Math.sin(time*4.3)*k*.4;userPitch+=Math.cos(time*1.3)*k*.8;}
   userPitch=clamp(userPitch,T.pl[0]*D,T.pl[1]*D);
   camera.position.set(T.p[0],T.p[1],T.p[2]);
   if(AC&&wGain){const t=AC.currentTime,nh=holeS.length+(P.leak&&(P.leak[0]||P.leak[1])?6:0);sndWh=Math.max(0,sndWh-dt*.25);

@@ -57,6 +57,12 @@ function chatter(dt){
   let pool=CHAT.slice();
   const tense=CREW.some(g=>g.gugup>1)||P.hp<60;
   if(!tense&&performance.now()>exBusy&&Math.random()<.45){const okE=EXCH.filter(x=>x!==exLast&&x.every(lineOk));if(okE.length){const e=pick(okE);exLast=e;exch(e);chT=rnd(20,32);return;}}
+  if(camp&&camp.crew&&Math.random()<.5){const pool2=[];
+    CREW.forEach((g,i)=>{const r=camp.crew[i];if(!r||g.sub)return;const st=r.st||0;
+      if(st>=60)pool2.push(`${g.name}: ${pick(['My hands will not stop shaking. Must be the cold.','How many more of these do I have? Somebody tell me.','I keep hearing flak even when there is none.','Do not talk to me right now. Just let me watch my sector.','I dreamed about the last one. All night.'])}`);
+      if((r.k||0)>=4)pool2.push(`${g.name}: ${pick(['Let them come. I know how they fly now.','Steady, everybody. We have done this before.','They are just men in airplanes. They bleed too.'])}`);});
+    const L=(camp.log||[]).filter(l=>(l.l>=2||!l.ok||l.h>25)&&TGT[l.t]);if(L.length){const l=pick(L),n=TGT[l.t].n.split(' ')[0];pool2.push(pick([`Hank: Anyone else thinking about ${n}?`,`Zeke: Nothing could be worse than ${n}. Nothing.`,`Walt: After ${n}, this is a picnic. Do not jinx it.`,`Jack: I still count the ships we lost at ${n}.`]));}
+    if(pool2.length&&Math.random()<.6){radio(pick(pool2));return;}}
   if(stats.lost>chSeen){chSeen=stats.lost;chT=rnd(22,32);radio('Walt: ...I did not see any chutes.');return;}
   if(tense)pool=['Hank: Focus. One at a time.','Walt: I am okay. I am okay.','Jack: My hands are shaking. It is fine.','Frank: Do not go quiet. Talk to me.','Pilot: All stations report. Who is hit?','Eddie: They are everywhere! Where are they all coming from?','Hank: Steady, Eddie. Pick one and follow it.','Zeke: Reloading! Cover my side!','Ray: Keep calling positions. I will log them.','Jack: Ball turret, all clear. Please say yes.','Dan: Radio room is fine. Just cold hands and a loud heart.'];
   else{
