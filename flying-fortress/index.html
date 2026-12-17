@@ -3013,7 +3013,7 @@ function showBase(){
   <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td></tr>${crow}</table>
   <table style="font-size:11.5px;width:100%"><tr><td>Fortress</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
   <table style="width:100%">${urow}</table>
-  <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
+  <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
   <details style="text-align:left;font-size:11.5px"><summary>Journal</summary>${c.log.slice().reverse().filter(l=>l.d).map(l=>`<div style="margin:6px 0"><b>Mission ${l.m}</b> · ${l.by||''}<br><i>${l.d}</i></div>`).join('')||'Nothing written yet.'}</details>
   <details style="text-align:left;font-size:11.5px"><summary>Wall of honour (crew)</summary>${(c.fallen||[]).slice().reverse().map(x=>`<div>★ ${x.nm} · mission ${x.m} · ${x.fate==='kia'?'killed in action':'missing'}</div>`).join('')||'None.'}</details>
   <details style="text-align:left;font-size:11.5px"><summary>Memorial (lost ships)</summary>${c.mem.slice().reverse().map(x=>`<div>${x.n} · mission ${x.m} · ${x.why}</div>`).join('')||'None.'}</details>
@@ -3044,8 +3044,13 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&on)r
   if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
 $('pausebtn').addEventListener('click',()=>setPause(true));
 $('presume').addEventListener('click',()=>setPause(false));
-$('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'This mission will not count. Your campaign stays as it was at the base.';return;}
-  try{recAdd();}catch(e){}location.reload();});
+$('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
+  try{recAdd();}catch(e){}
+  try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
+    camp.P={e:P.e.map(R),wl:R(P.wl),wr:R(P.wr),hull:R(P.hull),tail:R(P.tail)};camp.aborts=(camp.aborts||0)+1;
+    camp.log=camp.log||[];camp.log.push({m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:-1,k:stats.kills,l:stats.lost,ok:true,ab:1,yk:YOU.kills,h:holeS.length});if(camp.log.length>25)camp.log.shift();
+    camp.offers=null;saveCamp();}}catch(e){}
+  location.reload();});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')setPause(!$('pause').classList.contains('on'));});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!$('pause').classList.contains('on'))setPause(true);});
 $('mapbtn').addEventListener('click',()=>{const cv=$('lmap');cv.style.display=cv.style.display==='none'?'block':'none';drawLive();});
@@ -3133,6 +3138,14 @@ function drawRadar(){
   rctx.fillStyle='rgba(10,14,6,.55)';rctx.beginPath();rctx.arc(c,c,R,0,6.283);rctx.fill();
   rctx.strokeStyle='rgba(255,194,74,.5)';rctx.lineWidth=2;rctx.stroke();
   rctx.lineWidth=1;rctx.strokeStyle='rgba(255,194,74,.22)';rctx.beginPath();rctx.arc(c,c,R/2,0,6.283);rctx.moveTo(c,c-R);rctx.lineTo(c,c+R);rctx.moveTo(c-R,c);rctx.lineTo(c+R,c);rctx.stroke();
+  rctx.font='bold 10px monospace';rctx.textAlign='center';rctx.textBaseline='middle';
+  for(let h=1;h<=12;h++){const a=h/12*6.283,sx=Math.sin(a),cy=-Math.cos(a),mj=h%3===0;
+    rctx.strokeStyle=mj?'rgba(255,194,74,.7)':'rgba(255,194,74,.35)';rctx.lineWidth=mj?2:1;rctx.beginPath();rctx.moveTo(c+sx*R,c+cy*R);rctx.lineTo(c+sx*(R-(mj?7:4)),c+cy*(R-(mj?7:4)));rctx.stroke();
+    if(mj){rctx.fillStyle='rgba(255,194,74,.85)';rctx.fillText(h,c+sx*(R-15),c+cy*(R-15));}}
+  rctx.lineWidth=1;
+  {let nb=null,nd=1e9;for(const f of fighters){if(f.state==='dead'||f.net&&f.state!=='fly')continue;const q=f.m.position,d=Math.hypot(q.x,q.z);if(d<nd&&d<RANGE){nd=d;nb=q;}}
+   if(nb){let h=Math.round(Math.atan2(nb.x,-nb.z)/6.283*12);h=((h%12)+12)%12||12;const el=Math.atan2(nb.y,Math.hypot(nb.x,nb.z));
+     rctx.fillStyle='#ff5a3c';rctx.font='bold 11px monospace';rctx.fillText(`${h} ${el>.17?'HIGH':el<-.17?'LOW':'LEVEL'}`,c,c+R*.62);}}
   const hf=2*Math.atan(Math.tan(26*D)*camera.aspect);const cb=-camera.rotation.y;
   rctx.fillStyle='rgba(255,194,74,.22)';rctx.beginPath();rctx.moveTo(c,c);rctx.arc(c,c,R,cb-hf/2-Math.PI/2,cb+hf/2-Math.PI/2);rctx.closePath();rctx.fill();
   rctx.fillStyle='#ffc24a';rctx.beginPath();rctx.moveTo(c,c-9);rctx.lineTo(c+6,c+7);rctx.lineTo(c-6,c+7);rctx.closePath();rctx.fill();
