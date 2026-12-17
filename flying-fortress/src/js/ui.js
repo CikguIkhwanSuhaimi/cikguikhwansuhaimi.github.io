@@ -184,14 +184,22 @@ let tlKm=0,tlMin=0,tlCi=0,tlCo=0,tlFirst=0;
 function tlFront(w){tlAdd('Weather front: '+(WXW[w]||w));}
 function tlClock(){const m=450+tlMin+tlKm/290*60;return String(Math.floor(m/60)%24).padStart(2,'0')+String(Math.round(m%60)%60).padStart(2,'0');}
 function tlAdd(t){if(!stats.tl)stats.tl=[];if(stats.tl.length<24)stats.tl.push([tlClock(),t]);}
-function pickSlot(){const m=camp?camp.m||0:5,r=Math.random(),lead=.12+Math.min(.33,m*.018),low=Math.max(.2,.55-m*.015);return r<lead?'lead':r<lead+low?'low':'high';}
-const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON ("Purple Heart Corner")'};
+/* posisi ditetapkan pegawai operasi: skuadron bergilir lead/high/low; dalam skuadron, kru baru di hujung (tail-end) */
+const ROT=['lead','high','low'];
+function pickSlot(){if(!camp||endless)return ROT[(Math.random()*3)|0];if(camp.sqo===undefined)camp.sqo=(Math.random()*3)|0;return ROT[(camp.m+camp.sqo)%3];}
+function pickPos(){const m=camp&&!endless?camp.m||0:6,r=Math.random();if(m<4)return r<.7?'tail':'second';if(m<12)return r<.3?'tail':r<.8?'second':'lead';return r<.15?'tail':r<.55?'second':'lead';}
+const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON'},POSN={lead:'lead element (lead crew)',second:'second element',tail:'tail-end'};
+function fBoard(slot,pos){const sq={lead:[110,52],high:[172,26],low:[48,80]},el={lead:[[0,0],[-9,6],[9,6]],second:[[0,17],[-9,23],[9,23]]};let s='';
+  for(const k of ROT){const [cx,cy]=sq[k];s+=`<text x="${cx}" y="${cy-9}" font-size="7" text-anchor="middle" fill="#2a2317">${k.toUpperCase()}</text>`;
+    for(const e of ['lead','second'])el[e].forEach(([dx,dy],i)=>{const me=k===slot&&((pos==='lead'&&e==='lead'&&i===0)||(pos==='second'&&e==='second'&&i===0)||(pos==='tail'&&e==='second'&&i===2));
+      s+=`<path d="M${cx+dx} ${cy+dy-3} l2.6 5 h-5.2z" fill="${me?'#b0241c':'#3d3426'}"/>${me?`<circle cx="${cx+dx}" cy="${cy+dy}" r="6" fill="none" stroke="#b0241c" stroke-width="1.2"/>`:''}`;});}
+  return `<svg viewBox="0 0 220 112" style="width:100%;max-width:300px;display:block;margin:4px 0">${s}<text x="110" y="109" font-size="6.5" text-anchor="middle" fill="#2a2317">GROUP COMBAT BOX (seen from behind)</text></svg>`;}
 function slotDy(){return({lead:0,high:-55,low:55})[mis&&mis.slot]||0;}
 function planMission(o){tlKm=0;tlMin=0;tlCi=0;tlCo=0;tlFirst=0;stats.tl=[];
   windV=o.wd||mkWind();fuel=1;fuelSaid=100;fuelOutT=0;fuelShort=false;escWait=0;wxTr=null;boxF=1;boxSaid=5;
   let fr=(o.fr||mkFronts(weather)).map(x=>({f:x.f,wx:x.wx}));
   if(o.fr&&Math.random()<.25){fr=mkFronts(weather);}  /* ramalan cuaca boleh salah */
-  mis.fr=fr;mis.ty=o.ty||'std';mis.slot=o.slot||pickSlot();mis.ev=o.ev||null;
+  mis.fr=fr;mis.ty=o.ty||'std';mis.slot=o.slot||pickSlot();mis.pos=o.pos||pickPos();mis.ev=o.ev||null;
   mis.rcl=!endless&&Math.random()<((weather==='fog'||weather==='over')?.1:.04)?rnd(.2,.55):0;
   const ep=()=>{const bad=weather==='fog'||weather==='over'||weather==='night',r=Math.random();const miss=r<.05+(bad?.1:0);return{miss,d:miss?0:(r<.32?rnd(35,120):0)};};
   escPlan={in:ep(),out:ep()};
@@ -213,8 +221,9 @@ function genOffers(){
   const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd);if(pool.length<3)pool=TGT.map((t,i)=>i);
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
-  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:pickSlot()};});
-  {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:pickSlot()};}}camp.offersM=camp.m;saveCamp();
+  const SL=pickSlot(),PO=pickPos();
+  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:SL,pos:PO};});
+  {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;saveCamp();
 }
 function threatEst(t,vi,vo){
   buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh==='eur'?.75:.35);let tot=0;
@@ -292,7 +301,8 @@ function showMap(reveal){
      ${fo(2,'ENEMY (S-2)',`Estimate ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
      ${fo(3,'WEATHER',`${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
      ${fo(4,'FRIENDLY FORCES',`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
-     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.<br>Your ship flies in the <b>${SLOTN[o.slot||(o.slot=pickSlot())]}</b>.`)}
+     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
+     ${fo(6,'FORMATION',`Your ship: <b>${SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.${fBoard(o.slot,o.pos)}`)}
      <div style="margin-top:10px;font-family:Georgia,serif;font-style:italic;color:#3a2f8a;font-size:12.5px;transform:rotate(-1deg)">${o._re}</div></div>`;
     if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
      +card('S-2 INTELLIGENCE',`${Math.max(0,Math.round(th*.75*(ty==='div'?1.25:1)))}-${Math.round(th*1.3*(ty==='div'?1.25:1))} fighters expected${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over ${u.map(x=>x[0]).join(', ')}</span>`:''})()}<br>Target damage ${(c.tg&&c.tg[o.t])||0}%${T.d>1.5?' · heavy flak':''}`)

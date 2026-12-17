@@ -44,7 +44,7 @@ const airfield=new THREE.Group();airfield.visible=false;scene.add(airfield);cons
   for(let i=0;i<36;i++)[-24,24].forEach(x=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:i<4?0xff5a3c:0xfff0b0,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));sp.scale.set(5,5,1);sp.position.set(x,0.8,-8-i*50);sp.visible=false;airfield.add(sp);rwLights.push(sp);});
   const tw=new THREE.Mesh(new THREE.BoxGeometry(7,26,7),hm);tw.position.set(70,13,-820);airfield.add(tw);
   const tcb=new THREE.Mesh(new THREE.BoxGeometry(10,5,10),new THREE.MeshLambertMaterial({color:0x9ccbe0}));tcb.position.set(70,28,-820);airfield.add(tcb);
-  [[-175,-640,.2],[-175,-760,-.15],[-175,-880,.1]].forEach(a=>{const m=new THREE.Mesh(B17GEO,B17MAT);m.position.set(a[0],3.4,a[1]);m.rotation.y=a[2];m.add(makeGear());airfield.add(m);});
+  [[-175,-640,.2],[-175,-760,-.15],[-175,-880,.1]].forEach(a=>{const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;m.position.set(a[0],3.4,a[1]);m.rotation.y=a[2];m.add(makeGear());airfield.add(m);});
 })();
 const TA=34;
 let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,landSpT=0;
@@ -52,7 +52,7 @@ let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,l
 let tkPh='',tkT=0,tkV=0,tkMsg=0,tkLead=null,climbV=0,formT=0;
 const TK_ROT=52;
 function startTakeoff(){
-  tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron)`:''));
+  tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron, ${({lead:'lead element',second:'second element',tail:'tail-end'})[mis.pos]||''})`:''));
   state='takeoff';tkPh='runup';tkT=0;tkV=0;tkMsg=0;firing=false;climbV=0;
   $('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';$('tkskip').style.display='';
   flakRate=0;AL=0;P.v=0;SPEED=0;
@@ -104,7 +104,7 @@ function beginForm(skip){
   else{AL=2400;climbV=6;rstate='form';alWarn=9;
     wingmen.forEach(w=>{if(!w.ok)return;w.m.visible=true;w.jn={o:new V3(rnd(-650,650),rnd(-380,-160),rnd(600,1500)),T:rnd(25,65),t:0,ab:Math.random()<.06?rnd(12,35):0};});
     radio(pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.']));
-    if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.slot==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
+    if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'&&mis.pos==='tail'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.pos==='tail'?'Pilot: Tail-end Charlie today. They always go for the last ship. Eyes open.':mis.slot==='lead'&&mis.pos==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
   ground.position.y=-AL;clouds.forEach(c=>placeCloud(c,false));
   setTurret(0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
   CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play')radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
@@ -360,7 +360,7 @@ const bombs=[];
 const bombGeo=new THREE.CylinderGeometry(0.22,0.22,1.3,8).rotateX(Math.PI/2),bombMat=new THREE.MeshLambertMaterial({color:0x3e4430});
 function dropBombs(){
   const _h=NET.role==='host';
-  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
+  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead'&&mis.pos==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
   for(let i=0;i<8;i++){
     const m=new THREE.Mesh(bombGeo,bombMat);m.visible=false;scene.add(m);
     bombs.push({m,pos:new V3(i%2?.3:-.3,-1.9,-1.4+i*.65),vel:new V3(windX*.3+(100-bombPct)*rnd(-.12,.12),-4,0),delay:i*0.14});

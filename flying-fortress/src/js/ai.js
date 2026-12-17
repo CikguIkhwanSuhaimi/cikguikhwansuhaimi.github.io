@@ -62,7 +62,7 @@ const stats={shots:0,hits:0,kills:0,lost:0};
 function pickTarget(sk){sk=sk===undefined?.5:sk;
   let tot=0;const c=[];
   const add=(T,w)=>{c.push([T,w]);tot+=w;};
-  add(P,(1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.6,high:1.15,lead:.95}[mis&&mis.slot]||1));
+  add(P,(1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.4,high:1.12,lead:.95}[mis&&mis.slot]||1)*({tail:1.3,second:1.05,lead:.9}[mis&&mis.pos]||1));
   for(const x of wingmen){if(!x.ok)continue;add(x,1+sk*((x.hp<50?3:0)+(Math.abs(x.base.z)>180?3:0)+(x.e.filter(v=>v<=0).length?1.2:0)));}
   let r=Math.random()*tot;
   for(const t of c){r-=t[1];if(r<=0)return t[0];}
@@ -369,7 +369,7 @@ function hitFleet(T,p,dmg){
   if(T.isPlayer&&NET.role==='host')netFx('h',p.x,p.y,p.z,dmg);
   sparks(p,3,0);
   if(T.isPlayer||camera.position.distanceTo(p)<260){const n=2+(dmg>1.3?3:0);for(let i=0;i<n;i++)spawnPart('spark',p.x,p.y,p.z,rnd(-6,6),rnd(1,8),rnd(12,34),rnd(1.1,2.4),0,rnd(.5,1.2),SPEED);if(dmg>1.3||Math.random()<.2)spawnDebris(p,new V3(0,0,SPEED+rnd(8,20)),rnd(.18,.4),.03,rnd(.18,.4),2.8);}
-  hq.copy(p).sub(T.m.position);
+  hq.copy(p).sub(T.m.position);hq.z/=BZ;
   if(T.isPlayer){
     vib(dmg>=1.3?[70,30,50]:30);
     sndHitMe(1);shake=Math.max(shake,0.35);if(dmg>=1.3)bigHit(dmg);

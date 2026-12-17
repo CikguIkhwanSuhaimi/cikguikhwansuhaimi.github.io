@@ -384,7 +384,7 @@ function wingRing(x,zl,zt,yc,th){const r=[];AFS_.forEach(s=>r.push([x,yc+.5*th*F
 function finRing(y,zl,zt,th){const r=[];AFS_.forEach(s=>r.push([.5*th*FOIL(s),y,zl+(zt-zl)*s]));for(let i=AFN-1;i>=1;i--){const s=AFS_[i];r.push([-.5*th*FOIL(s),y,zl+(zt-zl)*s]);}return zt<zl?r.reverse():r;}
 function smoothProf(pts,n){return new THREE.SplineCurve(pts.map(a=>new THREE.Vector2(a[0],a[1]))).getPoints(n).map(v=>new THREE.Vector2(Math.max(.02,v.x),v.y));}
 const FSX=.62,FSY=.68; // skala badan sebenar: ~2.1 m lebar x 2.5 m tinggi
-const ENGX=[-7.7,-3.4,3.4,7.7];
+const ENGX=[-7.7,-3.4,3.4,7.7],BZ=22.66/24.06;
 function buildB17(){
   const it=[];const camo={camo:true,top:COL.olive,bot:COL.grey};let SQ=true;
   const add=(g,spec)=>{if(SQ)g.scale(FSX,FSY,1);it.push(Object.assign({g},spec));};
@@ -473,7 +473,7 @@ const GPIV=[[[0,1.33,-3.4],.13,1.6],[[0,-1.16,.2],.14,1.6],[[-1.3,.24,3.0],0,1.0
 const GGEO=GPIV.map(q=>({b:new THREE.CylinderGeometry(.028,.028,q[2],6).rotateX(Math.PI/2).translate(0,0,-q[2]/2),j:new THREE.CylinderGeometry(.05,.05,q[2]*.38,6).rotateX(Math.PI/2).translate(0,0,-q[2]*.19)}));
 const bayDoorMat=new THREE.MeshLambertMaterial({color:0x7c8473});
 function makeB17(){
-  const g=new THREE.Group();g.add(new THREE.Mesh(B17GEO,B17MAT));
+  const g=new THREE.Group();g.scale.z=BZ;g.add(new THREE.Mesh(B17GEO,B17MAT));
   const props=[],eng=[];
   ENGX.forEach(x=>{
     const z=Math.abs(x)>5.5?-2.2:-2.8;
@@ -612,7 +612,7 @@ function refreshLivery(){
   const t=[camp.m,...camp.fort.map(f=>f.msn||0)],gn=[1,...camp.fort.map(f=>f.gen)];
   [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
 }
-const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]];
+const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]].map(g=>[g[0],g[1],g[2]*BZ]);
 const bomber=makeB17();bomber.children[0].material=B17OWN;livery(bomber,0);scene.add(bomber);
 const P={m:bomber,isPlayer:true,hp:100,ok:true,name:'Fortress 1',st:[0,0,0,0],state:'form'};
 initComp(P);
@@ -641,7 +641,7 @@ const YOU={name:'You',kind:'you',kills:0};
 const fars=[];
 for(let g=0;g<3;g++){
   const cx=(g%2?1:-1)*rnd(900,1500),cy=rnd(-100,250),cz=rnd(-300,900);
-  for(let k=0;k<3;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.position.set(cx+k*rnd(40,70),cy+rnd(-15,15),cz+k*rnd(25,45));scene.add(m);fars.push({m,vz:rnd(-5,5),oy:m.position.y});}
+  for(let k=0;k<3;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;m.position.set(cx+k*rnd(40,70),cy+rnd(-15,15),cz+k*rnd(25,45));scene.add(m);fars.push({m,vz:rnd(-5,5),oy:m.position.y});}
 }
 /* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan */
 {
@@ -671,6 +671,7 @@ const TURRETS=[
   {n:'CHEEK',p:[-.45,0.07,-7.4],b:Math.PI/2,yl:36*D,pl:[-18,18],side:-1},
   {n:'RADIO ROOM',p:[0,1.0,1.6],b:Math.PI,yl:38*D,pl:[18,64]}
 ];
+TURRETS.forEach(T=>{T.p[2]*=BZ;});
 const TV=TURRETS.map(T=>new V3(T.p[0],T.p[1],T.p[2]));
 const RINGS=[2,3,6,7],REFL=[0,1,4,5];
 let cheekHold=false;
@@ -1632,7 +1633,7 @@ const stats={shots:0,hits:0,kills:0,lost:0};
 function pickTarget(sk){sk=sk===undefined?.5:sk;
   let tot=0;const c=[];
   const add=(T,w)=>{c.push([T,w]);tot+=w;};
-  add(P,(1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.6,high:1.15,lead:.95}[mis&&mis.slot]||1));
+  add(P,(1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.4,high:1.12,lead:.95}[mis&&mis.slot]||1)*({tail:1.3,second:1.05,lead:.9}[mis&&mis.pos]||1));
   for(const x of wingmen){if(!x.ok)continue;add(x,1+sk*((x.hp<50?3:0)+(Math.abs(x.base.z)>180?3:0)+(x.e.filter(v=>v<=0).length?1.2:0)));}
   let r=Math.random()*tot;
   for(const t of c){r-=t[1];if(r<=0)return t[0];}
@@ -1939,7 +1940,7 @@ function hitFleet(T,p,dmg){
   if(T.isPlayer&&NET.role==='host')netFx('h',p.x,p.y,p.z,dmg);
   sparks(p,3,0);
   if(T.isPlayer||camera.position.distanceTo(p)<260){const n=2+(dmg>1.3?3:0);for(let i=0;i<n;i++)spawnPart('spark',p.x,p.y,p.z,rnd(-6,6),rnd(1,8),rnd(12,34),rnd(1.1,2.4),0,rnd(.5,1.2),SPEED);if(dmg>1.3||Math.random()<.2)spawnDebris(p,new V3(0,0,SPEED+rnd(8,20)),rnd(.18,.4),.03,rnd(.18,.4),2.8);}
-  hq.copy(p).sub(T.m.position);
+  hq.copy(p).sub(T.m.position);hq.z/=BZ;
   if(T.isPlayer){
     vib(dmg>=1.3?[70,30,50]:30);
     sndHitMe(1);shake=Math.max(shake,0.35);if(dmg>=1.3)bigHit(dmg);
@@ -2470,7 +2471,7 @@ const airfield=new THREE.Group();airfield.visible=false;scene.add(airfield);cons
   for(let i=0;i<36;i++)[-24,24].forEach(x=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:i<4?0xff5a3c:0xfff0b0,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));sp.scale.set(5,5,1);sp.position.set(x,0.8,-8-i*50);sp.visible=false;airfield.add(sp);rwLights.push(sp);});
   const tw=new THREE.Mesh(new THREE.BoxGeometry(7,26,7),hm);tw.position.set(70,13,-820);airfield.add(tw);
   const tcb=new THREE.Mesh(new THREE.BoxGeometry(10,5,10),new THREE.MeshLambertMaterial({color:0x9ccbe0}));tcb.position.set(70,28,-820);airfield.add(tcb);
-  [[-175,-640,.2],[-175,-760,-.15],[-175,-880,.1]].forEach(a=>{const m=new THREE.Mesh(B17GEO,B17MAT);m.position.set(a[0],3.4,a[1]);m.rotation.y=a[2];m.add(makeGear());airfield.add(m);});
+  [[-175,-640,.2],[-175,-760,-.15],[-175,-880,.1]].forEach(a=>{const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;m.position.set(a[0],3.4,a[1]);m.rotation.y=a[2];m.add(makeGear());airfield.add(m);});
 })();
 const TA=34;
 let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,landSpT=0;
@@ -2478,7 +2479,7 @@ let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,l
 let tkPh='',tkT=0,tkV=0,tkMsg=0,tkLead=null,climbV=0,formT=0;
 const TK_ROT=52;
 function startTakeoff(){
-  tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron)`:''));
+  tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron, ${({lead:'lead element',second:'second element',tail:'tail-end'})[mis.pos]||''})`:''));
   state='takeoff';tkPh='runup';tkT=0;tkV=0;tkMsg=0;firing=false;climbV=0;
   $('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';$('tkskip').style.display='';
   flakRate=0;AL=0;P.v=0;SPEED=0;
@@ -2530,7 +2531,7 @@ function beginForm(skip){
   else{AL=2400;climbV=6;rstate='form';alWarn=9;
     wingmen.forEach(w=>{if(!w.ok)return;w.m.visible=true;w.jn={o:new V3(rnd(-650,650),rnd(-380,-160),rnd(600,1500)),T:rnd(25,65),t:0,ab:Math.random()<.06?rnd(12,35):0};});
     radio(pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.']));
-    if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.slot==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
+    if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'&&mis.pos==='tail'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.pos==='tail'?'Pilot: Tail-end Charlie today. They always go for the last ship. Eyes open.':mis.slot==='lead'&&mis.pos==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
   ground.position.y=-AL;clouds.forEach(c=>placeCloud(c,false));
   setTurret(0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
   CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play')radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
@@ -2786,7 +2787,7 @@ const bombs=[];
 const bombGeo=new THREE.CylinderGeometry(0.22,0.22,1.3,8).rotateX(Math.PI/2),bombMat=new THREE.MeshLambertMaterial({color:0x3e4430});
 function dropBombs(){
   const _h=NET.role==='host';
-  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
+  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead'&&mis.pos==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
   for(let i=0;i<8;i++){
     const m=new THREE.Mesh(bombGeo,bombMat);m.visible=false;scene.add(m);
     bombs.push({m,pos:new V3(i%2?.3:-.3,-1.9,-1.4+i*.65),vel:new V3(windX*.3+(100-bombPct)*rnd(-.12,.12),-4,0),delay:i*0.14});
@@ -3386,14 +3387,22 @@ let tlKm=0,tlMin=0,tlCi=0,tlCo=0,tlFirst=0;
 function tlFront(w){tlAdd('Weather front: '+(WXW[w]||w));}
 function tlClock(){const m=450+tlMin+tlKm/290*60;return String(Math.floor(m/60)%24).padStart(2,'0')+String(Math.round(m%60)%60).padStart(2,'0');}
 function tlAdd(t){if(!stats.tl)stats.tl=[];if(stats.tl.length<24)stats.tl.push([tlClock(),t]);}
-function pickSlot(){const m=camp?camp.m||0:5,r=Math.random(),lead=.12+Math.min(.33,m*.018),low=Math.max(.2,.55-m*.015);return r<lead?'lead':r<lead+low?'low':'high';}
-const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON ("Purple Heart Corner")'};
+/* posisi ditetapkan pegawai operasi: skuadron bergilir lead/high/low; dalam skuadron, kru baru di hujung (tail-end) */
+const ROT=['lead','high','low'];
+function pickSlot(){if(!camp||endless)return ROT[(Math.random()*3)|0];if(camp.sqo===undefined)camp.sqo=(Math.random()*3)|0;return ROT[(camp.m+camp.sqo)%3];}
+function pickPos(){const m=camp&&!endless?camp.m||0:6,r=Math.random();if(m<4)return r<.7?'tail':'second';if(m<12)return r<.3?'tail':r<.8?'second':'lead';return r<.15?'tail':r<.55?'second':'lead';}
+const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON'},POSN={lead:'lead element (lead crew)',second:'second element',tail:'tail-end'};
+function fBoard(slot,pos){const sq={lead:[110,52],high:[172,26],low:[48,80]},el={lead:[[0,0],[-9,6],[9,6]],second:[[0,17],[-9,23],[9,23]]};let s='';
+  for(const k of ROT){const [cx,cy]=sq[k];s+=`<text x="${cx}" y="${cy-9}" font-size="7" text-anchor="middle" fill="#2a2317">${k.toUpperCase()}</text>`;
+    for(const e of ['lead','second'])el[e].forEach(([dx,dy],i)=>{const me=k===slot&&((pos==='lead'&&e==='lead'&&i===0)||(pos==='second'&&e==='second'&&i===0)||(pos==='tail'&&e==='second'&&i===2));
+      s+=`<path d="M${cx+dx} ${cy+dy-3} l2.6 5 h-5.2z" fill="${me?'#b0241c':'#3d3426'}"/>${me?`<circle cx="${cx+dx}" cy="${cy+dy}" r="6" fill="none" stroke="#b0241c" stroke-width="1.2"/>`:''}`;});}
+  return `<svg viewBox="0 0 220 112" style="width:100%;max-width:300px;display:block;margin:4px 0">${s}<text x="110" y="109" font-size="6.5" text-anchor="middle" fill="#2a2317">GROUP COMBAT BOX (seen from behind)</text></svg>`;}
 function slotDy(){return({lead:0,high:-55,low:55})[mis&&mis.slot]||0;}
 function planMission(o){tlKm=0;tlMin=0;tlCi=0;tlCo=0;tlFirst=0;stats.tl=[];
   windV=o.wd||mkWind();fuel=1;fuelSaid=100;fuelOutT=0;fuelShort=false;escWait=0;wxTr=null;boxF=1;boxSaid=5;
   let fr=(o.fr||mkFronts(weather)).map(x=>({f:x.f,wx:x.wx}));
   if(o.fr&&Math.random()<.25){fr=mkFronts(weather);}  /* ramalan cuaca boleh salah */
-  mis.fr=fr;mis.ty=o.ty||'std';mis.slot=o.slot||pickSlot();mis.ev=o.ev||null;
+  mis.fr=fr;mis.ty=o.ty||'std';mis.slot=o.slot||pickSlot();mis.pos=o.pos||pickPos();mis.ev=o.ev||null;
   mis.rcl=!endless&&Math.random()<((weather==='fog'||weather==='over')?.1:.04)?rnd(.2,.55):0;
   const ep=()=>{const bad=weather==='fog'||weather==='over'||weather==='night',r=Math.random();const miss=r<.05+(bad?.1:0);return{miss,d:miss?0:(r<.32?rnd(35,120):0)};};
   escPlan={in:ep(),out:ep()};
@@ -3415,8 +3424,9 @@ function genOffers(){
   const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd);if(pool.length<3)pool=TGT.map((t,i)=>i);
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
-  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:pickSlot()};});
-  {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:pickSlot()};}}camp.offersM=camp.m;saveCamp();
+  const SL=pickSlot(),PO=pickPos();
+  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:SL,pos:PO};});
+  {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;saveCamp();
 }
 function threatEst(t,vi,vo){
   buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh==='eur'?.75:.35);let tot=0;
@@ -3494,7 +3504,8 @@ function showMap(reveal){
      ${fo(2,'ENEMY (S-2)',`Estimate ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
      ${fo(3,'WEATHER',`${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
      ${fo(4,'FRIENDLY FORCES',`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
-     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.<br>Your ship flies in the <b>${SLOTN[o.slot||(o.slot=pickSlot())]}</b>.`)}
+     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
+     ${fo(6,'FORMATION',`Your ship: <b>${SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.${fBoard(o.slot,o.pos)}`)}
      <div style="margin-top:10px;font-family:Georgia,serif;font-style:italic;color:#3a2f8a;font-size:12.5px;transform:rotate(-1deg)">${o._re}</div></div>`;
     if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
      +card('S-2 INTELLIGENCE',`${Math.max(0,Math.round(th*.75*(ty==='div'?1.25:1)))}-${Math.round(th*1.3*(ty==='div'?1.25:1))} fighters expected${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over ${u.map(x=>x[0]).join(', ')}</span>`:''})()}<br>Target damage ${(c.tg&&c.tg[o.t])||0}%${T.d>1.5?' · heavy flak':''}`)

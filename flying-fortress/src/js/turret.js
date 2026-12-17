@@ -9,6 +9,7 @@ const TURRETS=[
   {n:'CHEEK',p:[-.45,0.07,-7.4],b:Math.PI/2,yl:36*D,pl:[-18,18],side:-1},
   {n:'RADIO ROOM',p:[0,1.0,1.6],b:Math.PI,yl:38*D,pl:[18,64]}
 ];
+TURRETS.forEach(T=>{T.p[2]*=BZ;});
 const TV=TURRETS.map(T=>new V3(T.p[0],T.p[1],T.p[2]));
 const RINGS=[2,3,6,7],REFL=[0,1,4,5];
 let cheekHold=false;

@@ -31,7 +31,7 @@ function wingRing(x,zl,zt,yc,th){const r=[];AFS_.forEach(s=>r.push([x,yc+.5*th*F
 function finRing(y,zl,zt,th){const r=[];AFS_.forEach(s=>r.push([.5*th*FOIL(s),y,zl+(zt-zl)*s]));for(let i=AFN-1;i>=1;i--){const s=AFS_[i];r.push([-.5*th*FOIL(s),y,zl+(zt-zl)*s]);}return zt<zl?r.reverse():r;}
 function smoothProf(pts,n){return new THREE.SplineCurve(pts.map(a=>new THREE.Vector2(a[0],a[1]))).getPoints(n).map(v=>new THREE.Vector2(Math.max(.02,v.x),v.y));}
 const FSX=.62,FSY=.68; // skala badan sebenar: ~2.1 m lebar x 2.5 m tinggi
-const ENGX=[-7.7,-3.4,3.4,7.7];
+const ENGX=[-7.7,-3.4,3.4,7.7],BZ=22.66/24.06;
 function buildB17(){
   const it=[];const camo={camo:true,top:COL.olive,bot:COL.grey};let SQ=true;
   const add=(g,spec)=>{if(SQ)g.scale(FSX,FSY,1);it.push(Object.assign({g},spec));};
@@ -120,7 +120,7 @@ const GPIV=[[[0,1.33,-3.4],.13,1.6],[[0,-1.16,.2],.14,1.6],[[-1.3,.24,3.0],0,1.0
 const GGEO=GPIV.map(q=>({b:new THREE.CylinderGeometry(.028,.028,q[2],6).rotateX(Math.PI/2).translate(0,0,-q[2]/2),j:new THREE.CylinderGeometry(.05,.05,q[2]*.38,6).rotateX(Math.PI/2).translate(0,0,-q[2]*.19)}));
 const bayDoorMat=new THREE.MeshLambertMaterial({color:0x7c8473});
 function makeB17(){
-  const g=new THREE.Group();g.add(new THREE.Mesh(B17GEO,B17MAT));
+  const g=new THREE.Group();g.scale.z=BZ;g.add(new THREE.Mesh(B17GEO,B17MAT));
   const props=[],eng=[];
   ENGX.forEach(x=>{
     const z=Math.abs(x)>5.5?-2.2:-2.8;
@@ -259,7 +259,7 @@ function refreshLivery(){
   const t=[camp.m,...camp.fort.map(f=>f.msn||0)],gn=[1,...camp.fort.map(f=>f.gen)];
   [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
 }
-const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]];
+const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]].map(g=>[g[0],g[1],g[2]*BZ]);
 const bomber=makeB17();bomber.children[0].material=B17OWN;livery(bomber,0);scene.add(bomber);
 const P={m:bomber,isPlayer:true,hp:100,ok:true,name:'Fortress 1',st:[0,0,0,0],state:'form'};
 initComp(P);
@@ -288,7 +288,7 @@ const YOU={name:'You',kind:'you',kills:0};
 const fars=[];
 for(let g=0;g<3;g++){
   const cx=(g%2?1:-1)*rnd(900,1500),cy=rnd(-100,250),cz=rnd(-300,900);
-  for(let k=0;k<3;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.position.set(cx+k*rnd(40,70),cy+rnd(-15,15),cz+k*rnd(25,45));scene.add(m);fars.push({m,vz:rnd(-5,5),oy:m.position.y});}
+  for(let k=0;k<3;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;m.position.set(cx+k*rnd(40,70),cy+rnd(-15,15),cz+k*rnd(25,45));scene.add(m);fars.push({m,vz:rnd(-5,5),oy:m.position.y});}
 }
 /* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan */
 {
