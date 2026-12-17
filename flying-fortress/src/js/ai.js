@@ -620,13 +620,21 @@ function updateEscort(e,dt,time){
 
 /* ---------- flak & suasana ---------- */
 let flakRate=0.12,flakAcc=0,ambT=3;
-const flk={lock:0,turnT:60,chaff:0,box:0};
+const flk={lock:0,turnT:60,chaff:0,box:0};const EV={b:0,bt:0,t:0,dur:0,dir:1,rate:0};
 function flakStep(dt){
   if(flakRate>.3&&state==='play'){flk.lock=Math.min(1,flk.lock+dt*(rstate==='bomb'?1/22:1/50));
-    if(rstate!=='bomb'){flk.turnT-=dt;if(flk.turnT<=0){flk.turnT=rnd(35,70);if(flk.lock>.4){flk.lock*=.3;if(Math.random()<.6)radio(pick(['Pilot: Turning a few degrees. Throw their gunners off.','Pilot: Slight turn left, make them work for it.','Pilot: Changing altitude a little. They are getting our range.']));}}}
+    if(rstate!=='bomb'){flk.turnT-=dt;if(flk.turnT<=0){flk.turnT=rnd(35,70);if(flk.lock>.4){flk.lock*=.3;EV.dir=-EV.dir;EV.t=0;EV.dur=rnd(12,18);EV.amp=rnd(8,12)*D*(P.hp<50?.7:1);if(Math.random()<.6)radio(pick(['Pilot: Turning a few degrees. Throw their gunners off.','Pilot: Slight turn left, make them work for it.','Pilot: Changing altitude a little. They are getting our range.']));}}}
     const ch=endless||!!(camp&&camp.date&&camp.date>=Date.UTC(1943,11,20));
     if(ch&&!flk.chaff&&flakRate>.8){flk.chaff=1;radio(pick(['Dan: Throwing chaff out the chute. Let their radar chew on that.','Dan: Chaff going out. Bundles of foil, every few seconds.']));}}
   else flk.lock=Math.max(0,flk.lock-dt*.15);
+}
+function evStep(dt){
+  const on=state==='play'&&rstate!=='bomb'&&rstate!=='finish';EV.t+=dt;
+  EV.bt=on&&EV.t<EV.dur?EV.dir*(EV.amp||0):0;
+  const pb=EV.b;EV.b+=(EV.bt-EV.b)*Math.min(1,dt*.42);if(!on&&state!=='play')EV.b=0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);
+  WORLD.rotation.set(0,0,-EV.b);
+  // kapal rosak: pusingan buat kapal tak stabil, bidikan bergoyang
+  if(P.hp<60&&Math.abs(EV.rate)>.01)shake=Math.max(shake,Math.min(.18,Math.abs(EV.rate)*2.2));
 }
 function flakNear(){const wx=weather==='over'||weather==='fog'?.7:weather==='night'?.75:1,ch=flk.chaff?.72:1;return Math.random()<clamp(.1+.55*flk.lock,0,.7)*wx*ch;}
 /* asap flak kumpulan di hadapan: kita terbang menembusinya */
@@ -652,7 +660,7 @@ function flakBurst(near,box){
     for(let n=0;n<3;n++)if(Math.random()<ch){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,rnd(1.3,3));if(T===P)hitP=true;}
   }
   for(const e of escorts){const de=Math.hypot(x-e.m.position.x,y-e.m.position.y,z-e.m.position.z);if(de<60&&Math.random()<(1-de/60)*0.7)hitEscort(e,{dmg:rnd(1.5,3),pos:e.m.position});}
-  if(hitP)radio(pick(['Flak fragments! Check for damage!','That one rattled the whole airframe!','Close one! Anyone hit?','Flak! Right on top of us!','Feel that? Shrapnel on the skin!']));
+  if(hitP)radio(`Walt: ${pick(['Flak fragments! Check for damage!','That one rattled the whole airframe!','Close one! Anyone hit?','Flak! Right on top of us!','Feel that? Shrapnel on the skin!'])}`);
   sndFlak(clamp(160/d,0.08,.9),d);
   if(AC&&!muted&&d<340)for(let k=0;k<(d<160?3:1);k++)setTimeout(()=>noiseBurst(.2,'bandpass',5600,1500,.025+.05*(1-d/340)),70+rnd(0,260));
 }

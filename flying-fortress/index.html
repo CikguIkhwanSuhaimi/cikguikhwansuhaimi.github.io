@@ -179,6 +179,7 @@ scene.fog=new THREE.FogExp2(0xcfe0ee,0.0002);
 const camera=new THREE.PerspectiveCamera(52,1,0.3,9000);
 camera.rotation.order='YXZ';
 scene.add(camera);
+const WORLD=new THREE.Group();scene.add(WORLD);   /* dunia luar formasi: berputar bila formasi condong (pusingan elak) */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);resize();
 let qual=1,cloudMul=1,wxGlare=1,nightGlow=false;
@@ -193,7 +194,7 @@ const sunL=new THREE.DirectionalLight(0xfff0d0,1.0);sunL.position.copy(sunDir);s
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyTex=new THREE.CanvasTexture(skyC);
 function drawSky(c){const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);[0,.38,.5,.58,1].forEach((o,i)=>gr.addColorStop(o,c[i]));g.fillStyle=gr;g.fillRect(0,0,4,256);skyTex.needsUpdate=true;}
 drawSky(['#27589f','#5f98d4','#cfe0ee','#dfe8ef','#b9c8d6']);
-{const sky=new THREE.Mesh(new THREE.SphereGeometry(6000,24,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-2;scene.add(sky);}
+const SKY=new THREE.Mesh(new THREE.SphereGeometry(6000,24,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));SKY.renderOrder=-2;scene.add(SKY);
 function softTex(inner,outer){
   const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
   const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,inner);gr.addColorStop(1,outer);
@@ -635,7 +636,7 @@ function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,t
       bomber1(cx+(r-1)*95+row*18+rnd(-12,12),cy+(r===1?-25:0)+row*-12+rnd(-8,8),cz+row*85+(r===1?-30:0)+rnd(-10,10));}
   });
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(idx);
-  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x6a7058}));m.frustumCulled=false;scene.add(m);fars.push({m,vz:rnd(-1.5,1.5),oy:0});
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x6a7058}));m.frustumCulled=false;scene.add(m);fars.push({m,vz:rnd(-1.5,1.5),oy:0,far:1});
 }
 const fighters=[],escorts=[];
 const wingmen=fleet.slice(1);
@@ -1312,7 +1313,7 @@ function ckAnim(dt,time){
   if(U.oxy){const hi=AL>3000;U.oxy.forEach((b,i)=>{const on=hi&&Math.sin(time*1.9+i*1.3)>.2;b.material.color.setHex(on?0xf2d23a:0x222218);});}
   if(U.ped)U.ped.forEach(q=>{q.p.position.z=q.z+q.s2*ckS.roll*.12;});
   if(U.swing){const acc=(state==='takeoff'&&tkPh==='roll'?2.6:0)+(state==='landing'&&landPh==='rollout'?-3:0);U.swing.forEach(s=>{const g=9.8/s.len;s.v+=(-g*Math.sin(s.a)-acc*Math.cos(s.a)*1.2+(Math.random()-.5)*shake*60)*dt;s.v*=Math.exp(-dt*.6);s.a=clamp(s.a+s.v*dt,-1,1);s.g.rotation.x=s.a;s.g.rotation.z=ckS.roll*.8+Math.sin(time*1.1)*.05;});}
-  yk.forEach(y=>{y.p.rotation.x=ckS.pitch;y.wh.rotation.z=ckS.roll;});
+  yk.forEach(y=>{y.p.rotation.x=ckS.pitch;y.wh.rotation.z=ckS.roll-clamp(EV.rate*6,-.6,.6)-EV.b*.35;});
   U.gsw.rotation.x=state==='takeoff'&&tkPh==='climb'&&tkMsg>=1?.7:-.7;
   ckS.rT=Math.max(0,ckS.rT-dt);if(ckS.fe)ckS.fe.t-=dt;if(ckS.fe&&ckS.fe.t<=0)ckS.fe=null;ckS.fl=Math.max(0,(ckS.fl||0)-dt);
   ckS.tj=(ckS.tj||0)-dt;if(ckS.tj<-rnd(2,5))ckS.tj=rnd(1.5,4);
@@ -1341,7 +1342,7 @@ function ckAnim(dt,time){
     P.ly+=(P.ty-P.ly)*Math.min(1,dt*3);P.lp+=(P.tp-P.lp)*Math.min(1,dt*3);P.hd.rotation.set(P.lp,P.ly,0,'YXZ');});
   ckS.pt=(ckS.pt||0)-dt;if(ckS.pt<=0){ckS.pt=.12;const A=U.PNA,ft=AL*3.2808,mph=spd*2.237;
     A.ALT=(ft%1000)/1000*6.283-1.571;A.SPD=-2.2+Math.min(300,mph)/300*4.4;A.RPM=-2.2+ckS.pw*3.9+rnd(-.02,.02);A.MAN=-2.2+(.25+.75*ckS.pw)*3.6;A.VSI=-1.571+clamp(vsi/10,-1,1)*1.4;
-    A.TURN=ckS.roll*1.6;A.bank=ckS.roll;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}
+    A.TURN=ckS.roll*1.6+EV.b*2.2;A.bank=ckS.roll+EV.b;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}
 }
 let ckOn=false,ckView=false;
 function ckWant(){return (state==='play'&&ckView)||(SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done')));}
@@ -1702,14 +1703,20 @@ function voxKeys(I,t){
   else if(m=t.match(/^Enemy fighter, (\d+) (\w+)!$/))k=['Enemy fighter,',m[1],m[2]+'!'];
   else if(m=t.match(/^Got one on the (\d+), (\w+), closing fast!$/))k=['Got one on the',m[1],m[2]+',','closing fast!'];
   else if(m=t.match(/^Heads up, (\d+) o’clock (\w+)!$/))k=['Heads up,',oc(m[1]),m[2]+'!'];
-  return k&&k.every(x=>I[x])?k:null;
+  if(k&&k.every(x=>I[x]))return k;
+  return voxSeg(I,t)||(t2&&t2!==t?voxSeg(I,t2):null);
 }
+/* sambung serpihan: pecah ayat ikut perkataan kepada kunci klip yang ada (nama, nombor, serpihan template) */
+function voxSeg(I,t){const w=t.split(/\s+/).filter(Boolean),n=w.length;if(!n||n>60)return null;
+  const best=new Array(n+1).fill(null);best[0]=[];
+  for(let i=0;i<n;i++){if(!best[i])continue;for(let j=Math.min(n,i+32);j>i;j--){const k=w.slice(i,j).join(' ');if(I[k]&&(!best[j]||best[j].length>best[i].length+1))best[j]=best[i].concat([k]);}}
+  return best[n]&&best[n].length<=6?best[n]:null;}
 function voxSay(sp,t){
   const I=VOX.idx&&VOX.idx[sp],B=VOX.buf[sp];if(!I||!B)return false;
   const ks=voxKeys(I,t);if(!ks)return false;
-  const now=AC.currentTime;if(now<VOX.busy)return true;
+  const now=AC.currentTime;if(now<VOX.busy-6)return true;
   const tense=P.hp<60||CREW.some(g=>g.gugup>1),rate=tense?1.07:1;
-  let at=now+.08,tot=0;
+  let at=Math.max(now+.08,VOX.busy+.05),tot=0;
   for(const k of ks)tot+=I[k][1]/rate+.02;
   if(!VOX.ws){const c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*3.2)/Math.tanh(3.2);}VOX.ws=c;}
   const vg=AC.createGain();vg.gain.value=1.6;
@@ -1718,7 +1725,7 @@ function voxSay(sp,t){
   const sh=AC.createWaveShaper();sh.curve=VOX.ws;
   vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(master);
   // dropout / fading seperti sinyal lemah
-  const T0=at,T1=at+tot;for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.6,t);vg.gain.linearRampToValueAtTime(.35+Math.random()*.4,t+.02);vg.gain.linearRampToValueAtTime(1.6,t+.05+Math.random()*.06);}
+  const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.6,t);vg.gain.linearRampToValueAtTime(.35+Math.random()*.4,t+.02);vg.gain.linearRampToValueAtTime(1.6,t+.05+Math.random()*.06);}
   for(const k of ks){const [o,d]=I[k];const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
   VOX.busy=at+.3;
   // statik: hiss berterusan + retak
@@ -1726,7 +1733,7 @@ function voxSay(sp,t){
     ns.connect(nb);nb.connect(ng);ng.connect(master);ns.start(T0-.06);ns.stop(T1+.12);
     for(let t=T0;t<T1;t+=.03+Math.random()*.09){ng.gain.setValueAtTime(.05+Math.random()*.09+(Math.random()<.12?.22:0),t);}
     ng.gain.setValueAtTime(.2,T0-.06);ng.gain.setValueAtTime(.2,T1);ng.gain.linearRampToValueAtTime(0,T1+.1);}
-  sndSquelch();setTimeout(sndSquelch,tot*1000+120);
+  setTimeout(sndSquelch,dly*1000);setTimeout(sndSquelch,(dly+tot)*1000+120);
   return true;
 }
 function voiceLine(msg){
@@ -2392,13 +2399,21 @@ function updateEscort(e,dt,time){
 
 /* ---------- flak & suasana ---------- */
 let flakRate=0.12,flakAcc=0,ambT=3;
-const flk={lock:0,turnT:60,chaff:0,box:0};
+const flk={lock:0,turnT:60,chaff:0,box:0};const EV={b:0,bt:0,t:0,dur:0,dir:1,rate:0};
 function flakStep(dt){
   if(flakRate>.3&&state==='play'){flk.lock=Math.min(1,flk.lock+dt*(rstate==='bomb'?1/22:1/50));
-    if(rstate!=='bomb'){flk.turnT-=dt;if(flk.turnT<=0){flk.turnT=rnd(35,70);if(flk.lock>.4){flk.lock*=.3;if(Math.random()<.6)radio(pick(['Pilot: Turning a few degrees. Throw their gunners off.','Pilot: Slight turn left, make them work for it.','Pilot: Changing altitude a little. They are getting our range.']));}}}
+    if(rstate!=='bomb'){flk.turnT-=dt;if(flk.turnT<=0){flk.turnT=rnd(35,70);if(flk.lock>.4){flk.lock*=.3;EV.dir=-EV.dir;EV.t=0;EV.dur=rnd(12,18);EV.amp=rnd(8,12)*D*(P.hp<50?.7:1);if(Math.random()<.6)radio(pick(['Pilot: Turning a few degrees. Throw their gunners off.','Pilot: Slight turn left, make them work for it.','Pilot: Changing altitude a little. They are getting our range.']));}}}
     const ch=endless||!!(camp&&camp.date&&camp.date>=Date.UTC(1943,11,20));
     if(ch&&!flk.chaff&&flakRate>.8){flk.chaff=1;radio(pick(['Dan: Throwing chaff out the chute. Let their radar chew on that.','Dan: Chaff going out. Bundles of foil, every few seconds.']));}}
   else flk.lock=Math.max(0,flk.lock-dt*.15);
+}
+function evStep(dt){
+  const on=state==='play'&&rstate!=='bomb'&&rstate!=='finish';EV.t+=dt;
+  EV.bt=on&&EV.t<EV.dur?EV.dir*(EV.amp||0):0;
+  const pb=EV.b;EV.b+=(EV.bt-EV.b)*Math.min(1,dt*.42);if(!on&&state!=='play')EV.b=0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);
+  WORLD.rotation.set(0,0,-EV.b);
+  // kapal rosak: pusingan buat kapal tak stabil, bidikan bergoyang
+  if(P.hp<60&&Math.abs(EV.rate)>.01)shake=Math.max(shake,Math.min(.18,Math.abs(EV.rate)*2.2));
 }
 function flakNear(){const wx=weather==='over'||weather==='fog'?.7:weather==='night'?.75:1,ch=flk.chaff?.72:1;return Math.random()<clamp(.1+.55*flk.lock,0,.7)*wx*ch;}
 /* asap flak kumpulan di hadapan: kita terbang menembusinya */
@@ -2424,7 +2439,7 @@ function flakBurst(near,box){
     for(let n=0;n<3;n++)if(Math.random()<ch){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,rnd(1.3,3));if(T===P)hitP=true;}
   }
   for(const e of escorts){const de=Math.hypot(x-e.m.position.x,y-e.m.position.y,z-e.m.position.z);if(de<60&&Math.random()<(1-de/60)*0.7)hitEscort(e,{dmg:rnd(1.5,3),pos:e.m.position});}
-  if(hitP)radio(pick(['Flak fragments! Check for damage!','That one rattled the whole airframe!','Close one! Anyone hit?','Flak! Right on top of us!','Feel that? Shrapnel on the skin!']));
+  if(hitP)radio(`Walt: ${pick(['Flak fragments! Check for damage!','That one rattled the whole airframe!','Close one! Anyone hit?','Flak! Right on top of us!','Feel that? Shrapnel on the skin!'])}`);
   sndFlak(clamp(160/d,0.08,.9),d);
   if(AC&&!muted&&d<340)for(let k=0;k<(d<160?3:1);k++)setTimeout(()=>noiseBurst(.2,'bandpass',5600,1500,.025+.05*(1-d/340)),70+rnd(0,260));
 }
@@ -2641,7 +2656,7 @@ function chatter(dt){
     if(P.e.some(v=>v<=0))pool.push('Pilot: Three engines are enough. We will drop a little.','Pilot: Running on fewer engines. Everyone keep sharp.');
     if(wingmen.some(w=>w.ok&&w.base.z>230))pool.push('Walt: One ship is straggling. We do not leave him.');
     {const al=(Math.round(AL*3.2808/500)*500).toLocaleString('en-US'),mn=Math.floor(mt/60),wl=wingmen.filter(w=>w.ok),wn=wl.length?pick(wl).name:null,k=stats.kills;
-     pool.push(`Pilot: Altitude ${al} feet. Holding steady.`,`Ray: ${mn} minutes since we left the ground. Keep watching your sectors.`,`Pilot: ${mn>25?'Long day already':'Still early'}, boys. Stay focused.`,`Ray: Altitude ${al} feet. Air temperature is brutal, check your heaters.`);
+     pool.push(`Pilot: Altitude ${AL*3.28>21000?'Twenty-one thousand':AL*3.28>19500?'Twenty thousand':AL*3.28>17000?'Eighteen thousand':AL*3.28>14000?'Fifteen thousand':'Twelve thousand'} feet. Holding steady.`,`Ray: ${mn<40?'Half an hour':mn<75?'An hour':mn<105?'An hour and a half':mn<150?'Two hours':'Three hours'} since we left the ground. Keep watching your sectors.`,`Pilot: ${mn>25?'Long day already':'Still early'}, boys. Stay focused.`,`Ray: Altitude ${AL*3.28>21000?'Twenty-one thousand':AL*3.28>19500?'Twenty thousand':AL*3.28>17000?'Eighteen thousand':AL*3.28>14000?'Fifteen thousand':'Twelve thousand'} feet. Air temperature is brutal, check your heaters.`);
      if(wn)pool.push(`${wn}: Fortress 1, I am off your ${Math.random()<.5?'left':'right'} wing. All good here.`,`Pilot: ${wn} is holding station nicely.`,`Hank: ${wn} is flying a clean formation today.`);
      if(k>=1)pool.push(`Zeke: ${k} down on this run. They will think twice.`,`Frank: That is ${k} for the gunner. I am keeping a tally.`);
      if(k===0&&mt>180)pool.push('Eddie: No contact yet. I do not trust it.','Hank: Quiet sky. Enjoy it, they will come.');
@@ -3747,7 +3762,7 @@ function cityTex(type,R){
 }
 const TSMK=softTex('rgba(255,255,255,1)','rgba(255,255,255,0)');
 function placeTarget(){
-  if(tgtG){scene.remove(tgtG);tgtG=null;}
+  if(tgtG){tgtG.parent&&tgtG.parent.remove(tgtG);tgtG=null;}
   const ti=mis?mis.t:0,T=TGT[ti]||{n:''},type=tgtType(T.n),dmg=(camp&&camp.tg&&mis&&camp.tg[ti])||0;
   const R=srand(900+ti*37),c=document.createElement('canvas');c.width=c.height=TPX;const g=c.getContext('2d');
   const L=tgtLayout(type,R);tgtDraw(g,L,type,dmg,R);
@@ -3782,7 +3797,7 @@ function placeTarget(){
       const a=Math.random()*6.283,r=Math.sqrt(Math.random())*800;m.position.set(Math.cos(a)*r,40+Math.random()*80,Math.sin(a)*r);const sc2=rnd(300,600);m.scale.set(sc2,sc2*.6,1);m.userData.o=rnd(.14,.3);tgtG.add(m);s.push(m);}tgtG.userData.smk=s;}
   // kilat bateri flak di tanah (pool)
   for(let k=0;k<12;k++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xffd090,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:0}));m.scale.set(46,46,1);tgtG.add(m);tgtG.userData.fl.push({m,t:9});}
-  tgtG.position.set(0,ground.position.y+3,450-SPEED*(BOMB_DROP+19));scene.add(tgtG);
+  tgtG.position.set(0,ground.position.y+3,450-SPEED*(BOMB_DROP+19));WORLD.add(tgtG);
 }
 /* lajur asap terbakar (sprite naik berulang) + api di pangkal */
 function tgtCol(x,z,k){if(!tgtG)return;const U=tgtG.userData;if(U.cols.length>=16)return;const col={x,z,k,sp:[],fire:null,t:0};
@@ -3822,7 +3837,7 @@ function targetStep(dt){
     if(U.smk)radio(pick(['Bombardier: They have smoke pots going. The target is half covered.','Jack: Smoke screen down there. They are hiding the target.']));
     else if(U.before)radio(pick(['Jack: The groups ahead already hit it. I can see fires down there.','Bombardier: Target is burning already. Smoke from the lead groups.']));}
   if(U.grp&&!U.said2&&!U.imp.length&&U.nImp>8){U.said2=1;setTimeout(()=>{if(state==='play')radio(pick(['Jack: Bombs walking right across it! She is burning!','Jack: I see hits. Big fires down there.','Jack: Most of them went wide. Some hits on the edge.'].slice(bombPct>=70?0:2,bombPct>=70?2:3)));},2500);}
-  if(tgtG.position.z>4200||state==='end'||state==='menu'){scene.remove(tgtG);tgtG=null;}
+  if(tgtG.position.z>4200||state==='end'||state==='menu'){tgtG.parent&&tgtG.parent.remove(tgtG);tgtG=null;}
 }
 /* ---------- filem tempur: jurukamera Signal Corps di atas kapal merakam (penimbal 3 s), klip disimpan bila kau dapat kill; ditayang di debrief ---------- */
 const GC={W:132,H:0,ring:[],ri:0,acc:0,rec:null,clips:[]};
@@ -4389,7 +4404,7 @@ function update(dt){
     if(climbV>0&&AL>=5500){AL=5500;climbV=0;alWarn=0;radio(pick(['Pilot: Level at eighteen thousand. Oxygen check, everyone.','Pilot: Bombing altitude. Leveling off. Check your oxygen.']));}
     if(cruiseGround)ground.position.y=-Math.max(300,AL);
   }
-  GALT.value=Math.max(0,AL*.8);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
+  GALT.value=Math.max(0,AL*.8);evStep(dt);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
   updateBullets(dt);
   updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
@@ -4669,6 +4684,7 @@ function frame(now){
   renderer.render(scene,camera);gcTick(raw);
 }
 setTurret(0,false);
+[SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...clouds,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
 requestAnimationFrame(frame);
 })();
 </script>

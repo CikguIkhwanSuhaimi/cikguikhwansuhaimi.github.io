@@ -265,4 +265,5 @@ function frame(now){
   renderer.render(scene,camera);gcTick(raw);
 }
 setTurret(0,false);
+[SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...clouds,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
 requestAnimationFrame(frame);

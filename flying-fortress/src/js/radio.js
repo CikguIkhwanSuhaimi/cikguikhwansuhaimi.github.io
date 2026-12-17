@@ -41,14 +41,20 @@ function voxKeys(I,t){
   else if(m=t.match(/^Enemy fighter, (\d+) (\w+)!$/))k=['Enemy fighter,',m[1],m[2]+'!'];
   else if(m=t.match(/^Got one on the (\d+), (\w+), closing fast!$/))k=['Got one on the',m[1],m[2]+',','closing fast!'];
   else if(m=t.match(/^Heads up, (\d+) o’clock (\w+)!$/))k=['Heads up,',oc(m[1]),m[2]+'!'];
-  return k&&k.every(x=>I[x])?k:null;
+  if(k&&k.every(x=>I[x]))return k;
+  return voxSeg(I,t)||(t2&&t2!==t?voxSeg(I,t2):null);
 }
+/* sambung serpihan: pecah ayat ikut perkataan kepada kunci klip yang ada (nama, nombor, serpihan template) */
+function voxSeg(I,t){const w=t.split(/\s+/).filter(Boolean),n=w.length;if(!n||n>60)return null;
+  const best=new Array(n+1).fill(null);best[0]=[];
+  for(let i=0;i<n;i++){if(!best[i])continue;for(let j=Math.min(n,i+32);j>i;j--){const k=w.slice(i,j).join(' ');if(I[k]&&(!best[j]||best[j].length>best[i].length+1))best[j]=best[i].concat([k]);}}
+  return best[n]&&best[n].length<=6?best[n]:null;}
 function voxSay(sp,t){
   const I=VOX.idx&&VOX.idx[sp],B=VOX.buf[sp];if(!I||!B)return false;
   const ks=voxKeys(I,t);if(!ks)return false;
-  const now=AC.currentTime;if(now<VOX.busy)return true;
+  const now=AC.currentTime;if(now<VOX.busy-6)return true;
   const tense=P.hp<60||CREW.some(g=>g.gugup>1),rate=tense?1.07:1;
-  let at=now+.08,tot=0;
+  let at=Math.max(now+.08,VOX.busy+.05),tot=0;
   for(const k of ks)tot+=I[k][1]/rate+.02;
   if(!VOX.ws){const c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*3.2)/Math.tanh(3.2);}VOX.ws=c;}
   const vg=AC.createGain();vg.gain.value=1.6;
@@ -57,7 +63,7 @@ function voxSay(sp,t){
   const sh=AC.createWaveShaper();sh.curve=VOX.ws;
   vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(master);
   // dropout / fading seperti sinyal lemah
-  const T0=at,T1=at+tot;for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.6,t);vg.gain.linearRampToValueAtTime(.35+Math.random()*.4,t+.02);vg.gain.linearRampToValueAtTime(1.6,t+.05+Math.random()*.06);}
+  const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.6,t);vg.gain.linearRampToValueAtTime(.35+Math.random()*.4,t+.02);vg.gain.linearRampToValueAtTime(1.6,t+.05+Math.random()*.06);}
   for(const k of ks){const [o,d]=I[k];const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
   VOX.busy=at+.3;
   // statik: hiss berterusan + retak
@@ -65,7 +71,7 @@ function voxSay(sp,t){
     ns.connect(nb);nb.connect(ng);ng.connect(master);ns.start(T0-.06);ns.stop(T1+.12);
     for(let t=T0;t<T1;t+=.03+Math.random()*.09){ng.gain.setValueAtTime(.05+Math.random()*.09+(Math.random()<.12?.22:0),t);}
     ng.gain.setValueAtTime(.2,T0-.06);ng.gain.setValueAtTime(.2,T1);ng.gain.linearRampToValueAtTime(0,T1+.1);}
-  sndSquelch();setTimeout(sndSquelch,tot*1000+120);
+  setTimeout(sndSquelch,dly*1000);setTimeout(sndSquelch,(dly+tot)*1000+120);
   return true;
 }
 function voiceLine(msg){

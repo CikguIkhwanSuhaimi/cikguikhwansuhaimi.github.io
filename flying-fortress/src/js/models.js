@@ -310,7 +310,7 @@ function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,t
       bomber1(cx+(r-1)*95+row*18+rnd(-12,12),cy+(r===1?-25:0)+row*-12+rnd(-8,8),cz+row*85+(r===1?-30:0)+rnd(-10,10));}
   });
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(idx);
-  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x6a7058}));m.frustumCulled=false;scene.add(m);fars.push({m,vz:rnd(-1.5,1.5),oy:0});
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x6a7058}));m.frustumCulled=false;scene.add(m);fars.push({m,vz:rnd(-1.5,1.5),oy:0,far:1});
 }
 const fighters=[],escorts=[];
 const wingmen=fleet.slice(1);

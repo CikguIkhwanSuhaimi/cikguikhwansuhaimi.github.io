@@ -670,7 +670,7 @@ function ckAnim(dt,time){
   if(U.oxy){const hi=AL>3000;U.oxy.forEach((b,i)=>{const on=hi&&Math.sin(time*1.9+i*1.3)>.2;b.material.color.setHex(on?0xf2d23a:0x222218);});}
   if(U.ped)U.ped.forEach(q=>{q.p.position.z=q.z+q.s2*ckS.roll*.12;});
   if(U.swing){const acc=(state==='takeoff'&&tkPh==='roll'?2.6:0)+(state==='landing'&&landPh==='rollout'?-3:0);U.swing.forEach(s=>{const g=9.8/s.len;s.v+=(-g*Math.sin(s.a)-acc*Math.cos(s.a)*1.2+(Math.random()-.5)*shake*60)*dt;s.v*=Math.exp(-dt*.6);s.a=clamp(s.a+s.v*dt,-1,1);s.g.rotation.x=s.a;s.g.rotation.z=ckS.roll*.8+Math.sin(time*1.1)*.05;});}
-  yk.forEach(y=>{y.p.rotation.x=ckS.pitch;y.wh.rotation.z=ckS.roll;});
+  yk.forEach(y=>{y.p.rotation.x=ckS.pitch;y.wh.rotation.z=ckS.roll-clamp(EV.rate*6,-.6,.6)-EV.b*.35;});
   U.gsw.rotation.x=state==='takeoff'&&tkPh==='climb'&&tkMsg>=1?.7:-.7;
   ckS.rT=Math.max(0,ckS.rT-dt);if(ckS.fe)ckS.fe.t-=dt;if(ckS.fe&&ckS.fe.t<=0)ckS.fe=null;ckS.fl=Math.max(0,(ckS.fl||0)-dt);
   ckS.tj=(ckS.tj||0)-dt;if(ckS.tj<-rnd(2,5))ckS.tj=rnd(1.5,4);
@@ -699,7 +699,7 @@ function ckAnim(dt,time){
     P.ly+=(P.ty-P.ly)*Math.min(1,dt*3);P.lp+=(P.tp-P.lp)*Math.min(1,dt*3);P.hd.rotation.set(P.lp,P.ly,0,'YXZ');});
   ckS.pt=(ckS.pt||0)-dt;if(ckS.pt<=0){ckS.pt=.12;const A=U.PNA,ft=AL*3.2808,mph=spd*2.237;
     A.ALT=(ft%1000)/1000*6.283-1.571;A.SPD=-2.2+Math.min(300,mph)/300*4.4;A.RPM=-2.2+ckS.pw*3.9+rnd(-.02,.02);A.MAN=-2.2+(.25+.75*ckS.pw)*3.6;A.VSI=-1.571+clamp(vsi/10,-1,1)*1.4;
-    A.TURN=ckS.roll*1.6;A.bank=ckS.roll;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}
+    A.TURN=ckS.roll*1.6+EV.b*2.2;A.bank=ckS.roll+EV.b;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}
 }
 let ckOn=false,ckView=false;
 function ckWant(){return (state==='play'&&ckView)||(SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done')));}

@@ -18,6 +18,7 @@ scene.fog=new THREE.FogExp2(0xcfe0ee,0.0002);
 const camera=new THREE.PerspectiveCamera(52,1,0.3,9000);
 camera.rotation.order='YXZ';
 scene.add(camera);
+const WORLD=new THREE.Group();scene.add(WORLD);   /* dunia luar formasi: berputar bila formasi condong (pusingan elak) */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);resize();
 let qual=1,cloudMul=1,wxGlare=1,nightGlow=false;
@@ -32,7 +33,7 @@ const sunL=new THREE.DirectionalLight(0xfff0d0,1.0);sunL.position.copy(sunDir);s
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyTex=new THREE.CanvasTexture(skyC);
 function drawSky(c){const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);[0,.38,.5,.58,1].forEach((o,i)=>gr.addColorStop(o,c[i]));g.fillStyle=gr;g.fillRect(0,0,4,256);skyTex.needsUpdate=true;}
 drawSky(['#27589f','#5f98d4','#cfe0ee','#dfe8ef','#b9c8d6']);
-{const sky=new THREE.Mesh(new THREE.SphereGeometry(6000,24,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-2;scene.add(sky);}
+const SKY=new THREE.Mesh(new THREE.SphereGeometry(6000,24,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));SKY.renderOrder=-2;scene.add(SKY);
 function softTex(inner,outer){
   const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
   const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,inner);gr.addColorStop(1,outer);

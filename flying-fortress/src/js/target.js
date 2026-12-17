@@ -94,7 +94,7 @@ function cityTex(type,R){
 }
 const TSMK=softTex('rgba(255,255,255,1)','rgba(255,255,255,0)');
 function placeTarget(){
-  if(tgtG){scene.remove(tgtG);tgtG=null;}
+  if(tgtG){tgtG.parent&&tgtG.parent.remove(tgtG);tgtG=null;}
   const ti=mis?mis.t:0,T=TGT[ti]||{n:''},type=tgtType(T.n),dmg=(camp&&camp.tg&&mis&&camp.tg[ti])||0;
   const R=srand(900+ti*37),c=document.createElement('canvas');c.width=c.height=TPX;const g=c.getContext('2d');
   const L=tgtLayout(type,R);tgtDraw(g,L,type,dmg,R);
@@ -129,7 +129,7 @@ function placeTarget(){
       const a=Math.random()*6.283,r=Math.sqrt(Math.random())*800;m.position.set(Math.cos(a)*r,40+Math.random()*80,Math.sin(a)*r);const sc2=rnd(300,600);m.scale.set(sc2,sc2*.6,1);m.userData.o=rnd(.14,.3);tgtG.add(m);s.push(m);}tgtG.userData.smk=s;}
   // kilat bateri flak di tanah (pool)
   for(let k=0;k<12;k++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xffd090,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:0}));m.scale.set(46,46,1);tgtG.add(m);tgtG.userData.fl.push({m,t:9});}
-  tgtG.position.set(0,ground.position.y+3,450-SPEED*(BOMB_DROP+19));scene.add(tgtG);
+  tgtG.position.set(0,ground.position.y+3,450-SPEED*(BOMB_DROP+19));WORLD.add(tgtG);
 }
 /* lajur asap terbakar (sprite naik berulang) + api di pangkal */
 function tgtCol(x,z,k){if(!tgtG)return;const U=tgtG.userData;if(U.cols.length>=16)return;const col={x,z,k,sp:[],fire:null,t:0};
@@ -169,5 +169,5 @@ function targetStep(dt){
     if(U.smk)radio(pick(['Bombardier: They have smoke pots going. The target is half covered.','Jack: Smoke screen down there. They are hiding the target.']));
     else if(U.before)radio(pick(['Jack: The groups ahead already hit it. I can see fires down there.','Bombardier: Target is burning already. Smoke from the lead groups.']));}
   if(U.grp&&!U.said2&&!U.imp.length&&U.nImp>8){U.said2=1;setTimeout(()=>{if(state==='play')radio(pick(['Jack: Bombs walking right across it! She is burning!','Jack: I see hits. Big fires down there.','Jack: Most of them went wide. Some hits on the edge.'].slice(bombPct>=70?0:2,bombPct>=70?2:3)));},2500);}
-  if(tgtG.position.z>4200||state==='end'||state==='menu'){scene.remove(tgtG);tgtG=null;}
+  if(tgtG.position.z>4200||state==='end'||state==='menu'){tgtG.parent&&tgtG.parent.remove(tgtG);tgtG=null;}
 }
