@@ -574,12 +574,12 @@ const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=
      g2.fillStyle='#fff';g2.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?W*.07:W*.17;g2.lineTo(W/2+Math.cos(a)*r,H*.5+Math.sin(a)*r);}g2.fill();
      g2.fillStyle='#c33';g2.font=`bold ${Math.round(H*.24)}px serif`;g2.textAlign='center';g2.fillText('8',W/2,H*.88);});
    const pq=M(new THREE.PlaneGeometry(.08,.08),new THREE.MeshLambertMaterial({map:pt.t,transparent:true}),-.24,1.0,-.01);pq.rotation.y=-Math.PI/2;g.add(pq);
-   const bk=cv(.3,.2,(g2,W,H)=>{g2.clearRect(0,0,W,H);const m=camp&&!endless?camp.m:0;g2.fillStyle='#efe6cc';g2.textAlign='center';g2.font=`bold ${Math.round(H*.17)}px serif`;
+   const bk=cv(.3,.2,(g2,W,H)=>{g2.clearRect(0,0,W,H);const m=camp&&!endless?camp.m:0;g2.globalAlpha=.82;g2.fillStyle='#e6dcc0';g2.textAlign='center';g2.font=`bold ${Math.round(H*.13)}px serif`;
      g2.fillText((LIVD[0]&&LIVD[0].nm||'FLYING FORTRESS').toUpperCase(),W/2,H*.24);
      const n=Math.min(25,m),per=Math.min(13,Math.max(1,n));for(let i=0;i<n;i++){const r=(i/13)|0,c2=i%13,cnt=r?n-13:per,x=W/2+(c2-(cnt-1)/2)*W*.06,y=H*.45+r*H*.22;
        g2.fillStyle='#efe6cc';g2.beginPath();g2.ellipse(x,y,W*.012,H*.07,0,0,6.283);g2.fill();g2.fillRect(x-W*.012,y-H*.11,W*.024,H*.035);}
-     if(!n){g2.font=`italic ${Math.round(H*.12)}px serif`;g2.fillText('first mission',W/2,H*.55);}});
-   const bq=M(new THREE.PlaneGeometry(.3,.2),new THREE.MeshLambertMaterial({map:bk.t,transparent:true}),0,.98,.175);g.add(bq);
+});
+   const bq=M(new THREE.CylinderGeometry(.205,.205,.17,20,1,true,-.62,1.24),new THREE.MeshLambertMaterial({map:bk.t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}),0,.93,0,1.15,1,.78);g.add(bq);
    return{g,hd,arms,sx,ly:0,lp:0,ty:0,tp:0,lt:rnd(2,5),lth,msk,cap,hs,fh,fv,gg,bk};};
  const pf=[mkP(-1,0x5b4a30),mkP(1,0x3a3c30)];
  /* --- butiran B-17G sebenar: pedestal penuh, panel sisi oksigen, panel jurutera, pedal, siling --- */
