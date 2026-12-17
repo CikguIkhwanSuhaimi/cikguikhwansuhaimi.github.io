@@ -1211,7 +1211,34 @@ const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;ckpt.position.y=
    const arms=[-1,1].map(s=>{const u=new THREE.Mesh(U,jk),f=new THREE.Mesh(F,jk),h=new THREE.Mesh(Gl,gv);g.add(u,f,h);return{s,u,f,h,S:new THREE.Vector3(s*.27,.97,-.06),T:new THREE.Vector3(s*.27,.7,-.4),C:new THREE.Vector3(s*.27,.7,-.4)};});
    return{g,hd,arms,sx,ly:0,lp:0,ty:0,tp:0,lt:rnd(2,5)};};
  const pf=[mkP(-1,0x5b4a30),mkP(1,0x3a3c30)];
- ckpt.userData.pf=pf;ckpt.userData.thr=thr;ckpt.userData.yk=yk;ckpt.userData.gsw=gsw;}
+ /* --- butiran B-17G sebenar: pedestal penuh, panel sisi oksigen, panel jurutera, pedal, siling --- */
+ const plate=(w,h,fn,x,y,z,ry,rx)=>{const t=tex(Math.round(w*900),Math.round(h*900),fn);const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,0,'YXZ');ckpt.add(q);return{q,t};};
+ // pedestal: turbo boost, mixture (merah), prop pitch, trim wheel, autopilot C-1
+ const lever=(x,z,c,len)=>{const p=new THREE.Group();p.position.set(x,-.18,z);const l=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,len,6).translate(0,len/2,0),lt);const k=new THREE.Mesh(new THREE.BoxGeometry(.025,.018,.018),c);k.position.y=len;p.add(l,k);ckpt.add(p);return p;};
+ const turbo=[-.07,-.025,.025,.07].map(x=>lever(x,-5.46,bk,.13)),mix=[-.07,-.025,.025,.07].map(x=>lever(x,-5.36,rd,.11)),prp=[-.07,-.025,.025,.07].map(x=>lever(x,-5.75,L(0x2a3f8a),.12));
+ [-1,1].forEach(sx=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.02,18).rotateZ(Math.PI/2),bk);w.position.set(sx*.125,-.3,-5.48);ckpt.add(w);});   /* trim wheels */
+ plate(.2,.09,g=>{g.fillStyle='#121310';g.fillRect(0,0,180,81);g.fillStyle='#c9c0a0';g.font='12px monospace';g.fillText('AUTOPILOT C-1',30,16);[30,90,150].forEach((x,k)=>{g.strokeStyle='#8c8e80';g.lineWidth=2;g.beginPath();g.arc(x,50,16,0,6.28);g.stroke();g.beginPath();g.moveTo(x,50);g.lineTo(x+10,40-k*3);g.stroke();});},0,-.17,-5.28,0,-Math.PI/2);
+ // panel sisi: regulator oksigen dengan blinker, kotak jack interphone
+ const oxy=[-1,1].map(sx=>{const p=plate(.2,.16,g=>{g.fillStyle='#101109';g.fillRect(0,0,180,144);g.fillStyle='#c9c0a0';g.font='11px monospace';g.fillText('OXYGEN',8,14);
+     g.strokeStyle='#8c8e80';g.lineWidth=2;g.beginPath();g.arc(55,70,30,0,6.28);g.stroke();g.strokeStyle='#e8e0b0';g.beginPath();g.moveTo(55,70);g.lineTo(75,52);g.stroke();g.fillStyle='#bbb';g.fillText('PSI',45,95);
+     g.fillStyle='#2a2a22';g.fillRect(110,40,50,30);g.fillStyle='#c9c0a0';g.fillText('FLOW',115,90);g.fillStyle='#555848';g.fillRect(20,115,140,18);g.fillStyle='#c9c0a0';g.fillText('AUTO-MIX  ON',40,128);},sx*.705,.05,-5.45,sx*-Math.PI/2);
+   const b=new THREE.Mesh(new THREE.PlaneGeometry(.05,.03),new THREE.MeshBasicMaterial({color:0x222218}));b.position.set(sx*.7,.067,-5.455+(sx<0?.03:-.03));b.rotation.y=sx*-Math.PI/2;ckpt.add(b);
+   plate(.12,.1,g=>{g.fillStyle='#14150f';g.fillRect(0,0,108,90);g.fillStyle='#c9c0a0';g.font='10px monospace';g.fillText('INTERPHONE',8,14);['COMP','LIAI','CMD','INTER'].forEach((t,k)=>{g.fillStyle='#555';g.beginPath();g.arc(20+k*24,45,8,0,6.28);g.fill();g.fillStyle='#c9c0a0';g.fillText(t[0],16+k*24,72);});},sx*.705,.05,-4.95,sx*-Math.PI/2);
+   return b;});
+ // panel jurutera penerbangan di dinding kanan belakang kopilot
+ plate(.42,.3,g=>{g.fillStyle='#16180f';g.fillRect(0,0,378,270);g.fillStyle='#c9c0a0';g.font='13px monospace';g.fillText("ENGINEER'S PANEL",110,18);
+   for(let r=0;r<2;r++)for(let k=0;k<4;k++)dialG(g,52+k*92,80+r*95,34,(k+r*2)*.8,['VOLT','AMP','FUEL P','OIL T'][k]);},.72,.25,-3.95,-Math.PI/2);
+ for(let k=0;k<4;k++){const v=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.03,10).rotateZ(Math.PI/2),rd);v.position.set(.7,-.12,-4.12+k*.1);ckpt.add(v);}   /* fuel transfer valves */
+ // pedal rudder
+ const ped=[];[-1,1].forEach(sx=>[-1,1].forEach(s2=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.1,.16,.03),mt);p.position.set(sx*.36+s2*.1,-.58,-6.0);p.rotation.x=-.5;ckpt.add(p);ped.push({p,s2,z:-6.0});}));
+ // siling: hatch kecemasan, lampu kubah, kotak peta, visor
+ bx(.6,.02,.5,0,.94,-4.3,bk);bx(.56,.015,.46,0,.935,-4.3,ol);[-.25,.25].forEach(x=>bx(.03,.03,.03,x,.92,-4.08,mt));
+ {const dl=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.04,10),L(0xd8d0a8));dl.position.set(0,.9,-5.0);ckpt.add(dl);}
+ bx(.22,.12,.3,-.62,.55,-4.2,L(0x5a4a30));bx(.2,.02,.28,-.62,.62,-4.2,L(0x7a6a48));                                    /* map case */
+ plate(.5,.12,g=>{g.fillStyle='#141510';g.fillRect(0,0,450,108);g.fillStyle='#c9c0a0';g.font='12px monospace';g.fillText('BATTERY  GEN 1-4  INVERTER  PITOT HT  LANDING LT',8,20);for(let k=0;k<10;k++){g.fillStyle='#3a3c30';g.fillRect(16+k*43,40,26,46);g.fillStyle='#c8c0a0';g.fillRect(25+k*43,44+(k%3?0:24),8,16);}},0,.88,-5.38,0,Math.PI/2);
+ // placard di glare shield
+ plate(.3,.04,g=>{g.fillStyle='#d8cfa8';g.fillRect(0,0,270,36);g.fillStyle='#2a2317';g.font='bold 15px monospace';g.fillText('B-17G  42-'+(31000+((Math.random()*900)|0)),40,24);},-.32,.315,-6.0,0,-1.2);
+ ckpt.userData.pf=pf;ckpt.userData.thr=thr;ckpt.userData.yk=yk;ckpt.userData.gsw=gsw;ckpt.userData.oxy=oxy;ckpt.userData.ped=ped;ckpt.userData.lv=[turbo,mix,prp];}
 /* animasi kokpit: tangan ikut tuas/yoke, kepala menoleh, tuas throttle ikut kuasa, dail hidup */
 const _ik=[new V3(),new V3(),new V3(),new V3(),new V3()],_UPV=new V3(0,1,0);
 function seg(m,a,b,L0){_ik[3].subVectors(b,a);const L=_ik[3].length();m.position.copy(a).addScaledVector(_ik[3],.5);m.quaternion.setFromUnitVectors(_UPV,_ik[3].normalize());m.scale.set(1,L/L0,1);}
@@ -1231,6 +1258,9 @@ function ckAnim(dt,time){
   ckS.pw+=(pw-ckS.pw)*Math.min(1,dt*2.2);ckS.pitch+=(pitch-ckS.pitch)*Math.min(1,dt*2.5);
   ckS.roll=Math.sin(time*.7)*.07+Math.sin(time*2.3)*.03+(shake*.6)*Math.sin(time*17);
   thr.forEach((t,i)=>{t.rotation.x=-(.2+.75*ckS.pw)+(i===2&&P.e[2]<=0?.6:0);});
+  if(U.lv){U.lv[0].forEach(t=>{t.rotation.x=-(.1+.6*ckS.pw);});U.lv[1].forEach((t,i)=>{t.rotation.x=P.e[i]<=0?.4:-.55;});U.lv[2].forEach(t=>{t.rotation.x=-.5;});}
+  if(U.oxy){const hi=AL>3000;U.oxy.forEach((b,i)=>{const on=hi&&Math.sin(time*1.9+i*1.3)>.2;b.material.color.setHex(on?0xf2d23a:0x222218);});}
+  if(U.ped)U.ped.forEach(q=>{q.p.position.z=q.z+q.s2*ckS.roll*.12;});
   yk.forEach(y=>{y.p.rotation.x=ckS.pitch;y.wh.rotation.z=ckS.roll;});
   U.gsw.rotation.x=state==='takeoff'&&tkPh==='climb'&&tkMsg>=1?.7:-.7;
   ckS.rT=Math.max(0,ckS.rT-dt);
