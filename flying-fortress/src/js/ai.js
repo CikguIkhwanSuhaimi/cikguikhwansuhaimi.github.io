@@ -99,6 +99,7 @@ function callout(f){
   const p=f.m.position,T=f.tgt;
   const b=((bearingDeg(p)%360)+360)%360;const hr=Math.round(b/30)%12||12;
   const h=p.y>20?'tinggi':p.y<-12?'rendah':'sama aras',hE=p.y>20?'high':p.y<-12?'low':'level';
+  if(!tlFirst){tlFirst=1;tlAdd(`First fighters, ${hr} o'clock ${hE}`);}
   stats.clk=stats.clk||{};{const k=hr+' '+hE;stats.clk[k]=(stats.clk[k]||0)+1;}
   show(f.ace?'ENEMY ACE! Red marks on the tail!':`Bandit at ${hr} o’clock, ${hE}!`+(T&&!T.isPlayer?` Attacking ${T.name}.`:''));
   if(f.ace)radio(pick(['Hank: Ace! Red stripes! Careful, he knows what he is doing.','Hank: Red marks on the tail. That is an experten. Stay sharp.','Zeke: Look at the paint on that one. He is somebody.']));
@@ -315,7 +316,7 @@ const EX=[-10.6,-5.3,5.3,10.6],hq=new V3(),fq=new V3();
 function ignite(T,i){
   if(T.fire[i])return;
   T.fire[i]=true;T.fireT[i]=rnd(7,14);T.spread[i]=false;
-  if(T.isPlayer){show(`Engine ${i+1} on fire!`);radio(`Pilot: Number ${i+1} is on fire! Hit the extinguisher!`);}
+  if(T.isPlayer){tlAdd(`Engine ${i+1} on fire`);show(`Engine ${i+1} on fire!`);radio(`Pilot: Number ${i+1} is on fire! Hit the extinguisher!`);}
   else radio(`${T.name}: Number ${i+1} is on fire!`);
 }
 function damageAt(T,q,amt){
@@ -384,14 +385,14 @@ function ditchWingman(w){
   else if(r<.75){k='neut';txt=`${w.name}: We will not make it. Heading for a neutral field!`;rd='landed in a neutral country, crew interned';}
   else{k='pow';txt=`${w.name}: We cannot go on! Landing in enemy territory!`;rd='landed in enemy territory';}
   w.endk=k;w.cause=rd;w.ok=false;w.state='lost';w.soft=true;w.t=0;w.vel.set(rnd(-2,2),-5,12);w.spin=rnd(-.15,.15);
-  if(k!=='base')stats.lost++;
+  if(k!=='base')stats.lost++;tlAdd(`${w.name} ${rd}`);
   if(k==='ditch'){w.sv=clamp(rnd(.4,.75)+(weather==='clear'?.1:0)-(weather==='fog'?.15:weather==='night'?.1:0),.2,.9);const bad=weather==='fog'||weather==='night';setTimeout(()=>radio(bad?'Air-Sea Rescue: Searching. Weather is bad, I cannot see anything.':'Air-Sea Rescue: Boat is on the way. We see the dinghy!'),14000);}
   radio(txt);show(`${w.name} ${rd}.`);
 }
 function loseWingman(w,cause){
   if(w.state!=='form')return;
   cause=cause||'badan';w.cause=cause;w.endk='shot';
-  const p=w.m.position;stats.lost++;
+  const p=w.m.position;stats.lost++;tlAdd(`${w.name} shot down`);
   if(!bombDropped&&(cause==='badan'||cause==='api')&&Math.random()<0.3){
     w.ok=false;w.state='gone';
     radio(`${w.name}: Bomb hit! Aaa-`);show(`${w.name} exploded! No chutes.`);
