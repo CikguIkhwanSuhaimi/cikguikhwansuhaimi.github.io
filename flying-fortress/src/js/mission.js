@@ -20,7 +20,7 @@ function playerShoot(){
 const gMat=new THREE.MeshLambertMaterial({color:0x2a2c28}),tireMat=new THREE.MeshLambertMaterial({color:0x151515});
 function makeGear(){
   const g=new THREE.Group();
-  [-5.3,5.3].forEach(x=>{
+  [-3.4,3.4].forEach(x=>{
     const st=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.9,8),gMat);st.position.set(x,-1.45,-1.0);g.add(st);
     const wh=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.55,14).rotateZ(Math.PI/2),tireMat);wh.position.set(x,-2.5,-1.0);g.add(wh);
   });
@@ -161,7 +161,7 @@ function updateLanding(dt){
     landV=Math.max(0,landV-(landGear?6:9)*dt*(landQ==='kasar'?1.15:1));
     bounce=landQ==='kasar'?Math.abs(Math.sin(landT*6))*0.9*Math.exp(-landT*2.2):(landQ==='lembut'?Math.abs(Math.sin(landT*5))*0.25*Math.exp(-landT*3):0);
     ground.position.y=-(altT+bounce);airfield.position.set(0,-(altT+bounce),airfield.position.z+landV*dt);
-    if(landV>6&&Math.random()<dt*30)spawnPart('smoke',(Math.random()<.5?-5.3:5.3),-altT+.4,rnd(-2,3),rnd(-1,1),rnd(.5,2),0,5,11,1.6,landV);
+    if(landV>6&&Math.random()<dt*30)spawnPart('smoke',(Math.random()<.5?-3.4:3.4),-altT+.4,rnd(-2,3),rnd(-1,1),rnd(.5,2),0,5,11,1.6,landV);
     landSpT-=dt;
     if(!landGear&&landV>3){
       if(Math.random()<dt*60){tmp.set(rnd(-1,1),-altT+0.2,rnd(-4,4));sparks(tmp,2,landV);}

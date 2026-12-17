@@ -312,7 +312,7 @@ function enemyShot(f){
 function initComp(T){T.e=[100,100,100,100];T.fire=[false,false,false,false];T.fireT=[0,0,0,0];T.spread=[false,false,false,false];T.wl=100;T.wr=100;T.hull=100;T.tail=100;T.leak=[false,false];T.v=90;T.sink=0;T.hp=100;}
 function recomputeHp(T){T.hp=0.30*T.hull+0.10*T.tail+0.12*T.wl+0.12*T.wr+0.09*(T.e[0]+T.e[1]+T.e[2]+T.e[3]);}
 function engStatus(T){const s=T.st;for(let i=0;i<4;i++)s[i]=T.fire[i]?2:(T.e[i]<65?1:0);}
-const EX=[-10.6,-5.3,5.3,10.6],hq=new V3(),fq=new V3();
+const EX=ENGX,hq=new V3(),fq=new V3();
 function ignite(T,i){
   if(T.fire[i])return;
   T.fire[i]=true;T.fireT[i]=rnd(7,14);T.spread[i]=false;
