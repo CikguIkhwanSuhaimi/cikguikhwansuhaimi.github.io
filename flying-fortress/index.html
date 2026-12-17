@@ -1591,7 +1591,7 @@ function spawnFighter(type,sOv,af,q){
   initFlyer(f,dd,235);
   f.af=af||null;scene.add(f.m);fighters.push(f);
   if(camp&&Math.random()<Math.min(.03,.004+camp.m*.0007)){
-    aceOn=true;f.ace=true;for(const k in f.c)f.c[k]*=1.5;f.hp*=1.3;f.max=f.hp;
+    aceOn=true;f.ace=true;for(const k in f.c)f.c[k]*=1.5;f.c0=null;f.hp*=1.3;f.max=f.hp;
     [-3.3,-2.7].forEach(z=>{const t=new THREE.Mesh(aceGeo,aceMat);t.position.z=z;f.m.add(t);});
   }
   f.called=false;
@@ -1633,6 +1633,10 @@ function hitFighter(f,b){
   if(b.owner){if(b.owner.kind==='escort')stats.ehit=(stats.ehit||0)+1;b.owner.hit=(b.owner.hit||0)+1;const hm=f.hitters||(f.hitters=new Map());hm.set(b.owner,(hm.get(b.owner)||0)+1);}
   sparks(b.pos,3,SPEED);sndHitF();
   const c=f.c,r=hitRegion(f,b.pos);
+  {const dc=camera.position.distanceTo(f.m.position);
+   if(dc<700){if(Math.random()<.3*amt)spawnDebris(b.pos,f.vel,rnd(.15,.45),.03,rnd(.15,.4),rnd(1.5,3));
+     if(r==='eng'||r==='fuel'||Math.random()<.3)spawnPart('smoke',b.pos.x,b.pos.y,b.pos.z,0,rnd(0,1),0,1.6,3,1.1,SPEED);}
+   f.jolt=Math.min(1,(f.jolt||0)+.25*amt);}
   f.hp-=amt*(r==='str'?1:0.35);
   if(r==='eng'){
     c.eng-=amt;
@@ -1673,8 +1677,25 @@ function killFighter(f,owner,cause){
   else if(cause!=='pilot'){sparks(p,5,SPEED);}
   if(cause==='bail'||(cause==='fire'&&Math.random()<.6)||(cause==='struct'&&Math.random()<.3))spawnChutes(p,1);
 }
+const _fe=new V3();
+function fEmit(f,x,y,z){return _fe.set(x,y,z).applyQuaternion(f.m.quaternion).add(f.m.position);}
+function fDmg(f){const c=f.c,M=f.c0||(f.c0=Object.assign({},c));
+  return{eng:1-c.eng/M.eng,wl:1-c.wl/M.wl,wr:1-c.wr/M.wr,tail:1-c.tail/M.tail,pilot:1-c.pilot/M.pilot,fuel:1-c.fuel/M.fuel};}
 function fighterStatus(f,dt){
   const p=f.m.position;
+  {const D=f.dm=fDmg(f),near=camera.position.distanceTo(p)<1500;
+   if(near){
+    if(D.eng>.3&&!f.engOut&&Math.random()<dt*(6+22*D.eng)){const e=fEmit(f,rnd(-.3,.3),.2,3.4);spawnPart('smoke',e.x,e.y,e.z,0,rnd(0,1),0,1.4+2*D.eng,4+5*D.eng,1.2+D.eng,SPEED);}
+    if(D.eng>.55&&!f.engOut&&Math.random()<dt*4){const e=fEmit(f,0,0,4);sparks(e,1,SPEED);}
+    for(const [k,sx] of [['wl',-1],['wr',1]])if(D[k]>.35&&Math.random()<dt*(5+18*D[k])){const e=fEmit(f,sx*rnd(1.5,3.5),0,-.2);spawnPart('trail',e.x,e.y,e.z,0,0,0,1+1.2*D[k],5,1.6,SPEED);}
+    if(D.tail>.45&&Math.random()<dt*5){const e=fEmit(f,0,.5,-4);spawnPart('smoke',e.x,e.y,e.z,0,0,0,1.1,3,.9,SPEED);}
+   }
+   /* prestasi menurun ikut kerosakan sebenar */
+   f.vmax=Math.min(f.vmax,270-90*D.eng);
+   f.roll=2.4*(1-.5*Math.max(D.wl,D.wr))*(1-.4*D.pilot);
+   f.g=4.5*(1-.35*D.tail)*(1-.3*Math.max(D.wl,D.wr));
+   if(!f.ace&&f.mode==='approach'&&(D.pilot>.4||f.hp<f.max*.45||D.eng>.6)&&Math.random()<dt*.6){f.mode='egress';f.t=0;f.burst=0;}
+   f.jolt=Math.max(0,(f.jolt||0)-dt*2.5);}
   if(f.leak){
     if(Math.random()<dt*14)spawnPart('trail',p.x,p.y,p.z-1,0,0,0,1.8,7,2.2,SPEED);
     f.leakT-=dt;if(f.leakT<=0){f.leak=false;f.engOut=true;f.bailT=rnd(6,16);}
@@ -1688,7 +1709,7 @@ function fighterStatus(f,dt){
   }
   if(f.fire){
     if(Math.random()<dt*30){spawnPart('fire',p.x,p.y,p.z+1,0,rnd(0,2),0,2.6,2,.3,SPEED);spawnPart('smoke',p.x,p.y,p.z,0,rnd(1,3),0,3,9,2,SPEED);}
-    f.fireT-=dt;if(f.fireT<=0){killFighter(f,f.lastHit,Math.random()<0.15?'explode':'fire');return false;}
+    f.fireT-=dt;if(f.fireT<=0){killFighter(f,f.lastHit,Math.random()<(f.fl?0.18:0.04)?'explode':'fire');return false;}
   }
   return true;
 }
@@ -1705,7 +1726,7 @@ function downEscort(e,cause){
 }
 function updateFighter(f,dt){
   const p=f.m.position;
-  f.m.userData.prop.rotation.z+=(f.engOut?0:40)*dt;
+  f.m.userData.prop.rotation.z+=(f.engOut?(f.state==='dead'?0:6):40*(1-.45*(f.dm?f.dm.eng:0)))*dt;
   if(f.state==='dead'){
     const c=f.cause;
     if(c==='pilot'){f.va.y-=7*dt;f.va.multiplyScalar(1-0.02*dt);}
@@ -1769,14 +1790,20 @@ function updateFighter(f,dt){
     dd.copy(f.fw).multiplyScalar(0.3);wp.set(f.evS*0.9,-0.55,0);dd.add(wp).normalize();vT=250;g=6.5;
     if(f.t>2.4){f.mode='extend';f.t=0;}
   }
+  {const D=f.dm;if(D){const asy=D.wr-D.wl,tw=D.tail,pw=D.pilot,tt=f.age;
+    if(Math.abs(asy)>.15)dd.addScaledVector(f.up,0).addScaledVector(_fe.crossVectors(f.up,f.fw),-asy*.12);
+    if(tw>.25||pw>.3){const a=.05*tw+.04*pw;dd.x+=Math.sin(tt*2.3+f.s)*a;dd.y+=Math.sin(tt*3.1)*a*.7;}
+    if(D.eng>.5&&Math.sin(tt*5.7)>.85)vT*=.8;
+    dd.normalize();}}
   flyStep(f,dt,dd,vT,g,f.roll,f.mode==='approach'?0.2:0);
+  {const D=f.dm;if(D){const asy=D.wr-D.wl;f.m.rotateZ(asy*.35+(f.jolt||0)*Math.sin(f.age*40)*.12);if(f.jolt)f.m.rotateX((f.jolt||0)*Math.sin(f.age*33)*.05);}}
   if(f.hp<f.max*0.55){f.smokeT-=dt;if(f.smokeT<=0){f.smokeT=0.05;spawnPart('smoke',p.x,p.y,p.z,0,rnd(0,1.5),0,2.8,6,1.7,SPEED);}}
   passSnd(f);
   if(p.length()>(f.mode==='egress'?5600:7000))removeFighter(f);
 }
 function enemyShot(f){
   const p=f.m.position;
-  const q=f.ace?.006:.011;_a.copy(f.fw);_a.x+=rnd(-1,1)*q+f.bx;_a.y+=rnd(-1,1)*q+f.by;_a.z+=rnd(-1,1)*q;_a.normalize();
+  const D=f.dm||{pilot:0,tail:0};const q=(f.ace?.006:.011)*(1+1.6*D.pilot+.8*D.tail+(f.jolt||0)*1.5);_a.copy(f.fw);_a.x+=rnd(-1,1)*q+f.bx;_a.y+=rnd(-1,1)*q+f.by;_a.z+=rnd(-1,1)*q;_a.normalize();
   _b.copy(f.vel).addScaledVector(_a,520);
   fD.copy(p).addScaledVector(f.fw,4);
   spawnBulletV('e',fD,_b,1.5,0.6,null);stats.enf=(stats.enf||0)+1;f.nf=(f.nf||0)+1;
