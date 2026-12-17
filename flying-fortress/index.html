@@ -2633,7 +2633,7 @@ function promote(r,notes){
 function ensureCamp(){
   if(!camp.fort)camp.fort=WNAMES.map(n=>({n,out:0,gen:1}));
   if(!camp.mem)camp.mem=[];if(!camp.log)camp.log=[];if(!camp.tg)camp.tg={};
-  if(!camp.af)camp.af={};if(!camp.ru)camp.ru={in:[0,0,0],out:[0,0,0]};
+  if(!camp.af)camp.af={};if(!camp.date)camp.date=Date.UTC(1943,0,20);if(!camp.ru)camp.ru={in:[0,0,0],out:[0,0,0]};
 }
 /* ---- perisikan: susut tenaga, kemahiran ikut lapangan, musuh ikut laluan kita ---- */
 function intelUpdate(notes){
@@ -2937,7 +2937,7 @@ function endMission(kind){
     }});
   if(camp.mem.length>20)camp.mem.splice(0,camp.mem.length-20);
   if(mis&&bombDropped&&!mis.sec){for(const k in camp.tg)camp.tg[k]=Math.max(0,camp.tg[k]-6);camp.tg[mis.t]=Math.min(100,(camp.tg[mis.t]||0)+Math.round(bombPct*.6));}
-  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length};try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
+  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length,dt:fmtDate(camp.date),ty:mis&&mis.ty||'std',rc:mis&&mis.recalled?1:0,sec:mis&&mis.sec?1:0,tl:(stats.tl||[]).slice(0,16)};camp.date+=(mis&&mis.recalled?1:2+((Math.random()*5)|0))*864e5;try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
   const bp=bombDropped?bombPct*(mis&&mis.sec?.6:1):(mis&&mis.ty==='div'&&mis.divDone?55:0);
   const earn=Math.round((bp*.45+stats.kills*3+alive*3+(lostP?0:15))*(1-tg0/170)*(mis&&mis.recalled?.3:1))+25*(stats.aceK||0);
   if(mis&&mis.recalled)notes.push('Mission RECALLED: it does not count toward the tour');
@@ -3131,6 +3131,40 @@ Dan:['Dan, I kept the radio on all night in case you were on it. It was only dan
 const LETR=['Dear {n}, the whole family is thinking of you. The house is quiet and the supper table feels too big. Come back safe.','{n}, the neighbours ask after you every week. We keep your room as you left it. Write when you can.','Dear {n}, spring is here and the fields are green. I hope this letter finds you well. Hurry home.'];
 function pickLetter(){const c=camp.crew.filter(r=>r.out===0);if(!c.length)return null;const r=c[(Math.random()*c.length)|0],a=LETS[r.nm];return{nm:r.nm,t:a?a[(Math.random()*a.length)|0]:LETR[(Math.random()*LETR.length)|0].replace('{n}',r.nm)};}
 
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fmtDate(ms){const d=new Date(ms||Date.UTC(1943,0,20));return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`;}
+function tlStory(tl){if(!tl||!tl.length)return'';const out=[];const at=c=>`${c.slice(0,2)}${c.slice(2)}`;
+  for(const [c,t] of tl){let m;
+    if(t==='Takeoff')out.push(`Wheels up at ${at(c)}.`);
+    else if(m=t.match(/^Group assembled, (\d+) ships/))out.push(`By ${at(c)} we had ${m[1]} ships in the box over the beacon.`);
+    else if(m=t.match(/^Crossed the (.+)/))out.push(`We crossed the ${m[1].toLowerCase().replace(/\b\w/g,x=>x.toUpperCase())} at ${at(c)}.`);
+    else if(m=t.match(/^First fighters, (\d+) o'clock (\w+)/))out.push(`The first fighters came at ${at(c)}, out of ${m[1]} o'clock ${m[2]}.`);
+    else if(t==='Mustangs arrive late')out.push('Our little friends showed up late, and we felt every minute of it.');
+    else if(t==='Escort missed the rendezvous')out.push('The escort never found us.');
+    else if(m=t.match(/^Bombs away, (\d+)%/))out.push(`Bombs away at ${at(c)}.`);
+    else if(t.startsWith('RECALL'))out.push(`At ${at(c)} the recall came. All that way for nothing.`);
+    else if(t.startsWith('Target covered')||t.startsWith('Primary covered'))out.push('The target was hidden under cloud.');
+    else if(m=t.match(/^(.+) shot down$/))out.push(`${m[1]} went down at ${at(c)}.`);
+    else if(m=t.match(/^Engine (\d) on fire/))out.push(`Number ${m[1]} caught fire.`);
+    else if(t.startsWith('Weather front'))out.push('We flew through a wall of weather.');
+    else if(/Landed|Hard landing|Belly landing/.test(t))out.push(`${t==='Landed'?'We touched down':t==='Hard landing'?'We came down hard':'We slid in on our belly'} at ${at(c)}.`);}
+  return [...new Set(out)].slice(0,7).join(' ');}
+function showBook(i){
+  const L=camp.log.filter(l=>l.d);if(!L.length){showBase();return;}
+  i=clamp(i===undefined?L.length-1:i,0,L.length-1);const l=L[i],T=TGT[l.t]||{n:'?'};
+  const st=tlStory(l.tl),first=l.d.charAt(0),rest=l.d.slice(1);
+  $('card').className='card';
+  $('card').innerHTML=`<div style="background:linear-gradient(#efe6cf,#e4d8ba);color:#2a2317;font-family:Georgia,'Times New Roman',serif;text-align:left;padding:16px 16px 12px;border-radius:2px;box-shadow:0 4px 14px rgba(0,0,0,.65);min-height:420px">
+   <div style="text-align:center;font-size:11px;letter-spacing:3px;opacity:.7">CHAPTER ${l.m}</div>
+   <div style="text-align:center;font-size:19px;font-weight:bold;margin:4px 0 2px">${T.n}</div>
+   <div style="text-align:center;font-style:italic;font-size:12px;opacity:.8">${l.dt||''}${l.rc?' · recalled':l.ty==='div'?' · diversion':l.ty==='max'?' · maximum effort':l.ty==='milk'?' · milk run':''}</div>
+   <div style="text-align:center;margin:8px 0 10px;opacity:.5">❦</div>
+   <p style="font-size:14px;line-height:1.6;margin:0"><span style="float:left;font-size:42px;line-height:.9;padding:4px 6px 0 0;color:#7a2418">${first}</span>${rest}</p>
+   ${st?`<p style="font-size:14px;line-height:1.6;margin:10px 0 0">${st}</p>`:''}
+   <p style="text-align:right;font-style:italic;font-size:12.5px;margin:12px 0 0;opacity:.85">— ${l.by||'the crew'}</p></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><button class="sm" id="bkp" ${i<=0?'disabled':''}>‹ PREV</button><span style="font-size:12px">${i+1} / ${L.length}</span><button class="sm" id="bkn" ${i>=L.length-1?'disabled':''}>NEXT ›</button></div>
+   <button id="bkb" class="ghost">BACK TO BASE</button>`;
+  $('bkp').addEventListener('click',()=>showBook(i-1));$('bkn').addEventListener('click',()=>showBook(i+1));$('bkb').addEventListener('click',showBase);}
 function diaryText(l){
   const R=pick,wx={clear:['Clear skies all the way.','Not a cloud in sight, which cuts both ways.','Bright and cold, visibility forever.'],over:['A lid of grey cloud all the way out.','Cloud thick as wool, the formation barely held together.','Overcast, and the sun never once showed.'],haze:['A dirty haze hung over the coast.','Visibility was poor, everything blurred together.'],fog:['Fog so thick the ground crew vanished at ten paces.','We climbed out of the fog half blind and hoped for the best.'],dawn:['We took off in the half-light with the sun just breaking.','Dawn colours on the wings as we formed up.'],night:['A moonlit sky made the whole formation glow.','It was dark as pitch and cold enough to crack metal.']};
   const tgt=TGT[l.t].n.split(' ').slice(0,2).join(' ');
@@ -3160,13 +3194,14 @@ function showBase(){
   $('card').className='card';
   const letHtml=c.letter?`<div style="margin:8px 0;padding:10px 12px;background:rgba(232,220,180,.14);border:1px solid rgba(232,220,180,.5);text-align:left;font-size:12px;line-height:1.5;font-style:italic"><b style="font-style:normal;letter-spacing:1px">LETTER FOR ${c.letter.nm.toUpperCase()}</b><br>${c.letter.t}</div>`:'';
   if(c.letter){delete c.letter;saveCamp();}
-  $('card').innerHTML=`<h1>BASE</h1><p class="sub">Mission ${c.m+1}/${TOUR} · credit <b>${c.cr}</b></p>${letHtml}
+  ensureCamp();
+  $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${TOUR} · credit <b>${c.cr}</b></p>${letHtml}
   <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${p.e.map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
   <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td></tr>${crow}</table>
   <table style="font-size:11.5px;width:100%"><tr><td>Fortress</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
   <table style="width:100%">${urow}</table>
   <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
-  <details style="text-align:left;font-size:11.5px"><summary>Journal</summary>${c.log.slice().reverse().filter(l=>l.d).map(l=>`<div style="margin:6px 0"><b>Mission ${l.m}</b> · ${l.by||''}<br><i>${l.d}</i></div>`).join('')||'Nothing written yet.'}</details>
+  ${(()=>{const L=c.log.filter(l=>l.d);if(!L.length)return'';const l=L[L.length-1];return `<div style="text-align:left;font-family:Georgia,serif;font-size:12.5px;font-style:italic;margin:8px 0 2px;opacity:.9">"${l.d.split('. ')[0]}." <span style="opacity:.7">— ${l.by||''}, chapter ${l.m}</span></div><button id="book">CREW JOURNAL · ${L.length} chapter${L.length>1?'s':''}</button>`;})()}
   <details style="text-align:left;font-size:11.5px"><summary>Wall of honour (crew)</summary>${(c.fallen||[]).slice().reverse().map(x=>`<div>★ ${x.nm} · mission ${x.m} · ${x.fate==='kia'?'killed in action':'missing'}</div>`).join('')||'None.'}</details>
   <details style="text-align:left;font-size:11.5px"><summary>Memorial (lost ships)</summary>${c.mem.slice().reverse().map(x=>`<div>${x.n} · mission ${x.m} · ${x.why}</div>`).join('')||'None.'}</details>
   <p style="font-size:11px;opacity:.7;margin:4px 0">You: ${c.yk} enemies downed. Medals: ${c.med.length}.</p>
@@ -3174,6 +3209,7 @@ function showBase(){
   document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();showBase();}}));
   $('tomap').addEventListener('click',showWake);
   $('tomenu').addEventListener('click',()=>{saved=camp;showMenu();});
+  if($('book'))$('book').addEventListener('click',()=>showBook());
 }
 function drawLive(){
   const cv=$('lmap');if(!cv||cv.style.display==='none'||!mis)return;if(cv.height!==Math.round(640*MH/MW))cv.height=Math.round(640*MH/MW);
@@ -3326,7 +3362,7 @@ function showMap(reveal){
     $('mi').innerHTML=`<div style="position:relative;text-align:left;background:linear-gradient(#ece2c8,#e2d6b8);color:#2a2317;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
      <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${mt[0]}</div>
      <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:3px;font-size:11px;opacity:.6">SECRET</div>
-     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">HQ 8TH AIR FORCE · FIELD ORDER No. ${100+c.m*3+selO}</div>
+     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">HQ 8TH AIR FORCE · FIELD ORDER No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
      <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">MISSION ${c.m+1}: ${T.n.toUpperCase()}</div>
      ${T.note?`<i>${T.note}</i>`:''}
      ${fo(1,'TARGET',`${T.n}${T.date?` (${T.date})`:''}. Route ${L} km, target ${dT} km out.${ty==='div'?'<br><b>Feint only: turn back at the IP, no bombing.</b>':''} Target damage so far ${(c.tg&&c.tg[o.t])||0}%.`)}

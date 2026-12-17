@@ -305,7 +305,7 @@ function promote(r,notes){
 function ensureCamp(){
   if(!camp.fort)camp.fort=WNAMES.map(n=>({n,out:0,gen:1}));
   if(!camp.mem)camp.mem=[];if(!camp.log)camp.log=[];if(!camp.tg)camp.tg={};
-  if(!camp.af)camp.af={};if(!camp.ru)camp.ru={in:[0,0,0],out:[0,0,0]};
+  if(!camp.af)camp.af={};if(!camp.date)camp.date=Date.UTC(1943,0,20);if(!camp.ru)camp.ru={in:[0,0,0],out:[0,0,0]};
 }
 /* ---- perisikan: susut tenaga, kemahiran ikut lapangan, musuh ikut laluan kita ---- */
 function intelUpdate(notes){
@@ -609,7 +609,7 @@ function endMission(kind){
     }});
   if(camp.mem.length>20)camp.mem.splice(0,camp.mem.length-20);
   if(mis&&bombDropped&&!mis.sec){for(const k in camp.tg)camp.tg[k]=Math.max(0,camp.tg[k]-6);camp.tg[mis.t]=Math.min(100,(camp.tg[mis.t]||0)+Math.round(bombPct*.6));}
-  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length};try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
+  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length,dt:fmtDate(camp.date),ty:mis&&mis.ty||'std',rc:mis&&mis.recalled?1:0,sec:mis&&mis.sec?1:0,tl:(stats.tl||[]).slice(0,16)};camp.date+=(mis&&mis.recalled?1:2+((Math.random()*5)|0))*864e5;try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
   const bp=bombDropped?bombPct*(mis&&mis.sec?.6:1):(mis&&mis.ty==='div'&&mis.divDone?55:0);
   const earn=Math.round((bp*.45+stats.kills*3+alive*3+(lostP?0:15))*(1-tg0/170)*(mis&&mis.recalled?.3:1))+25*(stats.aceK||0);
   if(mis&&mis.recalled)notes.push('Mission RECALLED: it does not count toward the tour');
