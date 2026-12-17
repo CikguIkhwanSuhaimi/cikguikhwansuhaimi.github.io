@@ -128,6 +128,6 @@ function ambient(dt){
   if(ambT<=0){ambT=rnd(5,11);
     const a=rnd(0,6.283),r=rnd(900,1700);tmp.set(Math.cos(a)*r,rnd(-120,260),Math.sin(a)*r);
     explode(tmp,rnd(.7,1.4),true);noiseBurst(.9,'lowpass',500,50,.12);}
-  for(const f of fars){f.m.position.z+=f.vz*dt;}
+  {const tt=performance.now()/1000;if(!sqShips[0].placed){try{placeSquadrons();}catch(e){}}for(const f of fars){if(f.sq){f.m.position.x=f.bx+Math.sin(tt*.21+f.ph)*3;f.m.position.z=f.bz+Math.sin(tt*.17+f.ph*1.3)*4;f.m.rotation.z=Math.sin(tt*.31+f.ph)*.03;f.m.rotation.x=Math.sin(tt*.27+f.ph)*.01;}else f.m.position.z+=f.vz*dt;}}
 }
 

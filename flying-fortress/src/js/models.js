@@ -286,10 +286,18 @@ const CREW=[
 ];
 const YOU={name:'You',kind:'you',kills:0};
 const fars=[];
-for(let g=0;g<3;g++){
-  const cx=(g%2?1:-1)*rnd(900,1500),cy=rnd(-100,250),cz=rnd(-300,900);
-  for(let k=0;k<3;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;m.position.set(cx+k*rnd(40,70),cy+rnd(-15,15),cz+k*rnd(25,45));scene.add(m);fars.push({m,vz:rnd(-5,5),oy:m.position.y});}
-}
+const SQSLOT=[[0,0,0],[-48,-8,30],[48,6,30],[-24,-30,88],[-72,-38,118],[24,-24,118]];
+const SQOFF={lead:[0,0,0],high:[175,48,115],low:[-175,-50,115]};
+function formSlots(){const pi={lead:0,second:3,tail:4}[mis&&mis.pos]??0,me=SQSLOT[pi];
+  const rest=SQSLOT.map((s,i)=>i).filter(i=>i!==pi&&i!==5).concat(pi===5?[]:[5]).filter(i=>i!==pi).slice(0,4);
+  return rest.map(i=>[SQSLOT[i][0]-me[0],SQSLOT[i][1]-me[1],SQSLOT[i][2]-me[2]]);}
+const sqShips=[];
+for(let k=0;k<12;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;scene.add(m);const f={m,vz:0,oy:0,sq:1,ph:Math.random()*6,bx:0,bz:0};fars.push(f);sqShips.push(f);}
+/* skuadron lain dalam kumpulan ikut slot kita (lead/high/low) dan kedudukan kita dalam skuadron */
+function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,tail:4}[mis&&mis.pos]??0,me=SQSLOT[pi],my=SQOFF[sl];
+  const others=['lead','high','low'].filter(x=>x!==sl);let k=0;
+  others.forEach(o=>{const so=SQOFF[o];SQSLOT.forEach(s=>{const f=sqShips[k++];const x=so[0]-my[0]+s[0]-me[0],y=so[1]-my[1]+s[1]-me[1],z=so[2]-my[2]+s[2]-me[2];
+    f.m.position.set(x,y,z);f.oy=y;f.bx=x;f.bz=z;f.m.rotation.set(0,0,0);f.placed=1;});});}
 /* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan */
 {
   const pos=[],nor=[],idx=[];
