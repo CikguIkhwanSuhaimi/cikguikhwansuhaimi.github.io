@@ -310,9 +310,11 @@ const dispM=makeFighter('escort'),dispE=makeFighter('enemy');[dispM,dispE].forEa
 function garageList(){return[
   {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
   {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15}];}
-let mbT=6,mfT=3,mShot=null;
+let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
 function menuBattle(dt){
   if(garageOn){if(fighters.length)fighters.slice().forEach(removeFighter);return;}
+  if(!escorts.length&&Math.random()<dt*.05)spawnEscorts(2,true);
+  for(const e of escorts.slice())if(e.state!=='fly'&&e.m.position.length()>4000){scene.remove(e.m);escorts.splice(escorts.indexOf(e),1);}
   mbT-=dt;mfT-=dt;
   const live=fighters.filter(f=>f.state==='fly').length;
   if(mbT<=0&&live<3){mbT=rnd(11,20);const k=Math.random()<.45?2:1,ty=pick(['head','rear','side','rear']);
@@ -328,11 +330,20 @@ function menuCamera(dt){
     const seq=[[P.m,.85,.18],[wingmen[0].m,1.0,.22],[P.m,3.2,.1],[wingmen[2].m,1.0,.15],[wingmen[1].m,.9,.26]];
     const near=fighters.filter(f=>f.state==='fly'&&f.m.position.length()<1500);
     if(mT>(mShot?6.5:9)||(mShot&&(!fighters.includes(mShot.f)||mShot.f.m.position.length()>1900))){mT=0;const f=$('fade');f.style.opacity=.9;setTimeout(()=>{f.style.opacity=0;},260);
-      if(near.length&&Math.random()<.6){mShot={f:pick(near),k:pick(['chase','gun','gun'])};}else{mShot=null;mI=(mI+1)%seq.length;mA=rnd(0,6.28);}}
-    if(mShot){const F=mShot.f,fp=F.m.position;
-      if(mShot.k==='chase'){const fw=F.fw||tmp.set(0,0,-1);camera.position.set(fp.x-fw.x*26,fp.y-fw.y*26+5,fp.z-fw.z*26);camera.lookAt(fp.x+fw.x*60,fp.y+fw.y*60,fp.z+fw.z*60);}
-      else{const g=wingmen[1].m.position;camera.position.set(g.x+2.5,g.y+2.2,g.z+6);camera.lookAt(fp.x,fp.y,fp.z);}
-      const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,-W*.12,0,W,H);return;}
+      const esc=escorts.filter(e=>e.state==='fly'&&e.m.position.length()<1600);
+      camera.up.set(0,1,0);if(mShot&&mShot.hp)mShot.hp.visible=true;
+      if(near.length&&Math.random()<.72){const f=pick(near),k=pick(['chase','gun','nose','nose','flyby','bnose']);mShot={f,k};
+        if(k==='flyby'){const fw=f.fw||tmp.set(0,0,-1),fp=f.m.position;mShot.cp=new V3(fp.x+fw.x*320+rnd(-40,40),fp.y+fw.y*320+rnd(6,25),fp.z+fw.z*320+rnd(-40,40));}}
+      else if(esc.length&&Math.random()<.55){mShot={f:pick(esc),k:pick(['chase','nose']),e:1};}
+      else{mShot=null;mI=(mI+1)%seq.length;mA=rnd(0,6.28);}}
+    if(mShot){const F=mShot.f,fp=F.m.position,fw=F.fw||tmp.set(0,0,-1),up=F.up||V3UP;
+      if(mShot.k==='chase'){camera.up.set(0,1,0);camera.position.set(fp.x-fw.x*26+up.x*5,fp.y-fw.y*26+up.y*5,fp.z-fw.z*26+up.z*5);camera.lookAt(fp.x+fw.x*60,fp.y+fw.y*60,fp.z+fw.z*60);}
+      else if(mShot.k==='nose'){camera.up.copy(up);camera.position.set(fp.x-fw.x*.6+up.x*1.55,fp.y-fw.y*.6+up.y*1.55,fp.z-fw.z*.6+up.z*1.55);if(F.m.userData.prop&&!mShot.hp){mShot.hp=F.m.userData.prop;mShot.hp.visible=false;}camera.lookAt(fp.x+fw.x*120,fp.y+fw.y*120,fp.z+fw.z*120);}
+      else if(mShot.k==='flyby'){camera.up.set(0,1,0);camera.position.copy(mShot.cp);camera.lookAt(fp);}
+      else if(mShot.k==='bnose'){camera.up.set(0,1,0);const b=P.m.position;camera.position.set(b.x,b.y-1.3,b.z-13.5);camera.lookAt(fp);}
+      else{camera.up.set(0,1,0);const W2=wingmen.find(w=>w.ok&&w.m.visible)||wingmen[1],g=W2.m.position,rr=fp.z>g.z;camera.position.set(g.x,g.y+(rr?.8:3.4),g.z+(rr?13.6:-1.5));camera.lookAt(fp.x,fp.y,fp.z);}
+      const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,mShot.k==='nose'?0:-W*.12,0,W,H);return;}
+    camera.up.set(0,1,0);
     const q=seq[mI];o=q[0].position;R=46*q[1]*(1+.06*Math.sin(time*.4));pit=q[2];ang=mA+mT*.1;
   }
   camera.position.set(o.x+R*Math.sin(ang)*Math.cos(pit),o.y+R*Math.sin(pit),o.z+R*Math.cos(ang)*Math.cos(pit));camera.lookAt(o.x,o.y+.6,o.z);
