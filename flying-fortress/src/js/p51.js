@@ -7,7 +7,7 @@ function fmLoad(M,file){
   return fetch(file).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.json();}).then(J=>{
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
     return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.encoding=renderer.outputEncoding;t.needsUpdate=true;T[f]=t;});
-      const Mt={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;Mt[k]=new THREE.MeshPhongMaterial({map:d.tex?T[d.tex]:null,color:d.tex?0xffffff:0x8fa2a8,shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.35:1,depthWrite:!gl,side:THREE.DoubleSide});}
+      const Mt={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;Mt[k]=new THREE.MeshPhongMaterial({map:d.tex?T[d.tex]:null,color:gl?0x7f9498:d.tex?0xffffff:0x8fa2a8,shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.5:1,depthWrite:!gl,side:THREE.DoubleSide});}
       const geo=o=>{const G=new THREE.BufferGeometry(),A=[],I=[],U=[],N=[];let ov=0,oi=0;const mats=[];
         o.prims.forEach(p=>{const P=dec(p.pos,Float32Array),Nn=dec(p.nrm,Float32Array),Uv=dec(p.uv,Float32Array),Ix=dec(p.idx,Uint32Array);
           A.push(...P);N.push(...Nn);U.push(...Uv);for(let i=0;i<Ix.length;i++)I.push(Ix[i]+ov);G.addGroup(oi,Ix.length,mats.length);mats.push(Mt[p.mat]);ov+=P.length/3;oi+=Ix.length;});
@@ -24,6 +24,8 @@ function fmApply(g,style){
   const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
   pg.position.copy(M.hub);const pm=new THREE.Mesh(M.prop,M.pmats);pm.scale.set(1/pg.scale.x,1/pg.scale.y,1);pg.add(pm);pm.visible=false;g.userData.pblade=pm;
   if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=M.hub.y;});
+  if(!M.pilot){const P=style==='escort'?[0,-.3,.05]:[0,-.72,.3];M.pilot=crewGeo([[mkFig('sit',style==='escort'?0x5b4a32:0x3a3630,0),P[0],P[1],P[2],Math.PI,.85]],1);}
+  const pl=new THREE.Mesh(M.pilot,CREWM);g.add(pl);g.userData.pilotM=pl;
 }
 const p51Apply=g=>fmApply(g,'escort');
 function fmAll(){
