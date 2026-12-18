@@ -113,7 +113,11 @@ const B17OWN=new THREE.MeshPhongMaterial({vertexColors:true,shininess:24,specula
 B17OWN.onBeforeCompile=sh=>{sh.uniforms.uNear=NEARU;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uNear;').replace('void main() {','void main() {\nif(uNear>0.0&&distance(vWP,cameraPosition)<uNear)discard;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=(gl_FrontFacing?1.0:-1.0);');};
-const propDisc=new THREE.CircleGeometry(1.77,16),propDiscMat=new THREE.MeshBasicMaterial({color:0x20231c,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false});
+const propDiscTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);
+  /* kabur kipas berputar: pusat lutsinar, badan bilah samar, jalur hujung kuning */
+  [[0,'rgba(30,32,28,0)'],[.16,'rgba(30,32,28,0)'],[.24,'rgba(30,32,28,.55)'],[.6,'rgba(30,32,28,.38)'],[.86,'rgba(30,32,28,.26)'],[.9,'rgba(200,170,40,.45)'],[.97,'rgba(200,170,40,.3)'],[1,'rgba(200,170,40,0)']].forEach(([o,cl])=>gr.addColorStop(o,cl));
+  x.fillStyle=gr;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t;})();
+const propDisc=new THREE.CircleGeometry(1.77,32),propDiscMat=new THREE.MeshBasicMaterial({map:propDiscTex,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false});
 const bsh=new THREE.Shape();bsh.moveTo(-.12,.22);bsh.lineTo(.12,.22);bsh.quadraticCurveTo(.15,1.1,.065,1.76);bsh.lineTo(-.065,1.76);bsh.quadraticCurveTo(-.12,1.1,-.12,.22);
 const propBlades=mergeGeos([0,1,2].map(k=>({g:new THREE.ExtrudeGeometry(bsh,{depth:.04,bevelEnabled:false}).rotateZ(k*Math.PI*2/3),c:COL.dark}))),propBladeMat=new THREE.MeshLambertMaterial({vertexColors:true});
 const GUNM=new THREE.MeshLambertMaterial({color:0x1a1b17});

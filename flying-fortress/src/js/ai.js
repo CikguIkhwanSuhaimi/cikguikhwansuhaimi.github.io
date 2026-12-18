@@ -473,7 +473,8 @@ function updateFleet(dt,time,vis){
       }
     }
     engStatus(T);
-    m.userData.props.forEach((pg,i)=>{pg.rotation.z+=(T.e[i]<=0?0:40)*dt;});
+    m.userData.props.forEach((pg,i)=>{const on=T.e[i]>0;pg.rotation.z+=(on?40:0)*dt;   /* berputar = cakera kabur; mati/feathered = bilah pegun */
+      pg.children.forEach(c=>{c.visible=c.material===propDiscMat?on:!on;});});
     m.updateMatrixWorld(true);
     if(Math.random()<dt*20){
       for(let i=0;i<4;i++){const s=T.st[i];if(!s)continue;
@@ -542,8 +543,9 @@ function aimGuns(m,gunners,dt){
     const g=gunners[k],pv=piv[k];if(!g)continue;
     if(k===6){const sd=GUNPOS[6][0]<0?-1:1;pv.position.x=sd*.9;}
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);}
-    else{gdv.set(GREST[k][0],GREST[k][1],GREST[k][2]);if(k===6)gdv.x=pv.position.x<0?-1:1;}
+    else{gdv.set(GREST[k][0],GREST[k][1],GREST[k][2]);if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
+    const hs=pv.userData.hs;if(hs){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
   }
 }
 const oTmp=new V3();
