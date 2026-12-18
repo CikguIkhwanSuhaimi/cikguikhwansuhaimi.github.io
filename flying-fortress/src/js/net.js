@@ -266,5 +266,5 @@ function frame(now){
 }
 setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
-try{glbLoad();}catch(e){}
+try{glbLoad();p51Load();}catch(e){}
 requestAnimationFrame(frame);
