@@ -4158,7 +4158,7 @@ function crewGeo(items){ // items: [Object3D, x,y,z(m mentah), rotY, skala]
 function crewProps(){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new THREE.Group(),bx=(w,h,d,x,y,z,c)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));q.position.set(x,y,z);grp.add(q);},
   cy=(r,h,x,y,z,c,rx)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),L(c));q.position.set(x,y,z);q.rotation.x=rx||0;grp.add(q);};
   // Norden bombsight di hidung
-  bx(.22,.2,.3,0,-.18,-10.55,0x2a2c26);cy(.06,.16,0,-.02,-10.6,0x1a1b18);bx(.3,.06,.36,0,-.3,-10.55,0x55584c);cy(.03,.45,0,-.55,-10.5,0x3a3c34);
+  bx(.2,.18,.28,0,-.2,-10.3,0x2a2c26);cy(.05,.12,0,-.06,-10.34,0x1a1b18);bx(.28,.05,.32,0,-.32,-10.3,0x55584c);cy(.04,.24,0,-.46,-10.3,0x3a3c34);
   // meja navigator + kotak radio kecil
   bx(.5,.04,.6,-.72,-.05,-8.9,0x6b5a3c);bx(.25,.3,.2,-.8,.15,-8.55,0x3d4232);
   // pelindung kanvas senapang ekor & perisai
@@ -4166,11 +4166,11 @@ function crewProps(){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new
   grp.children.forEach(q=>q.position.z=q.position.z);return grp;}
 function glbCrew(g){
   if(g.userData.crew)return;const fig=(p,c,gn)=>mkFig(p,c,gn||0);
-  const S=[[fig('sit',0x5b4a32),0,-.62,-9.85,0,.88],          // pengebom
-    [fig('sit',0x6a5a40),-.42,-.62,-8.95,Math.PI/2,.88],         // navigator menghadap meja
+  const S=[[fig('sit',0x5b4a32),0,-.78,-9.55,0,.82],          // pengebom
+    [fig('sit',0x6a5a40),-.28,-.66,-8.85,Math.PI/2,.84],         // navigator menghadap meja
     [fig('sit',0x5b4a32),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40),.4,-.3,-7.05,0,.92],   // juruterbang
-    [fig('stand',0x5b4a32),-.5,-1.22,2.5,Math.PI/2,.95],[fig('stand',0x6a5a40),.5,-1.22,2.5,-Math.PI/2,.95], // waist
-    [fig('kneel',0x5b4a32),0,-.5,10.25,Math.PI,.9],               // ekor
+    [fig('stand',0x5b4a32),-.45,-.98,2.5,Math.PI/2,.88],[fig('stand',0x6a5a40),.45,-.98,2.5,-Math.PI/2,.88], // waist
+    [fig('kneel',0x5b4a32),0,-.4,10.2,Math.PI,.85],               // ekor
     [crewProps(),0,0,0,0,1]];
   S[S.length-1][0].children.forEach(q=>{q.position.z/=1;});
   const m=new THREE.Mesh(crewGeo(S),CREWM);m.userData.lod=1;g.userData.gunGrp.add(m);
