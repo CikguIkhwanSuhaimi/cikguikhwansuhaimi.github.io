@@ -1,5 +1,4 @@
 core
-gltfload
 models
 turret
 audio

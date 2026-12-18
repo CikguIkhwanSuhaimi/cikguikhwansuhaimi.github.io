@@ -764,7 +764,7 @@ function showRecords(){
   <button id="bk" class="pri">BACK</button>`;
   $('bk').addEventListener('click',showMenu);
 }
-function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT;c.appendChild(p);}},0);
+function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT+(GLB.on?'':' · (model not loaded yet)');c.appendChild(p);}},0);
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">HOW TO PLAY</div>
   <p style="font-size:12.5px;line-height:1.5">You are the gunner. Drag the screen to aim, press FIRE. Switch turrets with the buttons below. Guns heat up and can jam (CLEAR JAM). The other gunners shoot on their own. Your ship and the other fortresses can go down if they take enough damage. Only the bomb run and the landing are scripted.</p>
   <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The MAP button shows a live map, EXT switches to the exterior camera so you can watch the ships.</p>

@@ -55,9 +55,21 @@ function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan
     const n=h.face.normal.clone().transformDirection(body.matrixWorld);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),mt);m.position.copy(h.point).addScaledVector(n,.025);m.lookAt(m.position.clone().add(n));scene.add(m);g.attach(m);});
   g.userData.liv={redraw:(t)=>cv.redraw(t)};
 }
+/* muat geometri (base64 dalam JSON) + tekstur PNG melalui fetch: tiada data:/blob: URL, selamat dalam app Claude */
 function glbLoad(){
-  if(!THREE.GLTFLoader)return;
-  new THREE.GLTFLoader().load('b17.json',gl=>{try{
+  const dec=(b,T)=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer);};
+  const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(b);}));
+  fetch('b17geo.json').then(r=>{if(!r.ok)throw new Error('b17geo '+r.status);return r.json();}).then(J=>{
+    const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
+    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});
+      const M={};for(const k in J.mats){const d=J.mats[k];const m=new THREE.MeshBasicMaterial({map:d.tex?T[d.tex]:null,color:new THREE.Color(d.c[0],d.c[1],d.c[2]),transparent:!!d.blend,opacity:d.c[3]});m.name=k;M[k]=m;}
+      const S=new THREE.Group();for(const n in J.meshes){const o=J.meshes[n],g=new THREE.Group();g.name=n;g.position.fromArray(o.t);
+        o.prims.forEach(p=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(dec(p.pos,Float32Array),3));G.setAttribute('normal',new THREE.BufferAttribute(dec(p.nrm,Float32Array),3));if(p.uv)G.setAttribute('uv',new THREE.BufferAttribute(dec(p.uv,Float32Array),2));G.setIndex(new THREE.BufferAttribute(dec(p.idx,Uint32Array),1));g.add(new THREE.Mesh(G,M[p.mat]));});
+        S.add(g);}
+      glbBuild({scene:S});});
+  }).catch(e=>console.warn('B17 model',e));
+}
+function glbBuild(gl){{try{
     const S=gl.scene,get=n=>S.getObjectByName(n);
     GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
@@ -78,5 +90,5 @@ function glbLoad(){
     if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=3.13;}
     if(typeof tkLead!=='undefined'&&tkLead&&tkLead.children&&tkLead.children[0]){}
     GLB.on=true;setTurret(cur,false);
-  }catch(e){console.warn('GLB',e);}},undefined,e=>console.warn('GLB load',e));
+  }catch(e){console.warn('GLB',e);}}
 }
