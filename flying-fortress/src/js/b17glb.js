@@ -157,8 +157,8 @@ function glbPieces(geo,key,pred){ // pecah index ikut pusat segi tiga: [badan ta
   return GLB_SPL[ck]=[fin(A),fin(B)];
 }
 function glbSplit(m,kind,vel){
-  if(!GLB.on||m.userData.split)return;const body=m.children[0];if(!body||!body.geometry.index)return;
-  const cut=kind==='tail'?(5.4+Math.random()*1.6):(Math.random()<.6?4.6+Math.random()*1.4:2.3);   // patah di pangkal atau di luar enjin dalam
+  if(!(GLB.on||HE.on)||m.userData.split)return;const body=m.children[0];if(!body||!body.geometry.index)return;
+  const cut=DE?(kind==='tail'?(5.0+Math.random()*1.3)/BZ:(Math.random()<.6?3.6+Math.random()*3:1.1)):kind==='tail'?(5.4+Math.random()*1.6):(Math.random()<.6?4.6+Math.random()*1.4:2.3);   // patah di pangkal atau di luar enjin dalam
   const [rest,piece]=glbPieces(body.geometry,kind+':'+cut.toFixed(1));m.userData.split=kind;m.userData.geo0=body.geometry;
   body.geometry=rest;
   // kipas & lampu pada bahagian yang patah ikut jatuh (disorok pada badan)
@@ -175,5 +175,5 @@ function debrStep(dt){
     if(u.t<6&&Math.random()<dt*20&&typeof spawnPart==='function')spawnPart('smoke',d.position.x,d.position.y,d.position.z,0,rnd(0,2),0,2.6,7,1.8,SPEED);
     if(u.t>45||d.position.y<-4200){scene.remove(d);DEBR.splice(i,1);}}
 }
-function glbUnsplit(m){if(!m.userData.split)return;m.children[0].geometry=m.userData.geo0;m.userData.split=null;(m.userData.props||[]).forEach(pg=>{pg.visible=true;pg.userData.gone=false;});}
+function glbUnsplit(m){if(!m.userData.split)return;m.children[0].geometry=m.userData.geo0;m.userData.split=null;(m.userData.props||[]).forEach(pg=>{pg.visible=!pg.userData.heOff;pg.userData.gone=false;});}
 function debrClear(){DEBR.splice(0).forEach(d=>scene.remove(d));}

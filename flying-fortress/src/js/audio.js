@@ -54,10 +54,13 @@ function sndShot(){
     const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);sr.connect(f);f.connect(g);g.connect(shotBus);sr.start(t,Math.random()*.5,dur+.05);};
   const tn=(f0,f1,dur,gain,type)=>{const o=AC.createOscillator();o.type=type||'sine';const k=rnd(.94,1.06);o.frequency.setValueAtTime(f0*k,t);o.frequency.exponentialRampToValueAtTime(f1*k,t+dur);
     const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);o.connect(g);g.connect(shotBus);o.start(t);o.stop(t+dur+.02);};
+  if(DE){   /* MG 15 7.92 mm: letupan lebih ringan, tajam dan pendek; bunyi bolt cepat */
+  nz(.035,'highpass',3400,1300,.5,.5);nz(.075,'bandpass',1500,420,.62,1.1);nz(.15,'lowpass',1100,140,.24);
+  tn(190,60,.07,.55,'sine');if(shotN%2===0)nz(.02,'bandpass',rnd(2600,3400),1800,.08,5);}else{
   nz(.045,'highpass',2600,900,.5,.5);          // retak muncung
   nz(.11,'bandpass',900,260,.85,.9);           // badan letupan
   nz(.26,'lowpass',700,90,.38);                // ekor ledakan
-  tn(120,34,.12,.95,'sine');tn(78,28,.16,.55,'triangle'); // dentum dada
+  tn(120,34,.12,.95,'sine');tn(78,28,.16,.55,'triangle');} // dentum dada
   if(shotN%2===0){const f=rnd(2600,4200);tn(f,f*.7,.05,.05,'square');} // kelongsong
   if(shotN%3===0)nz(.03,'bandpass',rnd(1400,2200),900,.07,6); // derak tali peluru
   // telinga redam bila tembak panjang

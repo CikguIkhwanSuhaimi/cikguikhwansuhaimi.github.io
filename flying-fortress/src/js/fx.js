@@ -99,13 +99,13 @@ function sndNpc(team,pos,owner){
   const o=AC.createOscillator();o.type='sine';const k=rnd(.93,1.07),f0=(en?150:110)*k;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.34,t+.1);
   const og=AC.createGain();og.gain.setValueAtTime(g*.8,t);og.gain.exponentialRampToValueAtTime(.0008,t+.12);o.connect(og);og.connect(out);o.start(t);o.stop(t+.14);
 }
-function spawnBulletV(team,pos,vel,life,dmg,owner){
+function spawnBulletV(team,pos,vel,life,dmg,owner){if(DE)dmg*=team==='e'?.78:team==='a'?.88:.5;
   sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
   b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(vel);b.life=life;b.dmg=dmg;
   b.mesh.position.copy(pos);tracerize(b,team);tmp3.copy(pos).add(vel);b.mesh.lookAt(tmp3);bullets.push(b);
 }
-function spawnBullet(team,pos,dir,speed,life,dmg,owner){
+function spawnBullet(team,pos,dir,speed,life,dmg,owner){if(DE){dmg*=.5;if(team!=='e')speed*=.95;}
   sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
   b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(dir).multiplyScalar(speed);b.life=life;b.dmg=dmg;
@@ -116,7 +116,7 @@ function segDist2(a,b,c){
   const t=clamp(((c.x-a.x)*abx+(c.y-a.y)*aby+(c.z-a.z)*abz)/l,0,1);
   const dx=a.x+abx*t-c.x,dy=a.y+aby*t-c.y,dz=a.z+abz*t-c.z;return dx*dx+dy*dy+dz*dz;
 }
-const inBox=(p,c)=>Math.abs(p.x-c.x)<15.5&&Math.abs(p.y-c.y+0.3)<2.6&&p.z-c.z>-10&&p.z-c.z<13;
+const inBox=(p,c)=>DE?heHit(p.x-c.x,p.y-c.y,p.z-c.z):Math.abs(p.x-c.x)<15.5&&Math.abs(p.y-c.y+0.3)<2.6&&p.z-c.z>-10&&p.z-c.z<13;
 const BDRAG=.25;
 function updateBullets(dt){
   for(let i=bullets.length-1;i>=0;i--){
@@ -124,8 +124,8 @@ function updateBullets(dt){
     let dead=b.life<=0;
     if(!dead){
       if(b.team==='e'){
-        for(let k=1;k<=3&&!dead;k++){
-          tmp.lerpVectors(b.prev,b.pos,k/3);
+        const NS=DE?8:3;for(let k=1;k<=NS&&!dead;k++){
+          tmp.lerpVectors(b.prev,b.pos,k/NS);
           for(const T of fleet){if(!T.ok)continue;if(inBox(tmp,T.m.position)){hitFleet(T,tmp,b.dmg);stats.enh=(stats.enh||0)+1;if(T===P)stats.enhP=(stats.enhP||0)+1;dead=true;break;}}
         }
         if(!dead)for(const e of escorts){if(segDist2(b.prev,b.pos,e.m.position)<30){hitEscort(e,{dmg:b.dmg,pos:b.pos});dead=true;break;}}

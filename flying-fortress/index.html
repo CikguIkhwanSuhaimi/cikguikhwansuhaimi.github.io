@@ -163,6 +163,10 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const D=Math.PI/180;
+/* fraksi: 'de' = Luftwaffe 1940 (He 111H) bila kempen tersimpan ialah teater Battle of Britain */
+const DE=(()=>{try{const o=JSON.parse(localStorage.getItem('kubuTerbangKempen1')||'null');return!!(o&&o.th==='bob');}catch(e){return false;}})();
+const GOFF=new Set(DE?[4,6,7]:[]);   /* slot turret tiada dalam He 111 */
+const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);
 const V3=THREE.Vector3;
 const tmp=new V3(),tmp2=new V3(),tmp3=new V3();
 let SPEED=90; // laju bomber (m/s): arah angin dan awan
@@ -339,7 +343,7 @@ const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion();
 function cloudSync(){const n=[0,0,0];for(const c of clouds){const k=c.userData.k;_cm.compose(c.position,_cq,c.scale);cloudIM[k].setMatrixAt(n[k]++,_cm);}
   cloudIM.forEach((im,k)=>{im.count=n[k];im.instanceMatrix.needsUpdate=true;im.material.uniforms.op.value=CLM.opacity;im.material.uniforms.col.value.copy(CLM.color);});}
 
-const GLB={on:false,mats:{},hull:null,lo:null,gear:null,wup:null,props:[],hubs:[]};const B17S=[];const P51={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()},BF109={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()},P47={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()};   /* model GLB + semua kumpulan B-17 */
+const HE={on:false,hubs:[],props:[]};const GLB={on:false,mats:{},hull:null,lo:null,gear:null,wup:null,props:[],hubs:[]};const B17S=[];const P51={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()},BF109={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()},P47={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()};   /* model GLB + semua kumpulan B-17 */
 /* ---------- model: geometri digabung, warna kamuflaj ---------- */
 const COL={gl2:[.17,.23,.26],olive:[.33,.36,.23],grey:[.68,.71,.72],dark:[.16,.18,.15],glass:[.15,.21,.24],metal:[.38,.4,.38],blue:[.1,.18,.48],white:[.95,.95,.95],yel:[.85,.7,.2],red:[.75,.12,.1],gtop:[.36,.42,.38],gbot:[.65,.72,.76],stop:[.72,.75,.77],sbot:[.82,.84,.86]};
 function mergeGeos(items){
@@ -569,7 +573,7 @@ function makeFighter(style){
   const g=new THREE.Group();g.add(new THREE.Mesh(FGEO[style],FMAT));
   const pg=new THREE.Group();pg.position.z=style==='escort'?5.1:4.7;if(style==='escort')pg.scale.set(1.13,1.13,1);g.add(pg);pg.add(new THREE.Mesh(fPropDisc,propDiscMat));{const nb=style==='escort'?4:3;for(let k=0;k<nb;k++){const bl=new THREE.Mesh(fBladeH,fPropBladeMat);bl.rotation.z=k*2*Math.PI/nb;pg.add(bl);}}
   g.userData.glows=[-.5,.5].map(x=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff9a4a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.85}));sp.scale.set(4.5,4.5,1);sp.position.set(x,.35,-3.6);sp.visible=nightGlow;g.add(sp);return sp;});
-  g.userData.prop=pg;if((style==='escort'&&(P51.on||P47.on))||(style==='enemy'&&BF109.on))fmApply(g,style);return g;
+  g.userData.prop=pg;if((DE&&(BF109.on||HE.on))||(style==='escort'&&(P51.on||P47.on))||(style==='enemy'&&BF109.on))fmApply(g,style);return g;
 }
 
 /* ---------- armada ---------- */
@@ -596,7 +600,7 @@ function artFn(i){return(g,tally)=>{
   for(let k=0;k<n;k++){const x=12+(k%13)*18,y=k<13?136:148;g.fillRect(x,y,12,7);g.strokeRect(x,y,12,7);}
 };}
 function livery(g,i){
-  g.userData.livI=i;if(GLB.on){glbApplyTo(g,i,g===bomber);return;}
+  g.userData.livI=i;if(HE.on){heApplyTo(g);return;}if(GLB.on){glbApplyTo(g,i,g===bomber);return;}
   g.updateMatrixWorld(true);const body=g.children[0],V=THREE.Vector3;
   const place=(m,o,d,off)=>{rcL.set(o,d);rcL.far=40;const h=rcL.intersectObject(body,false)[0];if(!h)return false;const n=h.face.normal.clone();m.position.copy(h.point).addScaledVector(n,off||.03);m.lookAt(m.position.clone().add(n));g.add(m);return true;};
   const mat=t=>new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
@@ -614,13 +618,13 @@ function livery(g,i){
 }
 function refreshLivery(){
   const t=[camp.m,...camp.fort.map(f=>f.msn||0)],gn=[1,...camp.fort.map(f=>f.gen)];
-  [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);if(GLB.on){m.children[0].material=glbMats(GLB.hull.src,LIVD[i].gp||'orig',m===bomber);if(m.userData.wup)m.userData.wup.material=glbMats(GLB.wup.src,LIVD[i].gp||'orig',m===bomber);}else m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
+  [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);if(GLB.on){m.children[0].material=glbMats(GLB.hull.src,LIVD[i].gp||'orig',m===bomber);if(m.userData.wup)m.userData.wup.material=glbMats(GLB.wup.src,LIVD[i].gp||'orig',m===bomber);}else if(!HE.on)m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
 }
 const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]].map(g=>[g[0],g[1],g[2]*BZ]);
 const bomber=makeB17();bomber.children[0].material=B17OWN;livery(bomber,0);scene.add(bomber);
 const P={m:bomber,isPlayer:true,hp:100,ok:true,name:'Fortress 1',st:[0,0,0,0],state:'form'};
 initComp(P);
-const WNAMES=['Eagle','Falcon','Swallow','Hawk'];
+const WNAMES=DE?['Berta','Caesar','Dora','Emil']:['Eagle','Falcon','Swallow','Hawk'];
 const WBASE=[[-62,-8,26],[66,6,50],[-124,12,88],[126,-14,6]];
 const mkG=(name,sk,kind,full)=>({name,full:full||name,sk,kind,kills:0,wait:rnd(.5,2),burst:0,t:0,gugup:0});
 const fleet=[P];
@@ -641,6 +645,7 @@ const CREW=[
   mkG('Ray',{scatter:.06,react:[1.6,3.2],burst:[4,7],range:360,nerve:.5,lead:.6},'crew','Lt. Ray'),
   mkG('Dan',{scatter:.05,react:[1.5,3],burst:[4,7],range:380,nerve:.4,lead:.7},'crew','Sgt. Dan')
 ];
+if(DE)[['Uffz. Willi','Willi'],['Fw. Otto','Otto'],['Gefr. Hans','Hans'],['Gefr. Heinz','Heinz'],['Uffz. Ernst','Ernst'],['Lt. Karl','Karl'],['Gefr. Fritz','Fritz'],['Uffz. Paul','Paul']].forEach((v,i)=>{CREW[i].full=v[0];CREW[i].name=v[1];CREW[i].off=GOFF.has(i);});
 const YOU={name:'You',kind:'you',kills:0};
 const fars=[];
 const SQSLOT=[[0,0,0],[-48,-8,30],[48,6,30],[-24,-30,88],[-72,-38,118],[24,-24,118]];
@@ -685,6 +690,8 @@ const TURRETS=[
   {n:'RADIO ROOM',p:[0,1.0,1.6],b:Math.PI,yl:38*D,pl:[18,64]}
 ];
 TURRETS.forEach(T=>{T.p[2]*=BZ;});
+if(DE){Object.assign(TURRETS[0],{p:[0,1.36,-2.78],b:Math.PI,yl:62*D,pl:[-10,58]});Object.assign(TURRETS[1],{p:[0,-.93,-.42],b:Math.PI,yl:40*D,pl:[-48,4]});
+  Object.assign(TURRETS[2],{p:[-.42,.47,-.77],yl:36*D,pl:[-28,24]});Object.assign(TURRETS[3],{p:[.42,.47,-.77],yl:36*D,pl:[-28,24]});Object.assign(TURRETS[5],{p:[.17,-.05,-7.58],yl:34*D,pl:[-38,18]});}
 const TV=TURRETS.map(T=>new V3(T.p[0],T.p[1],T.p[2]));
 const RINGS=[2,3,6,7],REFL=[0,1,4,5];
 let cheekHold=false;
@@ -692,6 +699,7 @@ function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*Math.PI/2;T.p[0]=sd*(
 function bearingDeg(p){return Math.atan2(p.x,-p.z)/D;}
 function inArc(i,p){
   const b=bearingDeg(p);
+  if(DE){if(GOFF.has(i))return false;if(i===0)return Math.abs(b)>112&&p.y>-8;if(i===1)return Math.abs(b)>128&&p.y<10;if(i===5)return Math.abs(b)<38;}
   if(i===0)return p.y>-12;
   if(i===1)return p.y<8;
   if(i===2)return b<-35&&b>-145;
@@ -945,9 +953,10 @@ function setGunMode(i){
   const tp=new THREE.Vector3(0,0,-(single?.97:1.29*1.3*.78)*G).applyEuler(gunGroups[1].rotation).add(gunGroups[1].position);const tipZ=tp.z;MZ.xd=Math.abs(tp.x);MZ.x1=0;MZ.y=single?-.26*F:tp.y;MZ.z=tipZ;
   flashes[0].position.set(-MZ.xd,MZ.y,tipZ+.1);flashes[1].position.set(single?MZ.x1:MZ.xd,MZ.y,tipZ+.1);
   if(single){hands[1].position.set(.07,-.27,-.95);hands[0].position.set(-.1,-.24,-.85);}else{hands[1].position.set(.26,-.34,-.95);hands[0].position.set(-.26,-.34,-.95);}
+  deGunMode(G,F);
 }
 function showFrames(i){applyFov();setGunMode(i);
-  frames.forEach((g,j)=>g.visible=(j===i&&(j>1&&j!==4&&j!==5&&j!==7)));/* turret bola: pandangan terbuka, tiada rangka */
+  frames.forEach((g,j)=>g.visible=(!DE&&j===i&&(j>1&&j!==4&&j!==5&&j!==7)));/* turret bola: pandangan terbuka, tiada rangka */
   refl.visible=REFL.includes(i);sightH.visible=false;ringS.visible=RINGS.includes(i);
   $('sight').style.display=RINGS.includes(i)?'none':'';
   fitSight();
@@ -985,7 +994,7 @@ applyFov();
 function applyFrame(){$('frame').style.display=SET.frame==='tiada'?'none':'';frames.forEach(g=>{g.children.forEach(c=>{});});const sc=SET.frame==='penuh'?1.5:SET.frame==='tiada'?0:1;frameSc=sc||.0001;fitSight();}
 let kcT=0,kcF=null,kcA=0,garageOn=false,gSel=0,gZ=1,mT=0,mI=0,mA=0;
 const dispM=makeFighter('escort'),dispE=makeFighter('enemy'),dispT=makeFighter('escort');dispM.userData.noP47=true;dispT.userData.forceP47=true;[dispM,dispE,dispT].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
-function garageList(){return[
+function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.name,o:w.m,k:34})),{n:'Bf 109',o:dispM,k:15},{n:'Spitfire',o:dispE,k:15},{n:'Hurricane',o:dispT,k:15}]:[
   {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
   {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15}];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
@@ -1052,10 +1061,10 @@ function menuCamera(dt){
 }
 let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
 function extList(){
-  const L=[{n:'Fortress 1',o:P.m,k:44}];
-  wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent)L.push({n:w.name,o:w.m,k:44});});
+  const L=[{n:DE?'Anton':'Fortress 1',o:P.m,k:DE?34:44}];
+  wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent)L.push({n:w.name,o:w.m,k:DE?34:44});});
   let bd=1e9,bf=null;fighters.forEach(f=>{if(f.state==='fly'){const d=f.m.position.length();if(d<bd){bd=d;bf=f;}}});if(bf)L.push({n:bf.ace?'Enemy ace':'Enemy fighter',o:bf.m,k:15});
-  bd=1e9;let be=null;escorts.forEach(e=>{if(e.state!=='bye'){const d=e.m.position.length();if(d<bd){bd=d;be=e;}}});if(be)L.push({n:'Mustang',o:be.m,k:15});
+  bd=1e9;let be=null;escorts.forEach(e=>{if(e.state!=='bye'){const d=e.m.position.length();if(d<bd){bd=d;be=e;}}});if(be)L.push({n:DE?'Bf 109':'Mustang',o:be.m,k:15});
   return L;
 }
 
@@ -1381,7 +1390,7 @@ function ckAnim(dt,time){
     A.TURN=ckS.roll*1.6+EV.b*2.2;A.bank=ckS.roll+EV.b;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}
 }
 let ckOn=false,ckView=false;
-function ckWant(){return (state==='play'&&ckView)||(SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done')));}
+function ckWant(){if(DE)return false;return (state==='play'&&ckView)||(SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done')));}
 const pilotsF=[-.6,.6].map(x=>{const g=mkFig('sit',0x6a5a40,0);g.scale.setScalar(.92);g.position.set(x*.62,-.46,-4.9);interior.add(g);return g;});
 {const bb=new THREE.Box3(),v=new THREE.Vector3();
   interior.children.slice().forEach(m=>{if(!m.isMesh||!m.geometry||m.userData.shell)return;const gt=m.geometry.type;if(gt==='LatheGeometry'||gt==='PlaneGeometry'||gt==='CircleGeometry'||(gt==='TorusGeometry'&&m.material.color&&m.material.color.getHexString()==='56603e'))return;
@@ -1423,6 +1432,7 @@ function walkStep(dt){
   if(u>=1)endWalk();
 }
 function goTurret(i,auto){
+  if(GOFF.has(i))return;
   if(ckView&&state==='play'){ckView=false;}
   if(NET.role==='host'&&i!==cur&&NET.occ.has(i)){show('Turret taken by '+netTakenBy(i));return;}
   if(NET.role==='client'&&NET.started&&i!==cur){NET.want=i;NET.wantT=performance.now();}
@@ -1447,8 +1457,8 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLFP.value=hv&&!ckOn?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(GLB.on&&cur!==4&&cur!==7?(cur===5?.35:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
-  if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLFP.value=hv&&!ckOn?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(DE?.22:GLB.on&&cur!==4&&cur!==7?(cur===5?.35:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
+  if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=!DE&&hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
   {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx=state==='play'?(ckView?'GUNNER VIEW':'COCKPIT'):'VIEW: '+(SET.tlv==='turret'?'TURRET':'COCKPIT');if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
    {const tn=$('tname'),tt=ckOn?(state==='play'?'COCKPIT · AI '+TURRETS[cur].n:'COCKPIT'):'TURRET '+TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
    const fb2=$('fire');if(state==='play'){const fd=ckOn?'none':'';if(fb2.style.display!==fd)fb2.style.display=fd;}}
@@ -1522,10 +1532,13 @@ function sndShot(){
     const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);sr.connect(f);f.connect(g);g.connect(shotBus);sr.start(t,Math.random()*.5,dur+.05);};
   const tn=(f0,f1,dur,gain,type)=>{const o=AC.createOscillator();o.type=type||'sine';const k=rnd(.94,1.06);o.frequency.setValueAtTime(f0*k,t);o.frequency.exponentialRampToValueAtTime(f1*k,t+dur);
     const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);o.connect(g);g.connect(shotBus);o.start(t);o.stop(t+dur+.02);};
+  if(DE){   /* MG 15 7.92 mm: letupan lebih ringan, tajam dan pendek; bunyi bolt cepat */
+  nz(.035,'highpass',3400,1300,.5,.5);nz(.075,'bandpass',1500,420,.62,1.1);nz(.15,'lowpass',1100,140,.24);
+  tn(190,60,.07,.55,'sine');if(shotN%2===0)nz(.02,'bandpass',rnd(2600,3400),1800,.08,5);}else{
   nz(.045,'highpass',2600,900,.5,.5);          // retak muncung
   nz(.11,'bandpass',900,260,.85,.9);           // badan letupan
   nz(.26,'lowpass',700,90,.38);                // ekor ledakan
-  tn(120,34,.12,.95,'sine');tn(78,28,.16,.55,'triangle'); // dentum dada
+  tn(120,34,.12,.95,'sine');tn(78,28,.16,.55,'triangle');} // dentum dada
   if(shotN%2===0){const f=rnd(2600,4200);tn(f,f*.7,.05,.05,'square');} // kelongsong
   if(shotN%3===0)nz(.03,'bandpass',rnd(1400,2200),900,.07,6); // derak tali peluru
   // telinga redam bila tembak panjang
@@ -1657,13 +1670,13 @@ function sndNpc(team,pos,owner){
   const o=AC.createOscillator();o.type='sine';const k=rnd(.93,1.07),f0=(en?150:110)*k;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.34,t+.1);
   const og=AC.createGain();og.gain.setValueAtTime(g*.8,t);og.gain.exponentialRampToValueAtTime(.0008,t+.12);o.connect(og);og.connect(out);o.start(t);o.stop(t+.14);
 }
-function spawnBulletV(team,pos,vel,life,dmg,owner){
+function spawnBulletV(team,pos,vel,life,dmg,owner){if(DE)dmg*=team==='e'?.78:team==='a'?.88:.5;
   sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
   b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(vel);b.life=life;b.dmg=dmg;
   b.mesh.position.copy(pos);tracerize(b,team);tmp3.copy(pos).add(vel);b.mesh.lookAt(tmp3);bullets.push(b);
 }
-function spawnBullet(team,pos,dir,speed,life,dmg,owner){
+function spawnBullet(team,pos,dir,speed,life,dmg,owner){if(DE){dmg*=.5;if(team!=='e')speed*=.95;}
   sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
   b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(dir).multiplyScalar(speed);b.life=life;b.dmg=dmg;
@@ -1674,7 +1687,7 @@ function segDist2(a,b,c){
   const t=clamp(((c.x-a.x)*abx+(c.y-a.y)*aby+(c.z-a.z)*abz)/l,0,1);
   const dx=a.x+abx*t-c.x,dy=a.y+aby*t-c.y,dz=a.z+abz*t-c.z;return dx*dx+dy*dy+dz*dz;
 }
-const inBox=(p,c)=>Math.abs(p.x-c.x)<15.5&&Math.abs(p.y-c.y+0.3)<2.6&&p.z-c.z>-10&&p.z-c.z<13;
+const inBox=(p,c)=>DE?heHit(p.x-c.x,p.y-c.y,p.z-c.z):Math.abs(p.x-c.x)<15.5&&Math.abs(p.y-c.y+0.3)<2.6&&p.z-c.z>-10&&p.z-c.z<13;
 const BDRAG=.25;
 function updateBullets(dt){
   for(let i=bullets.length-1;i>=0;i--){
@@ -1682,8 +1695,8 @@ function updateBullets(dt){
     let dead=b.life<=0;
     if(!dead){
       if(b.team==='e'){
-        for(let k=1;k<=3&&!dead;k++){
-          tmp.lerpVectors(b.prev,b.pos,k/3);
+        const NS=DE?8:3;for(let k=1;k<=NS&&!dead;k++){
+          tmp.lerpVectors(b.prev,b.pos,k/NS);
           for(const T of fleet){if(!T.ok)continue;if(inBox(tmp,T.m.position)){hitFleet(T,tmp,b.dmg);stats.enh=(stats.enh||0)+1;if(T===P)stats.enhP=(stats.enhP||0)+1;dead=true;break;}}
         }
         if(!dead)for(const e of escorts){if(segDist2(b.prev,b.pos,e.m.position)<30){hitEscort(e,{dmg:b.dmg,pos:b.pos});dead=true;break;}}
@@ -1714,7 +1727,7 @@ function voiceLineTTS(msg){
   if(!TTS||muted||!SET.voice)return;if(!ttsV)pickVoice();
   const m=msg.match(/^([^:]{1,24}):\s*(.+)$/);if(!m)return;
   if(speechSynthesis.speaking||speechSynthesis.pending){if(performance.now()-_vlast>9000)speechSynthesis.cancel();else return;}_vlast=performance.now();try{speechSynthesis.resume();}catch(e){}
-  const nm=m[1].replace(/^(Sgt|Cpl|Pvt|Lt)\.\s*/,'').split(' ')[0];
+  const nm=m[1].replace(/^(Sgt|Cpl|Pvt|Lt|Uffz|Fw|Ofw|Gefr|Oblt|Hptm)\.\s*/,'').split(' ')[0];
   let h=0;for(const c of nm)h=(h*31+c.charCodeAt(0))%97;
   const pr=VP[nm]||[.75+h/97*.7,.92+(h%7)/25,h];
   const tense=P.hp<60||CREW.some(g=>g.gugup>1);
@@ -1780,7 +1793,7 @@ function voiceLine(msg){
   const m=msg.match(/^([^:]{1,24}):\s*(.+)$/);if(!m)return;
   if(VOX.st===-1||!AC)return voiceLineTTS(msg);
   if(VOX.st!==2)return;
-  let sp=m[1].replace(/^(Sgt|Cpl|Pvt|Lt)\.\s*/,'').trim();sp=VALIAS[sp]||sp.split(' ')[0];
+  let sp=m[1].replace(/^(Sgt|Cpl|Pvt|Lt|Uffz|Fw|Ofw|Gefr|Oblt|Hptm)\.\s*/,'').trim();sp=VALIAS[sp]||sp.split(' ')[0];
   if(!(VOX.idx&&VOX.idx[sp])){const gi=CREW.findIndex(x=>x.name===sp);if(gi>=0)sp=['Hank','Jack','Zeke','Eddie','Walt','Frank','Ray','Dan'][gi];}
   voxSay(sp,m[2]);
 }
@@ -1811,12 +1824,12 @@ function radio(msg){
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
-  const d=document.createElement('div');d.textContent=escW(msg);radioEl.appendChild(d);
+  msg=deTx(msg);const d=document.createElement('div');d.textContent=escW(msg);radioEl.appendChild(d);
   while(radioEl.children.length>4)radioEl.removeChild(radioEl.firstChild);
   setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700);},5200);sndRadio();voiceLine(msg);
 }
 let coT=0;
-function show(msg){if(state==='menu')return;const c=$('callout');c.textContent=escW(msg);c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
+function show(msg){if(state==='menu')return;msg=deTx(msg);const c=$('callout');c.textContent=escW(msg);c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
 
 /* ---------- model penerbangan (bingkai udara) ---------- */
 const WUP=new V3(0,1,0),_a=new V3(),_b=new V3(),_c=new V3(),_d=new V3(),_e=new V3(),_f=new V3(),ax=new V3(),_m4=new THREE.Matrix4();
@@ -2138,23 +2151,23 @@ const EX=ENGX,hq=new V3(),fq=new V3();
 function ignite(T,i){
   if(T.fire[i])return;
   T.fire[i]=true;T.fireT[i]=rnd(7,14);T.spread[i]=false;
-  if(T.isPlayer){tlAdd(`Engine ${i+1} on fire`);show(`Engine ${i+1} on fire!`);radio(`Pilot: Number ${i+1} is on fire! Hit the extinguisher!`);}
-  else radio(`${T.name}: Number ${i+1} is on fire!`);
+  if(T.isPlayer){tlAdd(`${ENGU(i)} on fire`);show(`${ENGU(i)} on fire!`);radio(`Pilot: ${ENGN(i)} is on fire! Hit the extinguisher!`);}
+  else radio(`${T.name}: ${ENGN(i)} is on fire!`);
 }
 function damageAt(T,q,amt){
   if(state==='menu')return;
   const pl=T.isPlayer;let ei=-1,bd=9;
-  for(let i=0;i<4;i++){const dx=Math.abs(q.x-EX[i]);if(dx<1.7&&q.z<1&&q.z>-5.2&&q.y>-2.3&&q.y<0.9&&dx<bd){bd=dx;ei=i;}}
+  for(let i=0;i<4;i++){const dx=Math.abs(q.x-EX[i]);if(dx<(DE?.95:1.7)&&q.z<(DE?-2.6:1)&&q.z>(DE?-8.4:-5.2)&&q.y>-2.3&&q.y<0.9&&dx<bd){bd=dx;ei=i;}}
   if(ei>=0){
     const was=T.e[ei];T.e[ei]=Math.max(0,was-amt);
-    if(was>0&&T.e[ei]<=0){if(pl){show(`Engine ${ei+1} out!`);radio(`Pilot: Number ${ei+1} is out. We are slowing down.`);}else radio(`${T.name}: Number ${ei+1} is out!`);}
+    if(was>0&&T.e[ei]<=0){if(pl){show(`${ENGU(ei)} out!`);radio(`Pilot: ${ENGN(ei)} is out. ${DE?'We cannot hold height on one engine.':'We are slowing down.'}`);}else radio(`${T.name}: ${ENGN(ei)} is out!`);}
     if(!T.fire[ei]&&T.e[ei]<60&&Math.random()<0.12*Math.min(2.5,amt/3))ignite(T,ei);
-  }else if(Math.abs(q.x)>2.1){
+  }else if(Math.abs(q.x)>(DE?1.05:2.1)){
     const k=q.x<0?'wl':'wr',li=q.x<0?0:1,was=T[k];
     T[k]=Math.max(0,was-amt*0.8);
     if(was>=70&&T[k]<70){T.leak[li]=true;radio(pl?'Pilot: Wing tank is leaking!':`${T.name}: Tank is leaking!`);}
     if(T[k]<=0&&T.state==='form'){T.brk=k;if(pl)loseP('sayap');else{radio(`${T.name}: ${pick(['Wing is gone!','Lost a wing! Going down!','Wing folded!'])}`);loseWingman(T,'sayap');}}
-  }else if(q.z>6.5){
+  }else if(q.z>(DE?5.2:6.5)){
     const was=T.tail;T.tail=Math.max(0,was-amt*0.8);
     if(was>=60&&T.tail<60&&pl)radio('Walt: Tail is hit bad!');
     if(T.tail<=0&&T.state==='form'){T.brk='tail';if(pl)loseP('ekor');else{radio(`${T.name}: ${pick(['Tail is gone!','Lost the tail! No control!','Tail shot off!'])}`);loseWingman(T,'ekor');}}
@@ -2287,7 +2300,7 @@ function updateFleet(dt,time,vis){
       if(!T.fire[i])continue;
       T.fireT[i]-=dt;
       if(T.fireT[i]<=0&&!T.spread[i]){
-        if(Math.random()<.65){T.fire[i]=false;try{addSoot(T,i);}catch(e){}radio(T.isPlayer?`Pilot: Fire is out. Feathering number ${i+1}.`:`${T.name}: Fire is out.`);}
+        if(Math.random()<.65){T.fire[i]=false;try{addSoot(T,i);}catch(e){}radio(T.isPlayer?`Pilot: Fire is out. Feathering ${DE?'the '+(i<2?'left':'right')+' engine':'number '+(i+1)}.`:`${T.name}: Fire is out.`);}
         else{T.spread[i]=true;radio(T.isPlayer?'Pilot: Fire is spreading to the wing!':`${T.name}: Fire is spreading to the wing!`);}
       }
       if(T.spread[i]){
@@ -2335,15 +2348,16 @@ function nearestAround(pos,range){
 const gA=new V3(),gD=new V3();
 function gunnerTick(g,o,dt,find){
   if(g.dead)return;if(g.ox>0){g.ox-=dt;g.burst=0;return;}
-  const S=g.stn||(g.stn={ammo:700,jam:0,jamT:0});
+  const S=g.stn||(g.stn={ammo:DE?DRUM:700,jam:0,jamT:0,rl:0});
   g.gugup=Math.max(0,g.gugup-dt);
   if(S.jam){S.jamT-=dt;g.burst=0;if(S.jamT<=0){S.jam=0;if(g.kind==='crew'&&Math.random()<.5)radio(`${g.name}: ${pick(['Gun is clear.','Back in business.','Cleared. Firing again.','Okay, she is shooting again.','Jam is cleared. Thank God.'])}`);}return;}
-  if(S.ammo<=0){g.burst=0;return;}
+  if(DE&&S.rl>0){S.rl-=dt;g.burst=0;if(S.rl<=0){S.rl=0;S.ammo=DRUM;}return;}
+  if(S.ammo<=0){g.burst=0;if(DE)S.rl=rnd(2.7,4)*(g.hurt===1?1.5:1);return;}
   const hm=g.hurt===1?1.5:1;
   if(g.burst>0){
     g.t-=dt;
     if(g.t<=0){
-      g.t=0.115;g.burst--;
+      g.t=DE?.061:0.115;g.burst--;
       const f=find(g.sk.range);if(!f){g.burst=0;return;}
       const d=o.distanceTo(f.m.position);
       {const tf=d/650;gA.copy(f.m.position).addScaledVector(f.vel,tf*g.sk.lead*(1+rnd(-.3,.3)));gA.z-=SPEED*BDRAG*tf*tf*.5*g.sk.lead;gA.y+=4.9*tf*tf*g.sk.lead;}
@@ -2375,11 +2389,11 @@ function aimGuns(m,gunners,dt){
 const oTmp=new V3();
 function updateCrew(dt){
   aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));
-  CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
+  CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
   for(const w of wingmen){
     if(!w.ok)continue;
     w.gunners.forEach((g,k)=>{
-      const s=GUNPOS[k];oTmp.set(s[0],s[1],s[2]).add(w.m.position);
+      if(GOFF.has(k))return;const s=GUNPOS[k];oTmp.set(s[0],s[1],s[2]).add(w.m.position);
       g.wi=wingmen.indexOf(w);g.gk=k;
       gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r));
     });
@@ -2628,7 +2642,7 @@ function ambient(dt){
 const CHAT=['Hank: Anyone else smell burnt coffee, or is that the engines?','Zeke: My feet went numb an hour ago. I am pretty sure they are still attached.','Jack: Down here the world looks like a map somebody forgot to finish.','Walt: Tail is quiet. Too quiet for my liking.','Eddie: Do the veterans ever stop being afraid?','Frank: Plenty of time to think up here. Too much, if you ask me.','Ray: Wind has shifted a little. We are drifting south of the line.','Dan: Intercom check. Everybody still with me?','Pilot: Keep it tight, boys. A loose formation is a dead formation.','Hank: Keep your guns clean and your eyes cleaner.','Zeke: I swear the clouds down there look like mashed potatoes.','Jack: Ball turret is a cold little egg. I am the chick.','Walt: Never thought I would miss rain. Warm rain, on the ground.','Eddie: I wrote my mother a letter last night. Did not send it yet.','Frank: Hold on to something. The air is a little bumpy ahead.','Ray: Landmark below, river bend. We are exactly on course.','Dan: Nothing on the radio but static and prayers.','Hank: We have flown worse. Not much worse, but worse.','Zeke: If I get home, I am eating three breakfasts.','Jack: My toes are going to freeze solid and fall off in my boots.','Walt: Somebody sing something. Anything.','Eddie: The oxygen tastes like rubber today.','Pilot: Engines are singing nicely. Let us keep her that way.','Frank: Beautiful day to ruin somebody else’s afternoon.','Ray: Tailwind is helping us a little. Small mercies.','Hank: Check your oxygen masks. Do not wait until you feel dizzy.','Dan: Heard someone on the radio humming a tune. Sounded like home.','Zeke: Up here the sky is so wide you forget how small we are.','Jack: I saw a flock of birds a minute ago. Birds, at this height?','Walt: A quiet minute is worth a month of ordinary peace.','Pilot: Eyes up, gunners. The quiet ones are the dangerous ones.','Hank: Stay warm, stay sharp, stay alive. In that order.','Frank: The nose gets all the best views. And all the cold.','Ray: Compass is steady. If it is wrong, we are all wrong together.','Dan: My headset is cold against my ears. Feels like ice cubes.','Jack: Funny how quiet it gets when you stop shooting.','Walt: Keep checking your six. Then check it again.','Eddie: I counted the rivets on my window. Twice.','Hank: It is freezing up here. I cannot feel my fingers.','Zeke: Who brought the coffee? Useless now that it is cold.','Eddie: I see something moving at three o’clock... oh, a cloud.','Jack: Ball is quiet. Empty sky below.','Walt: Tail is quiet. Too quiet.','Frank: Checking the map. We are on course.','Eagle: Fortress 1, we are tight in formation. Hold it.','Swallow: Number 3 sounds different. I am watching it.','Falcon: Anyone see Hawk?','Pilot: All stations, stay awake.','Hank: My mother told me not to be a gunner. Should have listened.','Zeke: How long until the target?','Ray: Navigator to crew. Forty minutes to the coast, right on the nose.','Dan: Radio room. Nothing on the net but static and a bit of dance music.','Dan: Base says the weather is closing in behind us. Fine by me.','Zeke: I would give a month of pay for a hot sandwich.','Eddie: Is it always this loud? Or is it just me?','Hank: Easy, kid. Breathe. Scan your sector. That is all it is.','Jack: It is tight down here. My knees have not moved in an hour.','Walt: Count your oxygen. Check your hose. Do it now.','Frank: Bombardier to pilot. Nothing to do but wait for the initial point.','Pilot: Oxygen check. Everybody sound off.','Eddie: Anyone else hear that rattle in the waist?','Zeke: That is just the left gun. It rattles. It always rattles.','Hank: Twenty-five missions. I have lost count of how many I have left.','Ray: Wind is pushing us a little south. I will tell the pilot.','Jack: Sun is on the glass. I can barely see the ground.','Walt: Keep it short. Save the net for contact reports.','Swallow: Fortress 1, you are drifting high. Ease down a bit.','Hawk: Formation is looking good today.','Eagle: Smooth air. Enjoy it while it lasts.','Zeke: Someone owes me a cigarette from last week.','Dan: Fortress to fortress, radio check. Loud and clear.','Pilot: Altitude holding. Keep scanning.','Frank: Visibility is excellent. Good for bombing, good for fighters too.','Eddie: I wrote home before takeoff. Hope the letter gets there.'];
 
 let exBusy=0,exLast=null,bt={},ksT=[],ksOn=0;
-const lineOk=l=>{const m=l.match(/^([A-Za-z]+):/);if(!m)return true;const g=CREW.find(x=>x.name===m[1]);if(['Pilot','Control','Mustang','Navigator','Bombardier','Intercom'].includes(m[1]))return true;if(WNAMES.includes(m[1]))return true;return !!g&&!g.dead;};
+const lineOk=l=>{const m=l.match(/^([A-Za-z]+):/);if(!m)return true;const g=CREW.find(x=>x.name===(DE?deNm(m[1]):m[1]));if(['Pilot','Control','Mustang','Navigator','Bombardier','Intercom'].includes(m[1]))return true;if(WNAMES.includes(m[1]))return true;return !!g&&!g.dead;};
 function exch(arr,gap){if(state!=='play')return;exBusy=performance.now()+arr.reduce((a,l)=>a+(1800+l.length*72),0)+1500;let d=0;arr.forEach(l=>{setTimeout(()=>{if(state==='play')radio(l);},d);d+=1800+l.length*72;});}
 const EXCH=[
 ['Eddie: Hank, were you scared the first time?','Hank: Terrified. Anyone who says otherwise is lying.','Eddie: Then what did you do?','Hank: Same as you. Kept my hands busy and my mouth shut.'],
@@ -2720,7 +2734,7 @@ function chatter(dt){
 
 /* ---------- pemain ---------- */
 let firing=false,fireTimer=0,heat=0,over=false,gunSide=0;
-const ROF=13,HEAT_SHOT=1/(ROF*5);
+const ROF=DE?16.5:13,HEAT_SHOT=1/(ROF*5);   /* MG 15: ~1000 butir/min, satu laras */
 /* oksigen, suhu, sut berpemanas: prosedur sebenar B-17 di atas 10,000 ft */
 let o2T=60,hyp=0,o2Busy=0,suitOff=0;
 function oat(){return Math.round(15-6.5*Math.max(0,AL)/1000+(weather==='night'?-5:weather==='dawn'?-3:0));}
@@ -2735,7 +2749,7 @@ function o2Step(dt){
   {const v=$('view');const f=hyp>0?`brightness(${(1-hyp*.55).toFixed(2)}) saturate(${(1-hyp*.7).toFixed(2)}) blur(${(hyp*1.6).toFixed(1)}px)`:'';if(v.style.filter!==f)v.style.filter=f;}
 }
 function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;const miss=Math.random()<.06?((Math.random()*CREW.length)|0):-1;
-  CREW.forEach((g,i)=>{if(i===cur||g.sub&&Math.random()<.2){}const ok=i!==miss;setTimeout(()=>{if(state!=='play')return;if(i===cur){radio(`You: ${TNE[i]}, oxygen okay.`);return;}
+  CREW.forEach((g,i)=>{if(i===cur||g.sub&&Math.random()<.2){}const ok=i!==miss;setTimeout(()=>{if(state!=='play'||g.off)return;if(i===cur){radio(`You: ${TNE[i]}, oxygen okay.`);return;}
     if(ok)radio(`${g.name}: ${TNE[i]}, ${pick(['oxygen okay.','okay.','oxygen fine.','check.'])}`);
     else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
   setTimeout(()=>{o2Busy=0;},t+500);}
@@ -2770,9 +2784,9 @@ const gearGroup=makeGear();gearGroup.visible=false;bomber.add(gearGroup);
 const airfield=new THREE.Group();airfield.visible=false;scene.add(airfield);
 /* sikap pesawat di darat: B-17 taildragger. Dunia (WORLD + airfield) dicondongkan pada roda utama supaya roda ekor cecah tanah */
 const TILT=new THREE.Group();scene.add(TILT);TILT.add(WORLD);TILT.add(airfield);
-const TAIL0=.126,WPIV=new THREE.Vector3(0,-3.125,-5.45),_tq=new THREE.Quaternion(),_tv=new THREE.Vector3(),_tx=new THREE.Vector3(1,0,0);let tiltA=0;
+let TAIL0=.126;const WPIV=new THREE.Vector3(0,-3.125,-5.45),_tq=new THREE.Quaternion(),_tv=new THREE.Vector3(),_tx=new THREE.Vector3(1,0,0);let tiltA=0;
 const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-function setTilt(th){if(!GLB.on)th=0;tiltA=th;_tq.setFromAxisAngle(_tx,-th);TILT.quaternion.copy(_tq);_tv.copy(WPIV).applyQuaternion(_tq);TILT.position.copy(WPIV).sub(_tv);}
+function setTilt(th){if(!GLB.on&&!HE.on)th=0;tiltA=th;_tq.setFromAxisAngle(_tx,-th);TILT.quaternion.copy(_tq);_tv.copy(WPIV).applyQuaternion(_tq);TILT.position.copy(WPIV).sub(_tv);}
 const tkAtt=v=>TAIL0*(1-sstep(24,38,v))+.06*sstep(48,TK_ROT+4,v);const rwLights=[];
 (function(){
   const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');
@@ -2812,13 +2826,13 @@ function updateTakeoff(dt){
   const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
   if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
     if(tkLead.m.parent!==TILT)TILT.add(tkLead.m);
-    tkLead.m.position.set(-2,L.y-(ground.position.y+3.4),L.z);tkLead.m.rotation.set(GLB.on?tkAtt(L.v):(L.v>TK_ROT?.06:0),0,0);
+    tkLead.m.position.set(-2,L.y-(ground.position.y+3.4),L.z);tkLead.m.rotation.set(GLB.on||HE.on?tkAtt(L.v):(L.v>TK_ROT?.06:0),0,0);
     if(L.z<-2600)tkLead.m.visible=false;}
   if(tkPh==='runup'){
     shake=Math.max(shake,.08);
     say(1,.4,'Control: Fortress 1, Control. You are cleared for takeoff, runway two-seven.');
     say(2,3,'Pilot: Cleared for takeoff. Brakes set, running them up.');
-    if(tkMsg<3&&tkT>5.5){tkMsg=3;const bad=P.e.findIndex(v=>v<50);if(bad>=0)radio(`Pilot: Number ${bad+1} is running rough. She will have to do.`);}
+    if(tkMsg<3&&tkT>5.5){tkMsg=3;const bad=P.e.findIndex(v=>v<50);if(bad>=0)radio(`Pilot: ${ENGN(bad)} is running rough. She will have to do.`);}
     if(tkT>7){tkPh='roll';tkT=0;tkMsg=0;radio('Pilot: Brakes off. Here we go.');}
   }else if(tkPh==='roll'){
     tkV+=3.2*(.35+.65*pw)*dt*(1+Math.max(0,-windV.x)*.3);
@@ -2854,12 +2868,12 @@ function beginForm(skip){
     if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'&&mis.pos==='tail'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.pos==='tail'?'Pilot: Tail-end Charlie today. They always go for the last ship. Eyes open.':mis.slot==='lead'&&mis.pos==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
   ground.position.y=-AL;clouds.forEach(c=>placeCloud(c,false));
   setTurret(0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
-  CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play')radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
+  CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play'&&!g.off)radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
 }
 function formStep(dt){
   formT+=dt;tlMin+=dt*.7;
   for(const w of wingmen){if(!w.jn)continue;const j=w.jn;
-    if(j.ab&&j.t>j.ab&&!j.out){j.out=true;w.ok=false;w.abs=true;w.abt=true;const k=1+((Math.random()*4)|0);radio(`${w.name}: Aborting. Number ${k} is running rough. Returning to base.`);j.o0=j.o.clone().multiplyScalar(Math.pow(1-Math.min(1,j.t/j.T),2));j.t0=j.t;}}
+    if(j.ab&&j.t>j.ab&&!j.out){j.out=true;w.ok=false;w.abs=true;w.abt=true;const k=DE?(Math.random()<.5?0:2):(Math.random()*4)|0;radio(`${w.name}: Aborting. ${ENGN(k)} is running rough. Returning to base.`);j.o0=j.o.clone().multiplyScalar(Math.pow(1-Math.min(1,j.t/j.T),2));j.t0=j.t;}}
   const left=wingmen.filter(w=>w.jn&&!w.jn.out).length;
   if((left===0&&formT>6)||formT>85){rstate='in';wingmen.forEach(w=>{if(w.jn&&!w.jn.out)w.jn=null;});
     const n=wingmen.filter(w=>w.ok).length;
@@ -2996,22 +3010,22 @@ const EURAFS=[GLA('Abbeville-Drucat',1.85,50.13,3),GLA('St-Omer',2.25,50.75,3),G
  GLA('Jever',7.9,53.53,2),GLA('Rheine',7.38,52.28,2),GLA('Gutersloh',8.3,51.92,2),GLA('Hannover',9.69,52.46,2),GLA('Wiesbaden',8.33,50.05,2),GLA('Nuremberg',11.0,49.47,2),GLA('Merseburg-Leuna',11.9,51.4,2),GLA('Berlin-Gatow',13.14,52.48,3),GLA('Reims',4.0,49.3,2),GLA('Evreux',1.22,49.03,1),GLA('Lann-Bihoue',-3.44,47.76,1)];
 const THE={BASE:{x:GLX(-0.5),y:GLY(52.2)},LAND:EURLAND,TGT:EURTGT,AFS:EURAFS,COAST:[{nm:'DUTCH COAST',x:GLX(4.5),y:GLY(52.4)},{nm:'DOVER-CALAIS',x:GLX(1.6),y:GLY(51.0)},{nm:'NORMANDY',x:GLX(-1.0),y:GLY(49.4)}],MW:690,MH:500,KMU:2,ESCB:260,ESCK:75,COR:28,ARA:62,ARB:16,nm:'Europe 1943-44'};
 function applyTheatre(id){
-  const T=id==='eur'?THE:THF;curTh=id==='eur'?'eur':'fic';
+  const T=id==='eur'?THE:id==='bob'?THB:THF;curTh=id==='eur'||id==='bob'?id:'fic';
   BASE=T.BASE;LAND=T.LAND;TGT=T.TGT;AFS=T.AFS;COAST=T.COAST;MW=T.MW;MH=T.MH;KMU=T.KMU;ESCB=T.ESCB;ESCK=T.ESCK;COR=T.COR;ARA=T.ARA;ARB=T.ARB;
 }
 const AR=s=>ARA+ARB*s;
-const VET=[['Sgt. Hank','Hank'],['Cpl. Jack','Jack'],['Cpl. Zeke','Zeke'],['Pvt. Eddie','Eddie'],['Sgt. Walt','Walt'],['Lt. Frank','Frank'],['Lt. Ray','Ray'],['Sgt. Dan','Dan']];
-const TN=['TOP','BALL','LEFT WAIST','RIGHT WAIST','TAIL','CHIN','CHEEK','RADIO ROOM'];
-const TNE=['Top','Ball','Left waist','Right waist','Tail','Chin','Cheek','Radio room'];
+const VET=DE?[['Uffz. Willi','Willi'],['Fw. Otto','Otto'],['Gefr. Hans','Hans'],['Gefr. Heinz','Heinz'],['Uffz. Ernst','Ernst'],['Lt. Karl','Karl'],['Gefr. Fritz','Fritz'],['Uffz. Paul','Paul']]:[['Sgt. Hank','Hank'],['Cpl. Jack','Jack'],['Cpl. Zeke','Zeke'],['Pvt. Eddie','Eddie'],['Sgt. Walt','Walt'],['Lt. Frank','Frank'],['Lt. Ray','Ray'],['Sgt. Dan','Dan']];
+const TN=DE?['DORSAL','VENTRAL','LEFT BEAM','RIGHT BEAM','-','NOSE','-','-']:['TOP','BALL','LEFT WAIST','RIGHT WAIST','TAIL','CHIN','CHEEK','RADIO ROOM'];
+const TNE=DE?['Dorsal','Ventral','Left beam','Right beam','Tail','Nose','Cheek','Radio']:['Top','Ball','Left waist','Right waist','Tail','Chin','Cheek','Radio room'];
 const ROOKSK={scatter:.09,react:[1.9,4],burst:[3,6],range:320,nerve:.85,lead:.35};
-const ROOKNM=['Danny','Ricky','Tommy','Sam','Leo','Teddy','Buck','Charlie','Ralph','Oscar','Fred','Nate','Cal','Joey'];
+const ROOKNM=DE?['Kurt','Werner','Helmut','Gerhard','Gunter','Rolf','Horst','Dieter','Erich','Franz','Josef','Rudi','Bruno','Walter']:['Danny','Ricky','Tommy','Sam','Leo','Teddy','Buck','Charlie','Ralph','Oscar','Fred','Nate','Cal','Joey'];
 const NMAP={Hamid:'Hank',Jai:'Jack',Zul:'Zeke',Ali:'Eddie',Wong:'Walt',Faiz:'Frank',Raju:'Ray',Danial:'Dan',Helang:'Eagle',Enggang:'Falcon',Layang:'Swallow',Rajawali:'Hawk',Daud:'Danny',Rizal:'Ricky',Hakim:'Tommy',Sani:'Sam',Lokman:'Leo',Taha:'Teddy',Bakar:'Buck',Zaki:'Charlie',Ramli:'Ralph',Osman:'Oscar',Fuad:'Fred',Nazri:'Nate',Kamal:'Cal',Yusri:'Joey'};
 const fixNm=t=>typeof t==='string'?t.replace(/\b(Hamid|Jai|Zul|Ali|Wong|Faiz|Raju|Danial|Helang|Enggang|Layang|Rajawali|Daud|Rizal|Hakim|Sani|Lokman|Taha|Bakar|Zaki|Ramli|Osman|Fuad|Nazri|Kamal|Yusri)\b/g,m=>NMAP[m]):t;
 const BASESK=CREW.map(g=>JSON.parse(JSON.stringify(g.sk)));
 const COLD={clear:1,over:1.3,haze:1.1,dawn:1.4,night:1.5};
 const WXN={clear:'clear',over:'overcast',haze:'haze',fog:'dense fog (enemies seen late)',dawn:'dawn',night:'night'};
 const rookNm=()=>{const used=new Set([...camp.crew.map(c=>c.nm),...CREW.map(g=>g.name)]);const pool=ROOKNM.filter(n=>!used.has(n));const a=pool.length?pool:ROOKNM;return a[(Math.random()*a.length)|0];};
-const newRook=()=>{const n=rookNm();return{full:'Pvt. '+n,nm:n,kind:'rook',base:-1,xp:0,out:0,msn:0};};
+const newRook=()=>{const n=rookNm();return{full:(DE?'Gefr. ':'Pvt. ')+n,nm:n,kind:'rook',base:-1,xp:0,out:0,msn:0};};
 function newCamp(){
   return{th:curTh,m:0,cr:50,up:{hang:0,hosp:0,arm:0,tank:0},kills:0,lost:0,yk:0,med:[],fort:WNAMES.map(n=>({n,out:0,gen:1})),mem:[],log:[],tg:{},
     crew:VET.map((v,i)=>({full:v[0],nm:v[1],kind:'vet',base:i,xp:0,out:0,msn:0})),
@@ -3019,7 +3033,10 @@ function newCamp(){
 }
 function loadCamp(){try{const o=JSON.parse(localStorage.getItem(CAMPKEY));if(o&&o.crew&&(o.crew.length===6||o.crew.length===8)&&o.up){o.crew.forEach(c=>{c.full=fixNm(c.full);c.nm=fixNm(c.nm);});if(o.fort)o.fort.forEach(f=>{f.n=fixNm(f.n);});if(o.mem)o.mem.forEach(m=>{m.n=fixNm(m.n);});o.crew.forEach(c=>{c.full=c.full.replace(/^Sjn\./,'Sgt.').replace(/^Kpl\./,'Cpl.').replace(/^Pbt\./,'Pvt.');});if(o.crew.length===6)[6,7].forEach(k=>o.crew.push({full:VET[k][0],nm:VET[k][1],kind:'vet',base:k,xp:0,out:0,msn:0}));return o;}}catch(e){}return null;}
 function saveCamp(){if(endless)return;try{localStorage.setItem(CAMPKEY,JSON.stringify(camp));}catch(e){}}
-let camp=newCamp(),saved=loadCamp(),mis=null,afs=[],flz=[],rpts=[],rcum=[],routeL=1,sT=0;
+let camp=newCamp(),saved=loadCamp();
+/* kempen baharu selepas tukar fraksi: bina semula kru/nama ikut fraksi semasa boot */
+if(saved&&saved.fresh){const t=saved;curTh=t.th;camp=newCamp();camp.th=t.th;if(t.date)camp.date=t.date;if(t.tour)camp.tour=t.tour;try{localStorage.setItem(CAMPKEY,JSON.stringify(camp));}catch(e){}saved=camp;}
+let mis=null,afs=[],flz=[],rpts=[],rcum=[],routeL=1,sT=0;
 let mt=0,rs=0,rstate='idle',queue=[],ff=1,escOn=false,AL=5500,alWarn=0,hudT=0,downT=0,downRoll=0,downSign=1,dnCause='',hurtY=0,hurtFlash=0,dryT=0,ammoWarn=[1,1,1,1,1,1,1,1];
 let windX=0,bsA=0,bsT=0,liveMap=false,aceOn=false,chSeen=0;
 let wave=0,wstate='idle',bombT=0,bombDropped=false,bombPct=0,straggle=false,sinkOn=false;
@@ -3027,7 +3044,7 @@ const AMCAP=[1000,900,850,850,1000,600,500,500];
 const STN=AMCAP.map(()=>({ammo:0,jam:0,jamT:0}));
 CREW.forEach((g,i)=>{g.stn=STN[i];g.ti=i;});
 const lvl=k=>camp.up[k]||0;
-function loadAmmo(){STN.forEach((s,i)=>{s.ammo=1e9;s.jam=0;s.jamT=0;});ammoWarn=[1,1,1,1,1,1,1,1];}
+function loadAmmo(){STN.forEach((s,i)=>{s.ammo=DE?DRUM:1e9;s.rl=0;s.jam=0;s.jamT=0;});ammoWarn=[1,1,1,1,1,1,1,1];}
 const jamMul=()=>(COLD[weather]||1)*(1-0.15*lvl('arm'));
 const jamP=h=>(0.00022+0.0011*h*h)*jamMul()*1.5;
 const sndClick=()=>{noiseBurst(.03,'highpass',3000,3000,.12);tone(900,600,.03,.06,'square');};
@@ -3040,7 +3057,7 @@ const STN_=s=>s>=70?'FLAK HAPPY':s>=45?'shaken':s>=25?'tired':'steady';
 function stressUpdate(notes,lostP){
   if(endless||!camp||!camp.crew)return;
   const rough=stats.lost*6+(P.hp<50?10:P.hp<75?4:0)+Math.min(8,(holeS.length||0)/4)+(mis&&mis.ty==='max'?5:0)+(mis&&mis.pos==='tail'?3:0),quiet=stats.kills===0&&stats.lost===0;
-  CREW.forEach((g,i)=>{const r=camp.crew[i];if(!r||g.sub||r.out>0)return;const was=r.st||0;
+  CREW.forEach((g,i)=>{const r=camp.crew[i];if(!r||g.sub||g.off||r.out>0)return;const was=r.st||0;
     let d=(quiet?-4:6)+rough-3*Math.min(3,g.kills||0)-(mis&&mis.ty==='milk'?4:0)+rnd(-2,3);r.st=clamp(Math.round(was+d),0,100);
     if(r.st>=90){r.out=1;r.st=35;notes.push(`${r.full} grounded by the flight surgeon: combat fatigue. One week at the rest home.`);}
     else if(was<70&&r.st>=70)notes.push(`${r.full} is flak happy. Consider the rest home.`);});
@@ -3049,7 +3066,7 @@ function applyRoster(){
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];const e=r.out>0?newRook():r;
     g.full=r.out>0?e.full+' (replacement)':e.full;g.name=e.nm;g.sk=skOf(e);g.sub=r.out>0;
-    g.kills=0;g.claims=0;g.hurt=0;g.dead=false;g.burst=0;g.gugup=0;g.fired=0;g.hit=0;g.stn=STN[i];
+    g.kills=0;g.claims=0;g.hurt=0;g.dead=false;g.burst=0;g.gugup=0;g.fired=0;g.hit=0;g.stn=STN[i];g.off=GOFF.has(i);
   });
 }
 function applyP(){
@@ -3102,15 +3119,15 @@ function routeAt(s){
   const a=rpts[i-1],b=rpts[i],l=(rcum[i]-rcum[i-1])||1,u=clamp((s-rcum[i-1])/l,0,1);
   return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,hx:(b.x-a.x)/l,hy:(b.y-a.y)/l};
 }
-const dif=()=>{const d=mis?TGT[mis.t].d:1;return 1+0.04*camp.m+(d-1)*(curTh==='eur'?(d>=1.85?1.3:.75):.35);};
+const dif=()=>{const d=mis?TGT[mis.t].d:1;return 1+0.04*camp.m+(d-1)*(curTh!=='fic'?(d>=1.85?1.3:.75):.35);};
 const bFlak=()=>2.8*(1+(mis&&!endless?Math.max(0,TGT[mis.t].d-1.5)*.7:0));
 const D43=(y,m,d)=>Date.UTC(y,m-1,d);
 function eraK(){if(curTh!=='eur'||!camp||!camp.date||endless)return 1;return camp.date<D43(1943,8,1)?.55:camp.date<D43(1943,12,1)?.8:1;}
-function escName(){return eraK()<1?'P-47 Thunderbolt':'P-51 Mustang';}
+function escName(){return DE?'Bf 109E':eraK()<1?'P-47 Thunderbolt':'P-51 Mustang';}
 const EVENTS=[{nm:'Blitz Week',d:D43(1943,7,24),tg:['Hamburg','Kiel','Wilhelmshaven'],k:1.2},{nm:'Schweinfurt-Regensburg',d:D43(1943,8,17),tg:['Schweinfurt','Regensburg'],k:1.45},
  {nm:'Black Thursday',d:D43(1943,10,14),tg:['Schweinfurt'],k:1.6},{nm:'Big Week',d:D43(1944,2,20),tg:['Leuna','Regensburg'],k:1.35},{nm:'Big B',d:D43(1944,3,6),tg:['Berlin'],k:1.5},{nm:'D-Day',d:D43(1944,6,6),tg:['Normandy'],k:.6}];
-function dueEvent(){if(curTh!=='eur'||!camp||endless)return null;camp.evDone=camp.evDone||{};
-  for(const e of EVENTS){if(camp.evDone[e.nm])continue;if(camp.date>=e.d&&camp.date-e.d<30*864e5){const t=TGT.findIndex(x=>e.tg.some(n=>x.n.startsWith(n)));if(t>=0)return{e,t};}}return null;}
+function dueEvent(){if(curTh==='fic'||!camp||endless)return null;camp.evDone=camp.evDone||{};
+  for(const e of (curTh==='bob'?BEVENTS:EVENTS)){if(camp.evDone[e.nm])continue;if(camp.date>=e.d&&camp.date-e.d<30*864e5){const t=TGT.findIndex(x=>e.tg.some(n=>x.n.startsWith(n)));if(t>=0)return{e,t};}}return null;}
 const escRange=()=>(ESCB+ESCK*lvl('tank'))*eraK();
 function activeE(){let n=queue.length;for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode!=='egress')n++;return n;}
 const bombLine=()=>{};
@@ -3185,7 +3202,7 @@ function updateRoute(dt){
     const rem=Math.max(0,routeL-rs)*KMU/2900*.86/Math.max(.65,1-Math.hypot(windV.x,windV.y)*.6);
     if(!fuelShort&&rs>routeL*.2&&rem>fuel*.97&&fuel>0){fuelShort=true;radio(pick(['Ray: Fuel check. At this burn we will be short getting home.','Pilot: We are burning too much. Leaning out the mixture, every gallon counts.','Ray: Numbers do not add up. We may not make the coast with this fuel.']));}
     for(const [th,msg] of [[50,'Pilot: Half the fuel gone.'],[25,'Pilot: Fuel is down to a quarter. Watch the gauges.'],[10,'Pilot: Fuel is critical. Ten percent left.']])if(fuel*100<=th&&fuelSaid>th){fuelSaid=th;radio(msg);}
-    if(fuel<=0&&NET.role!=='client'){fuelOutT+=dt;if(fuelOutT>6){fuelOutT=0;const live=[0,1,2,3].filter(i=>P.e[i]>0);if(live.length){const i=pick(live);P.e[i]=0;radio(`Pilot: Number ${i+1} is starving! Out of fuel!`);show(`Engine ${i+1}: out of fuel`);}}}
+    if(fuel<=0&&NET.role!=='client'){fuelOutT+=dt;if(fuelOutT>6){fuelOutT=0;const live=(DE?[0,2]:[0,1,2,3]).filter(i=>P.e[i]>0);if(live.length){const i=pick(live);P.e[i]=0;radio(`Pilot: ${ENGN(i)} is starving! Out of fuel!`);show(`${ENGU(i)}: out of fuel`);}}}
   }
   if(rstate==='in'||rstate==='out'){
     {const r0=rs;rs=Math.min(routeL,rs+3.6*(SPEED/90)*ff*dt*gs);tlKm+=(rs-r0)*KMU;}
@@ -3259,7 +3276,7 @@ function updateRoute(dt){
   if(hudT<=0){hudT=.4;
     const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
     $('wave').innerHTML=`MISSION ${camp.m+1}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
-    $('altl').textContent=`ALT ${Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')} ft · ${oat()}°C`+(hyp>0?' · O2!':'');
+    $('altl').textContent=`ALT ${DE?Math.max(0,Math.round(AL/50)*50).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')+' ft'} · ${oat()}°C`+(hyp>0?' · O2!':'');
   }
 }
 let rTmr=0,flakMsg=-99;
@@ -3282,7 +3299,7 @@ function resetFleet(){
 function launch(o,vi,vo){
   applyTheatre(camp.th||'fic');ensureCamp();windX=rnd(-9,9);mis={t:o.t,wx:o.wx,vi,vo};weather=o.wx;buildRoute(o.t,vi,vo);planMission(o);
   const df=dif();
-  const evk=o.ev?((EVENTS.find(e=>e.nm===o.ev)||{k:1}).k):1;
+  const evk=o.ev?(((curTh==='bob'?BEVENTS:EVENTS).find(e=>e.nm===o.ev)||{k:1}).k):1;
   afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)*(o.ty==='div'?1.25:1)*evk),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:Math.min(.85,I.sk+(o.ev?.08:0)),S:0,L:0};});
   flz=[...COAST.map((c,i)=>({x:c.x,y:c.y,r:COR,k:.8*(1+.1*Math.min(4,(camp.ru.in[i]||0)+(camp.ru.out[i]||0)))})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[o.t].x,y:TGT[o.t].y,r:65,k:TGT[o.t].flak*.55*(1-(camp.tg[o.t]||0)*.004)}];
   startGame();
@@ -3302,7 +3319,7 @@ function startGame(){
   wingmen.forEach(w=>{w.jn=null;});climbV=0;tkPh='';
   if(NET.role!=='client'){startTakeoff();return;}
   radio('Fortress 1: Tight formation. All gunners, stand by!');
-  CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play')radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},1500+i*1000));
+  CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play'&&!g.off)radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},1500+i*1000));
 }
 function loseP(cause){
   if(state!=='play')return;
@@ -3354,7 +3371,7 @@ function endMission(kind){
   const sv=dnCause==='ditch'?.8:dnCause==='sayap'?.35:dnCause==='ekor'?.5:dnCause==='badan'?.3:.45;
   const notes=[];
   CREW.forEach((g,i)=>{
-    const r=camp.crew[i];
+    const r=camp.crew[i];if(g.off)return;
     if(g.sub){r.out=Math.max(0,r.out-1);if(lostP){const f=cFate();if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${FATE_TXT[f]}`);}return;}
     let fate='ok';
     if(g.hurt===3)fate='kia';else if(lostP){const f=cFate();fate=f==='back'||f==='rescued'?'ok':f;if(fate==='ok'&&f==='rescued')notes.push(`${r.full} ${FATE_TXT.rescued}`);}
@@ -3416,7 +3433,7 @@ function endMission(kind){
   try{stressUpdate(notes,lostP);}catch(e){}
   camp.offers=null;saveCamp();saved=camp;
   const T=TGT[(mis||{t:0}).t];
-  const rows=CREW.map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
+  const rows=CREW.filter(g=>!g.off).map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
   $('card').className='card';
   $('card').innerHTML=`<h1>DEBRIEF</h1><p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${kind==='neut'?'INTERNED IN '+((SG.res&&SG.res.to)||'').toUpperCase():lostP?'FORTRESS 1 IS DOWN':`Flying Fortress is home: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
   <table><tr><td></td><td>Claimed</td><td>Confirmed</td></tr>
@@ -3426,7 +3443,7 @@ function endMission(kind){
   <tr><td><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
   <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
-  <tr><td>Fortresses safe</td><td><b>${alive}/5</b></td></tr>
+  <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
   <tr><td>Your hull</td><td><b>${lostP?0:Math.round(P.hp)}%</b></td></tr>
   <tr><td>Credit earned</td><td><b>+${earn}</b></td></tr></table>
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}
@@ -3439,7 +3456,7 @@ function endMission(kind){
 }
 /* ---- skrin: pengenalan, pangkalan, peta ---- */
 let selO=0,selIn=1,selOut=1;
-const UPN={hang:['Hangar','repairs more of the ship each mission'],hosp:['Crew training','crew gain skill faster'],arm:['Armoury','guns jam less'],tank:['Mustang tanks','escort flies +130 km']};
+const UPN={hang:['Hangar','repairs more of the ship each mission'],hosp:['Crew training','crew gain skill faster'],arm:['Armoury','guns jam less'],tank:DE?['Escort fuel','Bf 109 escort flies +25 km']:['Mustang tanks','escort flies +130 km']};
 const upCost=k=>50*(lvl(k)+1);
 function setMenuLook(on,gar){
   document.body.classList.toggle('menu',on);
@@ -3469,9 +3486,10 @@ function showTheatrePick(){
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">CHOOSE THEATRE</div><p style="font-size:12px;margin:10px 0 4px">Each campaign is locked to one theatre.</p>
   ${mk('eur','EUROPE 1943-44','Real map: Thurleigh to Wilhelmshaven, Schweinfurt, Regensburg, Berlin. Missions unlock as you progress.')}
   ${mk('e44','EUROPE 1944','Start March 1944: Big B, P-51s all the way, chaff, D-Day, K-13 sights later in the year. 30-mission tour.')}
+  ${mk('bob','LUFTWAFFE 1940','Battle of Britain. He 111H gunner with KG 53 from Lille: MG 15 drums, Spitfires and Hurricanes, Bf 109 escort at the edge of its range.')}
   ${mk('fic','FICTIONAL THEATRE','Original fictional map, 5 targets.')}<button id="bk" class="ghost">BACK</button>`;
-  const go=(id,y)=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');applyTheatre(id);camp=newCamp();camp.th=id;if(y===1944){camp.date=Date.UTC(1944,2,1);camp.tour=30;}saveCamp();saved=camp;showMap();};
-  $('th_e44').addEventListener('click',()=>go('eur',1944));$('th_eur').addEventListener('click',()=>go('eur'));$('th_fic').addEventListener('click',()=>go('fic'));$('bk').addEventListener('click',showMenu);
+  const go=(id,y)=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');applyTheatre(id);camp=newCamp();camp.th=id;if(y===1944){camp.date=Date.UTC(1944,2,1);camp.tour=30;}if(id==='bob'){camp.date=Date.UTC(1940,6,10);camp.tour=30;}if((id==='bob')!==DE)camp.fresh=1;saveCamp();saved=camp;if((id==='bob')!==DE){$('card').innerHTML='<div class="mtitle">LOADING...</div>';location.reload();return;}showMap();};
+  $('th_e44').addEventListener('click',()=>go('eur',1944));$('th_eur').addEventListener('click',()=>go('eur'));$('th_fic').addEventListener('click',()=>go('fic'));$('th_bob').addEventListener('click',()=>go('bob'));$('bk').addEventListener('click',showMenu);
 }
 const RECK='kubuTerbangRec1';
 function recGet(){let r={};try{r=JSON.parse(localStorage.getItem(RECK)||'{}')||{};}catch(e){}return Object.assign({sorties:0,landed:0,downed:0,kills:0,mine:0,aces:0,shots:0,hits:0,best:0,coop:0,endless:0},r);}
@@ -3531,7 +3549,8 @@ function showGarage(){
   const it=L[gSel],D=LIVD[gSel];
   const tabs=L.map((x,i)=>`<button class="sm ${i===gSel?'sel':''}" data-t="${i}">${x.n}</button>`).join('');
   let body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO[0]:gSel<5?GINFO[0].split('.')[0]+'. A fortress of your group. Name and emblem can be changed.':GINFO[gSel]}</p>`;
-  if(gSel<5&&GLB.on)body+=`<p style="font-size:12px;margin:8px 0 2px">Paint</p><button class="sm ${(D.gp||'orig')==='orig'?'sel':''}" data-g="orig">Original (bare metal)</button><button class="sm ${D.gp==='od'?'sel':''}" data-g="od">Olive drab</button><p style="font-size:10px;opacity:.6;margin-top:8px">${GLB_CREDIT}</p>`;
+  if(DE){if(gSel<5)body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO[0]:GINFO[0].split('.')[0]+'. An aircraft of your Staffel.'}</p>`;body+=`<p style="font-size:10px;opacity:.6;margin-top:8px">${HE_CREDIT}</p>`;}
+  else if(gSel<5&&GLB.on)body+=`<p style="font-size:12px;margin:8px 0 2px">Paint</p><button class="sm ${(D.gp||'orig')==='orig'?'sel':''}" data-g="orig">Original (bare metal)</button><button class="sm ${D.gp==='od'?'sel':''}" data-g="od">Olive drab</button><p style="font-size:10px;opacity:.6;margin-top:8px">${GLB_CREDIT}</p>`;
   else if(gSel<5)body+=`<p style="font-size:12px;margin:6px 0 2px">Nose art name</p><input id="gnm" maxlength="16" value="${D.name}">
    <p style="font-size:12px;margin:8px 0 2px">Emblem</p>${EMBN.map((n,i)=>`<button class="sm ${D.emb===i?'sel':''}" data-e="${i}">${n}</button>`).join('')}
    <p style="font-size:12px;margin:8px 0 2px">Colour</p>${COLS.map(c=>`<button class="sw ${D.col===c?'sel':''}" data-c="${c}" style="background:${c}"></button>`).join('')}
@@ -3690,8 +3709,8 @@ function afSetup(mode){
   let nPark=mode==='take'?5:Math.max(4,15-lost*2);
   const used=new Set();const pick=()=>{for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
-  const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on?GLB.parkY:3.4,z);
-    if(GLB.on){const qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),TAIL0),c=WPIV.clone(),c2=c.clone().applyQuaternion(qx);V.add(c.sub(c2).applyQuaternion(Q));Q.multiply(qx);}
+  const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);
+    if(GLB.on||HE.on){const qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),TAIL0),c=WPIV.clone(),c2=c.clone().applyQuaternion(qx);V.add(c.sub(c2).applyQuaternion(Q));Q.multiply(qx);}
     M4.compose(V,Q,S);AFX.park.setMatrixAt(n,M4);AFX.gear.setMatrixAt(n,M4);n++;};
   for(let k=0;k<nPark;k++){const i=pick();if(i<0)break;const s=sl[i];put(s.x,s.z,s.ry);
     // groundcrew dan kenderaan di sesetengah hardstand
@@ -3951,7 +3970,7 @@ function k13Step(dt){
   if(!K13.el){const d=document.createElement('div');d.id='k13';d.style.cssText='position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:6;display:none';
     d.innerHTML='<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="22" fill="none" stroke="#ff7a3a" stroke-width="1.6" opacity=".9"/><circle cx="32" cy="32" r="1.8" fill="#ff7a3a"/>'+[0,90,180,270].map(a=>`<line x1="32" y1="6" x2="32" y2="12" stroke="#ff7a3a" stroke-width="1.6" transform="rotate(${a} 32 32)"/>`).join('')+'</svg><div id="k13r" style="position:absolute;left:50%;top:60px;transform:translateX(-50%);font:10px monospace;color:#ff9a5a;white-space:nowrap;text-shadow:0 0 3px #000"></div>';
     document.body.appendChild(d);K13.el=d;}
-  const act=state==='play'&&!ext&&!ckOn&&(cur===2||cur===3||cur===4)&&k13Avail();
+  const act=!DE&&state==='play'&&!ext&&!ckOn&&(cur===2||cur===3||cur===4)&&k13Avail();
   if(act!==K13.on){K13.on=act;K13.el.style.display=act?'':'none';$('sight').style.visibility=act?'hidden':'';if(!act)ringS.visible=RINGS.includes(cur)&&state==='play'&&!ext&&!ckOn;
     if(act&&!K13.said&&state==='play'){K13.said=1;radio(pick(['Zeke: New K-13 sights on the waist guns. Put the ring on him and it figures the lead.','Walt: The K-13 does the lead for you. Just keep the ring on him and smooth.']));}}
   if(!act)return;
@@ -3980,7 +3999,7 @@ function sgWhere(){
   if(!mis||!rpts.length)return'eng';const q=routeAt(rs);
   const onL=LAND.some(pl=>pip(q.x,q.y,pl));if(!onL)return'sea';
   const home=LAND.find(pl=>pip(BASE.x,BASE.y,pl));if(home&&pip(q.x,q.y,home))return'eng';
-  if(curTh!=='eur')return'occ';
+  if(curTh!=='eur')return'occ';   /* bob: England = wilayah musuh */
   const lon=q.x/34.3-5,lat=q.y/55.6+47;
   if(lat<47.8&&lon>6&&lon<10.5)return'neutral';
   if(lon>7||(lon>6.1&&lat>49.5&&lat<51.8))return'ger';return'occ';}
@@ -4275,8 +4294,8 @@ function glbPieces(geo,key,pred){ // pecah index ikut pusat segi tiga: [badan ta
   return GLB_SPL[ck]=[fin(A),fin(B)];
 }
 function glbSplit(m,kind,vel){
-  if(!GLB.on||m.userData.split)return;const body=m.children[0];if(!body||!body.geometry.index)return;
-  const cut=kind==='tail'?(5.4+Math.random()*1.6):(Math.random()<.6?4.6+Math.random()*1.4:2.3);   // patah di pangkal atau di luar enjin dalam
+  if(!(GLB.on||HE.on)||m.userData.split)return;const body=m.children[0];if(!body||!body.geometry.index)return;
+  const cut=DE?(kind==='tail'?(5.0+Math.random()*1.3)/BZ:(Math.random()<.6?3.6+Math.random()*3:1.1)):kind==='tail'?(5.4+Math.random()*1.6):(Math.random()<.6?4.6+Math.random()*1.4:2.3);   // patah di pangkal atau di luar enjin dalam
   const [rest,piece]=glbPieces(body.geometry,kind+':'+cut.toFixed(1));m.userData.split=kind;m.userData.geo0=body.geometry;
   body.geometry=rest;
   // kipas & lampu pada bahagian yang patah ikut jatuh (disorok pada badan)
@@ -4293,7 +4312,7 @@ function debrStep(dt){
     if(u.t<6&&Math.random()<dt*20&&typeof spawnPart==='function')spawnPart('smoke',d.position.x,d.position.y,d.position.z,0,rnd(0,2),0,2.6,7,1.8,SPEED);
     if(u.t>45||d.position.y<-4200){scene.remove(d);DEBR.splice(i,1);}}
 }
-function glbUnsplit(m){if(!m.userData.split)return;m.children[0].geometry=m.userData.geo0;m.userData.split=null;(m.userData.props||[]).forEach(pg=>{pg.visible=true;pg.userData.gone=false;});}
+function glbUnsplit(m){if(!m.userData.split)return;m.children[0].geometry=m.userData.geo0;m.userData.split=null;(m.userData.props||[]).forEach(pg=>{pg.visible=!pg.userData.heOff;pg.userData.gone=false;});}
 function debrClear(){DEBR.splice(0).forEach(d=>scene.remove(d));}
 /* ---------- Model pejuang sebenar: P-51D ("P-51D Mustang — North American" oleh mgg8, CC0) untuk escort,
    Bf 109G ("Croatian BF-109G" oleh 42manako, CC BY 4.0; tanda ditukar ke Balkenkreuz) untuk musuh ---------- */
@@ -4305,6 +4324,7 @@ function fmLoad(M,file){
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
     return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.encoding=renderer.outputEncoding;t.needsUpdate=true;T[f]=t;});
       const Mt={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;Mt[k]=new THREE.MeshPhongMaterial({map:d.tex?T[d.tex]:null,color:gl?0x7f9498:d.tex?0xffffff:(d.col?new THREE.Color(d.col).getHex():0x8fa2a8),shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.5:1,depthWrite:!gl,side:THREE.DoubleSide});}
+      if(M.nopilot)for(const k in Mt)if(J.mats[k].tex&&!J.mats[k].blend)Mt[k].alphaTest=.45;   /* decal FG (kotoran, kesan minyak) beralpha */
       const geo=o=>{const G=new THREE.BufferGeometry(),A=[],I=[],U=[],N=[];let ov=0,oi=0;const mats=[];
         o.prims.forEach(p=>{const P=dec(p.pos,Float32Array),Nn=dec(p.nrm,Float32Array),Uv=dec(p.uv,Float32Array),Ix=dec(p.idx,Uint32Array);
           A.push(...P);N.push(...Nn);U.push(...Uv);for(let i=0;i<Ix.length;i++)I.push(Ix[i]+ov);G.addGroup(oi,Ix.length,mats.length);mats.push(Mt[p.mat]);ov+=P.length/3;oi+=Ix.length;});
@@ -4318,13 +4338,15 @@ function p51Load(){fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P
 /* escort sebelum 1 Dis 1943 (kempen Eropah) ialah P-47 */
 const escP47=()=>P47.on&&typeof escName==='function'&&escName().indexOf('P-47')===0;
 function fmApply(g,style){
-  if(style==='escort'&&(g.userData.forceP47||(escP47()&&!g.userData.noP47)))style='p47';
+  if(DE)style=g.userData.rk||(style==='escort'?'bfE':(g.userData.rk=Math.random()<.58?'hurri':'spit'));
+  else if(style==='escort'&&(g.userData.forceP47||(escP47()&&!g.userData.noP47)))style='p47';
   const M=FMOD[style];if(!M||!M.on||g.userData.fm)return;g.userData.fm=style;
   const body=g.children[0];body.geometry=M.hi;body.material=M.mats;
   const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
   pg.position.copy(M.hub);const pm=new THREE.Mesh(M.prop,M.pmats);pm.scale.set(1/pg.scale.x,1/pg.scale.y,1);pg.add(pm);pm.visible=false;g.userData.pblade=pm;
   if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=M.hub.y;});
-  if(!M.pilot){const P=style==='escort'?[0,-.4,.05,.8]:style==='p47'?[0,-.15,.5,.8]:[0,-.72,.47,.8];M.pilot=crewGeo([[mkFig('sit',style==='enemy'?0x3a3630:0x5b4a32,0),P[0],P[1],P[2],Math.PI,P[3]]],1);}
+  if(M.nopilot)return;
+  if(!M.pilot){const P=style==='bfE'?[0,-.72,.47,.8]:style==='escort'?[0,-.4,.05,.8]:style==='p47'?[0,-.15,.5,.8]:[0,-.72,.47,.8];M.pilot=crewGeo([[mkFig('sit',style==='enemy'||style==='bfE'?0x3a3630:0x5b4a32,0),P[0],P[1],P[2],Math.PI,P[3]]],1);}
   const pl=new THREE.Mesh(M.pilot,CREWM);g.add(pl);g.userData.pilotM=pl;
 }
 const p51Apply=g=>fmApply(g,'escort');
@@ -4333,7 +4355,7 @@ function fmAll(){
   if(typeof fighters!=='undefined')fighters.forEach(f=>f.m&&fmApply(f.m,'enemy'));
   if(typeof dispM!=='undefined')fmApply(dispM,'escort');
   if(typeof dispE!=='undefined')fmApply(dispE,'enemy');
-  if(typeof dispT!=='undefined'&&P47.on)fmApply(dispT,'escort');
+  if(typeof dispT!=='undefined'&&(P47.on||DE))fmApply(dispT,'escort');
 }
 /* pejuang patah: sayap / ekor tercabut ikut komponen yang musnah (hidung +z, ekor -z) */
 const FPRED=(kind,c,x,y,z)=>kind==='wl'?(x<-c&&z>-2.4):kind==='wr'?(x>c&&z>-2.4):(z<-c);
@@ -4353,6 +4375,155 @@ function p51Lod(){
     const G=far?M.lo:M.hi;if(b.geometry!==G){b.geometry=G;b.material=far?M.lmats:M.mats;}});
   if(typeof escorts!=='undefined')L(escorts);if(typeof fighters!=='undefined')L(fighters);
 }
+/* ---------- Luftwaffe 1940: He 111H dengan KG 53, Battle of Britain ----------
+   Model: FlightGear (GPL v2) — He 111 oleh Emmanuel Baranger, Spitfire oleh Vivian Meazza dll., Hurricane IIb. */
+const DRUM=75;
+const HE_CREDIT='He 111H: FlightGear "Heinkel He 111" by Emmanuel Baranger (helijah), GPL v2; crew figure by Bertrand Augras · Spitfire: FlightGear Spitfire by Vivian Meazza et al., GPL v2 · Hurricane: FlightGear Hurricane IIb, GPL v2 (stand-in for the Mk I) · Bf 109G: "Croatian BF-109G" by 42manako, CC BY 4.0 (stand-in for the Bf 109E)';
+const SPIT={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3(),nopilot:1},HURRI={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3(),nopilot:1};
+FMOD.spit=SPIT;FMOD.hurri=HURRI;FMOD.bfE=BF109;
+/* kedudukan sebenar (meter, hidung -z): pangsi senapang, mata gunner, arah rehat */
+const HEG={piv:{0:[0,1.223,-2.022],1:[0,-1.045,.247],2:[-.82,.40,-.77],3:[.82,.40,-.77],5:[.174,-.174,-8.257]},
+  rest:{0:[0,.12,1],1:[0,-.2,1],2:[-1,.05,.1],3:[1,.05,.1],5:[0,-.3,-1]}};
+/* pukulan pada He 111: badan, sayap tirus, nasel, ekor (koordinat dunia relatif, meter) */
+function heHit(x,y,z){const ax=Math.abs(x);
+  if(ax<.95&&y>-1.35&&y<1.45&&z>-8.8&&z<7.6)return true;
+  if(ax<11.3&&y>-.62&&y<.32){const t=ax/11.3;if(z>-5.0+1.9*t&&z<-.5-1.0*t)return true;}
+  if(Math.abs(ax-2.68)<.75&&y>-1.2&&y<.35&&z>-8.3&&z<-2.4)return true;
+  if(ax<4.4&&y>-.35&&y<.35&&z>5.9&&z<8.4)return true;
+  if(ax<.3&&y>0&&y<2.9&&z>6&&z<8.6)return true;
+  return false;}
+/* ---- teater Battle of Britain (peta Eropah sebenar) ---- */
+const BOBT=[
+ GLT('Channel Convoy off Dover',1.45,51.02,1.0,.9,'Jul 1940','Kanalkampf. A coastal convoy in the Strait of Dover. RAF fighters arrive minutes after the radar plot.'),
+ GLT('Dover Harbour',1.32,51.12,1.6,1.0,'Jul - Aug 1940','Naval harbour under the white cliffs, heavy AA from the shore batteries.'),
+ GLT('Hawkinge Airfield',1.15,51.11,1.3,1.0,'12 Aug 1940','Small fighter field above Folkestone, minutes from the coast.'),
+ GLT('Manston Airfield',1.35,51.34,1.4,1.05,'12 Aug 1940','Forward RAF fighter field on the Kent coast, the closest to France.'),
+ GLT('Portland Naval Base',-2.44,50.56,1.6,1.15,'11 Aug 1940','Royal Navy anchorage on the Dorset coast, a long sea crossing from France.'),
+ GLT('Kenley Sector Station',-0.09,51.30,2.0,1.45,'18 Aug 1940','Sector airfield south of London, Bofors guns around the field.'),
+ GLT('Biggin Hill Sector Station',0.03,51.33,2.0,1.45,'30 Aug 1940','The most bombed airfield of Fighter Command.'),
+ GLT('Hornchurch Sector Station',0.20,51.54,2.0,1.5,'31 Aug 1940','Spitfire base on the Thames estuary. The Bf 109 escort is near its fuel limit here.'),
+ GLT('Thames Haven Oil Tanks',0.50,51.51,2.1,1.4,'5 Sep 1940','Oil storage on the Thames estuary.'),
+ GLT('North Weald Airfield',0.15,51.72,2.1,1.6,'3 Sep 1940','Hurricane sector station north-east of London, past the comfortable range of the escort.'),
+ Object.assign(GLT('London Docks',-0.03,51.50,2.8,1.85,'7 Sep 1940','Black Saturday: the first mass raid on the docks. The heaviest AA of the battle, barrage balloons over the city.'),{from:Date.UTC(1940,8,1)}),
+ Object.assign(GLT('Supermarine Works, Woolston',-1.38,50.90,2.2,1.6,'24 Sep 1940','The Spitfire factory at Southampton, defended by 10 Group squadrons.'),{from:Date.UTC(1940,8,10)}),
+ Object.assign(GLT('Bristol Aeroplane Works, Filton',-2.58,51.52,2.0,1.95,'25 Sep 1940','Deep raid to the aircraft works at Bristol, far beyond the reach of the Bf 109 escort.'),{from:Date.UTC(1940,8,15)})];
+const BOBAF=[GLA('Tangmere',-0.73,50.85,3),GLA('Westhampnett',-0.75,50.86,1),GLA('Kenley',-0.09,51.30,3),GLA('Biggin Hill',0.03,51.33,3),GLA('Croydon',-0.12,51.36,2),GLA('Hornchurch',0.20,51.54,3),
+ GLA('North Weald',0.15,51.72,3),GLA('Northolt',-0.42,51.55,2),GLA('Debden',0.27,52.0,2),GLA('Duxford',0.13,52.09,2),GLA('Middle Wallop',-1.57,51.15,3),GLA('Manston',1.35,51.34,1),
+ GLA('Hawkinge',1.15,51.11,1),GLA('Gravesend',0.40,51.42,2),GLA('Exeter',-3.41,50.73,2),GLA('Filton',-2.58,51.52,1)];
+const THB={BASE:{x:GLX(3.08),y:GLY(50.57)},LAND:EURLAND,TGT:BOBT,AFS:BOBAF,COAST:[{nm:'CAP GRIS-NEZ',x:GLX(1.58),y:GLY(50.87)},{nm:'DOVER',x:GLX(1.33),y:GLY(51.13)},{nm:'DUNGENESS',x:GLX(0.97),y:GLY(50.91)},{nm:'BEACHY HEAD',x:GLX(0.25),y:GLY(50.73)}],
+  MW:690,MH:500,KMU:2,ESCB:235,ESCK:25,COR:28,ARA:62,ARB:16,nm:'Battle of Britain 1940'};
+const BEVENTS=[{nm:'Kanalkampf',d:D43(1940,7,10),tg:['Channel'],k:1.0},{nm:'Adlertag',d:D43(1940,8,13),tg:['Manston','Hawkinge','Portland'],k:1.3},{nm:'The Greatest Day',d:D43(1940,8,15),tg:['Hawkinge','Manston'],k:1.35},
+ {nm:'The Hardest Day',d:D43(1940,8,18),tg:['Kenley','Biggin'],k:1.55},{nm:'Black Saturday',d:D43(1940,9,7),tg:['London'],k:1.45},{nm:'Battle of Britain Day',d:D43(1940,9,15),tg:['London'],k:1.65},{nm:'Filton raid',d:D43(1940,9,25),tg:['Bristol'],k:1.3}];
+/* ---- dialog: nama kru B-17 -> kru He 111 ikut tugas, istilah pihak lawan ditukar ---- */
+const DESLOT={Hank:1,Jack:3,Zeke:2,Eddie:3,Walt:0,Frank:5,Ray:5,Dan:0,Navigator:5,Bombardier:5};
+const deNm=n=>{const s=DESLOT[n];return s===undefined?n:(CREW[s]&&CREW[s].name)||n;};
+const DEW=[[/\bMe 109s\b/g,'Spitfires'],[/\bMe 109\b/g,'Spitfire'],[/\bFocke-Wulfs\b/g,'Spitfires'],[/\bFocke-Wulf\b/g,'Spitfire'],[/\b(?:FW|Fw) ?190s\b/g,'Hurricanes'],[/\b(?:FW|Fw) ?190\b/g,'Hurricane'],[/\b190s\b/g,'Hurricanes'],
+ [/\bMesserschmitts\b/g,'Hurricanes'],[/\bMesserschmitt\b/g,'Hurricane'],[/\b109s\b/g,'Spitfires'],[/\b109\b/g,'Spitfire'],[/\bJerries\b/g,'Tommies'],[/\bJerry\b/g,'Tommy'],[/\bKrauts\b/g,'Tommies'],[/\bKraut\b/g,'Tommy'],[/\bHuns\b/g,'Tommies'],
+ [/\bLuftwaffe\b/g,'RAF'],[/\b(Mustangs|Thunderbolts|P-51s|P-47s)\b/g,'@MES'],[/\b(Mustang|Thunderbolt|P-51|P-47)\b/g,'@ME'],[/\b(?:[Oo]ur )?[Ll]ittle friends\b/g,'our fighters'],[/\bLittle friend\b/g,'Escort'],
+ [/\bFortress 1\b/g,'Anton'],[/\bFORTRESS 1\b/g,'ANTON'],[/\bFORTRESS\b/g,'HEINKEL'],[/\beighteen thousand\b/g,'five thousand five hundred metres'],[/\b(Eagle|Falcon|Swallow|Hawk)\b/g,m=>({Eagle:'Berta',Falcon:'Caesar',Swallow:'Dora',Hawk:'Emil'}[m])],[/\bFlying Fortress(es)?\b/g,'Heinkel$1'],[/\bFortresses\b/g,'Heinkels'],[/\bfortresses\b/g,'Heinkels'],[/\bFortress\b/g,'Heinkel'],[/\bfortress\b/g,'Heinkel'],[/\bB-17s\b/g,'He 111s'],[/\bB-17\b/g,'He 111'],
+ [/\bfifties\b/g,'guns'],[/\bfifty\b/g,'MG'],[/\bThurleigh\b/g,'Lille'],[/\bthe Eighth\b/g,'the Geschwader'],[/\bBombardier\b/g,'Observer'],[/\bball turret\b/g,'gondola'],[/\btop turret\b/g,'dorsal gun'],[/\btail gun(ner)?\b/g,'dorsal gun$1'],
+ [/\b(Germany|German|Germans|England|English)\b/g,m=>({Germany:'England',German:'English',Germans:'English',England:'France',English:'French'}[m])],[/@MES/g,'Messerschmitts'],[/@ME/g,'Messerschmitt']];
+function deTx(msg){if(!DE||typeof msg!=='string')return msg;let s=msg;
+  s=s.replace(/^(?:(Sgt|Cpl|Pvt|Lt)\. )?([A-Za-z]+):/,(a,r,n)=>{const k=DESLOT[n];if(k===undefined)return a;const c=CREW[k];return (r&&c?c.full:deNm(n))+':';}).replace(/\b(Hank|Jack|Zeke|Eddie|Walt|Frank|Ray|Dan)\b/g,n=>deNm(n));
+  for(const [r,t] of DEW)s=s.replace(r,t);return s;}
+/* ---- turret: lima kedudukan MG 15 (B-Stand atas, C-Stand gondola, dua tingkap sisi, A-Stand hidung) ---- */
+function deSetup(){if(!DE)return;
+  const NM={0:'DORSAL',1:'VENTRAL',2:'LEFT BEAM',3:'RIGHT BEAM',5:'NOSE'};for(const k in NM)TURRETS[k].n=NM[k];
+  RINGS.splice(0,RINGS.length,0,1,2,3,5);REFL.length=0;
+  AMCAP.fill(DRUM);portals.forEach((g,k)=>{if(g)g.visible=false;portals[k]=null;});
+  for(const k in HEG.rest)GREST[k]=HEG.rest[k];
+  for(const k in HEG.piv){const p=HEG.piv[k];GUNPOS[k][0]=p[0];GUNPOS[k][1]=p[1];GUNPOS[k][2]=p[2];}
+  ENGX.splice(0,4,-2.68,-2.68,2.68,2.68);
+  TAIL0=.164;WPIV.set(0,-2.81,-4.92);GLB.parkY=2.81;
+  const L={0:'1 DORSAL',1:'2 VENTR',2:'3 BEAM-L',3:'4 BEAM-R',5:'5 NOSE'};
+  document.querySelectorAll('#turrets button').forEach(b=>{const i=+b.dataset.i;if(GOFF.has(i))b.style.display='none';else b.textContent=L[i];});
+  const tb=$('turrets');if(tb)tb.style.gridTemplateColumns='repeat(5,1fr)';
+  const tl=$('tlview');if(tl)tl.style.visibility='hidden';
+  const st=document.createElement('style');st.textContent='#rld{pointer-events:auto;display:none;position:absolute;right:16px;bottom:calc(232px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:4px;border:2px solid #e8c25a;background:rgba(30,24,6,.8);color:#ffd27a;font:bold 13px "Courier New",monospace;letter-spacing:1px}#rld.emp{animation:pg .7s ease-in-out infinite}body.ext #rld{display:none!important}';document.head.appendChild(st);
+  const rb=document.createElement('button');rb.id='rld';rb.textContent='RELOAD';$('clr').after(rb);
+  rb.addEventListener('pointerdown',e=>{e.preventDefault();deReload();});
+  GINFO[0]='Heinkel He 111H. Crew of five or six, five MG 15 machine guns on hand-held mounts, each fed from a 75-round saddle drum. About 2,000 kg of bombs, top speed around 400 km/h, mission altitude 4-5 km. Fast in 1939, but in 1940 the Spitfire and the Hurricane catch it easily.';
+  GINFO[5]='Messerschmitt Bf 109E. The escort. Two 20 mm cannon and two machine guns, faster than the Hurricane, but its fuel only gives it a few minutes over London. (Model: Bf 109G as a stand-in.)';
+  GINFO[6]='Supermarine Spitfire. Eight .303 machine guns, the best RAF fighter of 1940. Usually sent against the escort, but it will come for the bombers too.';
+  GINFO[7]='Hawker Hurricane. Eight .303 machine guns. More numerous than the Spitfire and the main bomber killer of the battle, often attacking head-on. (Model: Hurricane IIb as a stand-in for the Mk I.)';
+  dispE.userData.rk='spit';dispT.userData.rk='hurri';
+}
+function deReload(){if(!DE||state!=='play')return;const S=STN[cur];if(S.jam>0||S.rl>0||S.ammo>=DRUM)return;S.ammo=0;S.rl=2.6;sndClick();firing=false;$('fire').classList.remove('on');show('Changing drum');}
+/* ---- muat model ---- */
+function deGeo(file,cb){
+  const dec=(b,T)=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer);};
+  const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap(b));
+  fetch(file).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.json();}).then(J=>{
+    const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
+    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});
+      const M={};for(const k in J.mats){const d=J.mats[k];const m=new THREE.MeshBasicMaterial({map:d.tex?T[d.tex]:null,color:new THREE.Color(d.c[0],d.c[1],d.c[2]),transparent:!!d.blend,opacity:d.c[3]});m.name=k;M[k]=m;}
+      const S=new THREE.Group();for(const n in J.meshes){const o=J.meshes[n],g=new THREE.Group();g.name=n;g.position.fromArray(o.t);
+        o.prims.forEach(p=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(dec(p.pos,Float32Array),3));G.setAttribute('normal',new THREE.BufferAttribute(dec(p.nrm,Float32Array),3));G.setAttribute('uv',new THREE.BufferAttribute(dec(p.uv,Float32Array),2));G.setIndex(new THREE.BufferAttribute(dec(p.idx,Uint32Array),1));g.add(new THREE.Mesh(G,M[p.mat]));});
+        S.add(g);}
+      cb(S,J);});
+  }).catch(e=>console.warn('model',file,e));
+}
+const heZ=o=>{o.g.scale(1,1,1/BZ);o.g.computeBoundingSphere();o.g.computeBoundingBox();return o;};
+function heLoad(){deGeo('he111geo.json',(S,J)=>{try{
+  const get=n=>S.getObjectByName(n),mg=n=>{const o=get(n).clone();o.position.set(0,0,0);return heZ(glbMerge(o));};
+  HE.hull=heZ(glbMerge(get('hull')));HE.lo=heZ(glbMerge(get('hull_lo')));HE.gear=heZ(glbMerge(get('gear')));HE.int=heZ(glbMerge(get('int')));HE.crew=heZ(glbMerge(get('crew')));HE.gun=mg('gun');
+  HE.hubs=['propL','propR'].map(n=>{const p=get(n).position;return new THREE.Vector3(p.x,p.y,p.z/BZ);});HE.props=[mg('propL'),mg('propR')];
+  /* mata gunner (meter): di belakang breech, sedikit atas paksi laras */
+  const NT={0:[0,1.36,-2.78],1:[0,-.93,-.42],2:[-.42,.47,-.77],3:[.42,.47,-.77],5:[.17,-.05,-7.58]};
+  for(const k in NT){const T=TURRETS[k];T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2];TV[k].set(T.p[0],T.p[1],T.p[2]);}
+  for(const k in HEG.piv)GPIV[k][0]=[HEG.piv[k][0],HEG.piv[k][1],HEG.piv[k][2]/BZ];
+  HE.on=true;B17S.forEach(g=>heApplyTo(g));
+  gearGroup.children.slice().forEach(c=>gearGroup.remove(c));gearGroup.add(new THREE.Mesh(HE.gear.g,glbMats(HE.gear.src,'orig',true)));
+  const loM=glbMats(HE.lo.src,'orig',false);sqShips.forEach(f=>{f.m.geometry=HE.lo.g;f.m.material=loM;});
+  if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=HE.lo.g;AFX.park.material=loM;AFX.gear.geometry=HE.gear.g;AFX.gear.material=glbMats(HE.gear.src,'orig',false);}
+  setTurret(cur,false);
+}catch(e){console.warn('HE',e);}});}
+function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
+  body.geometry=HE.hull.g;body.material=glbMats(HE.hull.src,'orig',own);
+  g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
+  if(g.userData.doors)g.userData.doors.forEach(d=>d.visible=false);
+  if(g.userData.glows)g.userData.glows.forEach(s=>s.visible=false);
+  g.userData.props.forEach((pg,k)=>{const j=k<2?0:1,h=HE.hubs[j];pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
+    pg.add(new THREE.Mesh(HE.props[j].g,glbMats(HE.props[j].src,'orig',false)));pg.position.copy(h);pg.userData.heOff=(k===1||k===3);pg.visible=!pg.userData.heOff;});
+  g.userData.eng.forEach((e,k)=>{const h=HE.hubs[k<2?0:1];e.set(h.x,h.y+.1,h.z+2.6/BZ);});
+  g.userData.gunPiv.forEach((pv,k)=>{pv.children.slice().forEach(c=>pv.remove(c));
+    if(GOFF.has(k)){pv.userData.off=true;pv.visible=false;return;}
+    pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);pv.add(new THREE.Mesh(HE.gun.g,glbMats(HE.gun.src,'orig',false)));});
+  if(!g.userData.heInt){const im=new THREE.Mesh(HE.int.g,glbMats(HE.int.src,'orig',own));g.userData.gunGrp.add(im);g.userData.heInt=im;
+    const cm=new THREE.Mesh(HE.crew.g,glbMats(HE.crew.src,'orig',false));cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;}
+  g.userData.liv=null;
+}
+/* langkah setiap frame: dua enjin dalam empat slot, peluru dram, LOD dalaman */
+function deStep(dt){if(!DE)return;
+  for(const T of fleet){if(!T.e)continue;T.e[1]=T.e[0];T.e[3]=T.e[2];T.fire[1]=T.fire[3]=false;if(T.spread){T.spread[1]=T.spread[3]=false;}}
+  const S=STN[cur];
+  if(S&&S.rl>0){S.rl-=dt;if(S.rl<=0){S.rl=0;S.ammo=DRUM;sndClick();}}
+  const rb=$('rld');if(rb){const sh=state==='play'&&!ext&&!ckOn&&S&&(S.ammo<DRUM||S.rl>0);const d=sh?'block':'none';if(rb.style.display!==d)rb.style.display=d;
+    if(sh){const t=S.rl>0?'RELOADING':S.ammo===0?'RELOAD!':'RELOAD';if(rb.textContent!==t)rb.textContent=t;rb.classList.toggle('emp',S.ammo===0&&!(S.rl>0));}}
+  if(HE.on)for(const g of B17S){const im=g.userData.heInt;if(im)im.visible=g.visible&&g.position.distanceToSquared(camera.position)<260*260;}
+  if(mg15){const r=rec[1];mg15.userData.rcv.position.z=r*.05;const dr=mg15.userData.drum,u=S&&S.rl>0?Math.sin(Math.min(1,(2.6-S.rl)/2.6)*Math.PI):0;dr.position.set(0,u*-.22,u*.12);dr.rotation.x=u*.9;dr.visible=!(S&&S.rl>.9&&S.rl<1.7);}
+}
+/* MG 15 pandangan pertama: laras berjaket berlubang, dram pelana 75 butir, kreiskorn */
+let mg15=null;
+function deGunMode(G,F){if(!DE)return;
+  if(!mg15){mg15=new THREE.Group();const fore=new THREE.Group(),rcv=new THREE.Group(),drum=new THREE.Group();mg15.add(fore,rcv);rcv.add(drum);mg15.userData.rcv=rcv;mg15.userData.drum=drum;
+    const part=(geo,mat,x,y,z,gr)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);gr.add(m);return m;};
+    part(new THREE.BoxGeometry(.052,.075,.34),gunMat,0,0,.02,rcv);part(new THREE.BoxGeometry(.044,.02,.3),dkM,0,.046,.02,rcv);
+    part(new THREE.CylinderGeometry(.018,.022,.12,10).rotateX(.35),gunMat,0,-.09,.13,rcv);   // pemegang pistol
+    part(new THREE.BoxGeometry(.03,.07,.05),gunMat,0,-.02,.22,rcv);part(new THREE.CylinderGeometry(.03,.03,.02,12).rotateX(Math.PI/2),gunMat,0,-.02,.255,rcv);  // pad bahu
+    [-1,1].forEach(sd=>{part(new THREE.CylinderGeometry(.06,.06,.05,20).rotateZ(Math.PI/2),gunMat,sd*.05,.05,-.02,drum);part(new THREE.CylinderGeometry(.022,.022,.052,10).rotateZ(Math.PI/2),dkM,sd*.05,.05,-.02,drum);});
+    part(new THREE.BoxGeometry(.05,.03,.07),gunMat,0,.03,-.02,drum);
+    part(new THREE.CylinderGeometry(.024,.024,.42,12).rotateX(Math.PI/2),gunMat,0,0,-.36,fore);
+    for(let k=0;k<7;k++)for(let a=0;a<6;a++){const th=a/6*Math.PI*2+(k%2?.5:0);const h=part(new THREE.BoxGeometry(.011,.011,.022),dkM,Math.cos(th)*.0245,Math.sin(th)*.0245,-.2-k*.045,fore);h.rotation.z=th;}
+    part(new THREE.CylinderGeometry(.011,.011,.26,8).rotateX(Math.PI/2),gunMat,0,0,-.68,fore);part(new THREE.CylinderGeometry(.02,.014,.06,10).rotateX(Math.PI/2),gunMat,0,0,-.83,fore);
+    part(new THREE.CylinderGeometry(.004,.004,.06,6),gunMat,0,.05,-.5,fore);   // tiang kreiskorn
+    barrels.add(mg15);}
+  gunGroups.forEach(g=>g.visible=false);mountBar.visible=false;beltGrp.visible=false;hands.forEach(h=>h.visible=false);
+  mg15.visible=true;mg15.scale.setScalar(G*.85);mg15.position.set(0,-.34*F,-.95);
+  const tp=new THREE.Vector3(0,0,-.86*G*.85).add(mg15.position);MZ.xd=0;MZ.x1=0;MZ.y=tp.y;MZ.z=tp.z;flashes[1].position.set(0,tp.y,tp.z+.1);
+}
+function deFLoad(){fmLoad(SPIT,'spitgeo.json');fmLoad(HURRI,'hurrigeo.json');fmLoad(BF109,'bfgeo.json');}
+deSetup();
 /* ---------- mod endless ---------- */
 let endless=false,realCamp=null,endLeg=0,endBombSum=0;
 function startEndless(){
@@ -4424,8 +4595,8 @@ function endlessDebrief(kind){
   let best=0;try{best=+localStorage.getItem(ENDK)||0;if(score>best){localStorage.setItem(ENDK,String(score));}}catch(e){}
   const nb=score>best;
   $('card').className='card';
-  $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?'FORTRESS 1 IS DOWN':'Mission over'}</p>
-  <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>Fortresses lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
+  $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?(DE?'ANTON IS DOWN':'FORTRESS 1 IS DOWN'):'Mission over'}</p>
+  <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>${DE?'Heinkels':'Fortresses'} lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
   ${gcHTML()}<button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
   $('screen').classList.remove('off');gcPlay();
   $('again').addEventListener('click',()=>{endless=false;camp=realCamp;startEndless();});
@@ -4457,7 +4628,7 @@ function tlStory(tl){if(!tl||!tl.length)return'';const out=[];const at=c=>`${c.s
     else if(t.startsWith('RECALL'))out.push(`At ${at(c)} the recall came. All that way for nothing.`);
     else if(t.startsWith('Target covered')||t.startsWith('Primary covered'))out.push('The target was hidden under cloud.');
     else if(m=t.match(/^(.+) shot down$/))out.push(`${m[1]} went down at ${at(c)}.`);
-    else if(m=t.match(/^Engine (\d) on fire/))out.push(`Number ${m[1]} caught fire.`);
+    else if(m=t.match(/^Engine (\d) on fire/))out.push(`Number ${m[1]} caught fire.`);else if(m=t.match(/^(Left|Right) engine on fire/))out.push(`The ${m[1].toLowerCase()} engine caught fire.`);
     else if(t.startsWith('Weather front'))out.push('We flew through a wall of weather.');
     else if(/Landed|Hard landing|Belly landing/.test(t))out.push(`${t==='Landed'?'We touched down':t==='Hard landing'?'We came down hard':'We slid in on our belly'} at ${at(c)}.`);}
   return [...new Set(out)].slice(0,7).join(' ');}
@@ -4502,7 +4673,7 @@ function showBase(){$('screen').classList.remove('brief');
   const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
   if(c.stDay!==c.m){c.stDay=c.m;c.crew.forEach(r=>{r.st=Math.max(0,(r.st||0)-5);});}
   const stc=s=>s>=70?'#ff5a3c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
-  const crow=c.crew.map((r,i)=>`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td><td style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?` <button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
+  const crow=c.crew.map((r,i)=>GOFF.has(i)?'':`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td><td style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?` <button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
   const urow=Object.keys(UPN).map(k=>`<tr><td style="font-size:11.5px">${UPN[k][0]} L${lvl(k)}<br><span style="opacity:.7">${UPN[k][1]}</span></td><td>${lvl(k)>=3?'MAX':`<button class="sm" data-u="${k}" ${c.cr<upCost(k)?'disabled':''}>${upCost(k)}</button>`}</td></tr>`).join('');
   const p=c.P;
   $('card').className='card';
@@ -4510,9 +4681,9 @@ function showBase(){$('screen').classList.remove('brief');
   if(c.letter){delete c.letter;saveCamp();}
   ensureCamp();
   $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${tourN()} · credit <b>${c.cr}</b></p>${letHtml}
-  <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${p.e.map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
+  <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${(DE?[p.e[0],p.e[2]]:p.e).map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
   <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td><td>Nerves</td></tr>${crow}</table>
-  <table style="font-size:11.5px;width:100%"><tr><td>Fortress</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
+  <table style="font-size:11.5px;width:100%"><tr><td>${DE?'Aircraft':'Fortress'}</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
   <table style="width:100%">${urow}</table>
   <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
   ${(()=>{const L=c.log.filter(l=>l.d);if(!L.length)return'';const l=L[L.length-1];return `<div style="text-align:left;font-family:Georgia,serif;font-size:12.5px;font-style:italic;margin:8px 0 2px;opacity:.9">"${l.d.split('. ')[0]}." <span style="opacity:.7">— ${l.by||''}, chapter ${l.m}</span></div><button id="book">CREW JOURNAL · ${L.length} chapter${L.length>1?'s':''}</button>`;})()}
@@ -4535,7 +4706,7 @@ function drawLive(){
   const q=routeAt(rs);g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
   g.fillStyle='#8cff6a';g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-5,0);g.lineTo(-9,9);g.closePath();g.fill();g.restore();
   const nf=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,fl=fleet.filter(x=>x.ok).length;
-  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  Fortress ${fl}/5  Enemies near ${nf}  ${escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
+  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  ${DE?'Heinkels':'Fortress'} ${fl}/5  Enemies near ${nf}  ${DE?'Bf 109':escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
 }
 setInterval(drawLive,500);
 let paused=false,pQ=[];
@@ -4577,7 +4748,7 @@ $('extz').addEventListener('click',()=>{extZ=extZ>1.5?.4:extZ*1.6;});
 function showTour(){
   const c=camp;$('card').className='card';
   $('card').innerHTML=`<h1>TOUR COMPLETE</h1><p class="sub">${tourN()} missions flown</p>
-  <table><tr><td>Enemies downed (formation)</td><td>${c.kills}</td></tr><tr><td>You</td><td>${c.yk}</td></tr><tr><td>Fortresses lost</td><td>${c.lost}</td></tr><tr><td>Medals</td><td>${c.med.length}</td></tr></table>
+  <table><tr><td>Enemies downed (formation)</td><td>${c.kills}</td></tr><tr><td>You</td><td>${c.yk}</td></tr><tr><td>${DE?'Heinkels':'Fortresses'} lost</td><td>${c.lost}</td></tr><tr><td>Medals</td><td>${c.med.length}</td></tr></table>
   <p>You came home. Not all of your crew did.</p><button id="nw">NEW CAMPAIGN</button>`;
   $('nw').addEventListener('click',showTheatrePick);
 }
@@ -4627,7 +4798,7 @@ function crewReact(o){const T=TGT[o.t],n=T.n.split(' ')[0],ty=o.ty||'std';
    std:[`Jack: ${n}. Could be worse.`,`Walt: ${n} again? They will be waiting.`,`Zeke: ${n}. I have heard of it. Not good things.`,`Dan: ${n}. Long day.`]};
   return pick(L[ty]);}
 function genOffers(){
-  const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd&&(!TGT[i].from||(camp.date&&camp.date>=TGT[i].from)));if(pool.length<3)pool=TGT.map((t,i)=>i);
+  const maxd=curTh!=='fic'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd&&(!TGT[i].from||(camp.date&&camp.date>=TGT[i].from)));if(pool.length<3)pool=TGT.map((t,i)=>i);
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
   const SL=pickSlot(),PO=pickPos();
@@ -4635,7 +4806,7 @@ function genOffers(){
   {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;saveCamp();
 }
 function threatEst(t,vi,vo){
-  buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh==='eur'?.75:.35);let tot=0;
+  buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh!=='fic'?.75:.35);let tot=0;
   threatEst.vet=[];threatEst.weak=[];
   for(const a of AFS){let md=1e9;for(let s=0;s<=routeL;s+=15){const p=routeAt(s);md=Math.min(md,Math.hypot(p.x-a.x,p.y-a.y));}
     if(md<AR(a.s)){const I=afInfo(a.nm),st=afStrength(a);tot+=a.s*3.4*d0*st;if(I.sk>.42)threatEst.vet.push(a.nm);if(I.str<.75)threatEst.weak.push(a.nm);}}
@@ -4660,7 +4831,7 @@ function drawMap(cv,o,vi,vo){
   const offs=liveMap?[]:(camp.offers||[]);
   offs.forEach((of,i)=>{const T=TGT[of.t],sel=i===selO;g.fillStyle=sel?'#ffc24a':'#d9a23a';g.beginPath();g.arc(X(T.x),Y(T.y),sel?16:12,0,6.283);g.fill();
     g.fillStyle='#1a1a10';g.font='bold 18px Courier New';g.fillText(String(i+1),X(T.x)-5,Y(T.y)+6);});
-  if(curTh==='eur'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';TGT.forEach(T=>{if(!offs.some(o=>TGT[o.t]===T))g.fillText(T.n.split(' ').slice(-1)[0],X(T.x)+6,Y(T.y)+4);g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
+  if(curTh!=='fic'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';TGT.forEach(T=>{if(!offs.some(o=>TGT[o.t]===T))g.fillText(T.n.split(' ').slice(-1)[0],X(T.x)+6,Y(T.y)+4);g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
 }
 function showWake(){$('screen').classList.remove('brief');
   const c=camp,h=pick(['0300','0315','0330','0345','0400']);
@@ -4702,7 +4873,7 @@ function showMap(reveal){
     $('mi').innerHTML=`<div style="position:relative;text-align:left;background:linear-gradient(#ece2c8,#e2d6b8);color:#2a2317;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
      <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${mt[0]}</div>
      <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:3px;font-size:11px;opacity:.6">SECRET</div>
-     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">HQ 8TH AIR FORCE · FIELD ORDER No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
+     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR" · OPERATIONS ORDER':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
      ${o.ev?`<div style="color:#a8221a;font-weight:bold;letter-spacing:2px;margin-top:4px">OPERATION: ${o.ev.toUpperCase()}</div>`:''}
      <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">MISSION ${c.m+1}: ${T.n.toUpperCase()}</div>
      ${T.note?`<i>${T.note}</i>`:''}
@@ -4798,9 +4969,9 @@ function updGname(){
 function updateHud(){updGname();
   if(stats.kills!==lastK||YOU.kills!==lastY){lastK=stats.kills;lastY=YOU.kills;$('kills').textContent=stats.kills;$('mine').textContent=YOU.kills?`(you ${YOU.kills})`:'';}
   const h=Math.round(P.hp);if(h!==lastHp){lastHp=h;const b=$('hpbar');b.style.width=h+'%';b.style.background=h>60?'#8a9660':h>30?'#d9a23a':'#d9482e';}
-  const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`FORTRESS ${fl}/5`;}
+  const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`${DE?'HEINKELS':'FORTRESS'} ${fl}/5`;}
   const hb=document.querySelector('#heat i');hb.style.width=(heat*100)+'%';hb.style.background=over?'#ff5a3c':heat>0.7?'#ff9a3a':'#ffc24a';
-  const S=STN[cur],hl=$('heatl');hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':'GUNS';hl.classList.toggle('warn',over||S.jam>0);
+  const S=STN[cur],hl=$('heatl');hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':DE?(S.rl>0?'RELOADING':'MG 15 · '+S.ammo):'GUNS';hl.classList.toggle('warn',over||S.jam>0);
   $('clr').style.display=(state==='play'&&S.jam>0)?'block':'none';
   hurtFlash=Math.max(0,hurtFlash-0.016);$('hurt').style.opacity=(state==='play'||state==='down')?Math.max(hurtFlash,hurtY?0.3:0):0;
   document.querySelectorAll('#turrets button').forEach(b=>{
@@ -4833,7 +5004,7 @@ const keys={};
 addEventListener('keydown',e=>{
   keys[e.key]=true;
   if(e.key===' '){firing=true;e.preventDefault();}
-  if((e.key==='r'||e.key==='R')&&state==='play'){const S=STN[cur];if(S.jam>0){S.jam--;sndClick();}}
+  if((e.key==='r'||e.key==='R')&&state==='play'){const S=STN[cur];if(S.jam>0){S.jam--;sndClick();}else deReload();}
   if(state==='play'&&e.key.length===1&&'12345678'.includes(e.key))goTurret(+e.key-1,true);
 });
 addEventListener('keyup',e=>{keys[e.key]=false;if(e.key===' ')firing=false;});
@@ -4868,23 +5039,23 @@ function updateDrone(dt){
 }
 let last=performance.now(),time=0,ema=0.016,qT=0;
 function update(dt){
-  time+=dt;netTick(dt);const CL=NET.role==='client'&&NET.started;
+  time+=dt;deStep(dt);netTick(dt);const CL=NET.role==='client'&&NET.started;
   if(state==='menu'||state==='end'){userYaw+=dt*0.12;}
   if(keys.ArrowLeft)userYaw+=1.3*dt;if(keys.ArrowRight)userYaw-=1.3*dt;if(keys.ArrowUp)userPitch+=1.0*dt;if(keys.ArrowDown)userPitch-=1.0*dt;
   const wash=state==='play'?washAt():0;applyView(dt,time,wash);casStep(dt);
   if(state==='play'){
     const S=STN[cur];dryT-=dt;
-    if(firing&&!over&&!S.jam&&S.ammo>0){
+    if(firing&&!over&&!S.jam&&S.ammo>0&&!(S.rl>0)){
       fireTimer-=dt;
       while(fireTimer<=0){
         playerShoot();S.ammo--;fireTimer+=1/ROF;if(NET.role!=='client')heat+=HEAT_SHOT;
         const fr=S.ammo/AMCAP[cur];
-        if(S.ammo<=0){S.ammo=0;radio('You: Out of ammo on this turret! Switch turrets.');show('OUT OF AMMO');break;}
-        if(fr<.2&&ammoWarn[cur]>0){ammoWarn[cur]=0;radio(`You: ${TNE[cur]} ammo is down to 20%.`);}
+        if(S.ammo<=0){S.ammo=0;if(DE)show('DRUM EMPTY · RELOAD');else{radio('You: Out of ammo on this turret! Switch turrets.');show('OUT OF AMMO');}break;}
+        if(!DE&&fr<.2&&ammoWarn[cur]>0){ammoWarn[cur]=0;radio(`You: ${TNE[cur]} ammo is down to 20%.`);}
         if(heat>=1){heat=1;over=true;break;}
         if(NET.role!=='client'&&Math.random()<jamP(heat)){S.jam=3;sndJam();show('GUN JAMMED! Press CLEAR JAM');radio('You: Gun jammed!');break;}
       }
-    }else{fireTimer=Math.min(fireTimer,0);if(firing&&S.ammo<=0&&dryT<=0){dryT=.4;sndClick();}}
+    }else{fireTimer=Math.min(fireTimer,0);if(firing&&S.ammo<=0&&!(S.rl>0)&&dryT<=0){dryT=.4;sndClick();}}
     heat=Math.max(0,heat-(firing&&!over?0.1:0.32)*dt);
     if(over&&heat<0.45)over=false;
   }else{heat=0;over=false;}
@@ -4900,7 +5071,7 @@ function update(dt){
   updateFleet(dt,time);}
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
-  if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')} ft · ${Math.round((state==='takeoff'?tkV:landV)*2.237)} mph`;if(ae.textContent!==tx)ae.textContent=tx;}
+  if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${DE?Math.max(0,Math.round(AL/10)*10).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')+' ft'} · ${Math.round((state==='takeoff'?tkV:landV)*2.237)} mph`;if(ae.textContent!==tx)ae.textContent=tx;}
   if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(!sgDownStep(dt)){if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}}
   if(state==='play'&&rstate!=='finish'&&!CL){
     AL-=P.sink*dt*4;
@@ -5181,7 +5352,7 @@ function netTick(dt){
 /* senapang pandangan pertama dilukis selepas dunia (depth dikosongkan) supaya tak menembusi badan kapal sendiri */
 let _ltT=0;
 function renderMain(){
-  if(!(GLB.on&&FPV&&barrels.visible&&!ckOn)){renderer.render(scene,camera);return;}
+  if(!((GLB.on||HE.on)&&FPV&&barrels.visible&&!ckOn)){renderer.render(scene,camera);return;}
   barrels.traverse(o=>o.layers.set(1));
   if(performance.now()-_ltT>2000){_ltT=performance.now();scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});}
   camera.layers.set(0);renderer.render(scene,camera);
@@ -5202,7 +5373,7 @@ function frame(now){
 }
 setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
-try{glbLoad();p51Load();}catch(e){}
+try{if(DE){heLoad();deFLoad();}else{glbLoad();p51Load();}}catch(e){}
 requestAnimationFrame(frame);
 })();
 </script>

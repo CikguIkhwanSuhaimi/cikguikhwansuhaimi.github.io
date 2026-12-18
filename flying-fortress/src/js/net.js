@@ -256,7 +256,7 @@ function netTick(dt){
 /* senapang pandangan pertama dilukis selepas dunia (depth dikosongkan) supaya tak menembusi badan kapal sendiri */
 let _ltT=0;
 function renderMain(){
-  if(!(GLB.on&&FPV&&barrels.visible&&!ckOn)){renderer.render(scene,camera);return;}
+  if(!((GLB.on||HE.on)&&FPV&&barrels.visible&&!ckOn)){renderer.render(scene,camera);return;}
   barrels.traverse(o=>o.layers.set(1));
   if(performance.now()-_ltT>2000){_ltT=performance.now();scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});}
   camera.layers.set(0);renderer.render(scene,camera);
@@ -277,5 +277,5 @@ function frame(now){
 }
 setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
-try{glbLoad();p51Load();}catch(e){}
+try{if(DE){heLoad();deFLoad();}else{glbLoad();p51Load();}}catch(e){}
 requestAnimationFrame(frame);

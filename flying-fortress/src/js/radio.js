@@ -13,7 +13,7 @@ function voiceLineTTS(msg){
   if(!TTS||muted||!SET.voice)return;if(!ttsV)pickVoice();
   const m=msg.match(/^([^:]{1,24}):\s*(.+)$/);if(!m)return;
   if(speechSynthesis.speaking||speechSynthesis.pending){if(performance.now()-_vlast>9000)speechSynthesis.cancel();else return;}_vlast=performance.now();try{speechSynthesis.resume();}catch(e){}
-  const nm=m[1].replace(/^(Sgt|Cpl|Pvt|Lt)\.\s*/,'').split(' ')[0];
+  const nm=m[1].replace(/^(Sgt|Cpl|Pvt|Lt|Uffz|Fw|Ofw|Gefr|Oblt|Hptm)\.\s*/,'').split(' ')[0];
   let h=0;for(const c of nm)h=(h*31+c.charCodeAt(0))%97;
   const pr=VP[nm]||[.75+h/97*.7,.92+(h%7)/25,h];
   const tense=P.hp<60||CREW.some(g=>g.gugup>1);
@@ -79,7 +79,7 @@ function voiceLine(msg){
   const m=msg.match(/^([^:]{1,24}):\s*(.+)$/);if(!m)return;
   if(VOX.st===-1||!AC)return voiceLineTTS(msg);
   if(VOX.st!==2)return;
-  let sp=m[1].replace(/^(Sgt|Cpl|Pvt|Lt)\.\s*/,'').trim();sp=VALIAS[sp]||sp.split(' ')[0];
+  let sp=m[1].replace(/^(Sgt|Cpl|Pvt|Lt|Uffz|Fw|Ofw|Gefr|Oblt|Hptm)\.\s*/,'').trim();sp=VALIAS[sp]||sp.split(' ')[0];
   if(!(VOX.idx&&VOX.idx[sp])){const gi=CREW.findIndex(x=>x.name===sp);if(gi>=0)sp=['Hank','Jack','Zeke','Eddie','Walt','Frank','Ray','Dan'][gi];}
   voxSay(sp,m[2]);
 }
@@ -110,10 +110,10 @@ function radio(msg){
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
-  const d=document.createElement('div');d.textContent=escW(msg);radioEl.appendChild(d);
+  msg=deTx(msg);const d=document.createElement('div');d.textContent=escW(msg);radioEl.appendChild(d);
   while(radioEl.children.length>4)radioEl.removeChild(radioEl.firstChild);
   setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700);},5200);sndRadio();voiceLine(msg);
 }
 let coT=0;
-function show(msg){if(state==='menu')return;const c=$('callout');c.textContent=escW(msg);c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
+function show(msg){if(state==='menu')return;msg=deTx(msg);const c=$('callout');c.textContent=escW(msg);c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
 

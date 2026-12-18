@@ -2,6 +2,10 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const D=Math.PI/180;
+/* fraksi: 'de' = Luftwaffe 1940 (He 111H) bila kempen tersimpan ialah teater Battle of Britain */
+const DE=(()=>{try{const o=JSON.parse(localStorage.getItem('kubuTerbangKempen1')||'null');return!!(o&&o.th==='bob');}catch(e){return false;}})();
+const GOFF=new Set(DE?[4,6,7]:[]);   /* slot turret tiada dalam He 111 */
+const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);
 const V3=THREE.Vector3;
 const tmp=new V3(),tmp2=new V3(),tmp3=new V3();
 let SPEED=90; // laju bomber (m/s): arah angin dan awan

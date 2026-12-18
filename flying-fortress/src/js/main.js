@@ -14,7 +14,7 @@ const keys={};
 addEventListener('keydown',e=>{
   keys[e.key]=true;
   if(e.key===' '){firing=true;e.preventDefault();}
-  if((e.key==='r'||e.key==='R')&&state==='play'){const S=STN[cur];if(S.jam>0){S.jam--;sndClick();}}
+  if((e.key==='r'||e.key==='R')&&state==='play'){const S=STN[cur];if(S.jam>0){S.jam--;sndClick();}else deReload();}
   if(state==='play'&&e.key.length===1&&'12345678'.includes(e.key))goTurret(+e.key-1,true);
 });
 addEventListener('keyup',e=>{keys[e.key]=false;if(e.key===' ')firing=false;});
@@ -49,23 +49,23 @@ function updateDrone(dt){
 }
 let last=performance.now(),time=0,ema=0.016,qT=0;
 function update(dt){
-  time+=dt;netTick(dt);const CL=NET.role==='client'&&NET.started;
+  time+=dt;deStep(dt);netTick(dt);const CL=NET.role==='client'&&NET.started;
   if(state==='menu'||state==='end'){userYaw+=dt*0.12;}
   if(keys.ArrowLeft)userYaw+=1.3*dt;if(keys.ArrowRight)userYaw-=1.3*dt;if(keys.ArrowUp)userPitch+=1.0*dt;if(keys.ArrowDown)userPitch-=1.0*dt;
   const wash=state==='play'?washAt():0;applyView(dt,time,wash);casStep(dt);
   if(state==='play'){
     const S=STN[cur];dryT-=dt;
-    if(firing&&!over&&!S.jam&&S.ammo>0){
+    if(firing&&!over&&!S.jam&&S.ammo>0&&!(S.rl>0)){
       fireTimer-=dt;
       while(fireTimer<=0){
         playerShoot();S.ammo--;fireTimer+=1/ROF;if(NET.role!=='client')heat+=HEAT_SHOT;
         const fr=S.ammo/AMCAP[cur];
-        if(S.ammo<=0){S.ammo=0;radio('You: Out of ammo on this turret! Switch turrets.');show('OUT OF AMMO');break;}
-        if(fr<.2&&ammoWarn[cur]>0){ammoWarn[cur]=0;radio(`You: ${TNE[cur]} ammo is down to 20%.`);}
+        if(S.ammo<=0){S.ammo=0;if(DE)show('DRUM EMPTY · RELOAD');else{radio('You: Out of ammo on this turret! Switch turrets.');show('OUT OF AMMO');}break;}
+        if(!DE&&fr<.2&&ammoWarn[cur]>0){ammoWarn[cur]=0;radio(`You: ${TNE[cur]} ammo is down to 20%.`);}
         if(heat>=1){heat=1;over=true;break;}
         if(NET.role!=='client'&&Math.random()<jamP(heat)){S.jam=3;sndJam();show('GUN JAMMED! Press CLEAR JAM');radio('You: Gun jammed!');break;}
       }
-    }else{fireTimer=Math.min(fireTimer,0);if(firing&&S.ammo<=0&&dryT<=0){dryT=.4;sndClick();}}
+    }else{fireTimer=Math.min(fireTimer,0);if(firing&&S.ammo<=0&&!(S.rl>0)&&dryT<=0){dryT=.4;sndClick();}}
     heat=Math.max(0,heat-(firing&&!over?0.1:0.32)*dt);
     if(over&&heat<0.45)over=false;
   }else{heat=0;over=false;}
@@ -81,7 +81,7 @@ function update(dt){
   updateFleet(dt,time);}
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
-  if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')} ft · ${Math.round((state==='takeoff'?tkV:landV)*2.237)} mph`;if(ae.textContent!==tx)ae.textContent=tx;}
+  if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${DE?Math.max(0,Math.round(AL/10)*10).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')+' ft'} · ${Math.round((state==='takeoff'?tkV:landV)*2.237)} mph`;if(ae.textContent!==tx)ae.textContent=tx;}
   if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(!sgDownStep(dt)){if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}}
   if(state==='play'&&rstate!=='finish'&&!CL){
     AL-=P.sink*dt*4;

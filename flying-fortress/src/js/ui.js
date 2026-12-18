@@ -69,8 +69,8 @@ function endlessDebrief(kind){
   let best=0;try{best=+localStorage.getItem(ENDK)||0;if(score>best){localStorage.setItem(ENDK,String(score));}}catch(e){}
   const nb=score>best;
   $('card').className='card';
-  $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?'FORTRESS 1 IS DOWN':'Mission over'}</p>
-  <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>Fortresses lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
+  $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?(DE?'ANTON IS DOWN':'FORTRESS 1 IS DOWN'):'Mission over'}</p>
+  <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>${DE?'Heinkels':'Fortresses'} lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
   ${gcHTML()}<button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
   $('screen').classList.remove('off');gcPlay();
   $('again').addEventListener('click',()=>{endless=false;camp=realCamp;startEndless();});
@@ -102,7 +102,7 @@ function tlStory(tl){if(!tl||!tl.length)return'';const out=[];const at=c=>`${c.s
     else if(t.startsWith('RECALL'))out.push(`At ${at(c)} the recall came. All that way for nothing.`);
     else if(t.startsWith('Target covered')||t.startsWith('Primary covered'))out.push('The target was hidden under cloud.');
     else if(m=t.match(/^(.+) shot down$/))out.push(`${m[1]} went down at ${at(c)}.`);
-    else if(m=t.match(/^Engine (\d) on fire/))out.push(`Number ${m[1]} caught fire.`);
+    else if(m=t.match(/^Engine (\d) on fire/))out.push(`Number ${m[1]} caught fire.`);else if(m=t.match(/^(Left|Right) engine on fire/))out.push(`The ${m[1].toLowerCase()} engine caught fire.`);
     else if(t.startsWith('Weather front'))out.push('We flew through a wall of weather.');
     else if(/Landed|Hard landing|Belly landing/.test(t))out.push(`${t==='Landed'?'We touched down':t==='Hard landing'?'We came down hard':'We slid in on our belly'} at ${at(c)}.`);}
   return [...new Set(out)].slice(0,7).join(' ');}
@@ -147,7 +147,7 @@ function showBase(){$('screen').classList.remove('brief');
   const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
   if(c.stDay!==c.m){c.stDay=c.m;c.crew.forEach(r=>{r.st=Math.max(0,(r.st||0)-5);});}
   const stc=s=>s>=70?'#ff5a3c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
-  const crow=c.crew.map((r,i)=>`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td><td style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?` <button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
+  const crow=c.crew.map((r,i)=>GOFF.has(i)?'':`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td><td style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?` <button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
   const urow=Object.keys(UPN).map(k=>`<tr><td style="font-size:11.5px">${UPN[k][0]} L${lvl(k)}<br><span style="opacity:.7">${UPN[k][1]}</span></td><td>${lvl(k)>=3?'MAX':`<button class="sm" data-u="${k}" ${c.cr<upCost(k)?'disabled':''}>${upCost(k)}</button>`}</td></tr>`).join('');
   const p=c.P;
   $('card').className='card';
@@ -155,9 +155,9 @@ function showBase(){$('screen').classList.remove('brief');
   if(c.letter){delete c.letter;saveCamp();}
   ensureCamp();
   $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${tourN()} · credit <b>${c.cr}</b></p>${letHtml}
-  <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${p.e.map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
+  <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${(DE?[p.e[0],p.e[2]]:p.e).map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
   <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td><td>Nerves</td></tr>${crow}</table>
-  <table style="font-size:11.5px;width:100%"><tr><td>Fortress</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
+  <table style="font-size:11.5px;width:100%"><tr><td>${DE?'Aircraft':'Fortress'}</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
   <table style="width:100%">${urow}</table>
   <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
   ${(()=>{const L=c.log.filter(l=>l.d);if(!L.length)return'';const l=L[L.length-1];return `<div style="text-align:left;font-family:Georgia,serif;font-size:12.5px;font-style:italic;margin:8px 0 2px;opacity:.9">"${l.d.split('. ')[0]}." <span style="opacity:.7">— ${l.by||''}, chapter ${l.m}</span></div><button id="book">CREW JOURNAL · ${L.length} chapter${L.length>1?'s':''}</button>`;})()}
@@ -180,7 +180,7 @@ function drawLive(){
   const q=routeAt(rs);g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
   g.fillStyle='#8cff6a';g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-5,0);g.lineTo(-9,9);g.closePath();g.fill();g.restore();
   const nf=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,fl=fleet.filter(x=>x.ok).length;
-  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  Fortress ${fl}/5  Enemies near ${nf}  ${escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
+  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  ${DE?'Heinkels':'Fortress'} ${fl}/5  Enemies near ${nf}  ${DE?'Bf 109':escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
 }
 setInterval(drawLive,500);
 let paused=false,pQ=[];
@@ -222,7 +222,7 @@ $('extz').addEventListener('click',()=>{extZ=extZ>1.5?.4:extZ*1.6;});
 function showTour(){
   const c=camp;$('card').className='card';
   $('card').innerHTML=`<h1>TOUR COMPLETE</h1><p class="sub">${tourN()} missions flown</p>
-  <table><tr><td>Enemies downed (formation)</td><td>${c.kills}</td></tr><tr><td>You</td><td>${c.yk}</td></tr><tr><td>Fortresses lost</td><td>${c.lost}</td></tr><tr><td>Medals</td><td>${c.med.length}</td></tr></table>
+  <table><tr><td>Enemies downed (formation)</td><td>${c.kills}</td></tr><tr><td>You</td><td>${c.yk}</td></tr><tr><td>${DE?'Heinkels':'Fortresses'} lost</td><td>${c.lost}</td></tr><tr><td>Medals</td><td>${c.med.length}</td></tr></table>
   <p>You came home. Not all of your crew did.</p><button id="nw">NEW CAMPAIGN</button>`;
   $('nw').addEventListener('click',showTheatrePick);
 }
@@ -272,7 +272,7 @@ function crewReact(o){const T=TGT[o.t],n=T.n.split(' ')[0],ty=o.ty||'std';
    std:[`Jack: ${n}. Could be worse.`,`Walt: ${n} again? They will be waiting.`,`Zeke: ${n}. I have heard of it. Not good things.`,`Dan: ${n}. Long day.`]};
   return pick(L[ty]);}
 function genOffers(){
-  const maxd=curTh==='eur'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd&&(!TGT[i].from||(camp.date&&camp.date>=TGT[i].from)));if(pool.length<3)pool=TGT.map((t,i)=>i);
+  const maxd=curTh!=='fic'?(camp.m<5?1.25:camp.m<10?1.6:camp.m<16?1.95:9):9;let pool=TGT.map((t,i)=>i).filter(i=>TGT[i].d<=maxd&&(!TGT[i].from||(camp.date&&camp.date>=TGT[i].from)));if(pool.length<3)pool=TGT.map((t,i)=>i);
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
   const SL=pickSlot(),PO=pickPos();
@@ -280,7 +280,7 @@ function genOffers(){
   {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;saveCamp();
 }
 function threatEst(t,vi,vo){
-  buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh==='eur'?.75:.35);let tot=0;
+  buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh!=='fic'?.75:.35);let tot=0;
   threatEst.vet=[];threatEst.weak=[];
   for(const a of AFS){let md=1e9;for(let s=0;s<=routeL;s+=15){const p=routeAt(s);md=Math.min(md,Math.hypot(p.x-a.x,p.y-a.y));}
     if(md<AR(a.s)){const I=afInfo(a.nm),st=afStrength(a);tot+=a.s*3.4*d0*st;if(I.sk>.42)threatEst.vet.push(a.nm);if(I.str<.75)threatEst.weak.push(a.nm);}}
@@ -305,7 +305,7 @@ function drawMap(cv,o,vi,vo){
   const offs=liveMap?[]:(camp.offers||[]);
   offs.forEach((of,i)=>{const T=TGT[of.t],sel=i===selO;g.fillStyle=sel?'#ffc24a':'#d9a23a';g.beginPath();g.arc(X(T.x),Y(T.y),sel?16:12,0,6.283);g.fill();
     g.fillStyle='#1a1a10';g.font='bold 18px Courier New';g.fillText(String(i+1),X(T.x)-5,Y(T.y)+6);});
-  if(curTh==='eur'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';TGT.forEach(T=>{if(!offs.some(o=>TGT[o.t]===T))g.fillText(T.n.split(' ').slice(-1)[0],X(T.x)+6,Y(T.y)+4);g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
+  if(curTh!=='fic'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';TGT.forEach(T=>{if(!offs.some(o=>TGT[o.t]===T))g.fillText(T.n.split(' ').slice(-1)[0],X(T.x)+6,Y(T.y)+4);g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
 }
 function showWake(){$('screen').classList.remove('brief');
   const c=camp,h=pick(['0300','0315','0330','0345','0400']);
@@ -347,7 +347,7 @@ function showMap(reveal){
     $('mi').innerHTML=`<div style="position:relative;text-align:left;background:linear-gradient(#ece2c8,#e2d6b8);color:#2a2317;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
      <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${mt[0]}</div>
      <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:3px;font-size:11px;opacity:.6">SECRET</div>
-     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">HQ 8TH AIR FORCE · FIELD ORDER No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
+     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR" · OPERATIONS ORDER':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
      ${o.ev?`<div style="color:#a8221a;font-weight:bold;letter-spacing:2px;margin-top:4px">OPERATION: ${o.ev.toUpperCase()}</div>`:''}
      <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">MISSION ${c.m+1}: ${T.n.toUpperCase()}</div>
      ${T.note?`<i>${T.note}</i>`:''}
@@ -443,9 +443,9 @@ function updGname(){
 function updateHud(){updGname();
   if(stats.kills!==lastK||YOU.kills!==lastY){lastK=stats.kills;lastY=YOU.kills;$('kills').textContent=stats.kills;$('mine').textContent=YOU.kills?`(you ${YOU.kills})`:'';}
   const h=Math.round(P.hp);if(h!==lastHp){lastHp=h;const b=$('hpbar');b.style.width=h+'%';b.style.background=h>60?'#8a9660':h>30?'#d9a23a':'#d9482e';}
-  const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`FORTRESS ${fl}/5`;}
+  const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`${DE?'HEINKELS':'FORTRESS'} ${fl}/5`;}
   const hb=document.querySelector('#heat i');hb.style.width=(heat*100)+'%';hb.style.background=over?'#ff5a3c':heat>0.7?'#ff9a3a':'#ffc24a';
-  const S=STN[cur],hl=$('heatl');hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':'GUNS';hl.classList.toggle('warn',over||S.jam>0);
+  const S=STN[cur],hl=$('heatl');hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':DE?(S.rl>0?'RELOADING':'MG 15 · '+S.ammo):'GUNS';hl.classList.toggle('warn',over||S.jam>0);
   $('clr').style.display=(state==='play'&&S.jam>0)?'block':'none';
   hurtFlash=Math.max(0,hurtFlash-0.016);$('hurt').style.opacity=(state==='play'||state==='down')?Math.max(hurtFlash,hurtY?0.3:0):0;
   document.querySelectorAll('#turrets button').forEach(b=>{

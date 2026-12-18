@@ -9,7 +9,7 @@ function sgWhere(){
   if(!mis||!rpts.length)return'eng';const q=routeAt(rs);
   const onL=LAND.some(pl=>pip(q.x,q.y,pl));if(!onL)return'sea';
   const home=LAND.find(pl=>pip(BASE.x,BASE.y,pl));if(home&&pip(q.x,q.y,home))return'eng';
-  if(curTh!=='eur')return'occ';
+  if(curTh!=='eur')return'occ';   /* bob: England = wilayah musuh */
   const lon=q.x/34.3-5,lat=q.y/55.6+47;
   if(lat<47.8&&lon>6&&lon<10.5)return'neutral';
   if(lon>7||(lon>6.1&&lat>49.5&&lat<51.8))return'ger';return'occ';}

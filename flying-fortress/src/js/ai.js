@@ -318,23 +318,23 @@ const EX=ENGX,hq=new V3(),fq=new V3();
 function ignite(T,i){
   if(T.fire[i])return;
   T.fire[i]=true;T.fireT[i]=rnd(7,14);T.spread[i]=false;
-  if(T.isPlayer){tlAdd(`Engine ${i+1} on fire`);show(`Engine ${i+1} on fire!`);radio(`Pilot: Number ${i+1} is on fire! Hit the extinguisher!`);}
-  else radio(`${T.name}: Number ${i+1} is on fire!`);
+  if(T.isPlayer){tlAdd(`${ENGU(i)} on fire`);show(`${ENGU(i)} on fire!`);radio(`Pilot: ${ENGN(i)} is on fire! Hit the extinguisher!`);}
+  else radio(`${T.name}: ${ENGN(i)} is on fire!`);
 }
 function damageAt(T,q,amt){
   if(state==='menu')return;
   const pl=T.isPlayer;let ei=-1,bd=9;
-  for(let i=0;i<4;i++){const dx=Math.abs(q.x-EX[i]);if(dx<1.7&&q.z<1&&q.z>-5.2&&q.y>-2.3&&q.y<0.9&&dx<bd){bd=dx;ei=i;}}
+  for(let i=0;i<4;i++){const dx=Math.abs(q.x-EX[i]);if(dx<(DE?.95:1.7)&&q.z<(DE?-2.6:1)&&q.z>(DE?-8.4:-5.2)&&q.y>-2.3&&q.y<0.9&&dx<bd){bd=dx;ei=i;}}
   if(ei>=0){
     const was=T.e[ei];T.e[ei]=Math.max(0,was-amt);
-    if(was>0&&T.e[ei]<=0){if(pl){show(`Engine ${ei+1} out!`);radio(`Pilot: Number ${ei+1} is out. We are slowing down.`);}else radio(`${T.name}: Number ${ei+1} is out!`);}
+    if(was>0&&T.e[ei]<=0){if(pl){show(`${ENGU(ei)} out!`);radio(`Pilot: ${ENGN(ei)} is out. ${DE?'We cannot hold height on one engine.':'We are slowing down.'}`);}else radio(`${T.name}: ${ENGN(ei)} is out!`);}
     if(!T.fire[ei]&&T.e[ei]<60&&Math.random()<0.12*Math.min(2.5,amt/3))ignite(T,ei);
-  }else if(Math.abs(q.x)>2.1){
+  }else if(Math.abs(q.x)>(DE?1.05:2.1)){
     const k=q.x<0?'wl':'wr',li=q.x<0?0:1,was=T[k];
     T[k]=Math.max(0,was-amt*0.8);
     if(was>=70&&T[k]<70){T.leak[li]=true;radio(pl?'Pilot: Wing tank is leaking!':`${T.name}: Tank is leaking!`);}
     if(T[k]<=0&&T.state==='form'){T.brk=k;if(pl)loseP('sayap');else{radio(`${T.name}: ${pick(['Wing is gone!','Lost a wing! Going down!','Wing folded!'])}`);loseWingman(T,'sayap');}}
-  }else if(q.z>6.5){
+  }else if(q.z>(DE?5.2:6.5)){
     const was=T.tail;T.tail=Math.max(0,was-amt*0.8);
     if(was>=60&&T.tail<60&&pl)radio('Walt: Tail is hit bad!');
     if(T.tail<=0&&T.state==='form'){T.brk='tail';if(pl)loseP('ekor');else{radio(`${T.name}: ${pick(['Tail is gone!','Lost the tail! No control!','Tail shot off!'])}`);loseWingman(T,'ekor');}}
@@ -467,7 +467,7 @@ function updateFleet(dt,time,vis){
       if(!T.fire[i])continue;
       T.fireT[i]-=dt;
       if(T.fireT[i]<=0&&!T.spread[i]){
-        if(Math.random()<.65){T.fire[i]=false;try{addSoot(T,i);}catch(e){}radio(T.isPlayer?`Pilot: Fire is out. Feathering number ${i+1}.`:`${T.name}: Fire is out.`);}
+        if(Math.random()<.65){T.fire[i]=false;try{addSoot(T,i);}catch(e){}radio(T.isPlayer?`Pilot: Fire is out. Feathering ${DE?'the '+(i<2?'left':'right')+' engine':'number '+(i+1)}.`:`${T.name}: Fire is out.`);}
         else{T.spread[i]=true;radio(T.isPlayer?'Pilot: Fire is spreading to the wing!':`${T.name}: Fire is spreading to the wing!`);}
       }
       if(T.spread[i]){
@@ -515,15 +515,16 @@ function nearestAround(pos,range){
 const gA=new V3(),gD=new V3();
 function gunnerTick(g,o,dt,find){
   if(g.dead)return;if(g.ox>0){g.ox-=dt;g.burst=0;return;}
-  const S=g.stn||(g.stn={ammo:700,jam:0,jamT:0});
+  const S=g.stn||(g.stn={ammo:DE?DRUM:700,jam:0,jamT:0,rl:0});
   g.gugup=Math.max(0,g.gugup-dt);
   if(S.jam){S.jamT-=dt;g.burst=0;if(S.jamT<=0){S.jam=0;if(g.kind==='crew'&&Math.random()<.5)radio(`${g.name}: ${pick(['Gun is clear.','Back in business.','Cleared. Firing again.','Okay, she is shooting again.','Jam is cleared. Thank God.'])}`);}return;}
-  if(S.ammo<=0){g.burst=0;return;}
+  if(DE&&S.rl>0){S.rl-=dt;g.burst=0;if(S.rl<=0){S.rl=0;S.ammo=DRUM;}return;}
+  if(S.ammo<=0){g.burst=0;if(DE)S.rl=rnd(2.7,4)*(g.hurt===1?1.5:1);return;}
   const hm=g.hurt===1?1.5:1;
   if(g.burst>0){
     g.t-=dt;
     if(g.t<=0){
-      g.t=0.115;g.burst--;
+      g.t=DE?.061:0.115;g.burst--;
       const f=find(g.sk.range);if(!f){g.burst=0;return;}
       const d=o.distanceTo(f.m.position);
       {const tf=d/650;gA.copy(f.m.position).addScaledVector(f.vel,tf*g.sk.lead*(1+rnd(-.3,.3)));gA.z-=SPEED*BDRAG*tf*tf*.5*g.sk.lead;gA.y+=4.9*tf*tf*g.sk.lead;}
@@ -555,11 +556,11 @@ function aimGuns(m,gunners,dt){
 const oTmp=new V3();
 function updateCrew(dt){
   aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));
-  CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
+  CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
   for(const w of wingmen){
     if(!w.ok)continue;
     w.gunners.forEach((g,k)=>{
-      const s=GUNPOS[k];oTmp.set(s[0],s[1],s[2]).add(w.m.position);
+      if(GOFF.has(k))return;const s=GUNPOS[k];oTmp.set(s[0],s[1],s[2]).add(w.m.position);
       g.wi=wingmen.indexOf(w);g.gk=k;
       gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r));
     });
