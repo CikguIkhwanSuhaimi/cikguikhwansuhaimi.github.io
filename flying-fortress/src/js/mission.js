@@ -551,7 +551,7 @@ function resetFleet(){
   chutes.splice(0).forEach(c=>{scene.remove(c.s);c.s.material.dispose();});
   debris.splice(0).forEach(d=>scene.remove(d.m));
   initComp(P);applyP();P.st.fill(0);SPEED=90;bombDropped=false;stats.ek=0;stats.ecl=0;$('bombinfo').textContent='';
-  setTilt(0);if(typeof tkLead!=='undefined'&&tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
+  setTilt(0);debrClear();B17S.forEach(glbUnsplit);if(typeof tkLead!=='undefined'&&tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   landPh='';tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
   bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;});
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
@@ -588,6 +588,7 @@ function loseP(cause){
   if(state!=='play')return;
   state='down';downT=0;firing=false;P.ok=false;P.state='lost';dnCause=cause;downSign=Math.random()<.5?-1:1;SG.res={kind:'down',where:cause==='ditch'?'sea':sgWhere()};SG.wantJump=false;
   tlAdd(cause==='ditch'?'Fortress 1 ditched':'Fortress 1 shot down');
+  if(cause==='sayap'||cause==='ekor')glbSplit(bomber,P.brk||(cause==='ekor'?'tail':'wl'));
   show('FORTRESS 1 IS DOWN!');
   if(!SG.bailSaid)radio(cause==='ditch'?'Pilot: No power left. Ditching! Brace!':'Pilot: Lost control! Everybody out! BAIL OUT!');SG.bailSaid=0;
   shake=1;sndBoom&&sndBoom(.5);

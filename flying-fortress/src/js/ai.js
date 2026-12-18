@@ -330,15 +330,15 @@ function damageAt(T,q,amt){
     if(!T.fire[ei]&&T.e[ei]<60&&Math.random()<0.12*Math.min(2.5,amt/3))ignite(T,ei);
   }else if(Math.abs(q.x)>2.1){
     const k=q.x<0?'wl':'wr',li=q.x<0?0:1,was=T[k];
-    T[k]=Math.max(0,was-amt*0.8*(pl?0.55:1));
+    T[k]=Math.max(0,was-amt*0.8);
     if(was>=70&&T[k]<70){T.leak[li]=true;radio(pl?'Pilot: Wing tank is leaking!':`${T.name}: Tank is leaking!`);}
-    if(T[k]<=0&&T.state==='form'){if(pl)loseP('sayap');else{radio(`${T.name}: ${pick(['Wing is gone!','Lost a wing! Going down!','Wing folded!'])}`);loseWingman(T,'sayap');}}
+    if(T[k]<=0&&T.state==='form'){T.brk=k;if(pl)loseP('sayap');else{radio(`${T.name}: ${pick(['Wing is gone!','Lost a wing! Going down!','Wing folded!'])}`);loseWingman(T,'sayap');}}
   }else if(q.z>6.5){
-    const was=T.tail;T.tail=Math.max(0,was-amt*0.8*(pl?0.55:1));
+    const was=T.tail;T.tail=Math.max(0,was-amt*0.8);
     if(was>=60&&T.tail<60&&pl)radio('Walt: Tail is hit bad!');
-    if(T.tail<=0&&T.state==='form'){if(pl)loseP('ekor');else{radio(`${T.name}: ${pick(['Tail is gone!','Lost the tail! No control!','Tail shot off!'])}`);loseWingman(T,'ekor');}}
+    if(T.tail<=0&&T.state==='form'){T.brk='tail';if(pl)loseP('ekor');else{radio(`${T.name}: ${pick(['Tail is gone!','Lost the tail! No control!','Tail shot off!'])}`);loseWingman(T,'ekor');}}
   }else{
-    const was=T.hull;T.hull=Math.max(0,was-amt*0.7*(pl?0.55:1));
+    const was=T.hull;T.hull=Math.max(0,was-amt*0.7);
     if(T.hull<=0&&T.state==='form'){if(pl)loseP('badan');else{radio(`${T.name}: Fuselage is breaking up!`);loseWingman(T,'badan');}}
   }
   recomputeHp(T);
@@ -424,6 +424,7 @@ function loseWingman(w,cause){
   show(`${w.name} is going down! ${ch?'Chutes are out.':'No one got out.'}`);
   spawnChutes(p,ch);
   if(cause==='sayap')spawnDebris(p,w.vel,9,.5,2.8,6);else if(cause==='ekor')spawnDebris(p,w.vel,5,.5,1.6,6);
+  if(cause==='sayap'||cause==='ekor')glbSplit(w.m,w.brk||(cause==='ekor'?'tail':(Math.random()<.5?'wl':'wr')),w.vel);
 }
 function updateFleet(dt,time,vis){
   fleet.forEach((T,idx)=>{

@@ -71,6 +71,8 @@ function crewProps(){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new
   bx(.2,.18,.28,0,-.2,-10.3,0x2a2c26);cy(.05,.12,0,-.06,-10.34,0x1a1b18);bx(.28,.05,.32,0,-.32,-10.3,0x55584c);cy(.04,.24,0,-.46,-10.3,0x3a3c34);
   // lantai hidung, kerusi pengebom
   bx(1.25,.04,2.1,0,-.82,-9.6,0x3a3d30);bx(.36,.06,.34,0,-.46,-9.5,0x4a4636);cy(.035,.34,0,-.64,-9.5,0x2a2c26);
+  // meja dan set radio (bilik radio)
+  bx(.45,.05,.7,-.1,.22,-1.5,0x5a4b34);bx(.3,.35,.5,-.25,.45,-1.5,0x3d4232);
   // meja navigator + kotak radio kecil
   bx(.5,.04,.6,-.72,-.05,-8.9,0x6b5a3c);bx(.25,.3,.2,-.8,.15,-8.55,0x3d4232);
   // pelindung kanvas senapang ekor & perisai
@@ -82,6 +84,7 @@ function glbCrew(g){
     [fig('sit',0x5b4a32),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40),.4,-.3,-7.05,0,.92],   // juruterbang
     [fig('stand',0x5b4a32),-.45,-.98,2.5,Math.PI/2,.88],[fig('stand',0x6a5a40),.45,-.98,2.5,-Math.PI/2,.88], // waist
     [fig('kneel',0x5b4a32),0,-.4,10.2,Math.PI,.85],               // ekor
+    [fig('sit',0x6a5a40),.32,-.32,-1.55,Math.PI/2,.85],            // operator radio di meja (nampak melalui tingkap bumbung)
     [crewProps(),0,0,0,0,1]];
   S[S.length-1][0].children.forEach(q=>{q.position.z/=1;});
   const m=new THREE.Mesh(crewGeo(S),CREWM);m.userData.lod=1;g.userData.gunGrp.add(m);
@@ -138,3 +141,39 @@ function glbBuild(gl){{try{
     GLB.on=true;setTurret(cur,false);
   }catch(e){console.warn('GLB',e);}}
 }
+/* ---------- Patah struktur (model GLB satu badan): sayap / ekor tercabut ikut kerosakan sebenar ---------- */
+const GLB_SPL={},DEBR=[];
+function glbPieces(geo,key){ // pecah index ikut pusat segi tiga: [badan tanpa bahagian, bahagian]
+  const ck=geo.uuid+key;if(GLB_SPL[ck])return GLB_SPL[ck];
+  const P=geo.attributes.position,I=geo.index.array,[kind,cut]=key.split(':'),cx=+cut;
+  const inPiece=(x,y,z)=>kind==='wl'?(x<-cx&&z<5.6):kind==='wr'?(x>cx&&z<5.6):(z>cx);
+  const mk=()=>({g:new THREE.BufferGeometry(),idx:[],groups:[]});const A=mk(),B=mk();
+  for(const gr of geo.groups){const a0=A.idx.length,b0=B.idx.length;
+    for(let t=gr.start;t<gr.start+gr.count;t+=3){const i0=I[t],i1=I[t+1],i2=I[t+2];
+      const x=(P.getX(i0)+P.getX(i1)+P.getX(i2))/3,y=(P.getY(i0)+P.getY(i1)+P.getY(i2))/3,z=(P.getZ(i0)+P.getZ(i1)+P.getZ(i2))/3;
+      (inPiece(x,y,z)?B:A).idx.push(i0,i1,i2);}
+    A.groups.push([a0,A.idx.length-a0,gr.materialIndex]);B.groups.push([b0,B.idx.length-b0,gr.materialIndex]);}
+  const fin=o=>{for(const k in geo.attributes)o.g.setAttribute(k,geo.attributes[k]);o.g.setIndex(o.idx);o.groups.forEach(([s,c,m])=>{if(c)o.g.addGroup(s,c,m);});o.g.computeBoundingSphere();return o.g;};
+  return GLB_SPL[ck]=[fin(A),fin(B)];
+}
+function glbSplit(m,kind,vel){
+  if(!GLB.on||m.userData.split)return;const body=m.children[0];if(!body||!body.geometry.index)return;
+  const cut=kind==='tail'?(5.4+Math.random()*1.6):(Math.random()<.6?4.6+Math.random()*1.4:2.3);   // patah di pangkal atau di luar enjin dalam
+  const [rest,piece]=glbPieces(body.geometry,kind+':'+cut.toFixed(1));m.userData.split=kind;m.userData.geo0=body.geometry;
+  body.geometry=rest;
+  // kipas & lampu pada bahagian yang patah ikut jatuh (disorok pada badan)
+  if(kind!=='tail')(m.userData.props||[]).forEach((pg,i)=>{const x=pg.position.x;if((kind==='wl'&&x<-cut)||(kind==='wr'&&x>cut)){pg.visible=false;pg.userData.gone=true;}});
+  m.updateMatrixWorld(true);const d=new THREE.Mesh(piece,body.material);m.matrixWorld.decompose(d.position,d.quaternion,d.scale);scene.add(d);
+  const sd=kind==='wl'?-1:kind==='wr'?1:0;
+  d.userData.v=new THREE.Vector3(sd*rnd(2,5),rnd(-1,2),rnd(4,10)).add(vel||new THREE.Vector3());d.userData.w=new THREE.Vector3(rnd(-1.5,1.5),rnd(-1,1),sd?sd*rnd(1.5,3):rnd(-1,1));d.userData.t=0;
+  DEBR.push(d);
+  const p=d.position.clone();if(typeof spawnDebris==='function')spawnDebris(p,new THREE.Vector3(0,0,8),rnd(1.5,3),.4,rnd(1,2),5);
+}
+function debrStep(dt){
+  for(let i=DEBR.length-1;i>=0;i--){const d=DEBR[i],u=d.userData;u.t+=dt;u.v.y-=9.8*dt;u.v.z+=5*dt;u.v.multiplyScalar(1-.08*dt);
+    d.position.addScaledVector(u.v,dt);d.rotation.x+=u.w.x*dt;d.rotation.y+=u.w.y*dt;d.rotation.z+=u.w.z*dt;
+    if(u.t<6&&Math.random()<dt*20&&typeof spawnPart==='function')spawnPart('smoke',d.position.x,d.position.y,d.position.z,0,rnd(0,2),0,2.6,7,1.8,SPEED);
+    if(u.t>45||d.position.y<-4200){scene.remove(d);DEBR.splice(i,1);}}
+}
+function glbUnsplit(m){if(!m.userData.split)return;m.children[0].geometry=m.userData.geo0;m.userData.split=null;(m.userData.props||[]).forEach(pg=>{pg.visible=true;pg.userData.gone=false;});}
+function debrClear(){DEBR.splice(0).forEach(d=>scene.remove(d));}
