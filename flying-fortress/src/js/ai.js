@@ -473,7 +473,7 @@ function updateFleet(dt,time,vis){
       }
     }
     engStatus(T);
-    if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140;m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;}
+    if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140;m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
     m.userData.props.forEach((pg,i)=>{const on=T.e[i]>0;pg.rotation.z+=(on?40:0)*dt;   /* berputar = cakera kabur; mati/feathered = bilah pegun */
       pg.children.forEach(c=>{c.visible=c.material===propDiscMat?on:!on;});});
     m.updateMatrixWorld(true);
@@ -542,8 +542,8 @@ function aimGuns(m,gunners,dt){
   giq.copy(m.quaternion).invert();
   for(let k=0;k<piv.length;k++){
     const g=gunners[k],pv=piv[k];if(!g)continue;
-    if(k===6){const sd=GUNPOS[6][0]<0?-1:1;pv.position.x=sd*.9;}
-    if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);}
+    if(k===6&&!GLB.on){const sd=GUNPOS[6][0]<0?-1:1;pv.position.x=sd*.9;}
+    if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
     else{gdv.set(GREST[k][0],GREST[k][1],GREST[k][2]);if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
     const hs=pv.userData.hs;if(hs){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
