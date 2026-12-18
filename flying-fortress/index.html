@@ -339,7 +339,7 @@ const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion();
 function cloudSync(){const n=[0,0,0];for(const c of clouds){const k=c.userData.k;_cm.compose(c.position,_cq,c.scale);cloudIM[k].setMatrixAt(n[k]++,_cm);}
   cloudIM.forEach((im,k)=>{im.count=n[k];im.instanceMatrix.needsUpdate=true;im.material.uniforms.op.value=CLM.opacity;im.material.uniforms.col.value.copy(CLM.color);});}
 
-const GLB={on:false,mats:{},hull:null,lo:null,gear:null,wup:null,props:[],hubs:[]};const B17S=[];const P51={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()};   /* model GLB + semua kumpulan B-17 */
+const GLB={on:false,mats:{},hull:null,lo:null,gear:null,wup:null,props:[],hubs:[]};const B17S=[];const P51={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()},BF109={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()};   /* model GLB + semua kumpulan B-17 */
 /* ---------- model: geometri digabung, warna kamuflaj ---------- */
 const COL={gl2:[.17,.23,.26],olive:[.33,.36,.23],grey:[.68,.71,.72],dark:[.16,.18,.15],glass:[.15,.21,.24],metal:[.38,.4,.38],blue:[.1,.18,.48],white:[.95,.95,.95],yel:[.85,.7,.2],red:[.75,.12,.1],gtop:[.36,.42,.38],gbot:[.65,.72,.76],stop:[.72,.75,.77],sbot:[.82,.84,.86]};
 function mergeGeos(items){
@@ -569,7 +569,7 @@ function makeFighter(style){
   const g=new THREE.Group();g.add(new THREE.Mesh(FGEO[style],FMAT));
   const pg=new THREE.Group();pg.position.z=style==='escort'?5.1:4.7;if(style==='escort')pg.scale.set(1.13,1.13,1);g.add(pg);pg.add(new THREE.Mesh(fPropDisc,propDiscMat));{const nb=style==='escort'?4:3;for(let k=0;k<nb;k++){const bl=new THREE.Mesh(fBladeH,fPropBladeMat);bl.rotation.z=k*2*Math.PI/nb;pg.add(bl);}}
   g.userData.glows=[-.5,.5].map(x=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff9a4a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.85}));sp.scale.set(4.5,4.5,1);sp.position.set(x,.35,-3.6);sp.visible=nightGlow;g.add(sp);return sp;});
-  g.userData.prop=pg;if(style==='escort'&&P51.on)p51Apply(g);return g;
+  g.userData.prop=pg;if((style==='escort'&&P51.on)||(style==='enemy'&&BF109.on))fmApply(g,style);return g;
 }
 
 /* ---------- armada ---------- */
@@ -673,6 +673,7 @@ const fighters=[],escorts=[];
 const wingmen=fleet.slice(1);
 
 /* ---------- turret ---------- */
+let FPV=false;   /* pandangan gunner sendiri (kru kapal sendiri disorok) */
 const TURRETS=[
   {n:'TOP',p:[0,2.4,-3.4],b:0,yl:Math.PI,pl:[-6,88]},
   {n:'BALL',p:[0,-1.5,0.4],b:0,yl:Math.PI,pl:[-90,10]},
@@ -687,7 +688,7 @@ TURRETS.forEach(T=>{T.p[2]*=BZ;});
 const TV=TURRETS.map(T=>new V3(T.p[0],T.p[1],T.p[2]));
 const RINGS=[2,3,6,7],REFL=[0,1,4,5];
 let cheekHold=false;
-function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*Math.PI/2;T.p[0]=sd*.45;TV[6].set(T.p[0],T.p[1],T.p[2]);GUNPOS[6][0]=sd*.45;const bt=document.querySelector('#turrets button[data-i="6"]');if(bt)bt.textContent='7 CHK-'+(sd<0?'L':'R');}
+function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*Math.PI/2;T.p[0]=sd*(GLB.on?.7:.45);TV[6].set(T.p[0],T.p[1],T.p[2]);GUNPOS[6][0]=sd*.45;const bt=document.querySelector('#turrets button[data-i="6"]');if(bt)bt.textContent='7 CHK-'+(sd<0?'L':'R');}
 function bearingDeg(p){return Math.atan2(p.x,-p.z)/D;}
 function inArc(i,p){
   const b=bearingDeg(p);
@@ -1445,7 +1446,8 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=!(hv&&k===cur);});portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(GLB.on&&cur===5?.35:cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=!hv;frames.forEach((g,j)=>g.visible=hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on||!(hv&&k===cur);});FPV=hv;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(GLB.on&&cur!==4&&cur!==7?(cur===5?.35:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
+  if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
   {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx=state==='play'?(ckView?'GUNNER VIEW':'COCKPIT'):'VIEW: '+(SET.tlv==='turret'?'TURRET':'COCKPIT');if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
    {const tn=$('tname'),tt=ckOn?(state==='play'?'COCKPIT · AI '+TURRETS[cur].n:'COCKPIT'):'TURRET '+TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
    const fb2=$('fire');if(state==='play'){const fd=ckOn?'none':'';if(fb2.style.display!==fd)fb2.style.display=fd;}}
@@ -2043,6 +2045,7 @@ function downEscort(e,cause){
 function updateFighter(f,dt){
   const p=f.m.position;
   f.m.userData.prop.rotation.z+=(f.engOut?(f.state==='dead'?0:6):40*(1-.45*(f.dm?f.dm.eng:0)))*dt;
+  if(f.m.userData.pblade){const st=f.engOut;f.m.userData.pblade.visible=st;f.m.userData.prop.children[0].visible=!st;}
   if(f.state==='dead'){
     const c=f.cause;
     if(c==='pilot'){f.va.y-=7*dt;f.va.multiplyScalar(1-0.02*dt);}
@@ -2288,7 +2291,7 @@ function updateFleet(dt,time,vis){
       }
     }
     engStatus(T);
-    if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140;m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
+    if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140&&!(m===bomber&&FPV);m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
     m.userData.props.forEach((pg,i)=>{const on=T.e[i]>0;pg.rotation.z+=(on?40:0)*dt;   /* berputar = cakera kabur; mati/feathered = bilah pegun */
       pg.children.forEach(c=>{c.visible=c.material===propDiscMat?on:!on;});});
     m.updateMatrixWorld(true);
@@ -2361,7 +2364,7 @@ function aimGuns(m,gunners,dt){
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
     else{gdv.set(GREST[k][0],GREST[k][1],GREST[k][2]);if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
-    const hs=pv.userData.hs;if(hs){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
+    const hs=pv.userData.hs;if(hs&&!(m===bomber&&FPV&&k===cur)){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
   }
 }
 const oTmp=new V3();
@@ -4108,7 +4111,7 @@ function s3Step(dt){
 }
 /* ---------- Model B-17G sebenar (GLB, "Boeing B-17 Flying Fortress" oleh helijah, CC-BY-4.0) ---------- */
 /* Dimuat selepas permainan bermula; bila siap, badan semua B-17 ditukar, kipas/gear/turret/kokpit diselaraskan. */
-const GLB_CREDIT='B-17 model: "Boeing B-17 Flying Fortress" by helijah (sketchfab.com/helijah), CC BY 4.0 · P-51D model by mgg8 (sketchfab.com/mgg8), CC0';
+const GLB_CREDIT='B-17 model: "Boeing B-17 Flying Fortress" by helijah (sketchfab.com/helijah), CC BY 4.0 · P-51D model by mgg8 (sketchfab.com/mgg8), CC0 · Bf 109G model: "Croatian BF-109G" by 42manako (sketchfab.com/42manako), CC BY 4.0, markings changed';
 function glbMerge(obj){ // gabung mesh anak jadi satu geometri berkumpulan + senarai bahan
   const ms=[];obj.updateMatrixWorld(true);obj.traverse(o=>{if(o.isMesh)ms.push(o);});
   let nv=0,ni=0;ms.forEach(m=>{nv+=m.geometry.attributes.position.count;ni+=m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count;});
@@ -4224,7 +4227,7 @@ function glbBuild(gl){{try{
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
     const Z=x=>x/BZ;
-    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.55,.15,Z(2.3)],[.55,.15,Z(2.3)],[0,.06,Z(10.55)],[0,-.55,Z(-9.95)],[-.5,-.1,Z(-9.3)],[0,1.0,Z(-1.0)]];
+    const NT=[[0,1.52,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.06,Z(10.55)],[0,-.55,Z(-9.95)],[-.7,-.1,Z(-9.45)],[0,1.0,Z(-1.0)]];
     TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
     const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.80,.08,Z(2.36)],0,1.0],[[.80,.08,Z(2.36)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.86,-.25,Z(-9.18)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
     NP.forEach((q,k)=>{GPIV[k][0]=q[0];});
@@ -4241,39 +4244,45 @@ function glbBuild(gl){{try{
     GLB.on=true;setTurret(cur,false);
   }catch(e){console.warn('GLB',e);}}
 }
-/* ---------- Model P-51D sebenar ("P-51D Mustang — North American" oleh mgg8, CC0) untuk escort ---------- */
-function p51Load(){
+/* ---------- Model pejuang sebenar: P-51D ("P-51D Mustang — North American" oleh mgg8, CC0) untuk escort,
+   Bf 109G ("Croatian BF-109G" oleh 42manako, CC BY 4.0; tanda ditukar ke Balkenkreuz) untuk musuh ---------- */
+const FMOD={escort:P51,enemy:BF109};
+function fmLoad(M,file){
   const dec=(b,T)=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer);};
   const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap(b));
-  fetch('p51geo.json').then(r=>{if(!r.ok)throw new Error('p51geo '+r.status);return r.json();}).then(J=>{
-    const texF=[...new Set(Object.values(J.mats).map(m=>m.tex))];
+  return fetch(file).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.json();}).then(J=>{
+    const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
     return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.encoding=renderer.outputEncoding;t.needsUpdate=true;T[f]=t;});
-      const M={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;M[k]=new THREE.MeshPhongMaterial({map:T[d.tex],shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.35:1,depthWrite:!gl,side:THREE.DoubleSide});}
+      const Mt={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;Mt[k]=new THREE.MeshPhongMaterial({map:d.tex?T[d.tex]:null,color:d.tex?0xffffff:0x8fa2a8,shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.35:1,depthWrite:!gl,side:THREE.DoubleSide});}
       const geo=o=>{const G=new THREE.BufferGeometry(),A=[],I=[],U=[],N=[];let ov=0,oi=0;const mats=[];
         o.prims.forEach(p=>{const P=dec(p.pos,Float32Array),Nn=dec(p.nrm,Float32Array),Uv=dec(p.uv,Float32Array),Ix=dec(p.idx,Uint32Array);
-          A.push(...P);N.push(...Nn);U.push(...Uv);for(let i=0;i<Ix.length;i++)I.push(Ix[i]+ov);G.addGroup(oi,Ix.length,mats.length);mats.push(M[p.mat]);ov+=P.length/3;oi+=Ix.length;});
+          A.push(...P);N.push(...Nn);U.push(...Uv);for(let i=0;i<Ix.length;i++)I.push(Ix[i]+ov);G.addGroup(oi,Ix.length,mats.length);mats.push(Mt[p.mat]);ov+=P.length/3;oi+=Ix.length;});
         G.setAttribute('position',new THREE.Float32BufferAttribute(A,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeBoundingSphere();return{g:G,m:mats};};
       const b=geo(J.meshes.body),l=geo(J.meshes.body_lo),pr=geo(J.meshes.prop);
-      P51.hi=b.g;P51.mats=b.m;P51.lo=l.g;P51.lmats=l.m;P51.prop=pr.g;P51.pmats=pr.m;P51.hub.fromArray(J.meshes.prop.t);P51.on=true;
-      p51All();});
-  }).catch(e=>console.warn('P51 model',e));
+      M.hi=b.g;M.mats=b.m;M.lo=l.g;M.lmats=l.m;M.prop=pr.g;M.pmats=pr.m;M.hub.fromArray(J.meshes.prop.t);M.on=true;
+      fmAll();});
+  }).catch(e=>console.warn('fighter model',file,e));
 }
-function p51Apply(g){
-  if(!P51.on||g.userData.p51)return;g.userData.p51=true;
-  const body=g.children[0];body.geometry=P51.hi;body.material=P51.mats;
+function p51Load(){fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');}
+function fmApply(g,style){
+  const M=FMOD[style];if(!M||!M.on||g.userData.fm)return;g.userData.fm=style;
+  const body=g.children[0];body.geometry=M.hi;body.material=M.mats;
   const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
-  pg.position.copy(P51.hub);const pm=new THREE.Mesh(P51.prop,P51.pmats);pm.scale.set(1/pg.scale.x,1/pg.scale.y,1);pg.add(pm);pm.visible=false;g.userData.pblade=pm;
-  if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=P51.hub.y;});
+  pg.position.copy(M.hub);const pm=new THREE.Mesh(M.prop,M.pmats);pm.scale.set(1/pg.scale.x,1/pg.scale.y,1);pg.add(pm);pm.visible=false;g.userData.pblade=pm;
+  if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=M.hub.y;});
 }
-function p51All(){
-  if(typeof escorts!=='undefined')escorts.forEach(e=>e.m&&p51Apply(e.m));
-  if(typeof dispM!=='undefined')p51Apply(dispM);
+const p51Apply=g=>fmApply(g,'escort');
+function fmAll(){
+  if(typeof escorts!=='undefined')escorts.forEach(e=>e.m&&fmApply(e.m,'escort'));
+  if(typeof fighters!=='undefined')fighters.forEach(f=>f.m&&fmApply(f.m,'enemy'));
+  if(typeof dispM!=='undefined')fmApply(dispM,'escort');
+  if(typeof dispE!=='undefined')fmApply(dispE,'enemy');
 }
 /* LOD: badan ringan bila jauh */
 function p51Lod(){
-  if(!P51.on||typeof escorts==='undefined')return;
-  escorts.forEach(e=>{const m=e.m;if(!m||!m.userData.p51)return;const b=m.children[0],far=m.position.distanceToSquared(camera.position)>200*200;
-    const G=far?P51.lo:P51.hi;if(b.geometry!==G){b.geometry=G;b.material=far?P51.lmats:P51.mats;}});
+  const L=(list)=>list.forEach(e=>{const m=e.m;if(!m||!m.userData.fm)return;const M=FMOD[m.userData.fm],b=m.children[0],far=m.position.distanceToSquared(camera.position)>200*200;
+    const G=far?M.lo:M.hi;if(b.geometry!==G){b.geometry=G;b.material=far?M.lmats:M.mats;}});
+  if(typeof escorts!=='undefined')L(escorts);if(typeof fighters!=='undefined')L(fighters);
 }
 /* ---------- mod endless ---------- */
 let endless=false,realCamp=null,endLeg=0,endBombSum=0;

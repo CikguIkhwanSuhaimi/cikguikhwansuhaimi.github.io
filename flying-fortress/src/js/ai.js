@@ -228,6 +228,7 @@ function downEscort(e,cause){
 function updateFighter(f,dt){
   const p=f.m.position;
   f.m.userData.prop.rotation.z+=(f.engOut?(f.state==='dead'?0:6):40*(1-.45*(f.dm?f.dm.eng:0)))*dt;
+  if(f.m.userData.pblade){const st=f.engOut;f.m.userData.pblade.visible=st;f.m.userData.prop.children[0].visible=!st;}
   if(f.state==='dead'){
     const c=f.cause;
     if(c==='pilot'){f.va.y-=7*dt;f.va.multiplyScalar(1-0.02*dt);}
@@ -473,7 +474,7 @@ function updateFleet(dt,time,vis){
       }
     }
     engStatus(T);
-    if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140;m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
+    if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140&&!(m===bomber&&FPV);m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
     m.userData.props.forEach((pg,i)=>{const on=T.e[i]>0;pg.rotation.z+=(on?40:0)*dt;   /* berputar = cakera kabur; mati/feathered = bilah pegun */
       pg.children.forEach(c=>{c.visible=c.material===propDiscMat?on:!on;});});
     m.updateMatrixWorld(true);
@@ -546,7 +547,7 @@ function aimGuns(m,gunners,dt){
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
     else{gdv.set(GREST[k][0],GREST[k][1],GREST[k][2]);if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
-    const hs=pv.userData.hs;if(hs){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
+    const hs=pv.userData.hs;if(hs&&!(m===bomber&&FPV&&k===cur)){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
   }
 }
 const oTmp=new V3();
