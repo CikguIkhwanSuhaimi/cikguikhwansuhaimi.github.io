@@ -143,10 +143,10 @@ function glbBuild(gl){{try{
 }
 /* ---------- Patah struktur (model GLB satu badan): sayap / ekor tercabut ikut kerosakan sebenar ---------- */
 const GLB_SPL={},DEBR=[];
-function glbPieces(geo,key){ // pecah index ikut pusat segi tiga: [badan tanpa bahagian, bahagian]
+function glbPieces(geo,key,pred){ // pecah index ikut pusat segi tiga: [badan tanpa bahagian, bahagian]
   const ck=geo.uuid+key;if(GLB_SPL[ck])return GLB_SPL[ck];
   const P=geo.attributes.position,I=geo.index.array,[kind,cut]=key.split(':'),cx=+cut;
-  const inPiece=(x,y,z)=>kind==='wl'?(x<-cx&&z<5.6):kind==='wr'?(x>cx&&z<5.6):(z>cx);
+  const inPiece=pred?((x,y,z)=>pred(kind,cx,x,y,z)):((x,y,z)=>kind==='wl'?(x<-cx&&z<5.6):kind==='wr'?(x>cx&&z<5.6):(z>cx));
   const mk=()=>({g:new THREE.BufferGeometry(),idx:[],groups:[]});const A=mk(),B=mk();
   for(const gr of geo.groups){const a0=A.idx.length,b0=B.idx.length;
     for(let t=gr.start;t<gr.start+gr.count;t+=3){const i0=I[t],i1=I[t+1],i2=I[t+2];

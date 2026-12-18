@@ -150,7 +150,7 @@ function hitFighter(f,b){
     c.pilot-=amt*(Math.random()<0.35?0.3:1);
     if(c.pilot<=0){killFighter(f,b.owner,'pilot');return;}
   }else if(r==='wl'||r==='wr'){
-    c[r]-=amt;if(c[r]<=0){killFighter(f,b.owner,'wing');return;}
+    c[r]-=amt;if(c[r]<=0){f.brk=r;killFighter(f,b.owner,'wing');return;}
   }else if(r==='tail'){
     c.tail-=amt;if(c.tail<=0){killFighter(f,b.owner,'tail');return;}
   }
@@ -173,6 +173,7 @@ function killFighter(f,owner,cause){
   if(cause==='explode'){explode(p,1);removeFighter(f);return;}
   f.state='dead';f.t=rnd(5,8);f.smokeT=0;f.va.multiplyScalar(0.9);f.vel.set(f.va.x,f.va.y,f.va.z+SPEED);
   f.spin=cause==='wing'?rnd(6,9)*(Math.random()<.5?-1:1):(cause==='bail'?rnd(-1,1):rnd(-3,3));f.ra=0;
+  if(cause==='wing'||cause==='tail')fmSplit(f,cause==='tail'?'tail':(f.brk||(Math.random()<.5?'wl':'wr')));
   if(cause==='wing'){spawnDebris(p,f.vel,4.6,.18,1.3,5);sparks(p,8,SPEED);}
   else if(cause==='tail'){spawnDebris(p,f.vel,3.2,.5,1.2,5);sparks(p,6,SPEED);}
   else if(cause!=='pilot'){sparks(p,5,SPEED);}

@@ -38,9 +38,21 @@ function fmAll(){
   if(typeof dispE!=='undefined')fmApply(dispE,'enemy');
   if(typeof dispT!=='undefined'&&P47.on)fmApply(dispT,'escort');
 }
+/* pejuang patah: sayap / ekor tercabut ikut komponen yang musnah (hidung +z, ekor -z) */
+const FPRED=(kind,c,x,y,z)=>kind==='wl'?(x<-c&&z>-2.4):kind==='wr'?(x>c&&z>-2.4):(z<-c);
+function fmSplit(f,kind){
+  const m=f.m;if(!m||!m.userData.fm||m.userData.split)return;const M=FMOD[m.userData.fm],body=m.children[0];
+  body.geometry=M.hi;body.material=M.mats;   // pecah dari geometri penuh
+  const cut=kind==='tail'?(2.4+Math.round(Math.random()*2)*.4):(1.2+Math.round(Math.random()*4)*.55);
+  const [rest,piece]=glbPieces(M.hi,kind+':'+cut.toFixed(2),FPRED);m.userData.split=kind;body.geometry=rest;
+  m.updateMatrixWorld(true);const d=new THREE.Mesh(piece,M.mats);m.matrixWorld.decompose(d.position,d.quaternion,d.scale);scene.add(d);
+  const sd=kind==='wl'?-1:kind==='wr'?1:0,side=new THREE.Vector3(sd,0,0).applyQuaternion(d.quaternion);
+  d.userData.v=f.vel.clone().multiplyScalar(.85).addScaledVector(side,rnd(3,7)).add(new THREE.Vector3(0,rnd(-2,3),0));
+  d.userData.w=new THREE.Vector3(rnd(-4,4),rnd(-3,3),rnd(-6,6));d.userData.t=0;DEBR.push(d);
+}
 /* LOD: badan ringan bila jauh */
 function p51Lod(){
-  const L=(list)=>list.forEach(e=>{const m=e.m;if(!m||!m.userData.fm)return;const M=FMOD[m.userData.fm],b=m.children[0],far=m.position.distanceToSquared(camera.position)>200*200;
+  const L=(list)=>list.forEach(e=>{const m=e.m;if(!m||!m.userData.fm||m.userData.split)return;const M=FMOD[m.userData.fm],b=m.children[0],far=m.position.distanceToSquared(camera.position)>200*200;
     const G=far?M.lo:M.hi;if(b.geometry!==G){b.geometry=G;b.material=far?M.lmats:M.mats;}});
   if(typeof escorts!=='undefined')L(escorts);if(typeof fighters!=='undefined')L(fighters);
 }
