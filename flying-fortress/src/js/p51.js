@@ -21,7 +21,7 @@ function p51Load(){fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P
 /* escort sebelum 1 Dis 1943 (kempen Eropah) ialah P-47 */
 const escP47=()=>P47.on&&typeof escName==='function'&&escName().indexOf('P-47')===0;
 function fmApply(g,style){
-  if(style==='escort'&&escP47())style='p47';
+  if(style==='escort'&&(g.userData.forceP47||(escP47()&&!g.userData.noP47)))style='p47';
   const M=FMOD[style];if(!M||!M.on||g.userData.fm)return;g.userData.fm=style;
   const body=g.children[0];body.geometry=M.hi;body.material=M.mats;
   const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
@@ -36,6 +36,7 @@ function fmAll(){
   if(typeof fighters!=='undefined')fighters.forEach(f=>f.m&&fmApply(f.m,'enemy'));
   if(typeof dispM!=='undefined')fmApply(dispM,'escort');
   if(typeof dispE!=='undefined')fmApply(dispE,'enemy');
+  if(typeof dispT!=='undefined'&&P47.on)fmApply(dispT,'escort');
 }
 /* LOD: badan ringan bila jauh */
 function p51Lod(){

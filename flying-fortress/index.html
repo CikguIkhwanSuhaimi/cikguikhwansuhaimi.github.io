@@ -984,10 +984,10 @@ function applyFov(){const base=FOVV[SET.fov]||68;camera.fov=[2,3,5,6,7].includes
 applyFov();
 function applyFrame(){$('frame').style.display=SET.frame==='tiada'?'none':'';frames.forEach(g=>{g.children.forEach(c=>{});});const sc=SET.frame==='penuh'?1.5:SET.frame==='tiada'?0:1;frameSc=sc||.0001;fitSight();}
 let kcT=0,kcF=null,kcA=0,garageOn=false,gSel=0,gZ=1,mT=0,mI=0,mA=0;
-const dispM=makeFighter('escort'),dispE=makeFighter('enemy');[dispM,dispE].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
+const dispM=makeFighter('escort'),dispE=makeFighter('enemy'),dispT=makeFighter('escort');dispM.userData.noP47=true;dispT.userData.forceP47=true;[dispM,dispE,dispT].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
 function garageList(){return[
   {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
-  {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15}];}
+  {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15}];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
 function menuBattle(dt){
   if(garageOn){if(fighters.length)fighters.slice().forEach(removeFighter);return;}
@@ -1804,17 +1804,19 @@ function pickTac(type,k){const r=Math.random();
   if(type==='head')return r<.45?'abreast':(r<.75?'string':'pincer');
   if(type==='side')return r<.45?'pincer':(r<.7?'string':'dive');
   return r<.35?'string':(r<.6?'abreast':(r<.85?'dive':'low'));}
+/* era P-47: nama escort dalam paparan ikut pesawat sebenar */
+function escW(s){s=String(s);if(typeof escP47!=='function'||!escP47())return s;return s.replace(/\bMustangs\b/g,'Thunderbolts').replace(/\bMustang\b/g,'Thunderbolt');}
 function radio(msg){
   if(state==='menu')return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
-  const d=document.createElement('div');d.textContent=msg;radioEl.appendChild(d);
+  const d=document.createElement('div');d.textContent=escW(msg);radioEl.appendChild(d);
   while(radioEl.children.length>4)radioEl.removeChild(radioEl.firstChild);
   setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700);},5200);sndRadio();voiceLine(msg);
 }
 let coT=0;
-function show(msg){if(state==='menu')return;const c=$('callout');c.textContent=msg;c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
+function show(msg){if(state==='menu')return;const c=$('callout');c.textContent=escW(msg);c.classList.add('on');clearTimeout(coT);coT=setTimeout(()=>c.classList.remove('on'),2300);}
 
 /* ---------- model penerbangan (bingkai udara) ---------- */
 const WUP=new V3(0,1,0),_a=new V3(),_b=new V3(),_c=new V3(),_d=new V3(),_e=new V3(),_f=new V3(),ax=new V3(),_m4=new THREE.Matrix4();
@@ -3289,7 +3291,7 @@ function startGame(){
   hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
-  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
+  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}});
   stats.elost=0;
@@ -3419,7 +3421,7 @@ function endMission(kind){
   <table><tr><td></td><td>Claimed</td><td>Confirmed</td></tr>
   <tr><td>You (${acc}% accuracy)</td><td>${YOU.claims||0}</td><td>${YOU.kills}</td></tr>
   ${rows}
-  <tr><td>· Other fortresses</td><td>${wc}</td><td>${wk}</td></tr><tr><td>· Mustang</td><td>${ec}</td><td>${ek}</td></tr>
+  <tr><td>· Other fortresses</td><td>${wc}</td><td>${wk}</td></tr><tr><td>· ${escW('Mustang')}</td><td>${ec}</td><td>${ek}</td></tr>
   <tr><td><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
   <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
@@ -3518,12 +3520,13 @@ const GINFO=[
  'Boeing B-17G Flying Fortress. Crew of 10, thirteen .50 cal guns, bomb load up to 4,500 kg, top speed around 460 km/h, mission altitude 6-7 km. Tough and able to absorb damage, but there is no protection from the cold at this altitude.',
  '','','','',
  'North American P-51D Mustang. Six .50s, range over 2,000 km with drop tanks. It changed the war because it could finally escort bombers all the way to Berlin. In the game its range follows your tank upgrades.',
- 'Messerschmitt Bf 109G. Main Luftwaffe fighter, 20 mm cannon and two machine guns, top speed around 620 km/h. A single pass can bring down an already damaged fortress.'];
+ 'Messerschmitt Bf 109G. Main Luftwaffe fighter, 20 mm cannon and two machine guns, top speed around 620 km/h. A single pass can bring down an already damaged fortress.',
+ 'Republic P-47D Thunderbolt "Razorback". Eight .50s, big radial engine, very tough. The main 8th Air Force escort in 1943, but short-legged: before drop tanks became common it could not follow the bombers deep into Germany. In the campaign it escorts you until December 1943.'];
 const EMBN=['Fortress','Eagle','Hornbill','Swallow','Star','Bomb','Pin-up'],COLS=['#c8362a','#e0b030','#3f7fc8','#7a4fa0','#d86a20','#3a9a5a','#e8e4d0','#202020'];
 function showGarage(){
   garageOn=true;setMenuLook(true,true);ext=false;
-  const L=garageList();dispM.visible=gSel===5;dispE.visible=gSel===6;
-  [dispM,dispE].forEach(m=>m.position.set(0,-12,-110));
+  const L=garageList();dispM.visible=gSel===5;dispE.visible=gSel===6;dispT.visible=gSel===7;
+  [dispM,dispE,dispT].forEach(m=>m.position.set(0,-12,-110));
   const it=L[gSel],D=LIVD[gSel];
   const tabs=L.map((x,i)=>`<button class="sm ${i===gSel?'sel':''}" data-t="${i}">${x.n}</button>`).join('');
   let body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO[0]:gSel<5?GINFO[0].split('.')[0]+'. A fortress of your group. Name and emblem can be changed.':GINFO[gSel]}</p>`;
@@ -3544,7 +3547,7 @@ function showGarage(){
     $('gcd').addEventListener('input',e=>{D.code=(e.target.value||'WK').toUpperCase();upd();});
     $('glt').addEventListener('input',e=>{D.letter=(e.target.value||'A').toUpperCase();upd();});}
   $('zi').addEventListener('click',()=>{gZ=Math.max(.35,gZ/1.35);});$('zo').addEventListener('click',()=>{gZ=Math.min(2.4,gZ*1.35);});
-  $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;showMenu();});
+  $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;showMenu();});
 }
 /* ---------- pangkalan USAAF Class A (gaya Thurleigh): landasan A, perimeter, hardstand, T2, menara, Nissen, kampung ---------- */
 const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:[],puddles:[],rwMat:null,emerg:false};
@@ -4314,7 +4317,7 @@ function p51Load(){fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P
 /* escort sebelum 1 Dis 1943 (kempen Eropah) ialah P-47 */
 const escP47=()=>P47.on&&typeof escName==='function'&&escName().indexOf('P-47')===0;
 function fmApply(g,style){
-  if(style==='escort'&&escP47())style='p47';
+  if(style==='escort'&&(g.userData.forceP47||(escP47()&&!g.userData.noP47)))style='p47';
   const M=FMOD[style];if(!M||!M.on||g.userData.fm)return;g.userData.fm=style;
   const body=g.children[0];body.geometry=M.hi;body.material=M.mats;
   const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
@@ -4329,6 +4332,7 @@ function fmAll(){
   if(typeof fighters!=='undefined')fighters.forEach(f=>f.m&&fmApply(f.m,'enemy'));
   if(typeof dispM!=='undefined')fmApply(dispM,'escort');
   if(typeof dispE!=='undefined')fmApply(dispE,'enemy');
+  if(typeof dispT!=='undefined'&&P47.on)fmApply(dispT,'escort');
 }
 /* LOD: badan ringan bila jauh */
 function p51Lod(){
@@ -4518,7 +4522,7 @@ function drawLive(){
   const q=routeAt(rs);g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
   g.fillStyle='#8cff6a';g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-5,0);g.lineTo(-9,9);g.closePath();g.fill();g.restore();
   const nf=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,fl=fleet.filter(x=>x.ok).length;
-  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  Fortress ${fl}/5  Enemies near ${nf}  Mustang ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
+  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  Fortress ${fl}/5  Enemies near ${nf}  ${escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
 }
 setInterval(drawLive,500);
 let paused=false,pQ=[];
@@ -4699,7 +4703,7 @@ function showMap(reveal){
     if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
      +card('S-2 INTELLIGENCE',`${Math.max(0,Math.round(th*.75*(ty==='div'?1.25:1)))}-${Math.round(th*1.3*(ty==='div'?1.25:1))} fighters expected${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over ${u.map(x=>x[0]).join(', ')}</span>`:''})()}<br>Target damage ${(c.tg&&c.tg[o.t])||0}%${T.d>1.5?' · heavy flak':''}`)
      +card('WEATHER',`${WXN[o.wx]}<br>${fcText(o)}${bad?'<br>Target may be covered. Base may close in later.':''}`)
-     +card('ESCORT',`Mustangs ${dT<er?'reach the target':`<span style="color:#ff9a3a">turn back before the target</span>`}<br>Range ${er} km`);
+     +card('ESCORT',`${escW('Mustangs')} ${dT<er?'reach the target':`<span style="color:#ff9a3a">turn back before the target</span>`}<br>Range ${er} km`);
     if(false)$('mi').innerHTML=`<b>${T.n}</b>${T.date?` <span style="opacity:.7">(${T.date})</span>`:''}${T.note?`<br><i style="font-size:11px;opacity:.85">${T.note}</i>`:''}<br>Route length ${L} km · target ${dT} km from base<br>Weather: ${WXN[o.wx]}${o.wx==='night'||o.wx==='dawn'?' (dark, cold)':''}<br>${fcText(o)}<br>Target damage: ${(c.tg&&c.tg[o.t])||0}%<br>Mustang: ${dT<er?'reaches the target':`<span style="color:#ff9a3a">will NOT reach the target</span> (range ${er} km)`}<br>S-2 estimate: ${Math.max(0,Math.round(th*.75))}-${Math.round(th*1.3)} fighters${threatEst.vet.length?`<br>Experienced pilots at: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over: ${u.map(x=>x[0]).join(', ')}</span>`:''})()}${T.d>1.5?', heavy flak at target':''}`;
     drawMap($('mp'),o,selIn,selOut);yarn($('mp'));
     document.querySelectorAll('#offs button').forEach(b=>b.addEventListener('click',()=>{selO=+b.dataset.o;refresh();}));

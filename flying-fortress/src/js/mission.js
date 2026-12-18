@@ -572,7 +572,7 @@ function startGame(){
   hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
-  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
+  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}});
   stats.elost=0;
@@ -702,7 +702,7 @@ function endMission(kind){
   <table><tr><td></td><td>Claimed</td><td>Confirmed</td></tr>
   <tr><td>You (${acc}% accuracy)</td><td>${YOU.claims||0}</td><td>${YOU.kills}</td></tr>
   ${rows}
-  <tr><td>· Other fortresses</td><td>${wc}</td><td>${wk}</td></tr><tr><td>· Mustang</td><td>${ec}</td><td>${ek}</td></tr>
+  <tr><td>· Other fortresses</td><td>${wc}</td><td>${wk}</td></tr><tr><td>· ${escW('Mustang')}</td><td>${ec}</td><td>${ek}</td></tr>
   <tr><td><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
   <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
@@ -801,12 +801,13 @@ const GINFO=[
  'Boeing B-17G Flying Fortress. Crew of 10, thirteen .50 cal guns, bomb load up to 4,500 kg, top speed around 460 km/h, mission altitude 6-7 km. Tough and able to absorb damage, but there is no protection from the cold at this altitude.',
  '','','','',
  'North American P-51D Mustang. Six .50s, range over 2,000 km with drop tanks. It changed the war because it could finally escort bombers all the way to Berlin. In the game its range follows your tank upgrades.',
- 'Messerschmitt Bf 109G. Main Luftwaffe fighter, 20 mm cannon and two machine guns, top speed around 620 km/h. A single pass can bring down an already damaged fortress.'];
+ 'Messerschmitt Bf 109G. Main Luftwaffe fighter, 20 mm cannon and two machine guns, top speed around 620 km/h. A single pass can bring down an already damaged fortress.',
+ 'Republic P-47D Thunderbolt "Razorback". Eight .50s, big radial engine, very tough. The main 8th Air Force escort in 1943, but short-legged: before drop tanks became common it could not follow the bombers deep into Germany. In the campaign it escorts you until December 1943.'];
 const EMBN=['Fortress','Eagle','Hornbill','Swallow','Star','Bomb','Pin-up'],COLS=['#c8362a','#e0b030','#3f7fc8','#7a4fa0','#d86a20','#3a9a5a','#e8e4d0','#202020'];
 function showGarage(){
   garageOn=true;setMenuLook(true,true);ext=false;
-  const L=garageList();dispM.visible=gSel===5;dispE.visible=gSel===6;
-  [dispM,dispE].forEach(m=>m.position.set(0,-12,-110));
+  const L=garageList();dispM.visible=gSel===5;dispE.visible=gSel===6;dispT.visible=gSel===7;
+  [dispM,dispE,dispT].forEach(m=>m.position.set(0,-12,-110));
   const it=L[gSel],D=LIVD[gSel];
   const tabs=L.map((x,i)=>`<button class="sm ${i===gSel?'sel':''}" data-t="${i}">${x.n}</button>`).join('');
   let body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO[0]:gSel<5?GINFO[0].split('.')[0]+'. A fortress of your group. Name and emblem can be changed.':GINFO[gSel]}</p>`;
@@ -827,5 +828,5 @@ function showGarage(){
     $('gcd').addEventListener('input',e=>{D.code=(e.target.value||'WK').toUpperCase();upd();});
     $('glt').addEventListener('input',e=>{D.letter=(e.target.value||'A').toUpperCase();upd();});}
   $('zi').addEventListener('click',()=>{gZ=Math.max(.35,gZ/1.35);});$('zo').addEventListener('click',()=>{gZ=Math.min(2.4,gZ*1.35);});
-  $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;showMenu();});
+  $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;showMenu();});
 }
