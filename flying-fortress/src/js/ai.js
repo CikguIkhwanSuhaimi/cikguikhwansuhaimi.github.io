@@ -473,6 +473,7 @@ function updateFleet(dt,time,vis){
       }
     }
     engStatus(T);
+    if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140;m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;}
     m.userData.props.forEach((pg,i)=>{const on=T.e[i]>0;pg.rotation.z+=(on?40:0)*dt;   /* berputar = cakera kabur; mati/feathered = bilah pegun */
       pg.children.forEach(c=>{c.visible=c.material===propDiscMat?on:!on;});});
     m.updateMatrixWorld(true);

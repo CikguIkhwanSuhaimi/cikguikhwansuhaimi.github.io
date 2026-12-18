@@ -17,7 +17,7 @@ function glbMerge(obj){ // gabung mesh anak jadi satu geometri berkumpulan + sen
 /* bahan: cat olive (OD) diwarna semula dari logam kosong, ikut arah permukaan; versi kapal sendiri ada potongan NEARU */
 function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.mats[key])return GLB.mats[key];
   const glass=srcM.transparent||srcM.opacity<1;
-  const m=new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:srcM.color.getHex(),shininess:glass?90:scheme==='od'?14:46,specular:glass?0x99a0a4:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.38:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
+  const m=new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0xa9bcc6:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.2:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
   if(m.map)m.map.encoding=renderer.outputEncoding;
   const od=scheme==='od'&&!glass&&srcM.name==='tex';
   m.onBeforeCompile=sh=>{
@@ -48,8 +48,40 @@ function glbApplyTo(g,i,own){
     if(k===7){pv.userData.off=true;pv.visible=false;}   /* model ini tiada senapang radio */
     const H=GLB.hs&&GLB.hs[k];if(H&&!pv.userData.hs){const hm=new THREE.Mesh(H.g,glbMats(H.src,scheme,own));hm.position.copy(pv.position);g.userData.gunGrp.add(hm);pv.userData.hs=hm;pv.userData.hsY=k!==1;}});
   if(!g.userData.wup){const w=new THREE.Mesh(GLB.wup.g,glbMats(GLB.wup.src,scheme,own));g.add(w);g.userData.wup=w;}
+  glbCrew(g);
   g.userData.liv=null;   /* tanda asal model dipakai; tiada decal kita */
 }
+/* kru dan peralatan dalam (model asal tiada): satu mesh warna-bucu setiap kapal, kru turret atas ikut kubah */
+const CREWM=new THREE.MeshLambertMaterial({vertexColors:true});
+function crewGeo(items){ // items: [Object3D, x,y,z(m mentah), rotY, skala]
+  const P=[],N=[],C=[],M=new THREE.Matrix4(),NM=new THREE.Matrix3(),v=new THREE.Vector3(),root=new THREE.Group();
+  items.forEach(([o,x,y,z,ry,s])=>{o.position.set(x,y,z/BZ);o.rotation.y=ry||0;o.scale.set(s||1,s||1,(s||1)/BZ);root.add(o);});
+  root.updateMatrixWorld(true);
+  root.traverse(m=>{if(!m.isMesh)return;let G=m.geometry.index?m.geometry.toNonIndexed():m.geometry;M.copy(m.matrixWorld);NM.getNormalMatrix(M);const col=m.material.color||new THREE.Color(0x333333);
+    const pa=G.attributes.position,na=G.attributes.normal;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(M);P.push(v.x,v.y,v.z);v.fromBufferAttribute(na,i).applyMatrix3(NM).normalize();N.push(v.x,v.y,v.z);C.push(col.r,col.g,col.b);}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeBoundingSphere();return g;}
+function crewProps(){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new THREE.Group(),bx=(w,h,d,x,y,z,c)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));q.position.set(x,y,z);grp.add(q);},
+  cy=(r,h,x,y,z,c,rx)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),L(c));q.position.set(x,y,z);q.rotation.x=rx||0;grp.add(q);};
+  // Norden bombsight di hidung
+  bx(.22,.2,.3,0,-.18,-10.55,0x2a2c26);cy(.06,.16,0,-.02,-10.6,0x1a1b18);bx(.3,.06,.36,0,-.3,-10.55,0x55584c);cy(.03,.45,0,-.55,-10.5,0x3a3c34);
+  // meja navigator + kotak radio kecil
+  bx(.5,.04,.6,-.72,-.05,-8.9,0x6b5a3c);bx(.25,.3,.2,-.8,.15,-8.55,0x3d4232);
+  // pelindung kanvas senapang ekor & perisai
+  bx(.62,.5,.04,0,.28,10.55,0x34362e);
+  grp.children.forEach(q=>q.position.z=q.position.z);return grp;}
+function glbCrew(g){
+  if(g.userData.crew)return;const fig=(p,c,gn)=>mkFig(p,c,gn||0);
+  const S=[[fig('sit',0x5b4a32),0,-.62,-9.85,0,.88],          // pengebom
+    [fig('sit',0x6a5a40),-.42,-.62,-8.95,Math.PI/2,.88],         // navigator menghadap meja
+    [fig('sit',0x5b4a32),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40),.4,-.3,-7.05,0,.92],   // juruterbang
+    [fig('stand',0x5b4a32),-.5,-1.22,2.5,Math.PI/2,.95],[fig('stand',0x6a5a40),.5,-1.22,2.5,-Math.PI/2,.95], // waist
+    [fig('kneel',0x5b4a32),0,-.5,10.25,Math.PI,.9],               // ekor
+    [crewProps(),0,0,0,0,1]];
+  S[S.length-1][0].children.forEach(q=>{q.position.z/=1;});
+  const m=new THREE.Mesh(crewGeo(S),CREWM);m.userData.lod=1;g.userData.gunGrp.add(m);
+  const pv=g.userData.gunPiv&&g.userData.gunPiv[0];
+  if(pv&&pv.userData.hs){const tg=new THREE.Mesh(crewGeo([[fig('stand',0x5b4a32),0,-1.62,0,0,.95]]),CREWM);tg.position.set(0,0,0);pv.userData.hs.add(tg);tg.userData.lod=1;g.userData.crewT=tg;}
+  g.userData.crew=m;}
 function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan baharu)
   g.updateMatrixWorld(true);const body=g.children[0];const D=LIVD[i];if(!D)return;
   const cv=mkCv(256,160,artFn(i));cv.redraw(0);const mt=new THREE.MeshLambertMaterial({map:cv.tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
