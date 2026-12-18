@@ -47,7 +47,13 @@ function makeGear(){
   return g;
 }
 const gearGroup=makeGear();gearGroup.visible=false;bomber.add(gearGroup);
-const airfield=new THREE.Group();airfield.visible=false;scene.add(airfield);const rwLights=[];
+const airfield=new THREE.Group();airfield.visible=false;scene.add(airfield);
+/* sikap pesawat di darat: B-17 taildragger. Dunia (WORLD + airfield) dicondongkan pada roda utama supaya roda ekor cecah tanah */
+const TILT=new THREE.Group();scene.add(TILT);TILT.add(WORLD);TILT.add(airfield);
+const TAIL0=.126,WPIV=new THREE.Vector3(0,-3.125,-5.45),_tq=new THREE.Quaternion(),_tv=new THREE.Vector3(),_tx=new THREE.Vector3(1,0,0);let tiltA=0;
+const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+function setTilt(th){if(!GLB.on)th=0;tiltA=th;_tq.setFromAxisAngle(_tx,-th);TILT.quaternion.copy(_tq);_tv.copy(WPIV).applyQuaternion(_tq);TILT.position.copy(WPIV).sub(_tv);}
+const tkAtt=v=>TAIL0*(1-sstep(24,38,v))+.06*sstep(48,TK_ROT+4,v);const rwLights=[];
 (function(){
   const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');
   g.fillStyle='#3b3d3f';g.fillRect(0,0,64,256);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(30,20,4,110);g.fillRect(2,0,2,256);g.fillRect(60,0,2,256);
@@ -85,7 +91,8 @@ function updateTakeoff(dt){
   tkT+=dt;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
   const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
   if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
-    tkLead.m.position.set(-2,L.y-(ground.position.y+3.4),L.z);tkLead.m.rotation.set(L.v>TK_ROT?.06:0,0,0);
+    if(tkLead.m.parent!==TILT)TILT.add(tkLead.m);
+    tkLead.m.position.set(-2,L.y-(ground.position.y+3.4),L.z);tkLead.m.rotation.set(GLB.on?tkAtt(L.v):(L.v>TK_ROT?.06:0),0,0);
     if(L.z<-2600)tkLead.m.visible=false;}
   if(tkPh==='runup'){
     shake=Math.max(shake,.08);
@@ -111,8 +118,10 @@ function updateTakeoff(dt){
     if(tkMsg<3&&tkT>13&&(weather==='over'||weather==='fog')){tkMsg=3;radio('Pilot: Into the overcast. Instruments only now.');}
     if(tkT>17){tkPh='fade';tkT=0;$('fade').style.opacity=1;}
   }else if(tkPh==='fade'){if(tkT>1.5)beginForm(false);}
+  setTilt(tkPh==='climb'||tkPh==='fade'?.06*Math.max(.6,1-tkT/20):tkAtt(tkV));
 }
 function beginForm(skip){
+  setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});
   $('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';$('tkskip').style.display='none';
   if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
@@ -191,6 +200,7 @@ function updateLanding(dt){
   }else if(landPh==='stop'){
     if(landT>2){landPh='done';endMission();}
   }
+  if(landGear)setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0);else setTilt(0);
 }
 /* ---------- cuaca ---------- */
 const stars=new THREE.Points((()=>{const g=new THREE.BufferGeometry();const a=new Float32Array(2100);for(let i=0;i<700;i++){const u=Math.random()*2-1,t=Math.random()*6.283,r=Math.sqrt(1-u*u);a[i*3]=Math.cos(t)*r*5500;a[i*3+1]=Math.abs(u)*5200+200;a[i*3+2]=Math.sin(t)*r*5500;}g.setAttribute('position',new THREE.BufferAttribute(a,3));return g;})(),new THREE.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false,transparent:true,depthWrite:false}));
@@ -541,6 +551,7 @@ function resetFleet(){
   chutes.splice(0).forEach(c=>{scene.remove(c.s);c.s.material.dispose();});
   debris.splice(0).forEach(d=>scene.remove(d.m));
   initComp(P);applyP();P.st.fill(0);SPEED=90;bombDropped=false;stats.ek=0;stats.ecl=0;$('bombinfo').textContent='';
+  setTilt(0);if(typeof tkLead!=='undefined'&&tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   landPh='';tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
   bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;});
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});

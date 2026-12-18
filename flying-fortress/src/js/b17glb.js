@@ -17,7 +17,7 @@ function glbMerge(obj){ // gabung mesh anak jadi satu geometri berkumpulan + sen
 /* bahan: cat olive (OD) diwarna semula dari logam kosong, ikut arah permukaan; versi kapal sendiri ada potongan NEARU */
 function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.mats[key])return GLB.mats[key];
   const glass=srcM.transparent||srcM.opacity<1;
-  const m=new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0xa9bcc6:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.2:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
+  const m=new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0xa9bcc6:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.12:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
   if(m.map)m.map.encoding=renderer.outputEncoding;
   const od=scheme==='od'&&!glass&&srcM.name==='tex';
   m.onBeforeCompile=sh=>{
@@ -29,6 +29,10 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
       {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/max(mx,.001);
        float metal=(1.0-smoothstep(.2,.28,sat))*smoothstep(.25,.4,mx)*(1.0-smoothstep(.9,.95,mx));float up=smoothstep(-.25,.25,normalize(vON).y);
        vec3 od=mix(vec3(.47,.49,.46),vec3(.29,.30,.19),up)*(.78+.3*mx);diffuseColor.rgb=mix(c,od,metal);}`);
+    if(glass)f=f.replace('#include <output_fragment>',`{float fr=pow(1.0-clamp(abs(dot(normalize(-vViewPosition),normal)),0.0,1.0),2.2);
+      vec3 rv=reflect(normalize(vViewPosition),normal);float sk=smoothstep(-.25,.55,rv.y);vec3 env=mix(vec3(.36,.38,.33),vec3(.80,.87,.93),sk)+vec3(.25)*smoothstep(.55,.7,rv.y)*(1.0-smoothstep(.7,.85,rv.y));
+      outgoingLight=mix(outgoingLight,env,.22+fr*.55);diffuseColor.a=clamp(diffuseColor.a+.1+fr*.62,0.0,.88);}
+      #include <output_fragment>`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
     sh.fragmentShader=f;};
   m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'');
   return GLB.mats[key]=m;}
