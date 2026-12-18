@@ -269,7 +269,7 @@ function livery(g,i){
 }
 function refreshLivery(){
   const t=[camp.m,...camp.fort.map(f=>f.msn||0)],gn=[1,...camp.fort.map(f=>f.gen)];
-  [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);if(GLB.on)m.children[0].material=glbMats(GLB.hull.src,LIVD[i].scheme,m===bomber);else m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
+  [bomber,...wingmen.map(w=>w.m)].forEach((m,i)=>{if(m.userData.liv)m.userData.liv.redraw(t[i]||0,gn[i]||1);if(GLB.on){m.children[0].material=glbMats(GLB.hull.src,LIVD[i].gp||'orig',m===bomber);if(m.userData.wup)m.userData.wup.material=glbMats(GLB.wup.src,LIVD[i].gp||'orig',m===bomber);}else m.children[0].geometry=B17GEOS[LIVD[i].scheme]||B17GEOS.od;});
 }
 const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]].map(g=>[g[0],g[1],g[2]*BZ]);
 const bomber=makeB17();bomber.children[0].material=B17OWN;livery(bomber,0);scene.add(bomber);

@@ -798,7 +798,8 @@ function showGarage(){
   const it=L[gSel],D=LIVD[gSel];
   const tabs=L.map((x,i)=>`<button class="sm ${i===gSel?'sel':''}" data-t="${i}">${x.n}</button>`).join('');
   let body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO[0]:gSel<5?GINFO[0].split('.')[0]+'. A fortress of your group. Name and emblem can be changed.':GINFO[gSel]}</p>`;
-  if(gSel<5)body+=`<p style="font-size:12px;margin:6px 0 2px">Nose art name</p><input id="gnm" maxlength="16" value="${D.name}">
+  if(gSel<5&&GLB.on)body+=`<p style="font-size:12px;margin:8px 0 2px">Paint</p><button class="sm ${(D.gp||'orig')==='orig'?'sel':''}" data-g="orig">Original (bare metal)</button><button class="sm ${D.gp==='od'?'sel':''}" data-g="od">Olive drab</button><p style="font-size:10px;opacity:.6;margin-top:8px">${GLB_CREDIT}</p>`;
+  else if(gSel<5)body+=`<p style="font-size:12px;margin:6px 0 2px">Nose art name</p><input id="gnm" maxlength="16" value="${D.name}">
    <p style="font-size:12px;margin:8px 0 2px">Emblem</p>${EMBN.map((n,i)=>`<button class="sm ${D.emb===i?'sel':''}" data-e="${i}">${n}</button>`).join('')}
    <p style="font-size:12px;margin:8px 0 2px">Colour</p>${COLS.map(c=>`<button class="sw ${D.col===c?'sel':''}" data-c="${c}" style="background:${c}"></button>`).join('')}
    <p style="font-size:12px;margin:8px 0 2px">Squadron code and letter</p><div style="display:flex;gap:6px"><input id="gcd" maxlength="2" value="${D.code}" style="width:70px"><input id="glt" maxlength="1" value="${D.letter}" style="width:50px"></div>
@@ -809,6 +810,7 @@ function showGarage(){
   document.querySelectorAll('#card [data-e]').forEach(b=>b.addEventListener('click',()=>{D.emb=+b.dataset.e;upd();showGarage();}));
   document.querySelectorAll('#card [data-c]').forEach(b=>b.addEventListener('click',()=>{D.col=b.dataset.c;upd();showGarage();}));
   document.querySelectorAll('#card [data-s]').forEach(b=>b.addEventListener('click',()=>{D.scheme=b.dataset.s;upd();showGarage();}));
+  document.querySelectorAll('#card [data-g]').forEach(b=>b.addEventListener('click',()=>{D.gp=b.dataset.g;upd();showGarage();}));
   if($('gnm')){$('gnm').addEventListener('input',e=>{D.name=(e.target.value||'KUBU').toUpperCase();upd();});
     $('gcd').addEventListener('input',e=>{D.code=(e.target.value||'WK').toUpperCase();upd();});
     $('glt').addEventListener('input',e=>{D.letter=(e.target.value||'A').toUpperCase();upd();});}

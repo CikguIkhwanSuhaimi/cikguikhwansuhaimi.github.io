@@ -35,7 +35,7 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
 const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
 function glbApplyTo(g,i,own){
   if(i===undefined)i=g.userData.livI||0;if(own===undefined)own=g===bomber;
-  const body=g.children[0],scheme=(LIVD[i]&&LIVD[i].scheme)||'od';
+  const body=g.children[0],scheme=(LIVD[i]&&LIVD[i].gp)||'orig';
   body.geometry=GLB.hull.g;body.material=glbMats(GLB.hull.src,scheme,own);
   // buang decal lama (nombor kod, ekor, kesan ekzos) — model ada tanda sendiri; nose art diletak semula
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
@@ -44,9 +44,9 @@ function glbApplyTo(g,i,own){
     const p=new THREE.Mesh(GLB.props[k].g,glbMats(GLB.props[k].src,'metal',false));pg.add(p);const h=GLB.hubs[k];pg.position.set(h.x,h.y,h.z);});
   g.userData.eng.forEach((e,k)=>{const h=GLB.hubs[k];e.set(h.x,h.y+.1,h.z+2.4);});
   if(g.userData.glows)g.userData.glows.forEach((s,k)=>{const h=GLB.hubs[k];s.position.set(h.x,h.y,h.z+2.6);});
-  if(g.userData.gunPiv)g.userData.gunPiv.forEach((pv,k)=>pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]));
+  if(g.userData.gunPiv)g.userData.gunPiv.forEach((pv,k)=>{pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);const G=GLB.guns&&GLB.guns[k];if(G){pv.children.slice().forEach(c=>pv.remove(c));pv.add(new THREE.Mesh(G.g,glbMats(G.src,'orig',false)));}});
   if(!g.userData.wup){const w=new THREE.Mesh(GLB.wup.g,glbMats(GLB.wup.src,scheme,own));g.add(w);g.userData.wup=w;}
-  glbNoseArt(g,i);
+  g.userData.liv=null;   /* tanda asal model dipakai; tiada decal kita */
 }
 function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan baharu)
   g.updateMatrixWorld(true);const body=g.children[0];const D=LIVD[i];if(!D)return;
@@ -72,6 +72,7 @@ function glbLoad(){
 function glbBuild(gl){{try{
     const S=gl.scene,get=n=>S.getObjectByName(n);
     GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));
+    GLB.guns=[];for(let k=0;k<8;k++){const o=get('gun'+k);if(o){const p=o.clone();p.position.set(0,0,0);GLB.guns[k]=glbMerge(p);}}
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
     const Z=x=>x/BZ;
