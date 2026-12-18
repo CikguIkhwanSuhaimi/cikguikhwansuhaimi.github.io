@@ -4275,7 +4275,7 @@ function fmApply(g,style){
   const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
   pg.position.copy(M.hub);const pm=new THREE.Mesh(M.prop,M.pmats);pm.scale.set(1/pg.scale.x,1/pg.scale.y,1);pg.add(pm);pm.visible=false;g.userData.pblade=pm;
   if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=M.hub.y;});
-  if(!M.pilot){const P=style==='escort'?[0,-.3,.05]:[0,-.72,.3];M.pilot=crewGeo([[mkFig('sit',style==='escort'?0x5b4a32:0x3a3630,0),P[0],P[1],P[2],Math.PI,.85]],1);}
+  if(!M.pilot){const P=style==='escort'?[0,-.4,.05,.8]:[0,-.72,.47,.8];M.pilot=crewGeo([[mkFig('sit',style==='escort'?0x5b4a32:0x3a3630,0),P[0],P[1],P[2],Math.PI,P[3]]],1);}
   const pl=new THREE.Mesh(M.pilot,CREWM);g.add(pl);g.userData.pilotM=pl;
 }
 const p51Apply=g=>fmApply(g,'escort');
