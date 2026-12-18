@@ -253,6 +253,17 @@ function netTick(dt){
   if(NET.role==='host')netHostTick(dt);else netClientTick(dt);
 }
 
+/* senapang pandangan pertama dilukis selepas dunia (depth dikosongkan) supaya tak menembusi badan kapal sendiri */
+let _ltT=0;
+function renderMain(){
+  if(!(GLB.on&&FPV&&barrels.visible&&!ckOn)){renderer.render(scene,camera);return;}
+  barrels.traverse(o=>o.layers.set(1));
+  if(performance.now()-_ltT>2000){_ltT=performance.now();scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});}
+  camera.layers.set(0);renderer.render(scene,camera);
+  const ac=renderer.autoClear,bg=scene.background;renderer.autoClear=false;scene.background=null;renderer.clearDepth();
+  camera.layers.set(1);renderer.render(scene,camera);
+  camera.layers.set(0);renderer.autoClear=ac;scene.background=bg;
+}
 function frame(now){
   requestAnimationFrame(frame);
   const raw=Math.min(0.1,(now-last)/1000);last=now;
@@ -262,7 +273,7 @@ function frame(now){
   if(hitstop>0){hitstop-=dt;dt*=0.12;}
   if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
   if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
-  renderer.render(scene,camera);gcTick(raw);
+  renderMain();gcTick(raw);
 }
 setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
