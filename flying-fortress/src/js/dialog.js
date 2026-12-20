@@ -34,6 +34,7 @@ function beats(){
   if(state!=='play'||!mis)return;
   if(rstate==='in'){const f=rs/Math.max(sT,1);
     if(f>.04)beat('a',['Control: Fortress group, Control. You are on course. Good hunting.','Pilot: Control, wilco. Climbing on course.']);
+    if(DE&&weather==='night'){if(f>.12)beat('na',['Pilot: Night raid. We fly the Knickebein beam to the target.','Willi: Night fighters are rare. Watch the searchlights instead.']);if(f>.7)beat('nb',['Karl: London is burning ahead. You can see the fires from the coast.']);}
     if(f>.28)beat('b',['Ray: Coast ahead. We will be over enemy territory soon.','Pilot: Oxygen masks on. Everyone test your guns.','Hank: Short bursts only. Do not waste it.']);
     if(f>.55)beat('c',['Ray: Halfway to the target. The weather is holding.','Zeke: Halfway. I could really use that sandwich.']);
     if(f>.86)beat('d',['Frank: Initial point in two minutes. I will take the run from there.','Pilot: Roger. Everyone stay tight, we are going straight in.','Hank: Here we go. Eyes open, all of you.']);}
@@ -64,6 +65,7 @@ function chatter(dt){
     const L=(camp.log||[]).filter(l=>(l.l>=2||!l.ok||l.h>25)&&TGT[l.t]);if(L.length){const l=pick(L),n=TGT[l.t].n.split(' ')[0];pool2.push(pick([`Hank: Anyone else thinking about ${n}?`,`Zeke: Nothing could be worse than ${n}. Nothing.`,`Walt: After ${n}, this is a picnic. Do not jinx it.`,`Jack: I still count the ships we lost at ${n}.`]));}
     if(pool2.length&&Math.random()<.6){radio(pick(pool2));return;}}
   if(stats.lost>chSeen){chSeen=stats.lost;chT=rnd(22,32);radio('Walt: ...I did not see any chutes.');return;}
+  if(!tense&&Math.random()<.55){const l=c2Line();if(l){radio(l);return;}}
   if(tense)pool=['Hank: Focus. One at a time.','Walt: I am okay. I am okay.','Jack: My hands are shaking. It is fine.','Frank: Do not go quiet. Talk to me.','Pilot: All stations report. Who is hit?','Eddie: They are everywhere! Where are they all coming from?','Hank: Steady, Eddie. Pick one and follow it.','Zeke: Reloading! Cover my side!','Ray: Keep calling positions. I will log them.','Jack: Ball turret, all clear. Please say yes.','Dan: Radio room is fine. Just cold hands and a loud heart.'];
   else{
     if(typeof camp!=='undefined'&&!endless&&camp.fallen&&camp.fallen.length&&Math.random()<.5)pool.push(...['Hank: We lost good men on this crew. Fly like it means something.','Eddie: I keep thinking I will hear his voice on the intercom.','Walt: There is an empty seat on this ship. I still look at it.','Pilot: Think of the ones who are not here. Then do your job.','Zeke: He would have made a joke about all this. I wish he were here to make it.','Jack: Funny how quiet it is without him.'].filter(lineOk));

@@ -1763,7 +1763,7 @@ function voiceLineTTS(msg){
 var VOX={st:0,idx:null,buf:{},busy:0};
 function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/';fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{voxMerge();VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
 /* pek suara tambahan "Nama_x": sambung ke penimbal penutur asal, ofset idx dianjak */
-function voxMerge(){for(const k of Object.keys(VOX.buf)){const m=k.match(/^(.+)_x$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
+function voxMerge(){for(const k of Object.keys(VOX.buf).sort()){const m=k.match(/^(.+)_(x|c)$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
   if(A&&X&&VOX.idx[b]){const N=AC.createBuffer(1,A.length+X.length,A.sampleRate);N.getChannelData(0).set(A.getChannelData(0),0);N.getChannelData(0).set(X.getChannelData(0),A.length);
     const d=A.length/A.sampleRate;for(const t in VOX.idx[k])VOX.idx[b][t]=[VOX.idx[k][t][0]+d,VOX.idx[k][t][1]];VOX.buf[b]=N;}
   else if(X){VOX.buf[b]=X;VOX.idx[b]=VOX.idx[k];}
@@ -1825,9 +1825,9 @@ function voiceLine(msg){
 }
 const _said=new Map();
 const pick=a=>{const n=a.length;if(n<3||typeof a[0]!=='string'||a[0].length<14)return a[(Math.random()*n)|0];
-  const now=performance.now(),c=a.filter(x=>now-(_said.get(x)||-1e9)>420000);
+  const now=performance.now(),c=(typeof vmFresh==='function'?vmFresh(a):a).filter(x=>now-(_said.get(x)||-1e9)>420000);
   const L=c.length?c:a.slice().sort((x,y)=>(_said.get(x)||-1e9)-(_said.get(y)||-1e9)).slice(0,Math.max(2,n>>2));
-  const r=L[(Math.random()*L.length)|0];_said.set(r,now);return r;};
+  const r=L[(Math.random()*L.length)|0];_said.set(r,now);if(typeof vmMark==='function')vmMark(r);return r;};
 /*VOC*/const VOC={"op": ["Bandit,", "Fighter,", "Bogey,", "Contact,", "Enemy fighter,", "Heads up,", "Messerschmitt,", "Jerry,", "Hostile,", "Trouble,", "Unfriendly,", "One-oh-nine,"], "fm": {"single": ["lone fighter,", "single bandit,", "just one,", "one on his own,"], "abreast": ["line abreast,", "two abreast,", "three abreast,", "four abreast,"], "string": ["in a string,", "line astern,", "one behind the other,"], "pincer": ["from both sides,", "pincer move,", "splitting left and right,"], "dive": ["diving out of the sun,", "diving from above,", "dropping on us,"], "low": ["climbing from below,", "coming up under us,", "low and rising,"]}, "tl": ["coming in!", "closing fast!", "watch it!", "stay sharp!", "here they come!", "get ready!", "he is turning in!", "eyes open!", "lining up on us!", "about to open fire!", "approaching fast!", "do not let him through!"]};/*ENDVOC*/
 const CHK={};
 let GCALL={},gidN=0;
@@ -2261,7 +2261,7 @@ function ditchWingman(w){
   else{k='pow';txt=`${w.name}: We cannot go on! Landing in enemy territory!`;rd='landed in enemy territory';}
   w.endk=k;w.cause=rd;w.ok=false;w.state='lost';w.soft=true;w.t=0;w.vel.set(rnd(-2,2),-5,12);w.spin=rnd(-.15,.15);
   if(k!=='base')stats.lost++;tlAdd(`${w.name} ${rd}`);
-  if(k==='ditch'){w.sv=clamp(rnd(.4,.75)+(weather==='clear'?.1:0)-(weather==='fog'?.15:weather==='night'?.1:0),.2,.9);const bad=weather==='fog'||weather==='night';setTimeout(()=>radio(bad?'Air-Sea Rescue: Searching. Weather is bad, I cannot see anything.':'Air-Sea Rescue: Boat is on the way. We see the dinghy!'),14000);}
+  if(k==='ditch'){w.sv=clamp(rnd(.4,.75)+(weather==='clear'?.1:0)-(weather==='fog'?.15:weather==='night'?.1:0),.2,.9);const bad=weather==='fog'||weather==='night';if(DE&&!bad)setTimeout(()=>radio('Pilot: They are in the water. I can see the yellow dye in the sea.'),6000);setTimeout(()=>radio(DE?(bad?'Control: Seenotdienst is searching. The weather is bad, the He 59 cannot see anything.':'Control: Seenotdienst informed. A He 59 is landing beside the dinghy.'):(bad?'Air-Sea Rescue: Searching. Weather is bad, I cannot see anything.':'Air-Sea Rescue: Boat is on the way. We see the dinghy!')),14000);}
   radio(txt);show(`${w.name} ${rd}.`);
 }
 function loseWingman(w,cause){
@@ -2419,7 +2419,7 @@ function aimGuns(m,gunners,dt){
 }
 const oTmp=new V3();
 function updateCrew(dt){
-  aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));
+  aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));crewFollowStep(P.m,dt);wingmen.forEach(w=>crewFollowStep(w.m,dt));
   CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
   for(const w of wingmen){
     if(!w.ok)continue;
@@ -2704,6 +2704,7 @@ function beats(){
   if(state!=='play'||!mis)return;
   if(rstate==='in'){const f=rs/Math.max(sT,1);
     if(f>.04)beat('a',['Control: Fortress group, Control. You are on course. Good hunting.','Pilot: Control, wilco. Climbing on course.']);
+    if(DE&&weather==='night'){if(f>.12)beat('na',['Pilot: Night raid. We fly the Knickebein beam to the target.','Willi: Night fighters are rare. Watch the searchlights instead.']);if(f>.7)beat('nb',['Karl: London is burning ahead. You can see the fires from the coast.']);}
     if(f>.28)beat('b',['Ray: Coast ahead. We will be over enemy territory soon.','Pilot: Oxygen masks on. Everyone test your guns.','Hank: Short bursts only. Do not waste it.']);
     if(f>.55)beat('c',['Ray: Halfway to the target. The weather is holding.','Zeke: Halfway. I could really use that sandwich.']);
     if(f>.86)beat('d',['Frank: Initial point in two minutes. I will take the run from there.','Pilot: Roger. Everyone stay tight, we are going straight in.','Hank: Here we go. Eyes open, all of you.']);}
@@ -2734,6 +2735,7 @@ function chatter(dt){
     const L=(camp.log||[]).filter(l=>(l.l>=2||!l.ok||l.h>25)&&TGT[l.t]);if(L.length){const l=pick(L),n=TGT[l.t].n.split(' ')[0];pool2.push(pick([`Hank: Anyone else thinking about ${n}?`,`Zeke: Nothing could be worse than ${n}. Nothing.`,`Walt: After ${n}, this is a picnic. Do not jinx it.`,`Jack: I still count the ships we lost at ${n}.`]));}
     if(pool2.length&&Math.random()<.6){radio(pick(pool2));return;}}
   if(stats.lost>chSeen){chSeen=stats.lost;chT=rnd(22,32);radio('Walt: ...I did not see any chutes.');return;}
+  if(!tense&&Math.random()<.55){const l=c2Line();if(l){radio(l);return;}}
   if(tense)pool=['Hank: Focus. One at a time.','Walt: I am okay. I am okay.','Jack: My hands are shaking. It is fine.','Frank: Do not go quiet. Talk to me.','Pilot: All stations report. Who is hit?','Eddie: They are everywhere! Where are they all coming from?','Hank: Steady, Eddie. Pick one and follow it.','Zeke: Reloading! Cover my side!','Ray: Keep calling positions. I will log them.','Jack: Ball turret, all clear. Please say yes.','Dan: Radio room is fine. Just cold hands and a loud heart.'];
   else{
     if(typeof camp!=='undefined'&&!endless&&camp.fallen&&camp.fallen.length&&Math.random()<.5)pool.push(...['Hank: We lost good men on this crew. Fly like it means something.','Eddie: I keep thinking I will hear his voice on the intercom.','Walt: There is an empty seat on this ship. I still look at it.','Pilot: Think of the ones who are not here. Then do your job.','Zeke: He would have made a joke about all this. I wish he were here to make it.','Jack: Funny how quiet it is without him.'].filter(lineOk));
@@ -2762,6 +2764,115 @@ function chatter(dt){
   chLast=l;radio(l);
 }
 
+/* ---------- Dialog dinamik v2: vokab berlapis ikut watak + ingatan antara misi ----------
+   Ayat = [pembuka watak] + isi topik + [penutup watak], atau imbas kembali: awalan + tempat + [susulan].
+   Setiap serpihan ialah klip suara sendiri (pek "Nama_c"), jadi gabungan ribuan ayat semua bersuara.
+   DE: setiap entri [subtitle English, audio Jerman]. Data diekstrak oleh /home/claude/tts/c2 (gen). */
+/*CH2-BEGIN*/
+const CH2={
+us:{
+ op:{
+  Hank:['Listen up.','Alright, boys.','Here is the thing.','I will tell you something.'],
+  Jack:['Ball here.','Yeah, well.','Funny thing.','Down here, I tell you.'],
+  Zeke:['Hey, you know what?','Okay, joke time.','Here is a thought.','Brother, let me tell you.'],
+  Eddie:['Um, guys?','Can I say something?','Is it just me, or','Sorry, but'],
+  Walt:['Tail here.','Easy now.','Way I see it,','You know,'],
+  Frank:['Nose here.','For the record,','Quick note.','Gentlemen,'],
+  Ray:['Navigator here.','By my figures,','Just so you know,','Noted.'],
+  Dan:['Radio room.','Hey, fellas.','So I was thinking,','Get this.']},
+ cl:{
+  Hank:['Stay sharp.','Mark my words.','That is all.'],
+  Jack:['Ball out.','Anyway.','Just saying.'],
+  Zeke:['Laugh, it is free.','Swear to God.','Do not tell my mother.'],
+  Eddie:['Right?','Sorry.','I am okay.'],
+  Walt:['We will be fine.','Steady now.','Over.'],
+  Frank:['Carry on.','Over.','End of note.'],
+  Ray:['Logged.','Plus or minus.','Over.'],
+  Dan:['Over and out.','Just a thought.','Copy that.']},
+ body:{
+  cold:['My fingers stopped talking to me an hour ago.','The heated suit is working on one side only. The wrong side.','Frost on the inside of the glass again.','Somebody check if my nose is still on my face.','I can see my breath freezing on the gun sight.','Forty below. They should pay us double.'],
+  home:['My girl writes that the corn came in tall this year.','Back home they are sitting down to breakfast right now.','I keep a picture of the house in my jacket. Right over my heart.','My kid brother wants to join up. I told him to stay a farmer.','When this is over I am going to sleep for a week.','My mother lights a candle every time I fly.'],
+  food:['I would trade my stripes for a real steak.','Powdered eggs should be a war crime.','Somebody saved me a chocolate bar, right?','The mess sergeant swears that was beef.','I can still taste that coffee. Not in a good way.'],
+  sky:['Look at that sky. You could almost forget why we are here.','Clouds look like snowfields from up here.','Sun on the wings. Pretty as a postcard.','You can see the whole coast from here.','Contrails behind us, like chalk on a blackboard.'],
+  fear:['I am not scared. I am just very, very alert.','Every time we cross the coast my stomach drops.','Nobody sleeps the night before one like this.','I counted the empty beds this morning.','Do not think about it. Watch your sector.','The quiet is the worst part.'],
+  luck:['I wore the same socks every mission. Not changing now.','Nobody touch my rabbit foot.','Third mission on this ship. She has not let us down yet.','Knock on wood. Somebody find wood.','Lucky number today. I can feel it.'],
+  tired:['My eyes feel like sandpaper.','Four hours of sleep and a cup of mud.','I could sleep standing up in here.','How long until the coast? Asking for my back.'],
+  ship:['Number three sounds a little rough.','She is flying heavy today.','I love this old crate. Do not tell her.','The rivets on my side are shaking again.','Listen to those engines. Sweet music.'],
+  escort:['Little friends up high. I like seeing them.','Those fighter boys have it easy. One engine, no flak.','Once the escort turns back, it gets lonely up here.','I count four of ours. That is four more than none.'],
+  target:['Bomb run is the longest ten minutes of my life.','Straight and level over the target. Every time.','They will be waiting for us at the target.','Let us hit it right so we do not have to come back.'],
+  home2:['Bomb bay is empty. Every mile now is a mile closer to home.','England is out there somewhere under the clouds.','I can almost smell the coffee at Thurleigh.','Keep watching. They love to jump us on the way home.']},
+ pre:['I still dream about','Nothing could be worse than','Every time I close my eyes I see','Do not mention'],
+ post:['We lost good men there.','The flak was like a black wall.','I never want to see it again.','Thought we were done for that day.'],
+ pl:['Saint-Nazaire.','Lorient.','Emden.','Wilhelmshaven.','Bremen.','Kiel.','Hamburg.','Gelsenkirchen.','Cologne.','Schweinfurt.','Regensburg.','Leuna.','Berlin.','Normandy.']
+},
+de:{
+ op:{
+  Willi:[['Willi here.','Hier Willi.'],['Listen, boys.','Hört mal, Jungs.'],['In Spain we used to say,','In Spanien haben wir immer gesagt,'],['Let me tell you something.','Ich sag euch was.']],
+  Otto:[['Typical.','Typisch.'],['If you ask me,','Wenn ihr mich fragt,'],['Herrgott,','Herrgott noch mal,'],['Down here in the bathtub,','Hier unten in der Badewanne,']],
+  Hans:[['Hey, Heinz,','Du, Heinz,'],['Joke time, Berlin style.','Witz des Tages, auf Berlinerisch.'],['Know what my granny would say?','Wisst ihr, was meine Oma sagen würde?'],['Here is one for you.','Hier ist einer für euch.']],
+  Heinz:[['Um, Herr Leutnant?','Äh, Herr Leutnant?'],['May I say something?','Darf ich was sagen?'],['Is it just me, or','Bin das nur ich, oder'],['Sorry, but','Entschuldigung, aber']],
+  Karl:[['Observer here.','Hier Beobachter.'],['For the record,','Fürs Protokoll,'],['According to my map,','Laut meiner Karte,'],['Gentlemen,','Meine Herren,']]},
+ cl:{
+  Willi:[['Eyes open.','Augen auf.'],['Believe me.','Glaubt mir.'],['That is all.','Mehr nicht.']],
+  Otto:[['Mark my words.','Merkt euch das.'],['Typical.','Typisch.'],['But nobody asks me.','Aber mich fragt ja keiner.']],
+  Hans:[['Laugh, it is free.','Lachen ist umsonst.'],['Honest.','Ehrlich.'],['Do not tell my mother.','Sagt es nicht meiner Mutter.']],
+  Heinz:[['Right?','Oder?'],['Sorry.','Entschuldigung.'],['I am fine.','Mir geht es gut.']],
+  Karl:[['Carry on.','Weitermachen.'],['End of note.','Ende der Notiz.'],['Over.','Ende.']]},
+ body:{
+  cold:[['My fingers stopped feeling anything over the Channel.','Meine Finger spüren seit dem Kanal nichts mehr.'],['Frost on the inside of the glass again.','Schon wieder Eis innen an der Scheibe.'],['The flying suit is warm everywhere except where it counts.','Die Kombi ist überall warm, nur nicht da, wo es zählt.'],['Cold up here, even in August.','Kalt hier oben, sogar im August.']],
+  home:[['My mother writes that the harvest is good this year.','Meine Mutter schreibt, die Ernte ist gut dieses Jahr.'],['At home they are sitting down to coffee and cake right now.','Zu Hause sitzen sie jetzt beim Kaffee und Kuchen.'],['I keep Grete\'s photo in my breast pocket.','Ich habe das Foto von Grete in der Brusttasche.'],['My little brother wants to join the Luftwaffe. I told him to stay a baker.','Mein kleiner Bruder will zur Luftwaffe. Ich hab ihm gesagt, er soll Bäcker bleiben.'],['When this is over I will sleep for a week.','Wenn das hier vorbei ist, schlafe ich eine Woche lang.']],
+  food:[['Ersatzkaffee again. It tastes of burnt acorns.','Schon wieder Ersatzkaffee. Schmeckt nach verbrannten Eicheln.'],['The French bakery in the village makes real bread.','Die Bäckerei im Dorf backt richtiges Brot.'],['Somebody saved me a piece of Schokolade, right?','Hat mir jemand ein Stück Schokolade aufgehoben?'],['The cook swears that was beef.','Der Koch schwört, das war Rindfleisch.']],
+  sky:[['Look at those white cliffs. Pretty, for an enemy coast.','Schaut euch die weißen Klippen an. Hübsch, für eine feindliche Küste.'],['Blue sky everywhere. Bad for us, good for the Spitfires.','Überall blauer Himmel. Schlecht für uns, gut für die Spitfires.'],['From up here England looks like a garden.','Von hier oben sieht England aus wie ein Garten.'],['The Channel is flat as a mirror today.','Der Kanal ist heute glatt wie ein Spiegel.']],
+  fear:[['I am not afraid. I am only very, very awake.','Ich hab keine Angst. Ich bin nur sehr, sehr wach.'],['Every time we cross the coast my stomach turns over.','Jedes Mal über der Küste dreht sich mir der Magen um.'],['Three crews did not come back yesterday.','Gestern sind drei Besatzungen nicht zurückgekommen.'],['Do not think about it. Watch your sector.','Nicht nachdenken. Pass auf deinen Bereich auf.'],['They said the RAF was finished. They lied.','Sie haben gesagt, die RAF ist am Ende. Gelogen.']],
+  luck:[['Nobody touch my lucky charm.','Keiner fasst meinen Glücksbringer an.'],['Same scarf every mission. I am not changing it now.','Jeden Feindflug derselbe Schal. Den wechsle ich jetzt nicht.'],['Our Anton has never let us down.','Unsere Anton hat uns noch nie im Stich gelassen.'],['Knock on wood. Somebody find wood.','Toi toi toi. Klopft auf Holz.']],
+  tired:[['Three hours of sleep in a farmhouse loft.','Drei Stunden Schlaf auf einem Dachboden.'],['My eyes feel like sandpaper.','Meine Augen fühlen sich an wie Schmirgelpapier.'],['I could sleep standing up in here.','Ich könnte hier drin im Stehen schlafen.']],
+  ship:[['The left Jumo sounds a little rough.','Der linke Jumo klingt ein bisschen rau.'],['She is flying heavy with the bombs.','Sie ist schwer mit den Bomben.'],['I love this old Heinkel. Do not tell her.','Ich liebe diese alte Heinkel. Sagt es ihr nicht.'],['Listen to those engines. Like music.','Hört euch die Motoren an. Wie Musik.']],
+  escort:[['The Messerschmitts are with us. For now.','Die Messerschmitts sind bei uns. Noch.'],['Ten minutes over London, then the 109s must turn back.','Zehn Minuten über London, dann müssen die Hundertneuner umkehren.'],['Our fighters fly too high. They should stay close.','Unsere Jäger fliegen zu hoch. Die sollten näher bleiben.']],
+  target:[['The bomb run is the longest minute of my life.','Der Zielanflug ist die längste Minute meines Lebens.'],['Straight and level over the target. Every time.','Über dem Ziel geradeaus und ruhig. Jedes Mal.'],['They will be waiting for us at the target.','Am Ziel warten sie schon auf uns.']],
+  home2:[['Bombs gone. Every kilometre now brings us home.','Bomben sind weg. Jeder Kilometer bringt uns jetzt nach Hause.'],['There is the French coast. Almost there.','Da ist die französische Küste. Fast geschafft.'],['Watch out. They like to catch us on the way back.','Aufpassen. Auf dem Rückweg erwischen sie uns gern.']]},
+ pre:[['I still dream about','Ich träume immer noch von'],['Nothing could be worse than','Nichts kann schlimmer sein als'],['Do not talk to me about','Sprich mir nicht von']],
+ post:[['We lost good men there.','Da haben wir gute Männer verloren.'],['The Spitfires came from everywhere.','Die Spitfires kamen von überall.'],['I never want to see it again.','Das will ich nie wieder sehen.']],
+ pl:[['Dover.','Dover.'],['Hawkinge.','Hawkinge.'],['Manston.','Manston.'],['Portland.','Portland.'],['Kenley.','Kenley.'],['Biggin Hill.','Biggin Hill.'],['Hornchurch.','Hornchurch.'],['Thames Haven.','Thames Haven.'],['North Weald.','North Weald.'],['London.','London.'],['Woolston.','Woolston.'],['Filton.','Filton.']]
+},
+/* baris tetap baru (dalam pek yang sama) */
+fix:{us:[],de:[
+ ['Pilot','Night raid. We fly the Knickebein beam to the target.','Nachtangriff. Wir fliegen auf dem Knickebein-Leitstrahl zum Ziel.'],
+ ['Karl','London is burning ahead. You can see the fires from the coast.','Vor uns brennt London. Die Brände sieht man schon von der Küste.'],
+ ['Willi','Night fighters are rare. Watch the searchlights instead.','Nachtjäger gibt es kaum. Achtet lieber auf die Scheinwerfer.'],
+ ['Control','Seenotdienst informed. A He 59 is landing beside the dinghy.','Seenotdienst ist verständigt. Eine He 59 wassert neben dem Schlauchboot.'],
+ ['Control','Seenotdienst is searching. The weather is bad, the He 59 cannot see anything.','Der Seenotdienst sucht. Das Wetter ist schlecht, die He 59 sieht nichts.'],
+ ['Pilot','They are in the water. I can see the yellow dye in the sea.','Sie sind im Wasser. Ich sehe den gelben Farbfleck im Meer.']]}
+};
+/*CH2-END*/
+/* ---- ingatan antara misi: baris yang disebut dalam 4 misi terakhir dielak bila ada pilihan lain ---- */
+const VMK='kubuVoxMem1'+(DE?'DE':'');let VMEM={};try{VMEM=JSON.parse(localStorage.getItem(VMK))||{};}catch(e){VMEM={};}
+const vmNow=()=>(typeof camp!=='undefined'&&camp&&!endless?(camp.m||0):1000+((typeof endLeg==='number'?endLeg:0)+(VMEM._e||0)*50));
+function vmSave(){try{const n=vmNow();for(const k in VMEM)if(k!=='_e'&&n-VMEM[k]>8)delete VMEM[k];localStorage.setItem(VMK,JSON.stringify(VMEM));}catch(e){}}
+function vmFresh(a){const n=vmNow(),f=a.filter(x=>{const t=typeof x==='string'?x:x[0];const m=VMEM[t];return m===undefined||n-m>=4;});return f.length?f:a;}
+function vmMark(t){VMEM[t]=vmNow();}
+/* ---- komposer ---- */
+const C2=DE?CH2.de:CH2.us,C2E=x=>typeof x==='string'?x:x[0];
+function c2Topic(){const T=[];
+  if(AL>3000||weather==='night')T.push('cold','cold');
+  if(weather==='clear'||weather==='dawn')T.push('sky');
+  if(!bombDropped&&rstate==='in'){T.push('target','fear');if(mis&&TGT[mis.t]&&TGT[mis.t].d>=1.6)T.push('fear','fear');}
+  if(bombDropped)T.push('home2','home2','home');
+  if(escOn)T.push('escort');
+  if(mt>300)T.push('tired');
+  T.push('home','food','luck','ship','fear');
+  return pick(T);}
+function c2Line(){
+  const alive=CREW.filter((g,i)=>!g.dead&&!g.sub&&!GOFF.has(i)&&C2.op[g.name]);if(!alive.length)return null;
+  const g=pick(alive),sp=g.name;let parts=[];
+  /* imbas kembali misi lepas yang teruk */
+  const L=(typeof camp!=='undefined'&&camp&&!endless&&camp.log||[]).filter(l=>(l.l>=1||!l.ok||l.h>20)&&TGT[l.t]);
+  if(L.length&&Math.random()<.22){const l=pick(L),pi=c2Place(l.t);if(pi>=0){parts=[C2E(pick(vmFresh(C2.pre))),C2E(C2.pl[pi])];if(Math.random()<.6)parts.push(C2E(pick(vmFresh(C2.post))));}}
+  if(!parts.length){const B=C2.body[c2Topic()]||C2.body.home;const b=pick(vmFresh(B));parts=[C2E(b)];vmMark(C2E(b));
+    if(Math.random()<.45)parts.unshift(C2E(pick(C2.op[sp])));if(Math.random()<.35)parts.push(C2E(pick(C2.cl[sp])));}
+  return `${sp}: ${parts.join(' ')}`;}
+function c2Place(t){const n=(TGT[t]&&TGT[t].n)||'';const P=C2.pl.map(C2E);
+  for(let i=0;i<P.length;i++){const w=P[i].replace('.','');if(n.indexOf(w)>=0||(w==='Saint-Nazaire'&&/Nazaire/.test(n))||(w==='Dover'&&/Dover/.test(n)))return i;}
+  if(/Supermarine/.test(n))return P.indexOf('Woolston.');if(/Bristol/.test(n))return P.indexOf('Filton.');if(/Thames/.test(n))return P.indexOf('Thames Haven.');return -1;}
 /* ---------- pemain ---------- */
 let firing=false,fireTimer=0,heat=0,over=false,gunSide=0;
 const ROF=DE?16.5:13,HEAT_SHOT=1/(ROF*5);   /* MG 15: ~1000 butir/min, satu laras */
@@ -3267,7 +3378,7 @@ function updateRoute(dt){
       a.t-=dt;
       if(a.t<=0&&a.n>0&&activeE()<capE&&flakRate<1.2){
         const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0));a.n-=k;
-        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF);
+        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
         const type=ang<65?'head':ang>115?'rear':'side',sg=r>=0?1:-1;
         const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0),0,.92):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
@@ -3468,7 +3579,7 @@ function endMission(kind){
   MD.forEach(m=>camp.med.push(m));
   try{intelUpdate(notes);}catch(e){}
   try{stressUpdate(notes,lostP);}catch(e){}
-  camp.offers=null;saveCamp();saved=camp;
+  camp.offers=null;saveCamp();saved=camp;vmSave();
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.filter(g=>!g.off).map(g=>`<tr><td style="white-space:nowrap">· ${g.full}</td><td style="text-align:center">${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
   $('card').className='card';
@@ -4551,6 +4662,13 @@ function glbApplyTo(g,i,own){
 }
 /* kru dan peralatan dalam (model asal tiada): satu mesh warna-bucu setiap kapal, kru turret atas ikut kubah */
 const CREWM=new THREE.MeshLambertMaterial({vertexColors:true});
+/* gunner yang berdiri memegang senapang tangan: mesh sendiri, badan berpusing ikut arah senapang (had ±55° dari arah tingkap) */
+function crewFollow(g,parent,items,bz){bz=bz||BZ;const L=g.userData.fol||(g.userData.fol=[]);
+  items.forEach(([o,x,y,z,ry,s,k])=>{const me=new THREE.Mesh(crewGeo([[o,0,0,0,0,s]],1),CREWM);me.position.set(x,y,z/bz);me.rotation.y=ry;me.scale.z=1/bz;parent.add(me);L.push({me,k,ry0:ry});});}
+const _fd2=new THREE.Vector3();
+function crewFollowStep(m,dt){const L=m.userData.fol;if(!L)return;const pv=m.userData.gunPiv;if(!pv)return;
+  for(const f of L){const p=pv[f.k];if(!p)continue;_fd2.set(0,0,-1).applyQuaternion(p.quaternion);const yw=Math.atan2(-_fd2.x,-_fd2.z);let d=yw-f.ry0;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;
+    const want=f.ry0+Math.max(-.95,Math.min(.95,d))*.85;f.me.rotation.y+=(want-f.me.rotation.y)*Math.min(1,dt*6);}}
 function crewGeo(items,bz){bz=bz||BZ; // items: [Object3D, x,y,z(m mentah), rotY, skala]
   const P=[],N=[],C=[],M=new THREE.Matrix4(),NM=new THREE.Matrix3(),v=new THREE.Vector3(),root=new THREE.Group();
   items.forEach(([o,x,y,z,ry,s])=>{o.position.set(x,y,z/bz);o.rotation.y=ry||0;o.scale.set(s||1,s||1,(s||1)/bz);root.add(o);});
@@ -4575,7 +4693,6 @@ function glbCrew(g){
   if(g.userData.crew)return;const fig=(p,c,gn)=>mkFig(p,c,gn||0);
   const S=[[fig('sit',0x5b4a32),0,-.78,-9.55,0,.82],          // pengebom
     [fig('sit',0x5b4a32),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40),.4,-.3,-7.05,0,.92],   // juruterbang
-    [fig('stand',0x5b4a32),-.45,-.98,2.5,Math.PI/2,.88],[fig('stand',0x6a5a40),.45,-.98,2.5,-Math.PI/2,.88], // waist
     [fig('kneel',0x5b4a32),0,-.4,10.2,Math.PI,.85],               // ekor
     [fig('sit',0x6a5a40),.32,-.32,-1.55,Math.PI/2,.85],            // operator radio di meja (nampak melalui tingkap bumbung)
     [crewProps(),0,0,0,0,1]];
@@ -4586,6 +4703,7 @@ function glbCrew(g){
   const bp=g.userData.gunPiv&&g.userData.gunPiv[1];
   if(bp&&bp.userData.hs){const f=fig('sit',0x5b4a32);f.rotation.x=1.05;const gb=new THREE.Group();gb.add(f);const tb=new THREE.Mesh(crewGeo([[gb,0,-.3,-.2,0,.5]]),CREWM);tb.userData.lod=1;bp.userData.hs.add(tb);g.userData.crewB=tb;}
   g.userData.crew=m;
+  crewFollow(g,m,[[fig('stand',0x5b4a32),-.45,-.98,2.5,Math.PI/2,.88,2],[fig('stand',0x6a5a40),.45,-.98,2.5,-Math.PI/2,.88,3]]);   // waist: badan ikut pusing senapang
   const nv=new THREE.Mesh(crewGeo([[fig('kneel',0x6a5a40),0,0,0,0,.84]]),CREWM);nv.userData.lod=1;g.userData.gunGrp.add(nv);g.userData.navF=nv;navSide(g,-1);}
 function navSide(g,sd){const nv=g.userData.navF;if(!nv||nv.userData.sd===sd)return;nv.userData.sd=sd;   /* navigator melutut di senapang cheek yang sedang diguna */
   nv.position.set(sd*.42,-.8,-9.2/BZ);nv.rotation.y=sd<0?Math.PI*.3:-Math.PI*.3;}
@@ -4870,7 +4988,8 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
     pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);pv.add(new THREE.Mesh(HE.gun.g,glbMats(HE.gun.src,'orig',false)));});
   if(!g.userData.heInt){const im=new THREE.Mesh(HE.int.g,glbMats(HE.int.src,'orig',own));g.userData.gunGrp.add(im);g.userData.heInt=im;
     const cm=new THREE.Mesh(heCrewGeo(own),CREWM);cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;
-    if(own){const pm=new THREE.Mesh(hePilGeo(),CREWM);cm.add(pm);g.userData.heP=pm;}}
+    if(own){const pm=new THREE.Mesh(hePilGeo(),CREWM);cm.add(pm);g.userData.heP=pm;}
+    g.userData.fol=null;crewFollow(g,cm,[[mkFig('stand',0x635c48,0,'de'),-.45,-.95,-.77,Math.PI/2,.85,2],[mkFig('stand',0x6e6650,0,'de'),.45,-.95,-.77,-Math.PI/2,.85,3]]);}   // dua Bordschütze di tingkap sisi, badan ikut senapang
   g.userData.liv=null;
 }
 /* langkah setiap frame: dua enjin dalam empat slot, peluru dram, LOD dalaman */
@@ -4909,8 +5028,7 @@ function heCrewGeo(noPil){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new 
   const S=[[F('sit',0x6e6650),-.27,-.38,-5.70,0,.9],              // Flugzeugführer (kiri, dalam hidung berkaca)
     [F('kneel',0x635c48),.12,-.70,-6.95,0,.84],                     // Beobachter di MG hidung
     [F('sit',0x6e6650),0,.04,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)
-    [lie(),0,-1.12,-.55,Math.PI,.86],                                 // Bordmechaniker meniarap dalam gondola C-Stand
-    [F('stand',0x635c48),-.45,-.95,-.77,Math.PI/2,.85],[F('stand',0x6e6650),.45,-.95,-.77,-Math.PI/2,.85]];   // dua Bordschütze di tingkap sisi
+    [lie(),0,-1.12,-.55,Math.PI,.86]];                                // Bordmechaniker meniarap dalam gondola C-Stand
   return crewGeo(noPil?S.slice(1):S);}
 const hePilGeo=()=>crewGeo([[mkFig('sit',0x6e6650,0,'de'),-.27,-.38,-5.70,0,.9]]);
 /* ---- kokpit He 111H: hidung berkaca, panel instrumen tergantung dari bumbung, kolum kawalan berlengan ayun, dua tuil pendikit ---- */
@@ -5337,7 +5455,7 @@ function genOffers(){
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
   const SL=pickSlot(),PO=pickPos();
-  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:SL,pos:PO};});
+  camp.offers=ids.map((t,i)=>{let wx=pickWx();if(DE&&camp.date>=D43(1940,9,7)&&/London|Thames|Docks/.test(TGT[t].n)&&Math.random()<(camp.date>=D43(1940,9,20)?.8:.45))wx='night';return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:SL,pos:PO};});
   {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;saveCamp();
 }
 function threatEst(t,vi,vo){
@@ -5409,7 +5527,7 @@ function showMap(reveal){
     const mul=ty==='div'?1.25:1,dd=T.date?T.date.split(' ').slice(-1)[0]:'';
     /* Luftwaffe: Einsatzbefehl Geschwader, kertas kelabu, cop merah, tajuk Jerman berserta terjemahan */
     const SEC=DE?['ZIEL <span style="font-weight:normal">(Target)</span>','FEINDLAGE · Ic <span style="font-weight:normal">(Enemy situation)</span>','WETTERBERATUNG <span style="font-weight:normal">(Weather)</span>','JAGDSCHUTZ <span style="font-weight:normal">(Fighter cover)</span>','AN- UND ABFLUG <span style="font-weight:normal">(Route)</span>','VERBAND <span style="font-weight:normal">(Formation)</span>']:['TARGET','ENEMY (S-2)','WEATHER','FRIENDLY FORCES','ROUTE','FORMATION'];
-    const MTD={milk:'LEICHTER EINSATZ',std:'EINSATZ',max:'GROSSANGRIFF',div:'SCHEINANGRIFF'},stamp=DE?MTD[ty]:mt[0];
+    const MTD={milk:'LEICHTER EINSATZ',std:'EINSATZ',max:'GROSSANGRIFF',div:'SCHEINANGRIFF'},stamp=DE?(o.wx==='night'?'NACHTANGRIFF':MTD[ty]):mt[0];
     const paper=DE?'linear-gradient(#dedfd0,#cfd1bf)':'linear-gradient(#ece2c8,#e2d6b8)',ink=DE?'#1d1f1a':'#2a2317';
     $('mi').innerHTML=`<div style="position:relative;text-align:left;background:${paper};color:${ink};font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
      <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${stamp}</div>

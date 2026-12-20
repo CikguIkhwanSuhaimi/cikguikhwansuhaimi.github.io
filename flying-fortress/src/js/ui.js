@@ -292,7 +292,7 @@ function genOffers(){
   const ids=pool.sort(()=>Math.random()-.5).slice(0,3);
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
   const SL=pickSlot(),PO=pickPos();
-  camp.offers=ids.map((t,i)=>{const wx=pickWx();return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:SL,pos:PO};});
+  camp.offers=ids.map((t,i)=>{let wx=pickWx();if(DE&&camp.date>=D43(1940,9,7)&&/London|Thames|Docks/.test(TGT[t].n)&&Math.random()<(camp.date>=D43(1940,9,20)?.8:.45))wx='night';return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:SL,pos:PO};});
   {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;saveCamp();
 }
 function threatEst(t,vi,vo){
@@ -364,7 +364,7 @@ function showMap(reveal){
     const mul=ty==='div'?1.25:1,dd=T.date?T.date.split(' ').slice(-1)[0]:'';
     /* Luftwaffe: Einsatzbefehl Geschwader, kertas kelabu, cop merah, tajuk Jerman berserta terjemahan */
     const SEC=DE?['ZIEL <span style="font-weight:normal">(Target)</span>','FEINDLAGE · Ic <span style="font-weight:normal">(Enemy situation)</span>','WETTERBERATUNG <span style="font-weight:normal">(Weather)</span>','JAGDSCHUTZ <span style="font-weight:normal">(Fighter cover)</span>','AN- UND ABFLUG <span style="font-weight:normal">(Route)</span>','VERBAND <span style="font-weight:normal">(Formation)</span>']:['TARGET','ENEMY (S-2)','WEATHER','FRIENDLY FORCES','ROUTE','FORMATION'];
-    const MTD={milk:'LEICHTER EINSATZ',std:'EINSATZ',max:'GROSSANGRIFF',div:'SCHEINANGRIFF'},stamp=DE?MTD[ty]:mt[0];
+    const MTD={milk:'LEICHTER EINSATZ',std:'EINSATZ',max:'GROSSANGRIFF',div:'SCHEINANGRIFF'},stamp=DE?(o.wx==='night'?'NACHTANGRIFF':MTD[ty]):mt[0];
     const paper=DE?'linear-gradient(#dedfd0,#cfd1bf)':'linear-gradient(#ece2c8,#e2d6b8)',ink=DE?'#1d1f1a':'#2a2317';
     $('mi').innerHTML=`<div style="position:relative;text-align:left;background:${paper};color:${ink};font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
      <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${stamp}</div>

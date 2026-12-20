@@ -402,7 +402,7 @@ function ditchWingman(w){
   else{k='pow';txt=`${w.name}: We cannot go on! Landing in enemy territory!`;rd='landed in enemy territory';}
   w.endk=k;w.cause=rd;w.ok=false;w.state='lost';w.soft=true;w.t=0;w.vel.set(rnd(-2,2),-5,12);w.spin=rnd(-.15,.15);
   if(k!=='base')stats.lost++;tlAdd(`${w.name} ${rd}`);
-  if(k==='ditch'){w.sv=clamp(rnd(.4,.75)+(weather==='clear'?.1:0)-(weather==='fog'?.15:weather==='night'?.1:0),.2,.9);const bad=weather==='fog'||weather==='night';setTimeout(()=>radio(bad?'Air-Sea Rescue: Searching. Weather is bad, I cannot see anything.':'Air-Sea Rescue: Boat is on the way. We see the dinghy!'),14000);}
+  if(k==='ditch'){w.sv=clamp(rnd(.4,.75)+(weather==='clear'?.1:0)-(weather==='fog'?.15:weather==='night'?.1:0),.2,.9);const bad=weather==='fog'||weather==='night';if(DE&&!bad)setTimeout(()=>radio('Pilot: They are in the water. I can see the yellow dye in the sea.'),6000);setTimeout(()=>radio(DE?(bad?'Control: Seenotdienst is searching. The weather is bad, the He 59 cannot see anything.':'Control: Seenotdienst informed. A He 59 is landing beside the dinghy.'):(bad?'Air-Sea Rescue: Searching. Weather is bad, I cannot see anything.':'Air-Sea Rescue: Boat is on the way. We see the dinghy!')),14000);}
   radio(txt);show(`${w.name} ${rd}.`);
 }
 function loseWingman(w,cause){
@@ -560,7 +560,7 @@ function aimGuns(m,gunners,dt){
 }
 const oTmp=new V3();
 function updateCrew(dt){
-  aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));
+  aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));crewFollowStep(P.m,dt);wingmen.forEach(w=>crewFollowStep(w.m,dt));
   CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
   for(const w of wingmen){
     if(!w.ok)continue;

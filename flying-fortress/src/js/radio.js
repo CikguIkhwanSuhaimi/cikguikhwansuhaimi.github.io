@@ -29,7 +29,7 @@ function voiceLineTTS(msg){
 var VOX={st:0,idx:null,buf:{},busy:0};
 function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/';fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{voxMerge();VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
 /* pek suara tambahan "Nama_x": sambung ke penimbal penutur asal, ofset idx dianjak */
-function voxMerge(){for(const k of Object.keys(VOX.buf)){const m=k.match(/^(.+)_x$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
+function voxMerge(){for(const k of Object.keys(VOX.buf).sort()){const m=k.match(/^(.+)_(x|c)$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
   if(A&&X&&VOX.idx[b]){const N=AC.createBuffer(1,A.length+X.length,A.sampleRate);N.getChannelData(0).set(A.getChannelData(0),0);N.getChannelData(0).set(X.getChannelData(0),A.length);
     const d=A.length/A.sampleRate;for(const t in VOX.idx[k])VOX.idx[b][t]=[VOX.idx[k][t][0]+d,VOX.idx[k][t][1]];VOX.buf[b]=N;}
   else if(X){VOX.buf[b]=X;VOX.idx[b]=VOX.idx[k];}
@@ -91,9 +91,9 @@ function voiceLine(msg){
 }
 const _said=new Map();
 const pick=a=>{const n=a.length;if(n<3||typeof a[0]!=='string'||a[0].length<14)return a[(Math.random()*n)|0];
-  const now=performance.now(),c=a.filter(x=>now-(_said.get(x)||-1e9)>420000);
+  const now=performance.now(),c=(typeof vmFresh==='function'?vmFresh(a):a).filter(x=>now-(_said.get(x)||-1e9)>420000);
   const L=c.length?c:a.slice().sort((x,y)=>(_said.get(x)||-1e9)-(_said.get(y)||-1e9)).slice(0,Math.max(2,n>>2));
-  const r=L[(Math.random()*L.length)|0];_said.set(r,now);return r;};
+  const r=L[(Math.random()*L.length)|0];_said.set(r,now);if(typeof vmMark==='function')vmMark(r);return r;};
 /*VOC*/const VOC={"op": ["Bandit,", "Fighter,", "Bogey,", "Contact,", "Enemy fighter,", "Heads up,", "Messerschmitt,", "Jerry,", "Hostile,", "Trouble,", "Unfriendly,", "One-oh-nine,"], "fm": {"single": ["lone fighter,", "single bandit,", "just one,", "one on his own,"], "abreast": ["line abreast,", "two abreast,", "three abreast,", "four abreast,"], "string": ["in a string,", "line astern,", "one behind the other,"], "pincer": ["from both sides,", "pincer move,", "splitting left and right,"], "dive": ["diving out of the sun,", "diving from above,", "dropping on us,"], "low": ["climbing from below,", "coming up under us,", "low and rising,"]}, "tl": ["coming in!", "closing fast!", "watch it!", "stay sharp!", "here they come!", "get ready!", "he is turning in!", "eyes open!", "lining up on us!", "about to open fire!", "approaching fast!", "do not let him through!"]};/*ENDVOC*/
 const CHK={};
 let GCALL={},gidN=0;

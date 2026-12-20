@@ -61,6 +61,13 @@ function glbApplyTo(g,i,own){
 }
 /* kru dan peralatan dalam (model asal tiada): satu mesh warna-bucu setiap kapal, kru turret atas ikut kubah */
 const CREWM=new THREE.MeshLambertMaterial({vertexColors:true});
+/* gunner yang berdiri memegang senapang tangan: mesh sendiri, badan berpusing ikut arah senapang (had ±55° dari arah tingkap) */
+function crewFollow(g,parent,items,bz){bz=bz||BZ;const L=g.userData.fol||(g.userData.fol=[]);
+  items.forEach(([o,x,y,z,ry,s,k])=>{const me=new THREE.Mesh(crewGeo([[o,0,0,0,0,s]],1),CREWM);me.position.set(x,y,z/bz);me.rotation.y=ry;me.scale.z=1/bz;parent.add(me);L.push({me,k,ry0:ry});});}
+const _fd2=new THREE.Vector3();
+function crewFollowStep(m,dt){const L=m.userData.fol;if(!L)return;const pv=m.userData.gunPiv;if(!pv)return;
+  for(const f of L){const p=pv[f.k];if(!p)continue;_fd2.set(0,0,-1).applyQuaternion(p.quaternion);const yw=Math.atan2(-_fd2.x,-_fd2.z);let d=yw-f.ry0;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;
+    const want=f.ry0+Math.max(-.95,Math.min(.95,d))*.85;f.me.rotation.y+=(want-f.me.rotation.y)*Math.min(1,dt*6);}}
 function crewGeo(items,bz){bz=bz||BZ; // items: [Object3D, x,y,z(m mentah), rotY, skala]
   const P=[],N=[],C=[],M=new THREE.Matrix4(),NM=new THREE.Matrix3(),v=new THREE.Vector3(),root=new THREE.Group();
   items.forEach(([o,x,y,z,ry,s])=>{o.position.set(x,y,z/bz);o.rotation.y=ry||0;o.scale.set(s||1,s||1,(s||1)/bz);root.add(o);});
@@ -85,7 +92,6 @@ function glbCrew(g){
   if(g.userData.crew)return;const fig=(p,c,gn)=>mkFig(p,c,gn||0);
   const S=[[fig('sit',0x5b4a32),0,-.78,-9.55,0,.82],          // pengebom
     [fig('sit',0x5b4a32),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40),.4,-.3,-7.05,0,.92],   // juruterbang
-    [fig('stand',0x5b4a32),-.45,-.98,2.5,Math.PI/2,.88],[fig('stand',0x6a5a40),.45,-.98,2.5,-Math.PI/2,.88], // waist
     [fig('kneel',0x5b4a32),0,-.4,10.2,Math.PI,.85],               // ekor
     [fig('sit',0x6a5a40),.32,-.32,-1.55,Math.PI/2,.85],            // operator radio di meja (nampak melalui tingkap bumbung)
     [crewProps(),0,0,0,0,1]];
@@ -96,6 +102,7 @@ function glbCrew(g){
   const bp=g.userData.gunPiv&&g.userData.gunPiv[1];
   if(bp&&bp.userData.hs){const f=fig('sit',0x5b4a32);f.rotation.x=1.05;const gb=new THREE.Group();gb.add(f);const tb=new THREE.Mesh(crewGeo([[gb,0,-.3,-.2,0,.5]]),CREWM);tb.userData.lod=1;bp.userData.hs.add(tb);g.userData.crewB=tb;}
   g.userData.crew=m;
+  crewFollow(g,m,[[fig('stand',0x5b4a32),-.45,-.98,2.5,Math.PI/2,.88,2],[fig('stand',0x6a5a40),.45,-.98,2.5,-Math.PI/2,.88,3]]);   // waist: badan ikut pusing senapang
   const nv=new THREE.Mesh(crewGeo([[fig('kneel',0x6a5a40),0,0,0,0,.84]]),CREWM);nv.userData.lod=1;g.userData.gunGrp.add(nv);g.userData.navF=nv;navSide(g,-1);}
 function navSide(g,sd){const nv=g.userData.navF;if(!nv||nv.userData.sd===sd)return;nv.userData.sd=sd;   /* navigator melutut di senapang cheek yang sedang diguna */
   nv.position.set(sd*.42,-.8,-9.2/BZ);nv.rotation.y=sd<0?Math.PI*.3:-Math.PI*.3;}

@@ -125,7 +125,8 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
     pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);pv.add(new THREE.Mesh(HE.gun.g,glbMats(HE.gun.src,'orig',false)));});
   if(!g.userData.heInt){const im=new THREE.Mesh(HE.int.g,glbMats(HE.int.src,'orig',own));g.userData.gunGrp.add(im);g.userData.heInt=im;
     const cm=new THREE.Mesh(heCrewGeo(own),CREWM);cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;
-    if(own){const pm=new THREE.Mesh(hePilGeo(),CREWM);cm.add(pm);g.userData.heP=pm;}}
+    if(own){const pm=new THREE.Mesh(hePilGeo(),CREWM);cm.add(pm);g.userData.heP=pm;}
+    g.userData.fol=null;crewFollow(g,cm,[[mkFig('stand',0x635c48,0,'de'),-.45,-.95,-.77,Math.PI/2,.85,2],[mkFig('stand',0x6e6650,0,'de'),.45,-.95,-.77,-Math.PI/2,.85,3]]);}   // dua Bordschütze di tingkap sisi, badan ikut senapang
   g.userData.liv=null;
 }
 /* langkah setiap frame: dua enjin dalam empat slot, peluru dram, LOD dalaman */
@@ -164,8 +165,7 @@ function heCrewGeo(noPil){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new 
   const S=[[F('sit',0x6e6650),-.27,-.38,-5.70,0,.9],              // Flugzeugführer (kiri, dalam hidung berkaca)
     [F('kneel',0x635c48),.12,-.70,-6.95,0,.84],                     // Beobachter di MG hidung
     [F('sit',0x6e6650),0,.04,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)
-    [lie(),0,-1.12,-.55,Math.PI,.86],                                 // Bordmechaniker meniarap dalam gondola C-Stand
-    [F('stand',0x635c48),-.45,-.95,-.77,Math.PI/2,.85],[F('stand',0x6e6650),.45,-.95,-.77,-Math.PI/2,.85]];   // dua Bordschütze di tingkap sisi
+    [lie(),0,-1.12,-.55,Math.PI,.86]];                                // Bordmechaniker meniarap dalam gondola C-Stand
   return crewGeo(noPil?S.slice(1):S);}
 const hePilGeo=()=>crewGeo([[mkFig('sit',0x6e6650,0,'de'),-.27,-.38,-5.70,0,.9]]);
 /* ---- kokpit He 111H: hidung berkaca, panel instrumen tergantung dari bumbung, kolum kawalan berlengan ayun, dua tuil pendikit ---- */
