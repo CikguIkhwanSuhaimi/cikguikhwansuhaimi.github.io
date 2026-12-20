@@ -31,32 +31,90 @@ function castTakeStep(dt){if(!CAST.on)return;CAST.t+=dt;if(tkPh!=='runup')CAST.r
     else if(c.ph==='hold'){c.ht-=dt;if(c.ht<=0){c.ph='roll';c.v=0;}}
     const att=c.ph==='air'?.07:tkAtt(c.v);castPut(w,c.x,3.4+c.y,c.z,c.yaw,att,c.ph==='air'?c.yaw*-.6:0);
     if(c.ph==='air'&&c.z<-airfield.position.z-4500)w.m.visible=false;}}
-/* ---- landing ---- */
-function ldProf(tau){   // laluan yang sama dengan kita: z dalam bingkai airfield, ketinggian, laju
+/* ---- landing: litar. Kapal pecah (peel-off) atas padang -> downwind -> pusing final -> final ---- */
+const LC={R:450,v:66,vin:72,zb:-250,Yov:300,gb:6,tmin:4,Dp:0,peel:false,eMe:0};
+let LCK=0;const LB={b:0},GROT={on:false,x0:0,z0:0,ox:0,oy:0,x:0,z:0};   // LCK = jam pendaratan, LB.b = condong kita (kiri +), GROT = ofset tekstur tanah ikut kedudukan
+function ldProf(tau){   // laluan lurus akhir: z dalam bingkai airfield, ketinggian, laju
   const Z0=67*TA-280;
   if(tau<0)return{z:Z0-67*tau,y:101.6+(-tau)*3.3,v:67,ph:'app'};
-  if(tau<TA)return{z:Z0-67*tau,y:3.4+101.6*Math.pow(1-tau/TA,1.35)-3.4,v:67,ph:'app'};
+  if(tau<TA)return{z:Z0-67*tau,y:101.6*Math.pow(1-tau/TA,1.35),v:67,ph:'app'};
   const u=tau-TA,us=Math.min(u,67/6),v=Math.max(0,67-6*u);return{z:-280-(67*us-3*us*us),y:0,v,ph:v>0?'roll':'stop',u};}
-function castLanding(){castHome();const W=wingmen.filter(w=>w.ok);if(!W.length)return;CAST.on=true;CAST.t=0;
+/* kedudukan kapal ikut masa relatif sentuh-turun u (saat, negatif = sebelum); e = lanjutan final (saat); sx,sy = ofset formasi sebelum pecah */
+function lcShip(e,sx,sy,u){
+  const R=LC.R,v=LC.v,D=Math.PI*R/v,Z0=67*TA-280,Zs=Z0+67*e,Dd=(Zs-LC.zb)/v,uE=-TA-e,u2=uE-D,u1e=u2-Dd,u1s=u1e-D,Bk=Math.atan(v*v/(9.8*R));
+  if(u>=uE){const p=ldProf(TA+u);return{x:0,y:p.y,z:p.z,psi:0,bank:0,v:p.v,ph:p.ph,u:p.u,gear:true,sec:'fin'};}
+  if(u>=u2){const f=(u-u2)/D,a=Math.PI*f,yE=101.6+3.3*e,yS=yE+28;
+    return{x:-R-R*Math.cos(a),z:Zs+R*Math.sin(a),y:yS+(yE-yS)*f,psi:Math.PI+a,bank:Bk*Math.min(1,(u-u2)/2.5,(uE-u)/2.5),v,ph:'app',gear:true,sec:'t2'};}
+  if(u>=u1e){const f=(u-u1e)/Dd,yD0=LC.Yov-15,yS=101.6+3.3*e+28;
+    return{x:-2*R,z:LC.zb+v*(u-u1e),y:yD0+(yS-yD0)*f,psi:Math.PI,bank:0,v,ph:'app',gear:u>u2-6,sec:'dw'};}
+  if(u>=u1s){const f=(u-u1s)/D,a=Math.PI*f,b=sstep(0,5,u-u1s);
+    return{x:-R+R*Math.cos(a)+sx*(1-b),z:LC.zb-R*Math.sin(a),y:LC.Yov-15*f+sy*(1-b),psi:a,bank:Bk*Math.min(1,(u-u1s)/2.5,(u1e-u)/2.5),v,ph:'app',gear:false,sec:'t1'};}
+  return{x:sx,z:LC.zb+LC.vin*(u1s-u),y:LC.Yov+sy,psi:0,bank:0,v:LC.vin,ph:'app',gear:false,sec:'in'};}
+const lcMe=()=>lcShip(LC.eMe,0,0,LCK-(LC.Dp+TA));
+function castLanding(){castHome();LCK=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=false;LB.b=0;LC.txMe=null;LC.tsMe=0;LC.cut=0;LC.endT=0;
+  const W=wingmen.filter(w=>w.ok);if(!W.length){LC.slotMe=txAssign(1)[0];return;}CAST.on=true;CAST.t=0;
   const dmg=w=>w.hp<55||(w.e&&w.e.some(v=>v<=0))||(w.fire&&w.fire.some(Boolean));
   const meD=afDamaged();const bad=W.filter(dmg),good=W.filter(w=>!dmg(w)).sort(()=>Math.random()-.5);
-  /* giliran: yang rosak dahulu (kecuali kita yang paling teruk), kemudian ikut rawak; kita di tengah-tengah */
+  /* giliran mendarat: yang rosak dahulu (kecuali kita yang paling teruk), kemudian rawak; kita di tengah-tengah */
   const pos=mis&&mis.pos||'tail',myIdx=meD?0:Math.min(good.length,pos==='lead'?0:pos==='second'?1:Math.min(2,good.length));
   const seq=[...bad,...good.slice(0,myIdx),'ME',...good.slice(myIdx)];if(meD){seq.splice(seq.indexOf('ME'),1);seq.unshift('ME');}
-  const me=seq.indexOf('ME');let off=0;const gap=()=>rnd(15,19);
-  const ahead=[];for(let i=me-1;i>=0;i--){off+=gap();ahead.push([seq[i],off]);}
-  off=0;const behind=[];for(let i=me+1;i<seq.length;i++){off-=gap();behind.push([seq[i],off]);}
-  [...ahead,...behind].forEach(([w,d])=>{if(d>-40){w.cst={mode:'fin',d,fl:dmg(w)&&d>0?0:-1};castGear(w,true);}
-    else{w.cst={mode:'circ',d,a:rnd(0,6.283),R:rnd(600,760),y:rnd(280,420),cx:-rnd(550,750),cz:-rnd(700,1100)};castGear(w,false);}w.m.visible=true;});
-  CAST.L=[...ahead,...behind].map(x=>x[0]);}
-function castLandStep(dt){if(!CAST.on)return;const tauMe=landPh==='approach'?landT:landPh==='rollout'||landPh==='stop'?TA+landT+(landPh==='stop'?11:0):0;
-  for(const w of CAST.L){const c=w.cst;if(!c)continue;
-    if(c.mode==='fin'){const p=ldProf(tauMe+c.d);let x=0,z=p.z,yaw=0;
-      if(p.ph==='stop'){c.st=(c.st||0)+dt;const e=Math.min(1,c.st/9);x=44*e*e*(3-2*e);yaw=-1.2*Math.sin(e*3.1416)*.9;z=p.z-c.st*4;c.vv=4;}
-      const att=p.ph==='app'?.035:tkAtt(p.ph==='stop'?0:p.v);castPut(w,x,3.4+p.y,z,yaw,att,0);
-      if(p.ph==='roll'){castDust(w,p.v);if(!c.td){c.td=1;for(let i=0;i<6;i++){const q=w.m.getWorldPosition(_kv);spawnPart('smoke',q.x+rnd(-5,5),q.y-2.6,q.z,rnd(-2,2),rnd(.5,2),0,5,11,1.6,landV);}}}
-      if(c.fl===0&&p.ph==='app'&&p.z<Z0f()-200){c.fl=1;castFlare(w);}}
-    else{c.a+=dt*75/c.R;const x=c.cx+Math.cos(c.a)*c.R,z=c.cz+Math.sin(c.a)*c.R;castPut(w,x,c.y,z,Math.atan2(Math.sin(c.a),-Math.cos(c.a)),.02,-.42);}}}
+  const me=seq.indexOf('ME'),gap=()=>rnd(14,18),dd=[];let off=0;
+  for(let i=me-1;i>=0;i--){off+=gap();dd[i]=off;}dd[me]=0;off=0;for(let i=me+1;i<seq.length;i++){off-=gap();dd[i]=off;}
+  const items=seq.map((s,i)=>({w:s==='ME'?null:s,d:dd[i],me:s==='ME',bad:s!=='ME'&&dmg(s)}));
+  const circ=items.filter(it=>!it.bad&&(!it.me||!meD));
+  const D=Math.PI*LC.R/LC.v,Z0=67*TA-280,base=TA+2*D+(Z0-LC.zb)/LC.v;
+  let Tb0=0;circ.forEach((it,i)=>{it.Ttd=TA-it.d;if(i===0)Tb0=it.Ttd-base;it.Tb=Tb0+i*LC.gb;it.e=Math.max(0,((it.Ttd-it.Tb)-base)/(1+67/LC.v));});
+  const meC=circ.find(it=>it.me);
+  if(meC){LC.peel=true;LC.Dp=LC.tmin-Tb0;LC.eMe=meC.e;}
+  const sxs=[26,-32,52,-58,38,-44];
+  items.forEach((it,i)=>{if(it.me)return;const w=it.w;w.m.visible=true;
+    if(it.bad||!circ.includes(it)){w.cst={mode:'fin',Ttd:LC.Dp+TA-it.d,fl:dmg(w)&&it.d>0?0:-1};castGear(w,true);w.cst.g=1;}
+    else{w.cst={mode:'lc',Ttd:LC.Dp+it.Ttd,e:it.e,sx:sxs[i%6]*rnd(.8,1.2),sy:rnd(-12,12),g:0};castGear(w,false);}});
+  const sl=txAssign(items.length);LC.endT=0;
+  items.forEach((it,i)=>{if(it.me){LC.slotMe=sl[i];return;}const c=it.w.cst;c.tx=taxiPlan(TX.zs,sl[i]);c.Tpk=c.Ttd+67/6+c.tx.Ttot;LC.endT=Math.max(LC.endT,c.Tpk);});
+  CAST.L=items.filter(it=>!it.me).map(it=>it.w);}
+function castLandStep(dt){if(!CAST.on)return;
+  for(const w of CAST.L){const c=w.cst;if(!c)continue;const u=LCK-c.Ttd;
+    const p=c.mode==='fin'?(q=>({...q,x:0,psi:0,bank:0,gear:true,sec:'fin'}))(ldProf(TA+u)):lcShip(c.e,c.sx,c.sy,u);
+    let x=p.x,z=p.z,yaw=p.psi;
+    if(c.g!==(p.gear?1:0)){c.g=p.gear?1:0;castGear(w,!!c.g);}
+    let spd=p.v;if(p.ph==='stop'&&c.tx){const q=taxiPose(c.tx,u-67/6);x=q.x;z=q.z;yaw=q.psi;spd=q.v;}
+    const att=p.ph==='app'?(p.sec==='fin'?.035:.02):tkAtt(p.ph==='stop'?spd:p.v);
+    w.m.visible=z<9000;
+    castPut(w,x,3.4+p.y,z,yaw,att,p.bank);
+    if(p.ph==='roll'){castDust(w,p.v);if(!c.td){c.td=1;for(let i=0;i<6;i++){const q=w.m.getWorldPosition(_kv);spawnPart('smoke',q.x+rnd(-5,5),q.y-2.6,q.z,rnd(-2,2),rnd(.5,2),0,5,11,1.6,landV);}}}
+    if(c.fl===0&&p.ph==='app'&&p.z<Z0f()-200){c.fl=1;castFlare(w);}}}
+/* ---- taxi: dari tempat berhenti ke hardstand (laluan melengkung, fungsi masa sahaja) ---- */
+const TX={v:11,a:2.5,zs:-280-(67*(67/6)-3*(67/6)*(67/6)),tail:7};
+function txRing(x,z){const c=AFX.crv;let bu=0,bd=1e12;for(let i=0;i<480;i++){const u=i/480,p=c.getPointAt(u),d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;bu=u;}}return bu;}
+function taxiPlan(zs,si){
+  const s=AFX.slots[si],S=s.x<0?-1:1,zt=zs-32,pts=[],V=(x,z)=>new THREE.Vector3(x,0,z);
+  new THREE.CubicBezierCurve3(V(0,zs),V(0,zs-18),V(S*16,zt),V(S*34,zt)).getPoints(7).forEach(p=>pts.push(p));
+  if(!DE&&AFX.crv){
+    const uj=txRing(S*660,zt),us=txRing(s.x,s.z),jp=AFX.crv.getPointAt(uj);
+    for(let x=S*94;Math.abs(x)<Math.abs(jp.x)-44;x+=S*60)pts.push(V(x,zt));
+    let d=us-uj;if(d>.5)d-=1;if(d<-.5)d+=1;
+    const n=Math.max(2,Math.ceil(Math.abs(d)*AFX.crv.getLength()/35));
+    for(let i=0;i<=n;i++)pts.push(AFX.crv.getPointAt((((uj+d*i/n)%1)+1)%1).clone());
+    const rp=pts[pts.length-1],nx=s.x-rp.x,nz=s.z-rp.z;
+    for(const k of [.3,.62,1])pts.push(V(rp.x+nx*k,rp.z+nz*k));
+  }else{
+    pts.push(V(S*100,zt-1));new THREE.QuadraticBezierCurve3(pts[pts.length-1],V(s.x*.8,zt-3),V(s.x,s.z)).getPoints(18).slice(1).forEach(p=>pts.push(p));
+  }
+  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),L=curve.getLength(),a=TX.a,vm=TX.v,ta=vm/a,sa=.5*a*ta*ta,Tc=Math.max(0,(L-2*sa)/vm),Tm=2*ta+Tc;
+  const te=curve.getTangentAt(1),psA=Math.atan2(-te.x,-te.z);let dp=s.ry-psA;while(dp>Math.PI)dp-=2*Math.PI;while(dp<-Math.PI)dp+=2*Math.PI;
+  return{curve,L,ta,sa,Tc,Tm,psA,dp,Ttot:Tm+TX.tail,si};}
+const _tp=new THREE.Vector3(),_tt=new THREE.Vector3();
+function taxiPose(T,ts){ts=Math.max(0,ts);const a=TX.a,vm=TX.v;let s,v;
+  if(T.L<=2*T.sa){const h=Math.sqrt(T.L/a);if(ts<h){s=.5*a*ts*ts;v=a*ts;}else if(ts<2*h){s=T.L-.5*a*(2*h-ts)*(2*h-ts);v=a*(2*h-ts);}else{s=T.L;v=0;}}
+  else if(ts<T.ta){s=.5*a*ts*ts;v=a*ts;}else if(ts<T.ta+T.Tc){s=T.sa+vm*(ts-T.ta);v=vm;}else if(ts<T.Tm){const r=T.Tm-ts;s=T.L-.5*a*r*r;v=a*r;}else{s=T.L;v=0;}
+  const u=Math.min(1,s/T.L);T.curve.getPointAt(u,_tp);T.curve.getTangentAt(u,_tt);
+  let psi=Math.atan2(-_tt.x,-_tt.z);
+  if(ts>T.Tm){const k=sstep(0,TX.tail-1,ts-T.Tm);psi=T.psA+T.dp*k;}
+  return{x:_tp.x,z:_tp.z,psi,v,park:ts>=T.Ttot};}
+/* hardstand kosong paling dekat tempat keluar landasan, ikut urutan mendarat */
+function txAssign(n){const used=AFX.used||new Set();let free=AFX.slots.map((s,i)=>i).filter(i=>!used.has(i));if(free.length<n)free=AFX.slots.map((s,i)=>i);
+  free.sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z-TX.zs-30)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z-TX.zs-30));return free.slice(0,n);}
 const Z0f=()=>67*TA-280;
-function castFlare(w){const q=w.m.getWorldPosition(new THREE.Vector3());for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);s.position.copy(q).add(new THREE.Vector3(-1,2,-6));scene.add(s);AFX.flares.push({s,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(2,6)),t:0});}
+function castFlare(w){const q=w.m.getWorldPosition(new THREE.Vector3());for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);airfield.add(s);s.position.copy(airfield.worldToLocal(q.clone().add(new THREE.Vector3(-1,2,-6))));AFX.flares.push({s,loc:1,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(-6,-2)),t:0});}
 }

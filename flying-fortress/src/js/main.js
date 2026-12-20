@@ -36,7 +36,7 @@ function updateDrone(dt){
   let pw=fly?1:state==='menu'&&!garageOn?.35:0;
   if(state==='takeoff')pw=tkPh==='runup'?.3:tkPh==='roll'?Math.min(1.1,.5+tkT*.25):tkPh==='climb'?1.05:.95;
   else if(state==='play')pw=rstate==='form'?.95:.82;
-  if(state==='landing')pw=landPh==='approach'?.75:landPh==='rollout'?.5:landPh==='stop'||landPh==='done'||landPh==='fadeout'?.15:.6;
+  if(state==='landing')pw=landPh==='approach'||landPh==='peel'?.75:landPh==='rollout'?.5:landPh==='taxi'?(LC.pk?.05:.22):landPh==='stop'||landPh==='done'||landPh==='fadeout'?.15:.6;
   const ins=ckOn?1.15:(cur===4)?.85:1;  /* ekor jauh dari enjin */
   ENG.g.gain.setTargetAtTime(muted?0:(.1+.24*pw)*ins*(pw>0?1:0),t,.35);if(droneG)droneG.gain.setTargetAtTime(.11*(fly?.35+.5*pw:state==='menu'?.5:.2),t,.5);
   ENG.lp.frequency.setTargetAtTime(200+120*pw,t,.5);
@@ -100,7 +100,7 @@ function update(dt){
   if(cruiseGround){seaMesh.position.y=ground.position.y-3;lightsMesh.position.y=ground.position.y+2;}
   if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;for(const f of fars)f.m.position.y+=P.sink*dt;}
   ambient(dt);
-  for(const c of clouds){c.position.z+=SPEED*dt;if(c.position.z>(c.userData.deck?1200:900))placeCloud(c,true);}cloudSync();
+  for(const c of clouds){c.position.z+=(GROT.on?0:SPEED)*dt;if(c.position.z>(c.userData.deck?1200:900))placeCloud(c,true);}cloudSync();
   groundStep(dt);ctStep(dt);targetStep(dt);
   updateHud();drawRadar();drawCompass();drawDmg(time);
 }

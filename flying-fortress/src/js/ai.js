@@ -644,7 +644,7 @@ function evStep(dt){
   const on=state==='play'&&rstate!=='bomb'&&rstate!=='finish';EV.t+=dt;
   EV.bt=on&&EV.t<EV.dur?EV.dir*(EV.amp||0):0;
   const pb=EV.b;EV.b+=(EV.bt-EV.b)*Math.min(1,dt*.42);if(!on&&state!=='play')EV.b=0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);
-  WORLD.rotation.set(0,0,-EV.b);
+  if(state==='landing'){const pb2=EV.b;EV.b=LB.b;EV.rate=(EV.b-pb2)/Math.max(dt,1e-4);WORLD.rotation.set(0,0,0);}else WORLD.rotation.set(0,0,-EV.b);
   // kapal rosak: pusingan buat kapal tak stabil, bidikan bergoyang
   if(P.hp<60&&Math.abs(EV.rate)>.01)shake=Math.max(shake,Math.min(.18,Math.abs(EV.rate)*2.2));
 }

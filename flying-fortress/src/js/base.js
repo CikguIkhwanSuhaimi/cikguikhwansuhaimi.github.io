@@ -37,6 +37,9 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const off=44,cx=p.x+nx*off,cz=p.z+nz*off;M4.makeTranslation(cx,.09,cz);pads.setMatrixAt(np,M4);
     Q.setFromAxisAngle(UP,Math.atan2(nx,nz));S.set(1,1,off-14);M4.compose(Vp.set(p.x+nx*off*.5,.09,p.z+nz*off*.5),Q,S);stubs.setMatrixAt(np,M4);
     AFX.slots.push({x:cx,z:cz,ry:Math.atan2(-nx,-nz)});np++;}
+  // taxiway penghubung landasan - perimeter (tempat keluar landasan ~ z -686)
+  [-1,1].forEach(S=>{let bx=S*640,bd=1e9;for(let i=0;i<480;i++){const p=crv.getPointAt(i/480);if(p.x*S>0){const d=Math.abs(p.z+686)+Math.abs(p.x*S-640)*.01;if(d<bd){bd=d;bx=p.x;}}}
+    strip([S*22,-686],[bx,-686],16,concM,.095);});
   pads.count=np;stubs.count=np;airfield.add(pads,stubs);usTag(_u);AFX.crv=crv;
   // B-17 parkir (instanced) + gear digabung
   AFX.park=new THREE.InstancedMesh(B17GEO,B17MAT,48);AFX.park.count=0;airfield.add(AFX.park);
@@ -144,7 +147,7 @@ function afSetup(mode){
   const sl=AFX.slots,seed=((camp&&camp.m)||0)*7+(mode==='land'?3:1);let r=seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
   const lost=wingmen.filter(w=>!w.ok&&!w.abt).length;
   let nPark=mode==='take'?5:Math.max(4,15-lost*2);
-  const used=new Set();const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
+  const used=new Set();AFX.used=used;const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
   const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);
     if(GLB.on||HE.on){const qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),TAIL0),c=WPIV.clone(),c2=c.clone().applyQuaternion(qx);V.add(c.sub(c2).applyQuaternion(Q));Q.multiply(qx);}
@@ -177,7 +180,7 @@ function afSetup(mode){
     ...(mode==='take'?[0,1,2,3].map(k=>({m:AFX.mvT,i:k,u:.31-k*.0035,v:4.2})):[])];AFX.mvJ.count=3;AFX.mvB.count=1;AFX.mvT.count=mode==='take'?4:0;
   AFX.wk=[];for(let k=0;k<18;k++){const a=sl[(R()*sl.length)|0],b=sl[(R()*sl.length)|0];if(!a||!b)continue;const o=k<9?{x:-260+R()*60,z:-300-R()*200}:a;AFX.wk.push({x:o.x+(R()-.5)*20,z:o.z+(R()-.5)*20,tx:b.x+(R()-.5)*18,tz:b.z+(R()-.5)*18,sp:1.1+R()*.5,ph:R()*6,wait:R()*8});}
   AFX.mvF.count=AFX.wk.length;afBaseLook(mode);
-  AFX.emerg=false;AFX.amb.visible=AFX.crash.visible=false;AFX.flares.forEach(f=>scene.remove(f.s));AFX.flares.length=0;AFX.fired=false;
+  AFX.emerg=false;AFX.amb.visible=AFX.crash.visible=false;AFX.flares.forEach(f=>f.s.parent&&f.s.parent.remove(f.s));AFX.flares.length=0;AFX.fired=false;
 }
 /* flare merah bila kapal rosak teruk semasa approach; ambulans + bomba kejar selepas touchdown */
 function afDamaged(){return P.hull<55||P.e.some(v=>v<=0)||(P.fire&&P.fire.some(Boolean))||P.wl<45||P.wr<45||P.tail<45;}
@@ -200,9 +203,9 @@ function afStep(dt,time){
   // windsock berkibar
   if(AFX.sock){const k=AFX.sockK||.4;AFX.sock.rotation.z=-(1-k)*1.2+Math.sin(time*2.3)*.06;AFX.sock.rotation.x=Math.sin(time*3.7)*.05*k;}
   // flare
-  for(let i=AFX.flares.length-1;i>=0;i--){const f=AFX.flares[i];f.t+=dt;f.v.y-=9.8*dt;f.s.position.addScaledVector(f.v,dt);f.s.position.z+=(state==='landing'?landV:0)*dt;f.s.material.opacity=Math.max(0,1-f.t/7);if(f.t>7){scene.remove(f.s);AFX.flares.splice(i,1);}}
+  for(let i=AFX.flares.length-1;i>=0;i--){const f=AFX.flares[i];f.t+=dt;f.v.y-=9.8*dt;f.s.position.addScaledVector(f.v,dt);if(!f.loc)f.s.position.z+=(state==='landing'?landV:0)*dt;f.s.material.opacity=Math.max(0,1-f.t/7);if(f.t>7){f.s.parent.remove(f.s);AFX.flares.splice(i,1);}}
   // ambulans dan bomba: dari menara ke tepi landasan, ikut kedudukan kapal (z tempatan = -airfield.z)
-  if(AFX.emerg){const pz=-airfield.position.z;[[AFX.crash,-26,8],[AFX.amb,-32,-4]].forEach(([m,lx,off])=>{const T=new THREE.Vector3(lx,0,pz+off+(state==='landing'&&landPh==='rollout'?25:0));const d=T.sub(m.position);d.y=0;const L=d.length();
+  if(AFX.emerg){const pz=-airfield.position.z,px=state==='landing'&&landPh==='taxi'?-airfield.position.x:0;[[AFX.crash,-26,8],[AFX.amb,-32,-4]].forEach(([m,lx,off])=>{const T=new THREE.Vector3(px+lx,0,pz+off+(state==='landing'&&landPh==='rollout'?25:0));const d=T.sub(m.position);d.y=0;const L=d.length();
     if(L>.5){const sp=Math.min(22,L*1.5)*dt;m.position.addScaledVector(d.normalize(),Math.min(L,sp));m.rotation.y=Math.atan2(d.x,d.z);}});
     if(AFX.beac)AFX.beac.material.opacity=.4+.6*Math.max(0,Math.sin(time*9));}
 }

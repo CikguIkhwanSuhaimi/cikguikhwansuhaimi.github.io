@@ -67,8 +67,11 @@ const GROUND_REP=4;const groundTex=(function(){
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:groundTex}));
 ground.position.y=-5500;scene.add(ground);let groundTile=3750;
 const GALT={value:0};
-function airFog(m){m.onBeforeCompile=sh=>{sh.uniforms.gAlt=GALT;sh.fragmentShader='uniform float gAlt;\n'+sh.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\n float fdA=max(0.0,fogDepth-gAlt);\n #ifdef FOG_EXP2\n float fogFactor=1.0-exp(-fogDensity*fogDensity*fdA*fdA);\n #else\n float fogFactor=smoothstep(fogNear,fogFar,fdA);\n #endif\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif');};m.needsUpdate=true;return m;}
-airFog(ground.material);ground.material.depthWrite=false;ground.renderOrder=-10;
+const GSN={s:{value:0},t:{value:new THREE.Color(1,1,1)}};
+function airFog(m,seas){m.onBeforeCompile=sh=>{sh.uniforms.gAlt=GALT;sh.uniforms.gSnow=GSN.s;sh.uniforms.gTint=GSN.t;let fs=sh.fragmentShader;
+  if(seas)fs=fs.replace('#include <map_fragment>','#include <map_fragment>\n float gLm=dot(diffuseColor.rgb,vec3(.33));\n diffuseColor.rgb*=gTint;\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.98)*(.8+.35*gLm)*diffuse,gSnow*.92);');
+  sh.fragmentShader='uniform float gAlt;uniform float gSnow;uniform vec3 gTint;\n'+fs.replace('#include <fog_fragment>','#ifdef USE_FOG\n float fdA=max(0.0,fogDepth-gAlt);\n #ifdef FOG_EXP2\n float fogFactor=1.0-exp(-fogDensity*fogDensity*fdA*fdA);\n #else\n float fogFactor=smoothstep(fogNear,fogFar,fdA);\n #endif\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif');};m.needsUpdate=true;return m;}
+airFog(ground.material,1);ground.material.depthWrite=false;ground.renderOrder=-10;
 /* ---- tanah terperinci: ladang, hutan, sungai, jalan, kampung, bandar ---- */
 function srand(sd){let a=sd>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const GT=2048,GTILE=15000;
@@ -142,7 +145,7 @@ function useCruiseGround(on){
   else{ground.material.transparent=false;ground.material.opacity=1;seaMesh.visible=false;lightsMesh.visible=false;}
 }
 function groundStep(dt){
-  if(!cruiseGround){groundTex.offset.y+=SPEED*dt/groundTile;return;}
+  if(!cruiseGround){if(GROT.on)groundTex.offset.set(GROT.ox+(GROT.x-GROT.x0)/groundTile,GROT.oy-(GROT.z-GROT.z0)/groundTile);else groundTex.offset.y+=SPEED*dt/groundTile;return;}
   const o=SPEED*dt/groundTile;landTexD.offset.y+=o;landLightsTex.offset.y+=o;seaTex.offset.y+=SPEED*dt/2500;
   let want=1;
   if(state==='play'&&mis&&LAND&&LAND.length&&(rstate==='in'||rstate==='out'||rstate==='bomb')){const q=routeAt(rs);want=LAND.some(pl=>pip(q.x,q.y,pl))?1:0;}

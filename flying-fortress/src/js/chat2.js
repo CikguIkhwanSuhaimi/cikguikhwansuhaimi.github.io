@@ -21,7 +21,7 @@ us:{
   Eddie:['Right?','Sorry.','I am okay.'],
   Walt:['We will be fine.','Steady now.','Over.'],
   Frank:['Carry on.','Over.','End of note.'],
-  Ray:['Logged.','Plus or minus.','Over.'],
+  Ray:['Plus or minus.'],
   Dan:['Over and out.','Just a thought.','Copy that.']},
  body:{
   cold:['My fingers stopped talking to me an hour ago.','The heated suit is working on one side only. The wrong side.','Frost on the inside of the glass again.','Somebody check if my nose is still on my face.','I can see my breath freezing on the gun sight.','Forty below. They should pay us double.'],

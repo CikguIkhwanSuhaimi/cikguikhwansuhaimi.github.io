@@ -52,7 +52,8 @@ const airfield=new THREE.Group();airfield.visible=false;scene.add(airfield);
 const TILT=new THREE.Group();scene.add(TILT);TILT.add(WORLD);TILT.add(airfield);
 let TAIL0=.126;const WPIV=new THREE.Vector3(0,-3.125,-5.45),_tq=new THREE.Quaternion(),_tv=new THREE.Vector3(),_tx=new THREE.Vector3(1,0,0);let tiltA=0;
 const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-function setTilt(th){if(!GLB.on&&!HE.on)th=0;tiltA=th;_tq.setFromAxisAngle(_tx,-th);TILT.quaternion.copy(_tq);_tv.copy(WPIV).applyQuaternion(_tq);TILT.position.copy(WPIV).sub(_tv);}
+const _tz=new THREE.Vector3(0,0,1),_tyv=new THREE.Vector3(0,1,0),_tq2=new THREE.Quaternion();
+function setTilt(th,bank,yaw){if(!GLB.on&&!HE.on)th=0;tiltA=th;_tq.setFromAxisAngle(_tx,-th);if(yaw){_tq2.setFromAxisAngle(_tyv,-yaw);_tq.multiply(_tq2);}if(bank){_tq2.setFromAxisAngle(_tz,-bank);_tq.premultiply(_tq2);}TILT.quaternion.copy(_tq);_tv.copy(WPIV).applyQuaternion(_tq);TILT.position.copy(WPIV).sub(_tv);}
 const tkAtt=v=>TAIL0*(1-sstep(24,38,v))+.06*sstep(48,TK_ROT+4,v);const rwLights=[];
 (function(){
   const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');
@@ -78,7 +79,7 @@ const TK_ROT=52;
 function startTakeoff(){
   tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron, ${({lead:'lead element',second:'second element',tail:'tail-end'})[mis.pos]||''})`:''));
   state='takeoff';tkPh='runup';tkT=0;tkV=0;tkMsg=0;firing=false;climbV=0;
-  $('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';$('tkskip').style.display='';
+  $('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';$('tkskip').textContent='SKIP TAKEOFF';$('tkskip').style.display='';
   flakRate=0;AL=0;P.v=0;SPEED=0;
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
@@ -154,13 +155,15 @@ function startLanding(){
 }
 function beginApproach(){
   fighters.slice().forEach(removeFighter);escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
-  landPh='approach';landT=0;bounce=0;landV=67;landMsg=0;
+  landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;
   landGear=P.hull>25&&P.wl>25&&P.wr>25;
   const work=P.e.filter(v=>v>0).length;landQ=!landGear?'perut':(work<=2?'kasar':'lembut');
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
-  gearGroup.visible=landGear;airfield.visible=true;
+  airfield.visible=true;
   useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
   ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));afSetup('land');castLanding();
+  landPh=LC.peel?'peel':'approach';gearGroup.visible=landGear&&!LC.peel;
+  if(LC.peel){GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;{const p=lcMe();GROT.x0=GROT.x=p.x;GROT.z0=GROT.z=p.z;}landV=LC.vin;lcApplyMe(0);lcRadio.i=0;$('tkskip').textContent='SKIP TO FINAL';$('tkskip').style.display='';}
   setTurret(2,false);userPitch=-10*D;$('fade').style.opacity=0;$('frost').style.opacity=0;
   bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
 }
@@ -173,11 +176,26 @@ function touchdown(){
   afTouchdown();
   for(let i=0;i<14;i++)spawnPart('smoke',rnd(-6,6),a,rnd(-3,6),rnd(-3,3),rnd(1,4),0,7,15,rnd(1.4,2.4),landV);
 }
+/* pose kita dalam litar: bingkai airfield dipusing/dicondongkan melalui TILT (yaw, bank), kamera kekal di asal */
+const lcRadio={i:0};
+function lcApplyMe(dt){const p=lcMe();LC.v_=p.v;landV=p.v;const alt=p.y+3.4;ground.position.y=-alt;AL=alt;
+  airfield.position.set(-p.x,-alt,-p.z);LB.b=p.bank;
+  setTilt(.035*(p.sec==='in'||p.sec==='t1'?0:1)*(1-Math.min(1,p.bank/Math.atan(p.v*p.v/(9.8*LC.R)))),p.bank,p.psi);
+  if(GROT.on){GROT.x=p.x;GROT.z=p.z;}
+  return p;}
 function updateLanding(dt){
   landT+=dt;
   if(landPh==='fadeout'){if(landT>1.5)beginApproach();return;}
-  castLandStep(dt);
+  LCK+=dt;castLandStep(dt);
   const altT=landGear?3.4:2.7;
+  if(landPh==='peel'){
+    const p=lcApplyMe(dt),u=LCK-(LC.Dp+TA);
+    const R=lcRadio;
+    if(R.i===0&&LCK>.8){R.i=1;radio(DE?'Control: Gruppe, field in sight. You are cleared to break over the field. Left-hand circuit.':'Control: Fortress group, field in sight. You are cleared to break over the field. Left-hand pattern.');}
+    if(R.i===1&&p.sec==='t1'){R.i=2;radio(pick(['Pilot: Breaking left. Spacing six seconds.','Pilot: Peeling off. Keep your interval.']));}
+    if(R.i===2&&p.sec==='t2'){R.i=3;landMsg=1;gearGroup.visible=landGear;radio('Pilot: Gear down. Three greens.');}
+    if(u>=-TA){landPh='approach';landT=0;landMsg=Math.max(landMsg,1);landV=67;GROT.on=false;$('tkskip').style.display='none';airfield.position.set(0,-105,-(67*TA-280));ground.position.y=-105;AL=105;LB.b=0;setTilt(.035,0,0);}
+    return;}
   if(landPh==='approach'){
     const sp=Math.min(1,landT/TA);
     const alt=altT+(105-altT)*Math.pow(1-sp,1.35);
@@ -199,7 +217,17 @@ function updateLanding(dt){
     }
     if(landV<1.5){landPh='stop';landT=0;}
   }else if(landPh==='stop'){
-    if(landT>2){landPh='done';endMission();}
+    if(landT>1){landPh='taxi';landT=0;LC.tsMe=LCK;LC.cutD=0;const zs=-airfield.position.z;LC.txMe=taxiPlan(zs,LC.slotMe);LC.endMe=LCK+LC.txMe.Ttot;
+      GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=0;GROT.z0=GROT.z=zs;
+      $('tkskip').textContent='SKIP TO DEBRIEF';$('tkskip').style.display='';
+      radio(DE?'Control: Anton, clear the runway. Taxi to your dispersal.':'Control: Fortress 1, clear the runway. Taxi to your hardstand.');}
+  }else if(landPh==='taxi'){
+    const ts=LCK-LC.tsMe,T=LC.txMe,q=taxiPose(T,ts);landV=q.v;
+    ground.position.y=-altT;AL=altT;airfield.position.set(-q.x,-altT,-q.z);GROT.x=q.x;GROT.z=q.z;
+    if(landGear)setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);else setTilt(0,0,q.psi);
+    if(!LC.cutD&&ts>20&&ts<T.Tm-8){LC.cutD=1;$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='taxi'){LCK+=Math.max(0,T.Tm+.5-(LCK-LC.tsMe));$('fade').style.opacity=0;}},650);}
+    if(!LC.pk&&q.park){LC.pk=1;radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
+    if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){landPh='done';endMission();}
   }
   if(landGear)setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0);else setTilt(0);
 }
@@ -216,11 +244,21 @@ const WX={
   night:{fog:.00032,fogc:0x0b1224,hemi:.25,hc:0x6f86b8,hg:0x141a28,sun:.38,sc:0x7f95c8,spc:0xcfe0ff,sunS:420,cm:1.3,co:.85,cc:0x3d4a66,gl:.12,sd:[-.4,.55,-.6],gnd:0x161e2c,star:1,glow:1,rl:1,sky:['#02040b','#050a1a','#0c1630','#101b38','#0a1224']}
 };
 let weather='clear';
+/* musim & cahaya ikut tarikh kempen (Eropah). Endless / tiada tarikh = musim panas neutral */
+function seasonNow(){
+  if(endless||!camp||!camp.date||(curTh!=='eur'&&curTh!=='bob'))return{snow:0,tint:[1,1,1],sy:1};
+  const mo=new Date(camp.date).getUTCMonth(),d=new Date(camp.date).getUTCDate(),f=mo+(d-1)/31;
+  const T=[[0,.9,[.92,.96,1],.72],[1,.8,[.93,.96,1],.8],[2,.22,[.97,.95,.88],.92],[3,0,[.97,1,.9],1.02],[4,0,[.95,1.05,.88],1.12],[5,0,[.96,1.06,.88],1.18],[6,0,[.98,1.05,.88],1.16],[7,0,[1,1.04,.9],1.08],[8,0,[1.06,1,.84],.98],[9,0,[1.1,.94,.78],.86],[10,.14,[1.02,.9,.82],.76],[11,.7,[.93,.96,1],.7],[12,.9,[.92,.96,1],.72]];
+  let a=T[Math.floor(f)],b=T[Math.floor(f)+1],k=f-Math.floor(f);
+  const L=(x,y)=>x+(y-x)*k;
+  return{snow:L(a[1],b[1]),tint:[L(a[2][0],b[2][0]),L(a[2][1],b[2][1]),L(a[2][2],b[2][2])],sy:L(a[3],b[3])};}
 function applyWeather(k){
   const w=WX[k];
   scene.fog.density=w.fog;scene.fog.color.setHex(w.fogc);
   hemi.intensity=w.hemi;hemi.color.setHex(w.hc||0xdfeeff);hemi.groundColor.setHex(w.hg||0x6b7a62);
-  sunDir.set(w.sd[0],w.sd[1],w.sd[2]).normalize();sunL.position.copy(sunDir);sunL.color.setHex(w.sc||0xfff0d0);sunL.intensity=w.sun;
+  const SN=seasonNow(),dayW=!w.star&&!w.rl;
+  sunDir.set(w.sd[0],w.sd[1]*(dayW?SN.sy:1),w.sd[2]).normalize();sunL.position.copy(sunDir);
+  GSN.s.value=w.star?SN.snow*.55:SN.snow;GSN.t.value.setRGB(SN.tint[0],SN.tint[1],SN.tint[2]);sunL.color.setHex(w.sc||0xfff0d0);sunL.intensity=w.sun;
   sun.position.copy(sunDir).multiplyScalar(5000);sun.material.color.setHex(w.spc||0xffffff);sun.scale.set(w.sunS,w.sunS,1);
   cloudMul=w.cm;wxGlare=w.gl;drawSky(w.sky);
   ground.material.color.setHex(w.gnd||0xffffff);
@@ -550,7 +588,7 @@ function resetFleet(){
   debris.splice(0).forEach(d=>scene.remove(d.m));
   initComp(P);applyP();P.st.fill(0);SPEED=90;bombDropped=false;stats.ek=0;stats.ecl=0;$('bombinfo').textContent='';
   setTilt(0);debrClear();B17S.forEach(glbUnsplit);if(typeof tkLead!=='undefined'&&tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
-  landPh='';tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
+  landPh='';GROT.on=false;LB.b=0;tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
   bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;});
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
@@ -573,7 +611,7 @@ function startGame(){
   $('screen').classList.remove('brief');
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
-    if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}});
+    if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
   stats.elost=0;
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
@@ -598,7 +636,7 @@ function crewHit(q,dmg){
   for(let i=0;i<GUNPOS.length;i++){const s=GUNPOS[i],d=Math.hypot(q.x-s[0],q.y-s[1],q.z-s[2]);if(d<bd){bd=d;bi=i;}}
   if(bi<0)return;
   if(Math.random()>CASU*clamp(dmg/0.6,1,4)*(1-bd/3.6))return;
-  const r=Math.random(),lv=r<.62?1:r<.9?2:3;
+  const r=Math.random(),lv=r<.85?1:2; /* versi ringan: tiada kematian kru */
   if(cur===bi){
     hurtY=Math.max(hurtY,lv>1?2:1);hurtFlash=1;show(lv>1?'You are badly hurt!':'You are hurt!');
     radio(lv>1?'You: I am hit... cannot hold on properly.':'You: Just a scratch. I can still shoot.');return;
@@ -608,7 +646,7 @@ function crewHit(q,dmg){
   radio(lv===1?`${g.full}: I am hit! Not bad, I will keep going.`:lv===2?`${g.full}: Aaargh! I am badly hurt!`:`Intercom: ${g.name}... ${g.name}, answer! No response.`);
   if(lv>1)show(`${g.full} ${lv===2?'badly hurt':'killed'}! ${TN[bi]} turret empty`);
 }
-const CASU=0;
+const CASU=.07;
 
 /* ---- tamat misi ---- */
 const ctrF=()=>{const w=weather==='over'?.35:weather==='fog'?.3:weather==='haze'?.7:weather==='night'?.5:1;return w*clamp((AL-3600)/1400,0,1);};
@@ -661,6 +699,10 @@ function endMission(kind){
     if(w.abt){notes.push(`${w.name} aborted with engine trouble`);return;}
     if(!w.abs)f.msn=(f.msn||0)+1;
     if(w.abs){f.out=Math.max(0,f.out-1);if(f.out===0){f.gen++;notes.push(`Replacement fortress arrived: ${fname(f)}`);}return;}
+    if(w.ok){const nm=fname(f),dm={hull:w.hull,tail:w.tail,wl:w.wl,wr:w.wr},dead=w.e.filter(v=>v<=0).length,minV=Math.min(dm.hull,dm.tail,dm.wl,dm.wr);
+      if(minV<40||dead>=2){f.out=1;f.dm=null;notes.push(`${nm} is badly damaged, in the repair hangar for 1 mission`);}
+      else if(minV<92||dead){f.dm={hull:Math.min(100,dm.hull+22),tail:Math.min(100,dm.tail+22),wl:Math.min(100,dm.wl+22),wr:Math.min(100,dm.wr+22)};if(f.dm.hull>=100&&f.dm.tail>=100&&f.dm.wl>=100&&f.dm.wr>=100)f.dm=null;else notes.push(`${nm} flies on with battle damage (patched up, not fully repaired)`);}
+      else f.dm=null;}
     if(!w.ok&&w.state!=='form'){
       const nm=fname(f),k=w.endk||'shot';
       if(k==='base'){f.out=1;notes.push(`${nm} made an emergency landing, repairs take 1 mission`);}
@@ -732,7 +774,7 @@ function endMission(kind){
 }
 /* ---- skrin: pengenalan, pangkalan, peta ---- */
 let selO=0,selIn=1,selOut=1;
-const UPN={hang:['Hangar','repairs more of the ship each mission'],hosp:['Crew training','crew gain skill faster'],arm:['Armoury','guns jam less'],tank:DE?['Escort fuel','Bf 109 escort flies +25 km']:['Mustang tanks','escort flies +130 km']};
+const UPN={hang:['Hangar','repairs more of the ship each mission'],hosp:['Crew training','crew gain skill faster, wounded recover sooner'],arm:['Armoury','guns jam less'],tank:DE?['Escort fuel','Bf 109 escort flies +25 km']:['Mustang tanks','escort flies +130 km']};
 const upCost=k=>50*(lvl(k)+1);
 function setMenuLook(on,gar){
   document.body.classList.toggle('menu',on);

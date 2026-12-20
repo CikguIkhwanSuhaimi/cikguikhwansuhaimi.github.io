@@ -1,7 +1,75 @@
-{"us":[["Pilot","Searchlights below. They are hunting for us."],["Pilot","We are coned! Searchlights on us, flak is coming!"],["Pilot","We are out of the lights. Keep it dark."]],
- "de":[["Pilot","Searchlights below. They are hunting for us.","Scheinwerfer unter uns. Die suchen uns."],
-  ["Pilot","We are coned! Searchlights on us, flak is coming!","Wir sind im Scheinwerferkegel! Gleich kommt die Flak!"],
-  ["Pilot","We are out of the lights. Keep it dark.","Wir sind raus aus dem Licht. Schön dunkel bleiben."],
-  ["Karl","Barrage balloons over the city, well below us.","Sperrballone über der Stadt, weit unter uns."],
-  ["Karl","Balloons ahead at our height! Climb!","Ballone voraus, auf unserer Höhe! Steigen!"],
-  ["Pilot","Balloon cable! Hold on!","Ballonseil! Festhalten!"]]}
+{
+"us": [
+[
+"Pilot",
+"Searchlights below. They are hunting for us."
+],
+[
+"Pilot",
+"We are coned! Searchlights on us, flak is coming!"
+],
+[
+"Pilot",
+"We are out of the lights. Keep it dark."
+],
+[
+"Control",
+"Fortress group, field in sight. You are cleared to break over the field. Left-hand pattern."
+],
+[
+"Pilot",
+"Breaking left. Spacing six seconds."
+],
+[
+"Pilot",
+"Peeling off. Keep your interval."
+]
+],
+"de": [
+[
+"Pilot",
+"Searchlights below. They are hunting for us.",
+"Scheinwerfer unter uns. Die suchen uns."
+],
+[
+"Pilot",
+"We are coned! Searchlights on us, flak is coming!",
+"Wir sind im Scheinwerferkegel! Gleich kommt die Flak!"
+],
+[
+"Pilot",
+"We are out of the lights. Keep it dark.",
+"Wir sind raus aus dem Licht. Schön dunkel bleiben."
+],
+[
+"Karl",
+"Barrage balloons over the city, well below us.",
+"Sperrballone über der Stadt, weit unter uns."
+],
+[
+"Karl",
+"Balloons ahead at our height! Climb!",
+"Ballone voraus, auf unserer Höhe! Steigen!"
+],
+[
+"Pilot",
+"Balloon cable! Hold on!",
+"Ballonseil! Festhalten!"
+],
+[
+"Control",
+"Gruppe, field in sight. You are cleared to break over the field. Left-hand circuit.",
+"Gruppe, Platz in Sicht. Sie dürfen über dem Platz abschwenken. Linke Platzrunde."
+],
+[
+"Pilot",
+"Breaking left. Spacing six seconds.",
+"Wir schwenken links ab. Abstand sechs Sekunden."
+],
+[
+"Pilot",
+"Peeling off. Keep your interval.",
+"Abschwenken. Haltet euren Abstand."
+]
+]
+}
