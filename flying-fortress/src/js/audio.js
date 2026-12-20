@@ -6,7 +6,7 @@ function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return;}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();
-    master=AC.createGain();master.gain.value=muted?0:0.55;master.connect(AC.destination);setTimeout(loadVox,300);
+    master=AC.createGain();master.gain.value=muted?0:0.55;{const L=AC.createDynamicsCompressor();L.threshold.value=-8;L.knee.value=6;L.ratio.value=6;L.attack.value=.003;L.release.value=.22;master.connect(L);L.connect(AC.destination);}setTimeout(loadVox,300);
     noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;
     const dg=AC.createGain();dg.gain.value=0.11;lp.connect(dg);dg.connect(master);droneG=dg;

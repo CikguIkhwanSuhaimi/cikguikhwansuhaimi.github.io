@@ -85,7 +85,7 @@ function sndNpc(team,pos,owner){
   camera.getWorldPosition(_cw);const d=_cw.distanceTo(pos);if(d>650)return;
   const en=team==='e'||team==='c'||team==='t';
   npcT=t0;
-  const g=(en?.55:.8)/(1+d/(en?22:16)),dl=Math.min(d/340,1.6),t=t0+dl;
+  const g=3.5*(en?.55:.8)/(1+d/(en?22:16)),dl=Math.min(d/340,1.6),t=t0+dl;
   _cr.set(1,0,0).applyQuaternion(camera.quaternion);_cw.copy(pos).sub(camera.getWorldPosition(new THREE.Vector3()));
   const pan=Math.max(-1,Math.min(1,_cw.dot(_cr)/(d+1)));
   const out=AC.createGain();out.gain.value=1;let tail=out;

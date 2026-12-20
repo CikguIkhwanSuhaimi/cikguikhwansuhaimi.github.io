@@ -63,13 +63,13 @@ function voxSay(sp,t){
   let at=Math.max(now+.08,VOX.busy+.05),tot=0;
   for(const k of ks)tot+=I[k][1]/rate+.02;
   if(!VOX.ws){const c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*3.2)/Math.tanh(3.2);}VOX.ws=c;}
-  const vg=AC.createGain();vg.gain.value=1.6;
+  const vg=AC.createGain();vg.gain.value=1.25;const vo=AC.createGain();vo.gain.value=.6;
   const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=480;
   const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=(state==='play'&&AL>3000)?2250:2700;   /* topeng oksigen: suara lebih tersekat */
   const sh=AC.createWaveShaper();sh.curve=VOX.ws;
-  vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(master);
+  vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(vo);vo.connect(master);
   // dropout / fading seperti sinyal lemah
-  const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.6,t);vg.gain.linearRampToValueAtTime(.35+Math.random()*.4,t+.02);vg.gain.linearRampToValueAtTime(1.6,t+.05+Math.random()*.06);}
+  const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.25,t);vg.gain.linearRampToValueAtTime(.3+Math.random()*.35,t+.02);vg.gain.linearRampToValueAtTime(1.25,t+.05+Math.random()*.06);}
   for(const k of ks){const [o,d]=I[k];const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
   VOX.busy=at+.3;
   // statik: hiss berterusan + retak

@@ -37,7 +37,7 @@ function s3Step(dt){
     const fr=v.base*rat*(dead?.55:1);
     v.o.frequency.setTargetAtTime(fr,t,.08);v.o2.frequency.setTargetAtTime(fr*.5,t,.08);v.am.frequency.setTargetAtTime(fr*.25,t,.08);
     v.lp.frequency.setTargetAtTime(clamp(4200/(1+d/120),350,3800),t,.1);
-    v.out.gain.setTargetAtTime((dead?.25:.55)*(v.pn?1:clamp(60/d,0,1)),t,.15);
+    v.out.gain.setTargetAtTime((dead?.5:1.1)*(v.pn?1:clamp(60/d,0,1)),t,.15);
     if(v.pn){_s3r.applyQuaternion(_s3q);const p=v.pn;if(p.positionX){p.positionX.setTargetAtTime(_s3r.x,t,.05);p.positionY.setTargetAtTime(_s3r.y,t,.05);p.positionZ.setTargetAtTime(_s3r.z,t,.05);}else p.setPosition(_s3r.x,_s3r.y,_s3r.z);}
   }
 }

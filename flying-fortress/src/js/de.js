@@ -111,7 +111,7 @@ function heCodeTex(k,img){if(HECT[k])return HECT[k];const c=document.createEleme
   /* kanan (jalur kedua, hidung ke kanan imej): pusat salib (383,290) */
   t(445,291,'A1',0,'#121212');t(298,291,L,1,'#e8e6dc');t(330,291,'H',1,'#121212');
   const tx=new THREE.CanvasTexture(c);tx.flipY=false;tx.encoding=img.__enc||THREE.LinearEncoding;tx.anisotropy=4;HECT[k]=tx;return tx;}
-function heCodeMats(ms,k){if(k<0||k>4)return ms;return ms.map(m=>{if(!m.map||!m.map.image||!/he111_tex/.test(m.map.image.src||m.map.name||''))return m;const n=m.clone();const t=heCodeTex(k,m.map.image);t.encoding=m.map.encoding;t.flipY=m.map.flipY;t.wrapS=m.map.wrapS;t.wrapT=m.map.wrapT;n.map=t;return n;});}
+function heCodeMats(ms,k){if(k<0||k>4)return ms;return ms.map(m=>{if(!m.map||!m.map.image||!/he111_tex/.test(m.map.image.src||m.map.name||''))return m;const n=m.clone();n.onBeforeCompile=m.onBeforeCompile;if(m.customProgramCacheKey)n.customProgramCacheKey=m.customProgramCacheKey;const t=heCodeTex(k,m.map.image);t.encoding=m.map.encoding;t.flipY=m.map.flipY;t.wrapS=m.map.wrapS;t.wrapT=m.map.wrapT;n.map=t;return n;});}
 function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
   body.geometry=HE.hull.g;body.material=heCodeMats(glbMats(HE.hull.src,'orig',own),B17S.indexOf(g));
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
