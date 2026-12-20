@@ -732,10 +732,11 @@ function menuBoot(){
 function showMenu(){
   menuBoot();setMenuLook(true,false);
   const best=(()=>{try{return +localStorage.getItem(ENDK)||0;}catch(e){return 0;}})();
-  $('card').innerHTML=`<div class="mtitle">KUBU<br>TERBANG</div>${facStrip()}<p class="sub" style="margin:4px 0 12px">${DE?'Bordschütze, He 111H · KG 53 · 1940':'Gunner, B-17G · 8th Air Force · 1943-44'}</p>
-  ${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN (mission ${saved.m+1})</button><button id="nw">NEW CAMPAIGN</button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}
-  <button id="endl">ENDLESS MODE${best?` · best ${best}`:''}</button>
-  <button id="coop">CO-OP (PLAY WITH FRIENDS)</button><button id="gar">GARAGE AND LIVERIES</button><button id="set">SETTINGS</button><button id="how">HOW TO PLAY</button><button id="rec">RECORDS</button>`;
+  const sd=saved&&saved.date?new Date(saved.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
+  $('card').innerHTML=`<div class="mtitle" style="font-size:clamp(34px,11vw,52px)">KUBU<br>TERBANG</div>${facStrip()}
+  <div style="margin-top:12px">${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
+  <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl"${saved?'':' style="grid-column:1/-1"'}>ENDLESS${best?` · ${best}`:''}</button><button id="coop" style="grid-column:1/-1">CO-OP · PLAY WITH FRIENDS</button></div>
+  <div class="mg"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO PLAY</button></div>`;
   facWire();
   if($('cont'))$('cont').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;showBase();});
   $('nw').addEventListener('click',showTheatrePick);
@@ -753,14 +754,19 @@ function showTheatrePick(){
   $('bk').addEventListener('click',showMenu);
 }
 /* jalur pilihan tentera udara (gaya pilih pihak di depan) */
-const FACS=[{id:'us',n:'USAAF',s:'8th Air Force',a:'B-17G Flying Fortress',t:'England · 1943-44',ic:'<svg viewBox="0 0 60 36"><rect x="2" y="13" width="56" height="10" fill="#fff"/><rect x="2" y="15.5" width="56" height="5" fill="#b22"/><circle cx="30" cy="18" r="16" fill="#1d2a5e"/><polygon fill="#fff" points="30,4 33.6,14.2 44.3,14.3 35.7,20.7 38.9,31 30,24.8 21.1,31 24.3,20.7 15.7,14.3 26.4,14.2"/></svg>'},
- {id:'de',n:'LUFTWAFFE',s:'Kampfgeschwader 53',a:'Heinkel He 111H',t:'France · 1940',ic:'<svg viewBox="0 0 60 36"><path d="M24 2h12v10h10v12H36v10H24V24H14V12h10z" fill="#fff"/><path d="M26.5 4.5h7v10h10v7h-10v10h-7v-10h-10v-7h10z" fill="#111"/></svg>'},
- {id:'raf',n:'RAF',s:'Bomber Command',a:'Lancaster · night',t:'In development',ic:'<svg viewBox="0 0 60 36"><circle cx="30" cy="18" r="16" fill="#1d2a5e"/><circle cx="30" cy="18" r="10.5" fill="#fff"/><circle cx="30" cy="18" r="5.5" fill="#b22"/></svg>',off:1}];
-function facStrip(){const cur=DE?'de':'us';
-  return `<style>#facs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px}#facs .fc{margin:0;padding:8px 4px 7px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,14,.55);text-align:center;line-height:1.15;font-size:11px;border-radius:4px}
-  #facs .fc svg{width:44px;height:27px;display:block;margin:0 auto 4px}#facs .fc b{display:block;font-size:12.5px;letter-spacing:1.5px}#facs .fc small{display:block;opacity:.72;font-size:9.5px;margin-top:2px}
-  #facs .fc{opacity:.62}#facs .fc.on{opacity:1;border-color:#e8c25a;background:rgba(60,48,14,.7);box-shadow:0 0 0 2px #e8c25a inset,0 0 14px rgba(232,194,90,.35)}#facs .fc.on b{color:#ffd27a}#facs .fc.on:after{content:'ACTIVE';display:block;margin-top:4px;font-size:9px;letter-spacing:2px;color:#ffd27a}#facs .fc.off{opacity:.32}#facnote{font-size:11px;min-height:0;margin:2px 0 0;color:#ffd27a}</style>
-  <div id="facs">${FACS.map(f=>`<button class="fc${f.id===cur?' on':''}${f.off?' off':''}" data-f="${f.id}">${f.ic}<b>${f.n}</b><small>${f.s}<br>${f.a}<br>${f.t}</small></button>`).join('')}</div><p id="facnote"></p>`;}
+const FACS=[{id:'us',n:'USAAF',s:'B-17G',t:'1943-44',u:'8th Air Force · England',ic:'<svg viewBox="0 0 60 36"><rect x="2" y="13" width="56" height="10" fill="#fff"/><rect x="2" y="15.5" width="56" height="5" fill="#b22"/><circle cx="30" cy="18" r="16" fill="#1d2a5e"/><polygon fill="#fff" points="30,4 33.6,14.2 44.3,14.3 35.7,20.7 38.9,31 30,24.8 21.1,31 24.3,20.7 15.7,14.3 26.4,14.2"/></svg>'},
+ {id:'de',n:'LUFTWAFFE',s:'He 111H',t:'1940',u:'KG 53 Legion Condor · France',ic:'<svg viewBox="0 0 60 36"><path d="M24 2h12v10h10v12H36v10H24V24H14V12h10z" fill="#fff"/><path d="M26.5 4.5h7v10h10v7h-10v10h-7v-10h-10v-7h10z" fill="#111"/></svg>'},
+ {id:'raf',n:'RAF',s:'Lancaster',t:'Soon',u:'Bomber Command · night',ic:'<svg viewBox="0 0 60 36"><circle cx="30" cy="18" r="16" fill="#1d2a5e"/><circle cx="30" cy="18" r="10.5" fill="#fff"/><circle cx="30" cy="18" r="5.5" fill="#b22"/></svg>',off:1}];
+function facStrip(){const cur=DE?'de':'us',F=FACS.find(f=>f.id===cur);
+  return `<style>#facs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}
+  #facs .fc{margin:0!important;padding:9px 2px 8px!important;text-align:center!important;width:auto!important;overflow:hidden;min-height:0;border:1px solid rgba(255,255,255,.14);background:rgba(10,12,14,.5);text-align:center;line-height:1.1;border-radius:6px;opacity:.6;position:relative}
+  #facs .fc svg{width:38px;height:23px;display:block;margin:0 auto 6px}#facs .fc b{display:block;font-size:12px;letter-spacing:1.5px;white-space:nowrap}#facs .fc small{display:block;font-size:10px;line-height:1.3;margin-top:3px;opacity:.8;white-space:nowrap}
+  #facs .fc.on{opacity:1;border-color:#e8c25a;background:rgba(60,48,14,.72);box-shadow:0 0 0 1px #e8c25a inset,0 0 14px rgba(232,194,90,.3)}#facs .fc.on b{color:#ffd27a}
+  #facs .fc.on:before{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#e8c25a}
+  #facs .fc.off{opacity:.3}#facu{font-size:11px;letter-spacing:.5px;text-align:center;margin:10px 0 0;color:#f4e3b8;text-shadow:0 1px 3px #000,0 0 8px #000}#facnote{font-size:11px;margin:4px 0 0;color:#ffd27a;text-align:center;min-height:0}
+  .mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mg button{margin:0!important;padding:12px 6px!important;font-size:14px!important;text-align:center}
+  #card button.pri small{display:block;font-size:11px;opacity:.75;margin-top:3px;letter-spacing:.5px}</style>
+  <div id="facs">${FACS.map(f=>`<button class="fc${f.id===cur?' on':''}${f.off?' off':''}" data-f="${f.id}">${f.ic}<b>${f.n}</b><small>${f.s}<br>${f.t}</small></button>`).join('')}</div><p id="facu">${F.u}</p><p id="facnote"></p>`;}
 function facWire(){document.querySelectorAll('#facs .fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f,cur=DE?'de':'us';
   if(f==='raf'){$('facnote').textContent='RAF Bomber Command is not built yet.';return;}
   if(f===cur){$('facnote').textContent='';return;}
