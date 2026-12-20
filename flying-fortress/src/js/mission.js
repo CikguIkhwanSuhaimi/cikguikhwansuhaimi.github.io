@@ -194,7 +194,7 @@ function updateLanding(dt){
     if(R.i===0&&LCK>.8){R.i=1;radio(DE?'Control: Gruppe, field in sight. You are cleared to break over the field. Left-hand circuit.':'Control: Fortress group, field in sight. You are cleared to break over the field. Left-hand pattern.');}
     if(R.i===1&&p.sec==='t1'){R.i=2;radio(pick(['Pilot: Breaking left. Spacing six seconds.','Pilot: Peeling off. Keep your interval.']));}
     if(R.i===2&&p.sec==='t2'){R.i=3;landMsg=1;gearGroup.visible=landGear;radio('Pilot: Gear down. Three greens.');}
-    if(u>=-TA){landPh='approach';landT=0;landMsg=Math.max(landMsg,1);landV=67;GROT.on=false;$('tkskip').style.display='none';airfield.position.set(0,-105,-(67*TA-280));ground.position.y=-105;AL=105;LB.b=0;setTilt(.035,0,0);}
+    if(u>=-TA){gearGroup.visible=landGear;if(R.i<3){R.i=3;if(landGear)radio('Pilot: Gear down. Three greens.');}landPh='approach';landT=0;landMsg=Math.max(landMsg,1);landV=67;GROT.on=false;$('tkskip').style.display='none';airfield.position.set(0,-105,-(67*TA-280));ground.position.y=-105;AL=105;LB.b=0;setTilt(.035,0,0);}
     return;}
   if(landPh==='approach'){
     const sp=Math.min(1,landT/TA);
