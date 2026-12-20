@@ -252,12 +252,18 @@ function tlAdd(t){if(!stats.tl)stats.tl=[];if(stats.tl.length<24)stats.tl.push([
 const ROT=['lead','high','low'];
 function pickSlot(){if(!camp||endless)return ROT[(Math.random()*3)|0];if(camp.sqo===undefined)camp.sqo=(Math.random()*3)|0;return ROT[(camp.m+camp.sqo)%3];}
 function pickPos(){const m=camp&&!endless?camp.m||0:6,r=Math.random();if(m<4)return r<.7?'tail':'second';if(m<12)return r<.3?'tail':r<.8?'second':'lead';return r<.15?'tail':r<.55?'second':'lead';}
+const SLOTD={lead:'1. STAFFEL (lead)',high:'2. STAFFEL (right, stepped up)',low:'3. STAFFEL (left, stepped down)'},POSD={lead:'Kettenführer of the lead Kette',second:'right wing of the second Kette',tail:'Kettenhund, left wing of the rear Kette'};
 const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON'},POSN={lead:'lead element (lead crew)',second:'second element',tail:'tail-end'};
 function fBoard(slot,pos){const sq={lead:[110,52],high:[172,26],low:[48,80]},el={lead:[[0,0],[-9,6],[9,6]],second:[[0,17],[-9,23],[9,23]]};let s='';
   for(const k of ROT){const [cx,cy]=sq[k];s+=`<text x="${cx}" y="${cy-9}" font-size="7" text-anchor="middle" fill="#2a2317">${k.toUpperCase()}</text>`;
     for(const e of ['lead','second'])el[e].forEach(([dx,dy],i)=>{const me=k===slot&&((pos==='lead'&&e==='lead'&&i===0)||(pos==='second'&&e==='second'&&i===0)||(pos==='tail'&&e==='second'&&i===2));
       s+=`<path d="M${cx+dx} ${cy+dy-3} l2.6 5 h-5.2z" fill="${me?'#b0241c':'#3d3426'}"/>${me?`<circle cx="${cx+dx}" cy="${cy+dy}" r="6" fill="none" stroke="#b0241c" stroke-width="1.2"/>`:''}`;});}
   return `<svg viewBox="0 0 220 112" style="width:100%;max-width:300px;display:block;margin:4px 0">${s}<text x="110" y="109" font-size="6.5" text-anchor="middle" fill="#2a2317">GROUP COMBAT BOX (seen from behind)</text></svg>`;}
+function fBoardDE(slot,pos){const st={lead:[110,30],high:[170,44],low:[50,44]},ke=[[0,0],[-16,14],[16,14]],v=[[0,0],[-5,5],[5,5]];let s='';
+  for(const k of ['lead','high','low']){const [cx,cy]=st[k];s+=`<text x="${cx}" y="${cy-9}" font-size="7" text-anchor="middle" fill="#1d1f1a">${k==='lead'?'1.':k==='high'?'2.':'3.'} STAFFEL</text>`;
+    ke.forEach(([kx,ky],ki)=>v.forEach(([dx,dy],i)=>{const x=cx+kx+dx,y=cy+ky+dy,me=k===slot&&((pos==='lead'&&ki===0&&i===0)||(pos==='second'&&ki===1&&i===2)||(pos==='tail'&&ki===2&&i===1));
+      s+=`<path d="M${x} ${y-2.6} l2.2 4.4 h-4.4z" fill="${me?'#b0241c':'#2e3128'}"/>${me?`<circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="#b0241c" stroke-width="1.2"/>`:''}`;}));}
+  return `<svg viewBox="0 0 220 100" style="width:100%;max-width:300px;display:block;margin:4px 0">${s}<text x="110" y="96" font-size="6.5" text-anchor="middle" fill="#1d1f1a">GRUPPE IN KETTEN (seen from above, flying up)</text></svg>`;}
 function slotDy(){return({lead:0,high:-55,low:55})[mis&&mis.slot]||0;}
 function planMission(o){tlKm=0;tlMin=0;tlCi=0;tlCo=0;tlFirst=0;stats.tl=[];
   windV=o.wd||mkWind();fuel=1;fuelSaid=100;fuelOutT=0;fuelShort=false;escWait=0;wxTr=null;boxF=1;boxSaid=5;
@@ -320,7 +326,9 @@ function drawMap(cv,o,vi,vo){
 function showWake(){$('screen').classList.remove('brief');
   const c=camp,h=pick(['0300','0315','0330','0345','0400']);
   $('card').className='card';
-  $('card').innerHTML=`<div class="mtitle" style="font-size:24px">${h} HOURS</div>
+  $('card').innerHTML=DE?`<div class="mtitle" style="font-size:24px">WECKEN · ${h.slice(0,2)}.${h.slice(2)} UHR</div>
+  <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['The Unteroffizier vom Dienst bangs on the door of the farmhouse loft. "Raus! Einsatz! Briefing in the château in forty minutes."','A torch in your face. "Willi. Up. We fly today."','Rain drips through the barn roof onto your blanket. Somebody is already lacing his flying boots.','A cock crows in the yard. French farm dogs bark at the lorries rolling in.'])}<br><i style="opacity:.8">${pick(['Ersatzkaffee again. It tastes of acorns.','Real Bohnenkaffee and white bread. That means a long one.','The French farmer\'s wife watches the lorries in silence.','Nobody talks much over the Kommissbrot.','A letter from home is still unopened in your pocket.'])}</i></p>`
+  +`<p style="font-size:12px;opacity:.75">Feindflug ${c.m+1} of ${tourN()} · ${fmtDate(c.date)}</p><button id="wk" class="pri">TO THE BRIEFING (GEFECHTSSTAND)</button>`:`<div class="mtitle" style="font-size:24px">${h} HOURS</div>
   <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['A flashlight in your face. "Mission today. Breakfast in thirty."','The CQ shakes your bunk. "Up. Briefing at five."','Rain on the tin roof. Somebody is already coughing in the dark.','Cold Nissen hut. The stove went out hours ago.'])}<br><i style="opacity:.8">${pick(['Powdered eggs again.','Real eggs. That means a long one.','Coffee tastes like the stove.','Nobody talks much at breakfast.'])}</i></p>
   <p style="font-size:12px;opacity:.75">Mission ${c.m+1} of ${tourN()}</p>
   <button id="wk" class="pri">TO THE BRIEFING ROOM</button>`;
@@ -334,7 +342,7 @@ function showMap(reveal){
   applyTheatre(camp.th||'fic');const c=camp;if(!c.offers||c.offersM!==c.m)genOffers();
   if(selO>2)selO=0;
   $('card').className='card wide';$('screen').classList.add('brief');
-  $('card').innerHTML=`<h1 style="margin-bottom:2px">BRIEFING · MISSION ${c.m+1}/${tourN()}</h1>
+  $('card').innerHTML=`<h1 style="margin-bottom:2px">${DE?'EINSATZBESPRECHUNG · FEINDFLUG':'BRIEFING · MISSION'} ${c.m+1}/${tourN()}</h1>
   <div style="position:relative;overflow:hidden"><div id="curt" style="position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#4a1d1a 0 14px,#5c2420 14px 28px);transition:transform 1.1s ease-in;transform:translateY(${reveal?'0':'-102%'})"></div><canvas id="mp" width="640" height="${Math.round(640*MH/MW)}" style="width:100%;border:1px solid var(--amber);touch-action:manipulation"></canvas></div>
   <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: escort range.</p>
   <div id="offs" style="display:flex;gap:5px;justify-content:center"></div>
@@ -348,25 +356,30 @@ function showMap(reveal){
     mk('vin',selIn,'in');mk('vout',selOut,'out');
     const th=threatEst(o.t,selIn,selOut),L=Math.round(routeL*KMU),dT=Math.round(Math.hypot(T.x-BASE.x,T.y-BASE.y)*KMU),er=Math.round(escRange()*KMU);
     const card=(t,b)=>`<div style="border:1px solid rgba(255,194,74,.35);border-radius:4px;padding:5px 6px;background:rgba(0,0,0,.25)"><div style="color:var(--amber);font-size:10px;letter-spacing:1px;margin-bottom:2px">${t}</div>${b}</div>`;
-    const ty=o.ty||'std',mt=MTN[ty];if(o._re===undefined||o._ro!==o.t)o._re=crewReact(o),o._ro=o.t;
+    const ty=o.ty||'std',mt=MTN[ty];if(o._re===undefined||o._ro!==o.t)o._re=DE?crewReact(o).split('<br>').map(deTx).join('<br>'):crewReact(o),o._ro=o.t;
     const stc={milk:'#2f7a2a',std:'#5a4a2a',max:'#b0241c',div:'#24569a'}[ty];
     const bad=o.wx==='fog'||o.wx==='over';
     const fo=(n,h,b)=>`<div style="margin:7px 0 0"><b>${n}. ${h}</b><div style="padding-left:14px">${b}</div></div>`;
     const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);
     const mul=ty==='div'?1.25:1,dd=T.date?T.date.split(' ').slice(-1)[0]:'';
-    $('mi').innerHTML=`<div style="position:relative;text-align:left;background:linear-gradient(#ece2c8,#e2d6b8);color:#2a2317;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
-     <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${mt[0]}</div>
-     <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:3px;font-size:11px;opacity:.6">SECRET</div>
-     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR" · OPERATIONS ORDER':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
+    /* Luftwaffe: Einsatzbefehl Geschwader, kertas kelabu, cop merah, tajuk Jerman berserta terjemahan */
+    const SEC=DE?['ZIEL <span style="font-weight:normal">(Target)</span>','FEINDLAGE · Ic <span style="font-weight:normal">(Enemy situation)</span>','WETTERBERATUNG <span style="font-weight:normal">(Weather)</span>','JAGDSCHUTZ <span style="font-weight:normal">(Fighter cover)</span>','AN- UND ABFLUG <span style="font-weight:normal">(Route)</span>','VERBAND <span style="font-weight:normal">(Formation)</span>']:['TARGET','ENEMY (S-2)','WEATHER','FRIENDLY FORCES','ROUTE','FORMATION'];
+    const MTD={milk:'LEICHTER EINSATZ',std:'EINSATZ',max:'GROSSANGRIFF',div:'SCHEINANGRIFF'},stamp=DE?MTD[ty]:mt[0];
+    const paper=DE?'linear-gradient(#dedfd0,#cfd1bf)':'linear-gradient(#ece2c8,#e2d6b8)',ink=DE?'#1d1f1a':'#2a2317';
+    $('mi').innerHTML=`<div style="position:relative;text-align:left;background:${paper};color:${ink};font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
+     <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${stamp}</div>
+     <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:${DE?1:3}px;font-size:${DE?9.5:11}px;opacity:.6">${DE?'GEHEIME<br>KOMMANDOSACHE':'SECRET'}</div>
+     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR"<br>GEFECHTSSTAND<br>LILLE-VENDEVILLE<br>GESCHWADERBEFEHL':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
      ${o.ev?`<div style="color:#a8221a;font-weight:bold;letter-spacing:2px;margin-top:4px">OPERATION: ${o.ev.toUpperCase()}</div>`:''}
-     <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">MISSION ${c.m+1}: ${T.n.toUpperCase()}</div>
+     <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">${DE?'EINSATZBEFEHL · FEINDFLUG':'MISSION'} ${c.m+1}: ${T.n.toUpperCase()}</div>
      ${T.note?`<i>${T.note}</i>`:''}
-     ${fo(1,'TARGET',`${T.n}${T.date?` (${T.date})`:''}. Route ${L} km, target ${dT} km out.${ty==='div'?'<br><b>Feint only: turn back at the IP, no bombing.</b>':''} Target damage so far ${(c.tg&&c.tg[o.t])||0}%.`)}
-     ${fo(2,'ENEMY (S-2)',`Estimate ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
-     ${fo(3,'WEATHER',`${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
-     ${fo(4,'FRIENDLY FORCES',`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
-     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
-     ${fo(6,'FORMATION',`Your ship: <b>${SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.${fBoard(o.slot,o.pos)}`)}
+     ${fo(1,SEC[0],`${T.n}${T.date?` (${T.date})`:''}. Route ${L} km, target ${dT} km out.${ty==='div'?'<br><b>Feint only: turn back at the IP, no bombing.</b>':''} Target damage so far ${(c.tg&&c.tg[o.t])||0}%.`)}
+     ${fo(2,SEC[1],`${DE?'Ic (intelligence) estimates':'Estimate'} ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
+     ${fo(3,SEC[2],`${DE?'Wetterflieger report: ':''}${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
+     ${fo(4,SEC[3],DE?`Bf 109 E of JG 26 and JG 51, close escort ${dT<er?'to the target and back':'<b>must turn back before the target: red fuel light</b>'} (range ${er} km). Rendezvous over Cap Gris-Nez.${o.ev?'<br>Every Gruppe of Luftflotte 2 flies today.':''}`:`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
+     ${fo(5,SEC[4],`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
+     ${fo(6,SEC[5],DE?`Your aircraft: <b>${SLOTD[o.slot||(o.slot=pickSlot())]}, ${POSD[o.pos||(o.pos=pickPos())]}</b>.<br>The Gruppe flies in three Staffeln of three Ketten (V of three). New crews fly as Kettenhund on the wing.${fBoardDE(o.slot,o.pos)}`:`Your ship: <b>${SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.${fBoard(o.slot,o.pos)}`)}
+     ${DE?'<div style="margin-top:9px;font-size:10.5px">F.d.R. (certified true copy)<br>gez. <span style="font-family:Georgia,serif;font-style:italic;font-size:13px">Der Kommodore</span> · Verteiler: I./KG 53, Stab</div>':''}
      <div style="margin-top:10px;font-family:Georgia,serif;font-style:italic;color:#3a2f8a;font-size:12.5px;transform:rotate(-1deg)">${o._re}</div></div>`;
     if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
      +card('S-2 INTELLIGENCE',`${Math.max(0,Math.round(th*.75*(ty==='div'?1.25:1)))}-${Math.round(th*1.3*(ty==='div'?1.25:1))} fighters expected${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over ${u.map(x=>x[0]).join(', ')}</span>`:''})()}<br>Target damage ${(c.tg&&c.tg[o.t])||0}%${T.d>1.5?' · heavy flak':''}`)

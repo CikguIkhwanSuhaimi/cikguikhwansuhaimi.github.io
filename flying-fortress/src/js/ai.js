@@ -536,9 +536,14 @@ function gunnerTick(g,o,dt,find){
     }
   }else{
     g.wait-=dt;
+    /* jejak sasaran sebelum menembak: gunner ikut pejuang dalam sektornya sejak ~1.5 km, dengan masa reaksi sendiri */
+    g.tk=(g.tk||0)-dt;if(g.tk<=0){g.tk=rnd(.25,.45);const tf=find(Math.min(1600,g.sk.range*2));
+      if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm;}}else g.tgt=null;}
+    if(g.tgt&&g.tgt.state==='fly'){if(g.tkd>0)g.tkd-=dt;else{const d=o.distanceTo(g.tgt.m.position),tf=d/650;gA.copy(g.tgt.m.position).addScaledVector(g.tgt.vel,tf*g.sk.lead);gD.copy(gA).sub(o).normalize();g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=Math.max(g.aimT||0,.3);}}
     if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;if(find(g.sk.range*0.9))g.burst=rnd(g.sk.burst[0],g.sk.burst[1])|0;}
   }
 }
+const GRDE=[[0,.25,1],[0,-.35,1],[-1,.05,.3],[1,.05,.3],[0,.05,1],[0,-.2,-1],[-1,-.1,-1],[0,.75,.65]];
 const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1],[-1,-.1,-1],[0,.75,.65]];
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
 function aimGuns(m,gunners,dt){
@@ -548,7 +553,7 @@ function aimGuns(m,gunners,dt){
     const g=gunners[k],pv=piv[k];if(!g)continue;
     if(k===6&&!GLB.on){const sd=GUNPOS[6][0]<0?-1:1;pv.position.x=sd*.9;}
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
-    else{gdv.set(GREST[k][0],GREST[k][1],GREST[k][2]);if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
+    else{const GR=DE?GRDE:GREST;gdv.set(GR[k][0],GR[k][1],GR[k][2]);if(state==='play'&&(k===0||k===1||k===4||k===5)){const w=mt*.23+k*1.7+(m.id%7);gdv.x+=Math.sin(w)*.55;gdv.y+=Math.sin(w*.61)*.12;}if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
     const hs=pv.userData.hs;if(hs&&!(m===bomber&&FPV&&k===cur)){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
   }
@@ -656,14 +661,16 @@ function flakBurst(x,y,z,real){
   if(near)spawnPart('flak',x+rnd(-4,4),y+rnd(-3,3),z+rnd(-4,4),0,1,0,rnd(7,11),9,rnd(3.5,5),SPEED);
   if(near)shake=Math.max(shake,clamp(60/d,0,.5));
   let hitP=false;
-  if(real){FLK.nb=(FLK.nb||0)+1;
+  if(real){FLK.nb=(FLK.nb||0)+1;if(FLK.md){let m=1e9;for(const T of fleet)if(T.ok)m=Math.min(m,Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z));FLK.md.push(Math.round(m));}
     for(const T of fleet){
       if(!T.ok)continue;
       const dd=Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z);
-      if(dd>=110)continue;
-      /* serpihan 88 mm / 3.7 in: maut dekat, rosak sederhana hingga ~45 m, lubang kecil hingga ~110 m */
-      FLK.nh=(FLK.nh||0)+(dd<45?1:0);const n=dd<12?4:dd<45?Math.ceil((45-dd)/12):(Math.random()<(1-dd/110)*.5?1:0);
-      for(let k=0;k<n;k++)if(dd<12||Math.random()<.85){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,dd<12?rnd(2.5,4):dd<45?rnd(1.3,2.6):rnd(.9,1.6));if(T===P)hitP=true;}
+      if(dd>=60)continue;
+      /* serpihan 88 mm / 3.7 in (kajian AAF: radius maut ~9 m / 30 ft): <9 m kerosakan teruk (sayap, enjin, api),
+         9-30 m lubang serpihan sederhana, 30-60 m jarang satu serpihan kecil */
+      FLK.nh=(FLK.nh||0)+(dd<30?1:0);const n=dd<9?7:dd<30?Math.ceil((30-dd)/7):(Math.random()<(1-(dd-30)/30)*.12?1:0);
+      if(n>0){T.fkm=mt;(FLK.dS||(FLK.dS=new Set())).add(T.m);}
+      for(let k=0;k<n;k++)if(dd<9||Math.random()<.85){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,dd<9?rnd(4,7):dd<30?rnd(1.5,3):rnd(.8,1.4));if(T===P)hitP=true;}
     }
     for(const e of escorts){const de=Math.hypot(x-e.m.position.x,y-e.m.position.y,z-e.m.position.z);if(de<60&&Math.random()<(1-de/60)*0.7)hitEscort(e,{dmg:rnd(1.5,3),pos:e.m.position});}
     if(d<1200&&mt-FLK.msgT>25&&state==='play'){FLK.msgT=mt;show('Flak! Hold her steady!');radio(pick(['Hank: Thick flak ahead! Brace yourselves!','Zeke: Look at that sky. Black with flak.','Pilot: Flak ahead. Stay in formation!','Walt: Here it comes. Flak, all around.','Ray: Heavy flak over the zone. Hold your course.']));}

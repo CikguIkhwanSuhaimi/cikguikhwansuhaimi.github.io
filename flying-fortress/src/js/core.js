@@ -38,6 +38,8 @@ const NET={role:null,api:undefined,room:null,code:'',nick:'',seq:0,tH:0,tC:0,fxq
 const hemi=new THREE.HemisphereLight(0xdfeeff,0x6b7a62,0.8);scene.add(hemi);
 const sunDir=new V3(0.45,0.5,-0.7).normalize();
 const sunL=new THREE.DirectionalLight(0xfff0d0,1.0);sunL.position.copy(sunDir);scene.add(sunL);
+/* cahaya lampu sorot dari bawah (sentiasa wujud, intensiti 0 bila tiada kon, supaya shader tak disusun semula) */
+const slL=new THREE.DirectionalLight(0xdfe6ff,0);slL.position.set(.25,-1,.15);scene.add(slL);
 
 /* langit */
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyTex=new THREE.CanvasTexture(skyC);

@@ -22,6 +22,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
   const strip=(a,b,w,m,y)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);const q=new THREE.Mesh(new THREE.PlaneGeometry(w,L).rotateX(-Math.PI/2),m);q.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);q.rotation.y=Math.atan2(dx,dz);airfield.add(q);return q;};
   // dua landasan silang (A): 1280 m x 46 m
   const R2=[[-520,-450],[480,-1250]],R3=[[520,-300],[-380,-1210]];
+  const usTag=a=>{for(let i=a;i<airfield.children.length;i++)airfield.children[i].userData.us=1;};let _u=airfield.children.length;
   [R2,R3].forEach(r=>{strip(r[0],r[1],46,concM,.1);});
   // perimeter track (gelang tertutup) + hardstand "frying pan"
   const PP=[[-60,70],[-420,-120],[-640,-520],[-560,-1160],[-160,-1900],[380,-1700],[650,-1150],[640,-360],[70,70]];
@@ -36,7 +37,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const off=44,cx=p.x+nx*off,cz=p.z+nz*off;M4.makeTranslation(cx,.09,cz);pads.setMatrixAt(np,M4);
     Q.setFromAxisAngle(UP,Math.atan2(nx,nz));S.set(1,1,off-14);M4.compose(Vp.set(p.x+nx*off*.5,.09,p.z+nz*off*.5),Q,S);stubs.setMatrixAt(np,M4);
     AFX.slots.push({x:cx,z:cz,ry:Math.atan2(-nx,-nz)});np++;}
-  pads.count=np;stubs.count=np;airfield.add(pads,stubs);
+  pads.count=np;stubs.count=np;airfield.add(pads,stubs);usTag(_u);AFX.crv=crv;
   // B-17 parkir (instanced) + gear digabung
   AFX.park=new THREE.InstancedMesh(B17GEO,B17MAT,48);AFX.park.count=0;airfield.add(AFX.park);
   {const gm=[];[-3.4,3.4].forEach(x=>{gm.push({g:new THREE.CylinderGeometry(.13,.13,1.9,8).translate(x,-1.45,-1),c:[.2,.2,.2]});gm.push({g:new THREE.CylinderGeometry(.9,.9,.55,14).rotateZ(Math.PI/2).translate(x,-2.5,-1),c:[.08,.08,.08]});});
@@ -50,7 +51,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     [-1,1].forEach(s=>{const d=new THREE.Mesh(new THREE.PlaneGeometry(35,12),doorM);d.position.set(0,6,s*36.6);if(s<0)d.rotation.y=Math.PI;g.add(d);});
     for(let k=-3;k<=3;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(.5,12.2,.5),roofM);r.position.set(18.1,6,k*10);g.add(r);const r2=r.clone();r2.position.x=-18.1;g.add(r2);}
     g.position.set(x,0,z);g.rotation.y=Math.PI/2;airfield.add(g);};
-  T2(-300,-230);T2(-300,-400);
+  _u=airfield.children.length;T2(-300,-230);T2(-300,-400);
   {const ap=new THREE.Mesh(new THREE.PlaneGeometry(90,300).rotateX(-Math.PI/2),concM);ap.position.set(-245,.09,-315);airfield.add(ap);strip([-200,-315],[-60,-330],18,concM,.09);}
   // menara kawalan dua tingkat (12779/41): render putih kelabu, balkoni, kaca, bilik atas, tiang meteo
   {const g=new THREE.Group(),rend=new THREE.MeshLambertMaterial({color:0xc9c6b8}),win=cv(256,64,(c,W,H)=>{c.fillStyle='#c9c6b8';c.fillRect(0,0,W,H);for(let i=0;i<8;i++){c.fillStyle='#2b3138';c.fillRect(8+i*31,12,24,40);c.fillStyle='#c9c6b8';c.fillRect(19+i*31,12,2,40);c.fillRect(8+i*31,30,24,2);}});
@@ -72,16 +73,18 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const cm=new THREE.MeshLambertMaterial({map:ck});const c=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,5),cm);c.position.set(-34,1.6,-12);airfield.add(c);
     const dm=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,1.4),new THREE.MeshPhongMaterial({color:0x334048,shininess:70}));dm.position.set(-34,3.3,-12);airfield.add(dm);
     [-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.2,10).rotateZ(Math.PI/2),new THREE.MeshLambertMaterial({color:0x111111}));w.position.set(-34+s*1.25,.35,-12);airfield.add(w);});}
+  usTag(_u);
   // windsock
   {const g=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,7,6),new THREE.MeshLambertMaterial({color:0x444444}));pole.position.y=3.5;g.add(pole);
     const sk=new THREE.Group();sk.position.y=6.9;const st=cv(64,16,(c,W,H)=>{for(let i=0;i<5;i++){c.fillStyle=i%2?'#eee':'#e07a24';c.fillRect(i*13,0,13,H);}});
     const sm=new THREE.Mesh(new THREE.CylinderGeometry(.45,.22,3.2,10,1,true).rotateZ(Math.PI/2).translate(1.6,0,0),new THREE.MeshLambertMaterial({map:st,side:THREE.DoubleSide}));sk.add(sm);g.add(sk);
     g.position.set(-60,0,-330);airfield.add(g);AFX.sock=sk;}
+  _u=airfield.children.length;
   // pondok Nissen (separuh silinder 11x5 m) berkelompok
   {const hut=new THREE.InstancedMesh(new THREE.CylinderGeometry(2.8,2.8,11,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2),new THREE.MeshLambertMaterial({color:0x4e5446}),70);let n=0;
     const site=(cx,cz,cols,rows,ry)=>{for(let r=0;r<rows;r++)for(let c2=0;c2<cols;c2++){if(n>=70)return;Q.setFromAxisAngle(UP,ry);S.set(1,1,1);M4.compose(Vp.set(cx+c2*9*Math.cos(ry)+r*18*Math.sin(ry),0,cz-c2*9*Math.sin(ry)+r*18*Math.cos(ry)),Q,S);hut.setMatrixAt(n++,M4);}};
     site(-470,-40,5,2,0);site(-440,-330,4,2,0);site(-240,-560,4,1,.4);site(820,-560,6,3,.2);site(860,-820,5,2,-.1);site(-800,-900,4,3,.3);site(300,120,4,2,1.2);
-    hut.count=n;airfield.add(hut);}
+    hut.count=n;airfield.add(hut);}usTag(_u);
   // stor bom: tambak tanah + kotak bom
   {const m=new THREE.InstancedMesh(new THREE.SphereGeometry(6,10,6,0,6.283,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0x5a6a3a}),12);for(let i=0;i<12;i++){S.set(1.6,.5,1);Q.set(0,0,0,1);M4.compose(Vp.set(560+(i%4)*24,0,-1580-((i/4)|0)*22),Q,S);m.setMatrixAt(i,M4);}airfield.add(m);}
   // bangunan kampung (rumah bata + bumbung) dan gereja dengan menara
@@ -103,7 +106,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
       const s=rnd(.7,1.5);Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}
     tr.count=tk.count=m;airfield.add(tr,tk);}
   // kenderaan: trak minyak, jeep, traktor+treler bom (instanced, warna di vertex)
-  {const om=[.29,.31,.22],dk=[.12,.12,.11],wt=[.85,.85,.8];
+  {const om=DE?[.27,.285,.29]:[.29,.31,.22],dk=[.12,.12,.11],wt=[.85,.85,.8];
     const bowser=mergeGeos([{g:new THREE.BoxGeometry(2.4,2.2,2.2).translate(0,1.5,-3),c:om},{g:new THREE.CylinderGeometry(1.15,1.15,5.4,12).rotateX(Math.PI/2).translate(0,1.7,.8),c:om},
       ...[-1,1].flatMap(s=>[-3,1,2.6].map(z=>({g:new THREE.CylinderGeometry(.5,.5,.4,10).rotateZ(Math.PI/2).translate(s*1.15,.5,z),c:dk})))]);
     const jeep=mergeGeos([{g:new THREE.BoxGeometry(1.6,.8,3.3).translate(0,.8,0),c:om},{g:new THREE.BoxGeometry(1.5,.5,.06).translate(0,1.45,-.4),c:dk},
@@ -115,19 +118,24 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const crash=mergeGeos([{g:new THREE.BoxGeometry(2.5,2.6,7).translate(0,1.7,0),c:om},{g:new THREE.BoxGeometry(.3,.3,6).translate(.6,3.2,0),c:[.6,.6,.55]},{g:new THREE.CylinderGeometry(.9,.9,2.4,10).rotateZ(Math.PI/2).translate(0,2.2,2.2),c:[.5,.12,.1]},
       ...[-1,1].flatMap(s=>[-2.4,0,2.4].map(z=>({g:new THREE.CylinderGeometry(.55,.55,.45,10).rotateZ(Math.PI/2).translate(s*1.25,.55,z),c:dk})))]);
     const mk=(geo,n)=>{const m=new THREE.InstancedMesh(geo,VC,n);m.count=0;airfield.add(m);return m;};
-    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);
+    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);AFX.geo={jeep,bowser,trailer};
     // ambulans dan trak bomba: objek bergerak (kejar kapal selepas mendarat bila rosak)
     AFX.amb=new THREE.Mesh(amb,VC);AFX.crash=new THREE.Mesh(crash,VC);AFX.amb.visible=AFX.crash.visible=false;airfield.add(AFX.amb,AFX.crash);
     // lampu suar merah atas ambulans
     AFX.beac=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff3020,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));AFX.beac.scale.set(2.2,2.2,1);AFX.beac.position.set(0,3.1,0);AFX.amb.add(AFX.beac);}
   // groundcrew (badan+kepala digabung) + lengan melambai
-  {const fig=mergeGeos([{g:new THREE.CylinderGeometry(.24,.2,1.1,8).translate(0,1.2,0),c:[.32,.31,.24]},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(-.1,.4,0),c:[.25,.24,.2]},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(.1,.4,0),c:[.25,.24,.2]},
-      {g:new THREE.SphereGeometry(.16,10,8).translate(0,1.95,0),c:[.72,.56,.42]},{g:new THREE.CylinderGeometry(.18,.18,.08,10).translate(0,2.08,0),c:[.3,.3,.22]}]);
-    AFX.figs=new THREE.InstancedMesh(fig,VC,60);AFX.figs.count=0;airfield.add(AFX.figs);
+  {const oc=DE?[.11,.11,.12]:[.32,.31,.24],lc=DE?[.09,.09,.1]:[.25,.24,.2];   /* DE: "schwarze Männer" berpakaian overall hitam */
+    const fig=mergeGeos([{g:new THREE.CylinderGeometry(.24,.2,1.1,8).translate(0,1.2,0),c:oc},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(-.1,.4,0),c:lc},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(.1,.4,0),c:lc},
+      {g:new THREE.SphereGeometry(.16,10,8).translate(0,1.95,0),c:[.72,.56,.42]},{g:new THREE.CylinderGeometry(.18,.18,.08,10).translate(0,2.08,0),c:DE?[.22,.24,.28]:[.3,.3,.22]}]);
+    AFX.figG=fig;AFX.figs=new THREE.InstancedMesh(fig,VC,60);AFX.figs.count=0;airfield.add(AFX.figs);
     AFX.armM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.06,.7,6).translate(0,.35,0),new THREE.MeshLambertMaterial({color:0x524f3e}),20);AFX.armM.count=0;airfield.add(AFX.armM);}
   // lopak air (landasan basah)
   {const m=new THREE.MeshBasicMaterial(pm({color:0xb6c2ca,transparent:true,opacity:.28,depthWrite:false}));for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),m);p.scale.set(rnd(1.5,5),1,rnd(2,7));p.position.set(rnd(-19,19),.16,-rnd(60,1500));p.visible=false;p.userData.keep=1;airfield.add(p);AFX.puddles.push(p);}}
   AFX.amb.userData.keep=AFX.crash.userData.keep=1;
+  if(DE)deAirfield(airfield,cv,pm,VC,mergeGeos);
+  /* aktiviti: kenderaan beronda trek perimeter (jeep/Kübelwagen, trak minyak, traktor + treler bom), kru berjalan antara pesawat */
+  {const mk=(g,n)=>{const m=new THREE.InstancedMesh(g,VC,n);m.count=0;m.frustumCulled=false;airfield.add(m);return m;};
+   AFX.mvJ=mk(AFX.geo.jeep,4);AFX.mvB=mk(AFX.geo.bowser,2);AFX.mvT=mk(AFX.geo.trailer,4);AFX.mvF=mk(AFX.figG,18);AFX.mv=[];AFX.wk=[];}
   airfield.children.forEach(c=>{if(c.isGroup&&c!==AFX.sock.parent)mergeByMat(c);});mergeByMat(airfield);
 })();
 /* susun pangkalan setiap kali takeoff/landing (isi dinamik dari keadaan misi) */
@@ -136,7 +144,7 @@ function afSetup(mode){
   const sl=AFX.slots,seed=((camp&&camp.m)||0)*7+(mode==='land'?3:1);let r=seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
   const lost=wingmen.filter(w=>!w.ok&&!w.abt).length;
   let nPark=mode==='take'?5:Math.max(4,15-lost*2);
-  const used=new Set();const pick=()=>{for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
+  const used=new Set();const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
   const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);
     if(GLB.on||HE.on){const qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),TAIL0),c=WPIV.clone(),c2=c.clone().applyQuaternion(qx);V.add(c.sub(c2).applyQuaternion(Q));Q.multiply(qx);}
@@ -164,18 +172,31 @@ function afSetup(mode){
   {const w=windV||{x:0,y:0},a=Math.atan2(w.y||0,-(w.x||0)||-.001);AFX.sock.rotation.y=a;AFX.sockK=Math.min(1,Math.hypot(w.x||0,w.y||0)/.18);}
   // landasan basah
   const wet=weather==='fog'||weather==='over'||weather==='night';AFX.puddles.forEach(p=>p.visible=wet);if(AFX.rwMat)AFX.rwMat.color.setScalar(wet?.82:1);
+  /* aktiviti bergerak */
+  AFX.mv=[{m:AFX.mvJ,i:0,u:R(),v:9},{m:AFX.mvJ,i:1,u:R(),v:-8},{m:AFX.mvJ,i:2,u:R(),v:7.5},{m:AFX.mvB,i:0,u:R(),v:5},
+    ...(mode==='take'?[0,1,2,3].map(k=>({m:AFX.mvT,i:k,u:.31-k*.0035,v:4.2})):[])];AFX.mvJ.count=3;AFX.mvB.count=1;AFX.mvT.count=mode==='take'?4:0;
+  AFX.wk=[];for(let k=0;k<18;k++){const a=sl[(R()*sl.length)|0],b=sl[(R()*sl.length)|0];if(!a||!b)continue;const o=k<9?{x:-260+R()*60,z:-300-R()*200}:a;AFX.wk.push({x:o.x+(R()-.5)*20,z:o.z+(R()-.5)*20,tx:b.x+(R()-.5)*18,tz:b.z+(R()-.5)*18,sp:1.1+R()*.5,ph:R()*6,wait:R()*8});}
+  AFX.mvF.count=AFX.wk.length;afBaseLook(mode);
   AFX.emerg=false;AFX.amb.visible=AFX.crash.visible=false;AFX.flares.forEach(f=>scene.remove(f.s));AFX.flares.length=0;AFX.fired=false;
 }
 /* flare merah bila kapal rosak teruk semasa approach; ambulans + bomba kejar selepas touchdown */
 function afDamaged(){return P.hull<55||P.e.some(v=>v<=0)||(P.fire&&P.fire.some(Boolean))||P.wl<45||P.wr<45||P.tail<45;}
 function afFlare(){for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);s.position.set(-1.2,1.6,-6.5);scene.add(s);
   AFX.flares.push({s,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(2,6)),t:0});}noiseBurst(.25,'bandpass',800,300,.35);}
+const UP0=new THREE.Vector3(0,1,0);
 function afStep(dt,time){
   if(bomber.userData.wup)bomber.userData.wup.visible=!gearGroup.visible;
-  if(!airfield.visible)return;
+  if(!airfield.visible){if(AFX.tint&&AFX.tint!==0xffffff){AFX.tint=0xffffff;ground.material.color.setHex(0xffffff);}return;}
   // lambaian groundcrew
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);
   AFX.arms.forEach((a,i)=>{E.set(0,0,Math.PI*.82+Math.sin(time*a.sp+a.ph)*.45);Q.setFromEuler(E);M4.compose(V.set(a.x,1.65,a.z),Q,S);AFX.armM.setMatrixAt(i,M4);});AFX.armM.instanceMatrix.needsUpdate=true;
+  /* kenderaan beronda: ikut lengkung perimeter, menghadap arah gerak */
+  if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
+      Q.setFromAxisAngle(UP0,Math.atan2(d.x*sd,d.z*sd));M4.compose(V.set(p.x+d.z*4*sd,0,p.z-d.x*4*sd),Q,S);o.m.setMatrixAt(o.i,M4);}
+    [AFX.mvJ,AFX.mvB,AFX.mvT].forEach(m=>m.instanceMatrix.needsUpdate=true);}
+  /* kru berjalan: ke sasaran, berhenti sekejap (kerja), pilih tempat baru */
+  if(AFX.wk){AFX.wk.forEach((w,i)=>{if(w.wait>0){w.wait-=dt;}else{const dx=w.tx-w.x,dz=w.tz-w.z,L=Math.hypot(dx,dz);if(L<1.2){w.wait=rnd(4,14);const s=AFX.slots[(Math.random()*AFX.slots.length)|0];w.tx=s.x+rnd(-14,14);w.tz=s.z+rnd(-14,14);}else{w.x+=dx/L*w.sp*dt;w.z+=dz/L*w.sp*dt;w.ry=Math.atan2(dx,dz);}}
+      const bob=w.wait>0?0:Math.abs(Math.sin(time*w.sp*5.5+w.ph))*.05;Q.setFromAxisAngle(UP0,w.ry||0);M4.compose(V.set(w.x,bob,w.z),Q,S);AFX.mvF.setMatrixAt(i,M4);});AFX.mvF.instanceMatrix.needsUpdate=true;}
   // windsock berkibar
   if(AFX.sock){const k=AFX.sockK||.4;AFX.sock.rotation.z=-(1-k)*1.2+Math.sin(time*2.3)*.06;AFX.sock.rotation.x=Math.sin(time*3.7)*.05*k;}
   // flare
@@ -187,3 +208,14 @@ function afStep(dt,time){
 }
 function afTouchdown(){if(!afDamaged())return;AFX.emerg=true;AFX.amb.visible=AFX.crash.visible=true;AFX.amb.position.set(-110,0,-470);AFX.crash.position.set(-100,0,-490);
   setTimeout(()=>{if(state==='landing')radio(pick(['Control: Meat wagon and crash truck on their way, Fortress 1.','Control: Fortress 1, emergency vehicles rolling. Stay with it.']));},1800);}
+
+/* rupa pangkalan ikut lokasi: Thurleigh (konkrit), Poltava / Foggia (landasan plat keluli PSP), lapangan rumput Perancis (DE) */
+function afBaseName(mode){if(!endless)return'home';const L=typeof endLeg==='number'?endLeg:0;if(mode==='land')return SHB[L%3];return L===0?'home':SHB[(L-1)%3];}
+function afBaseLook(mode){if(DE||!AFX.rwMat)return;const nm=afBaseName(mode),psp=/Poltava|Foggia/.test(nm);
+  if(!AFX.rwC){AFX.rwC=AFX.rwMat.map;const c=document.createElement('canvas');c.width=128;c.height=1024;const g=c.getContext('2d');g.fillStyle='#4a4e4c';g.fillRect(0,0,128,1024);
+    for(let y=0;y<1024;y+=12)for(let x=(y/12)%2?0:16;x<128;x+=32){g.fillStyle='#3a3d3b';g.fillRect(x,y,28,10);g.fillStyle='#262826';for(let k=0;k<3;k++){g.beginPath();g.ellipse(x+5+k*9,y+5,2.6,2.6,0,0,6.283);g.fill();}}
+    for(let i=0;i<60;i++){g.fillStyle=`rgba(120,96,60,${Math.random()*.25})`;g.fillRect(Math.random()*128,Math.random()*1024,Math.random()*30,Math.random()*60);}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,14);AFX.rwP=t;}
+  const want=psp?AFX.rwP:AFX.rwC;if(AFX.rwMat.map!==want){AFX.rwMat.map=want;AFX.rwMat.needsUpdate=true;}
+  /* Foggia: debu tanah Itali, Poltava: rumput stepa, Thurleigh: hijau */
+  if(AFX.tint===undefined)AFX.tint=0;const tc=/Foggia/.test(nm)?0xd9c79a:/Poltava/.test(nm)?0xc8c99a:0xffffff;if(AFX.tint!==tc){AFX.tint=tc;try{ground.material.color.setHex(tc);}catch(e){}}}

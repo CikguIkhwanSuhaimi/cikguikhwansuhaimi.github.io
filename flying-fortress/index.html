@@ -199,6 +199,8 @@ const NET={role:null,api:undefined,room:null,code:'',nick:'',seq:0,tH:0,tC:0,fxq
 const hemi=new THREE.HemisphereLight(0xdfeeff,0x6b7a62,0.8);scene.add(hemi);
 const sunDir=new V3(0.45,0.5,-0.7).normalize();
 const sunL=new THREE.DirectionalLight(0xfff0d0,1.0);sunL.position.copy(sunDir);scene.add(sunL);
+/* cahaya lampu sorot dari bawah (sentiasa wujud, intensiti 0 bila tiada kon, supaya shader tak disusun semula) */
+const slL=new THREE.DirectionalLight(0xdfe6ff,0);slL.position.set(.25,-1,.15);scene.add(slL);
 
 /* langit */
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyTex=new THREE.CanvasTexture(skyC);
@@ -1467,7 +1469,7 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(DE?([.9,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&cur!==4&&cur!==7?(cur===5?.35:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARU.value=hv?(DE?([.9,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&cur!==4&&cur!==7?(cur===5?1.0:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
   if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=!DE&&hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
   {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx=state==='play'?(ckView?'GUNNER VIEW':'COCKPIT'):'VIEW: '+(SET.tlv==='turret'?'TURRET':'COCKPIT');if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
    {const tn=$('tname'),tt=ckOn?(state==='play'?'COCKPIT · AI '+TURRETS[cur].n:'COCKPIT'):'TURRET '+TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
@@ -2386,9 +2388,14 @@ function gunnerTick(g,o,dt,find){
     }
   }else{
     g.wait-=dt;
+    /* jejak sasaran sebelum menembak: gunner ikut pejuang dalam sektornya sejak ~1.5 km, dengan masa reaksi sendiri */
+    g.tk=(g.tk||0)-dt;if(g.tk<=0){g.tk=rnd(.25,.45);const tf=find(Math.min(1600,g.sk.range*2));
+      if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm;}}else g.tgt=null;}
+    if(g.tgt&&g.tgt.state==='fly'){if(g.tkd>0)g.tkd-=dt;else{const d=o.distanceTo(g.tgt.m.position),tf=d/650;gA.copy(g.tgt.m.position).addScaledVector(g.tgt.vel,tf*g.sk.lead);gD.copy(gA).sub(o).normalize();g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=Math.max(g.aimT||0,.3);}}
     if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;if(find(g.sk.range*0.9))g.burst=rnd(g.sk.burst[0],g.sk.burst[1])|0;}
   }
 }
+const GRDE=[[0,.25,1],[0,-.35,1],[-1,.05,.3],[1,.05,.3],[0,.05,1],[0,-.2,-1],[-1,-.1,-1],[0,.75,.65]];
 const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1],[-1,-.1,-1],[0,.75,.65]];
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
 function aimGuns(m,gunners,dt){
@@ -2398,7 +2405,7 @@ function aimGuns(m,gunners,dt){
     const g=gunners[k],pv=piv[k];if(!g)continue;
     if(k===6&&!GLB.on){const sd=GUNPOS[6][0]<0?-1:1;pv.position.x=sd*.9;}
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
-    else{gdv.set(GREST[k][0],GREST[k][1],GREST[k][2]);if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
+    else{const GR=DE?GRDE:GREST;gdv.set(GR[k][0],GR[k][1],GR[k][2]);if(state==='play'&&(k===0||k===1||k===4||k===5)){const w=mt*.23+k*1.7+(m.id%7);gdv.x+=Math.sin(w)*.55;gdv.y+=Math.sin(w*.61)*.12;}if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
     const hs=pv.userData.hs;if(hs&&!(m===bomber&&FPV&&k===cur)){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
   }
@@ -2506,14 +2513,16 @@ function flakBurst(x,y,z,real){
   if(near)spawnPart('flak',x+rnd(-4,4),y+rnd(-3,3),z+rnd(-4,4),0,1,0,rnd(7,11),9,rnd(3.5,5),SPEED);
   if(near)shake=Math.max(shake,clamp(60/d,0,.5));
   let hitP=false;
-  if(real){FLK.nb=(FLK.nb||0)+1;
+  if(real){FLK.nb=(FLK.nb||0)+1;if(FLK.md){let m=1e9;for(const T of fleet)if(T.ok)m=Math.min(m,Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z));FLK.md.push(Math.round(m));}
     for(const T of fleet){
       if(!T.ok)continue;
       const dd=Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z);
-      if(dd>=110)continue;
-      /* serpihan 88 mm / 3.7 in: maut dekat, rosak sederhana hingga ~45 m, lubang kecil hingga ~110 m */
-      FLK.nh=(FLK.nh||0)+(dd<45?1:0);const n=dd<12?4:dd<45?Math.ceil((45-dd)/12):(Math.random()<(1-dd/110)*.5?1:0);
-      for(let k=0;k<n;k++)if(dd<12||Math.random()<.85){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,dd<12?rnd(2.5,4):dd<45?rnd(1.3,2.6):rnd(.9,1.6));if(T===P)hitP=true;}
+      if(dd>=60)continue;
+      /* serpihan 88 mm / 3.7 in (kajian AAF: radius maut ~9 m / 30 ft): <9 m kerosakan teruk (sayap, enjin, api),
+         9-30 m lubang serpihan sederhana, 30-60 m jarang satu serpihan kecil */
+      FLK.nh=(FLK.nh||0)+(dd<30?1:0);const n=dd<9?7:dd<30?Math.ceil((30-dd)/7):(Math.random()<(1-(dd-30)/30)*.12?1:0);
+      if(n>0){T.fkm=mt;(FLK.dS||(FLK.dS=new Set())).add(T.m);}
+      for(let k=0;k<n;k++)if(dd<9||Math.random()<.85){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,dd<9?rnd(4,7):dd<30?rnd(1.5,3):rnd(.8,1.4));if(T===P)hitP=true;}
     }
     for(const e of escorts){const de=Math.hypot(x-e.m.position.x,y-e.m.position.y,z-e.m.position.z);if(de<60&&Math.random()<(1-de/60)*0.7)hitEscort(e,{dmg:rnd(1.5,3),pos:e.m.position});}
     if(d<1200&&mt-FLK.msgT>25&&state==='play'){FLK.msgT=mt;show('Flak! Hold her steady!');radio(pick(['Hank: Thick flak ahead! Brace yourselves!','Zeke: Look at that sky. Black with flak.','Pilot: Flak ahead. Stay in formation!','Walt: Here it comes. Flak, all around.','Ray: Heavy flak over the zone. Hold your course.']));}
@@ -2648,7 +2657,7 @@ function effects(dt){
 }
 function ambient(dt){
   if(state==='landing')return;
-  flakStep(dt);if(FLKV&&FLKV.g.visible&&(state!=='play'||mt-FLK.vt>.5))FLKV.g.visible=false;   /* letupan flak kini dari bateri sebenar (flak.js), tiada letupan rawak ambien */
+  flakStep(dt);if(FLKV&&FLKV.g.visible&&(state!=='play'||mt-FLK.vt>.5)){FLKV.g.visible=false;slL.intensity=0;const e=$('slglare');if(e)e.style.opacity=0;}   /* letupan flak kini dari bateri sebenar (flak.js), tiada letupan rawak ambien */
   {const tt=performance.now()/1000;if(!sqShips[0].placed){try{placeSquadrons();}catch(e){}}for(const f of fars){if(f.sq){f.m.position.x=f.bx+Math.sin(tt*.21+f.ph)*3;f.m.position.z=f.bz+Math.sin(tt*.17+f.ph*1.3)*4;f.m.rotation.z=Math.sin(tt*.31+f.ph)*.03;f.m.rotation.x=Math.sin(tt*.27+f.ph)*.01;}else f.m.position.z+=f.vz*dt;}}
 }
 
@@ -3088,11 +3097,11 @@ function applyP(){
   P.ok=true;P.state='form';recomputeHp(P);
 }
 /* ---- laluan ---- */
-const RK=[[0,'Pvt.'],[5,'Cpl.'],[11,'Sgt.']];
+/* pangkat (XP = misi + kill): USAAF Pvt. > Cpl. > Sgt. > S/Sgt. > T/Sgt.; Luftwaffe Gefr. > Ogefr. > Uffz. > Fw. > Ofw. (pegawai tidak dinaikkan) */
+const RK=DE?[[0,'Gefr.'],[4,'Ogefr.'],[9,'Uffz.'],[16,'Fw.'],[25,'Ofw.']]:[[0,'Pvt.'],[5,'Cpl.'],[11,'Sgt.'],[18,'S/Sgt.'],[27,'T/Sgt.']];
 function promote(r,notes){
-  if(!/^(Pbt|Kpl)\./.test(r.full))return;
+  const cur=RK.findIndex(a=>a[1]===r.full.split(' ')[0]);if(cur<0)return;
   let want=0;RK.forEach((a,i)=>{if(r.xp>=a[0])want=i;});
-  const cur=RK.findIndex(a=>a[1]===r.full.split(' ')[0]);
   if(want>cur){r.full=RK[want][1]+' '+(r.nm||r.full.split(' ').slice(1).join(' '));notes.push(`${r.full} promoted`);}
 }
 function ensureCamp(){
@@ -3423,6 +3432,19 @@ function endMission(kind){
   if(mis&&mis.home)notes.push('Bombs brought home: target covered');
   camp.cr+=earn;camp.kills+=stats.kills;camp.lost+=stats.lost;camp.yk+=YOU.kills;
   const MD=[];
+  if(DE){const has=k=>camp.med.some(m=>m.indexOf(k)===0),ny=camp.yk+YOU.kills,nm=camp.m+((mis&&mis.recalled)?0:1);
+    /* Luftwaffe 1940: Fliegerschützenabzeichen selepas feindflug pertama, EK II / EK I ikut prestasi dan bilangan feindflug, Frontflugspange (Bronze 20), Ehrenpokal */
+    if(!lostP&&!has('Fliegerschützenabzeichen'))MD.push('Fliegerschützenabzeichen: Air Gunner Badge, first sortie against the enemy');
+    if(!has('Eisernes Kreuz 2.')&&(ny>=2||nm>=8)&&!lostP)MD.push('Eisernes Kreuz 2. Klasse (Iron Cross 2nd Class)');
+    if(has('Eisernes Kreuz 2.')&&!has('Eisernes Kreuz 1.')&&(ny>=7||nm>=22)&&!lostP)MD.push('Eisernes Kreuz 1. Klasse (Iron Cross 1st Class)');
+    if(nm===20)MD.push('Frontflugspange für Kampfflieger in Bronze (Bomber Clasp, 20 sorties)');
+    if(has('Eisernes Kreuz 1.')&&!has('Ehrenpokal')&&ny>=12)MD.push('Ehrenpokal für besondere Leistung im Luftkrieg (Honour Goblet)');
+    if(stats.aceK)MD.push('Anerkennungsurkunde: commendation, enemy ace shot down');
+    if(bombPct>=85)MD.push(`Staffel commendation: bombs ${bombPct}% on target`);
+    if(alive===5)MD.push('Staffel commendation: every Heinkel returned');
+    if(!lostP&&landQ==='perut')MD.push('Commendation: belly landing at Vendeville');
+    if(!lostP&&P.hp<45)MD.push('Commendation: brought a wreck home');}
+  else{
   if(!lostP)MD.push('Safe Return Medal: landed with your own ship');
   if(stats.aceK)MD.push('Ace Hunter Medal: enemy ace shot down');
   if(YOU.kills>=3)MD.push(`Marksman Medal: ${YOU.kills} enemies downed`);
@@ -3430,12 +3452,12 @@ function endMission(kind){
   if(alive===5)MD.push('Formation Guardian Medal: every fortress returned');
   if(!lostP&&landQ==='perut')MD.push('Brave Landing Medal: belly landing');
   if(!lostP&&P.hp<45)MD.push('Battered Ship Medal: came home in a wreck');
-  if(stats.shots>60&&acc>=15)MD.push(`Sharp Eye Medal: ${acc}% accuracy`);
+  if(stats.shots>60&&acc>=15)MD.push(`Sharp Eye Medal: ${acc}% accuracy`);}
   if(!(mis&&mis.recalled))camp.m++;
   if(camp.m%5===0&&camp.m<tourN())camp.letter=pickLetter();
-  if(camp.m===5)MD.push('Air Ribbon: 5 missions');
-  if(camp.m===10)MD.push('Air Medal: 10 missions');
-  if(camp.m>=tourN())MD.push(`Tour Complete Medal: ${tourN()} missions`);
+  if(!DE&&camp.m===5)MD.push('Air Ribbon: 5 missions');
+  if(!DE&&camp.m===10)MD.push('Air Medal: 10 missions');
+  if(camp.m>=tourN())MD.push(DE?`Einsatz abgeschlossen: ${tourN()} Feindflüge, posted to a training unit`:`Tour Complete Medal: ${tourN()} missions`);
   MD.forEach(m=>camp.med.push(m));
   try{intelUpdate(notes);}catch(e){}
   try{stressUpdate(notes,lostP);}catch(e){}
@@ -3443,7 +3465,7 @@ function endMission(kind){
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.filter(g=>!g.off).map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
   $('card').className='card';
-  $('card').innerHTML=`<h1>DEBRIEF</h1><p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${kind==='neut'?'INTERNED IN '+((SG.res&&SG.res.to)||'').toUpperCase():lostP?'FORTRESS 1 IS DOWN':`Flying Fortress is home: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
+  $('card').innerHTML=`<h1>${DE?'EINSATZBERICHT':'DEBRIEF'}</h1>${DE?'<p style="font-size:11px;opacity:.7;margin:-6px 0 4px">Mission report to the Ic, Gefechtsstand KG 53</p>':''}<p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${kind==='neut'?'INTERNED IN '+((SG.res&&SG.res.to)||'').toUpperCase():lostP?(DE?'ANTON IS DOWN':'FORTRESS 1 IS DOWN'):`${DE?'Anton is back at Vendeville':'Flying Fortress is home'}: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
   <table><tr><td></td><td>Claimed</td><td>Confirmed</td></tr>
   <tr><td>You (${acc}% accuracy)</td><td>${YOU.claims||0}</td><td>${YOU.kills}</td></tr>
   ${rows}
@@ -3457,7 +3479,7 @@ function endMission(kind){
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}
   ${MD.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">${MD.map(m=>'★ '+m).join('<br>')}</p>`:''}
   ${gcHTML()}
-  ${stats.tl&&stats.tl.length?`<details open style="text-align:left;font-size:11.5px;margin-top:8px"><summary>S-2 INTERROGATION · MISSION TIMELINE</summary>${stats.tl.map(x=>`<div><span style="color:var(--amber)">${x[0]}</span> · ${x[1]}</div>`).join('')}</details>`:''}
+  ${stats.tl&&stats.tl.length?`<details open style="text-align:left;font-size:11.5px;margin-top:8px"><summary>${DE?'Ic DEBRIEFING · FLIGHT LOG (Flugbuch)':'S-2 INTERROGATION · MISSION TIMELINE'}</summary>${stats.tl.map(x=>`<div><span style="color:var(--amber)">${x[0]}</span> · ${x[1]}</div>`).join('')}</details>`:''}
   <button id="go2">BASE</button>`;
   $('screen').classList.remove('off');gcPlay();
   $('go2').addEventListener('click',showBase);
@@ -3632,6 +3654,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
   const strip=(a,b,w,m,y)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);const q=new THREE.Mesh(new THREE.PlaneGeometry(w,L).rotateX(-Math.PI/2),m);q.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);q.rotation.y=Math.atan2(dx,dz);airfield.add(q);return q;};
   // dua landasan silang (A): 1280 m x 46 m
   const R2=[[-520,-450],[480,-1250]],R3=[[520,-300],[-380,-1210]];
+  const usTag=a=>{for(let i=a;i<airfield.children.length;i++)airfield.children[i].userData.us=1;};let _u=airfield.children.length;
   [R2,R3].forEach(r=>{strip(r[0],r[1],46,concM,.1);});
   // perimeter track (gelang tertutup) + hardstand "frying pan"
   const PP=[[-60,70],[-420,-120],[-640,-520],[-560,-1160],[-160,-1900],[380,-1700],[650,-1150],[640,-360],[70,70]];
@@ -3646,7 +3669,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const off=44,cx=p.x+nx*off,cz=p.z+nz*off;M4.makeTranslation(cx,.09,cz);pads.setMatrixAt(np,M4);
     Q.setFromAxisAngle(UP,Math.atan2(nx,nz));S.set(1,1,off-14);M4.compose(Vp.set(p.x+nx*off*.5,.09,p.z+nz*off*.5),Q,S);stubs.setMatrixAt(np,M4);
     AFX.slots.push({x:cx,z:cz,ry:Math.atan2(-nx,-nz)});np++;}
-  pads.count=np;stubs.count=np;airfield.add(pads,stubs);
+  pads.count=np;stubs.count=np;airfield.add(pads,stubs);usTag(_u);AFX.crv=crv;
   // B-17 parkir (instanced) + gear digabung
   AFX.park=new THREE.InstancedMesh(B17GEO,B17MAT,48);AFX.park.count=0;airfield.add(AFX.park);
   {const gm=[];[-3.4,3.4].forEach(x=>{gm.push({g:new THREE.CylinderGeometry(.13,.13,1.9,8).translate(x,-1.45,-1),c:[.2,.2,.2]});gm.push({g:new THREE.CylinderGeometry(.9,.9,.55,14).rotateZ(Math.PI/2).translate(x,-2.5,-1),c:[.08,.08,.08]});});
@@ -3660,7 +3683,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     [-1,1].forEach(s=>{const d=new THREE.Mesh(new THREE.PlaneGeometry(35,12),doorM);d.position.set(0,6,s*36.6);if(s<0)d.rotation.y=Math.PI;g.add(d);});
     for(let k=-3;k<=3;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(.5,12.2,.5),roofM);r.position.set(18.1,6,k*10);g.add(r);const r2=r.clone();r2.position.x=-18.1;g.add(r2);}
     g.position.set(x,0,z);g.rotation.y=Math.PI/2;airfield.add(g);};
-  T2(-300,-230);T2(-300,-400);
+  _u=airfield.children.length;T2(-300,-230);T2(-300,-400);
   {const ap=new THREE.Mesh(new THREE.PlaneGeometry(90,300).rotateX(-Math.PI/2),concM);ap.position.set(-245,.09,-315);airfield.add(ap);strip([-200,-315],[-60,-330],18,concM,.09);}
   // menara kawalan dua tingkat (12779/41): render putih kelabu, balkoni, kaca, bilik atas, tiang meteo
   {const g=new THREE.Group(),rend=new THREE.MeshLambertMaterial({color:0xc9c6b8}),win=cv(256,64,(c,W,H)=>{c.fillStyle='#c9c6b8';c.fillRect(0,0,W,H);for(let i=0;i<8;i++){c.fillStyle='#2b3138';c.fillRect(8+i*31,12,24,40);c.fillStyle='#c9c6b8';c.fillRect(19+i*31,12,2,40);c.fillRect(8+i*31,30,24,2);}});
@@ -3682,16 +3705,18 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const cm=new THREE.MeshLambertMaterial({map:ck});const c=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,5),cm);c.position.set(-34,1.6,-12);airfield.add(c);
     const dm=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,1.4),new THREE.MeshPhongMaterial({color:0x334048,shininess:70}));dm.position.set(-34,3.3,-12);airfield.add(dm);
     [-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.2,10).rotateZ(Math.PI/2),new THREE.MeshLambertMaterial({color:0x111111}));w.position.set(-34+s*1.25,.35,-12);airfield.add(w);});}
+  usTag(_u);
   // windsock
   {const g=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,7,6),new THREE.MeshLambertMaterial({color:0x444444}));pole.position.y=3.5;g.add(pole);
     const sk=new THREE.Group();sk.position.y=6.9;const st=cv(64,16,(c,W,H)=>{for(let i=0;i<5;i++){c.fillStyle=i%2?'#eee':'#e07a24';c.fillRect(i*13,0,13,H);}});
     const sm=new THREE.Mesh(new THREE.CylinderGeometry(.45,.22,3.2,10,1,true).rotateZ(Math.PI/2).translate(1.6,0,0),new THREE.MeshLambertMaterial({map:st,side:THREE.DoubleSide}));sk.add(sm);g.add(sk);
     g.position.set(-60,0,-330);airfield.add(g);AFX.sock=sk;}
+  _u=airfield.children.length;
   // pondok Nissen (separuh silinder 11x5 m) berkelompok
   {const hut=new THREE.InstancedMesh(new THREE.CylinderGeometry(2.8,2.8,11,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2),new THREE.MeshLambertMaterial({color:0x4e5446}),70);let n=0;
     const site=(cx,cz,cols,rows,ry)=>{for(let r=0;r<rows;r++)for(let c2=0;c2<cols;c2++){if(n>=70)return;Q.setFromAxisAngle(UP,ry);S.set(1,1,1);M4.compose(Vp.set(cx+c2*9*Math.cos(ry)+r*18*Math.sin(ry),0,cz-c2*9*Math.sin(ry)+r*18*Math.cos(ry)),Q,S);hut.setMatrixAt(n++,M4);}};
     site(-470,-40,5,2,0);site(-440,-330,4,2,0);site(-240,-560,4,1,.4);site(820,-560,6,3,.2);site(860,-820,5,2,-.1);site(-800,-900,4,3,.3);site(300,120,4,2,1.2);
-    hut.count=n;airfield.add(hut);}
+    hut.count=n;airfield.add(hut);}usTag(_u);
   // stor bom: tambak tanah + kotak bom
   {const m=new THREE.InstancedMesh(new THREE.SphereGeometry(6,10,6,0,6.283,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0x5a6a3a}),12);for(let i=0;i<12;i++){S.set(1.6,.5,1);Q.set(0,0,0,1);M4.compose(Vp.set(560+(i%4)*24,0,-1580-((i/4)|0)*22),Q,S);m.setMatrixAt(i,M4);}airfield.add(m);}
   // bangunan kampung (rumah bata + bumbung) dan gereja dengan menara
@@ -3713,7 +3738,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
       const s=rnd(.7,1.5);Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}
     tr.count=tk.count=m;airfield.add(tr,tk);}
   // kenderaan: trak minyak, jeep, traktor+treler bom (instanced, warna di vertex)
-  {const om=[.29,.31,.22],dk=[.12,.12,.11],wt=[.85,.85,.8];
+  {const om=DE?[.27,.285,.29]:[.29,.31,.22],dk=[.12,.12,.11],wt=[.85,.85,.8];
     const bowser=mergeGeos([{g:new THREE.BoxGeometry(2.4,2.2,2.2).translate(0,1.5,-3),c:om},{g:new THREE.CylinderGeometry(1.15,1.15,5.4,12).rotateX(Math.PI/2).translate(0,1.7,.8),c:om},
       ...[-1,1].flatMap(s=>[-3,1,2.6].map(z=>({g:new THREE.CylinderGeometry(.5,.5,.4,10).rotateZ(Math.PI/2).translate(s*1.15,.5,z),c:dk})))]);
     const jeep=mergeGeos([{g:new THREE.BoxGeometry(1.6,.8,3.3).translate(0,.8,0),c:om},{g:new THREE.BoxGeometry(1.5,.5,.06).translate(0,1.45,-.4),c:dk},
@@ -3725,19 +3750,24 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const crash=mergeGeos([{g:new THREE.BoxGeometry(2.5,2.6,7).translate(0,1.7,0),c:om},{g:new THREE.BoxGeometry(.3,.3,6).translate(.6,3.2,0),c:[.6,.6,.55]},{g:new THREE.CylinderGeometry(.9,.9,2.4,10).rotateZ(Math.PI/2).translate(0,2.2,2.2),c:[.5,.12,.1]},
       ...[-1,1].flatMap(s=>[-2.4,0,2.4].map(z=>({g:new THREE.CylinderGeometry(.55,.55,.45,10).rotateZ(Math.PI/2).translate(s*1.25,.55,z),c:dk})))]);
     const mk=(geo,n)=>{const m=new THREE.InstancedMesh(geo,VC,n);m.count=0;airfield.add(m);return m;};
-    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);
+    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);AFX.geo={jeep,bowser,trailer};
     // ambulans dan trak bomba: objek bergerak (kejar kapal selepas mendarat bila rosak)
     AFX.amb=new THREE.Mesh(amb,VC);AFX.crash=new THREE.Mesh(crash,VC);AFX.amb.visible=AFX.crash.visible=false;airfield.add(AFX.amb,AFX.crash);
     // lampu suar merah atas ambulans
     AFX.beac=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff3020,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));AFX.beac.scale.set(2.2,2.2,1);AFX.beac.position.set(0,3.1,0);AFX.amb.add(AFX.beac);}
   // groundcrew (badan+kepala digabung) + lengan melambai
-  {const fig=mergeGeos([{g:new THREE.CylinderGeometry(.24,.2,1.1,8).translate(0,1.2,0),c:[.32,.31,.24]},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(-.1,.4,0),c:[.25,.24,.2]},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(.1,.4,0),c:[.25,.24,.2]},
-      {g:new THREE.SphereGeometry(.16,10,8).translate(0,1.95,0),c:[.72,.56,.42]},{g:new THREE.CylinderGeometry(.18,.18,.08,10).translate(0,2.08,0),c:[.3,.3,.22]}]);
-    AFX.figs=new THREE.InstancedMesh(fig,VC,60);AFX.figs.count=0;airfield.add(AFX.figs);
+  {const oc=DE?[.11,.11,.12]:[.32,.31,.24],lc=DE?[.09,.09,.1]:[.25,.24,.2];   /* DE: "schwarze Männer" berpakaian overall hitam */
+    const fig=mergeGeos([{g:new THREE.CylinderGeometry(.24,.2,1.1,8).translate(0,1.2,0),c:oc},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(-.1,.4,0),c:lc},{g:new THREE.CylinderGeometry(.1,.1,.8,6).translate(.1,.4,0),c:lc},
+      {g:new THREE.SphereGeometry(.16,10,8).translate(0,1.95,0),c:[.72,.56,.42]},{g:new THREE.CylinderGeometry(.18,.18,.08,10).translate(0,2.08,0),c:DE?[.22,.24,.28]:[.3,.3,.22]}]);
+    AFX.figG=fig;AFX.figs=new THREE.InstancedMesh(fig,VC,60);AFX.figs.count=0;airfield.add(AFX.figs);
     AFX.armM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.06,.7,6).translate(0,.35,0),new THREE.MeshLambertMaterial({color:0x524f3e}),20);AFX.armM.count=0;airfield.add(AFX.armM);}
   // lopak air (landasan basah)
   {const m=new THREE.MeshBasicMaterial(pm({color:0xb6c2ca,transparent:true,opacity:.28,depthWrite:false}));for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),m);p.scale.set(rnd(1.5,5),1,rnd(2,7));p.position.set(rnd(-19,19),.16,-rnd(60,1500));p.visible=false;p.userData.keep=1;airfield.add(p);AFX.puddles.push(p);}}
   AFX.amb.userData.keep=AFX.crash.userData.keep=1;
+  if(DE)deAirfield(airfield,cv,pm,VC,mergeGeos);
+  /* aktiviti: kenderaan beronda trek perimeter (jeep/Kübelwagen, trak minyak, traktor + treler bom), kru berjalan antara pesawat */
+  {const mk=(g,n)=>{const m=new THREE.InstancedMesh(g,VC,n);m.count=0;m.frustumCulled=false;airfield.add(m);return m;};
+   AFX.mvJ=mk(AFX.geo.jeep,4);AFX.mvB=mk(AFX.geo.bowser,2);AFX.mvT=mk(AFX.geo.trailer,4);AFX.mvF=mk(AFX.figG,18);AFX.mv=[];AFX.wk=[];}
   airfield.children.forEach(c=>{if(c.isGroup&&c!==AFX.sock.parent)mergeByMat(c);});mergeByMat(airfield);
 })();
 /* susun pangkalan setiap kali takeoff/landing (isi dinamik dari keadaan misi) */
@@ -3746,7 +3776,7 @@ function afSetup(mode){
   const sl=AFX.slots,seed=((camp&&camp.m)||0)*7+(mode==='land'?3:1);let r=seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
   const lost=wingmen.filter(w=>!w.ok&&!w.abt).length;
   let nPark=mode==='take'?5:Math.max(4,15-lost*2);
-  const used=new Set();const pick=()=>{for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
+  const used=new Set();const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
   const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);
     if(GLB.on||HE.on){const qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),TAIL0),c=WPIV.clone(),c2=c.clone().applyQuaternion(qx);V.add(c.sub(c2).applyQuaternion(Q));Q.multiply(qx);}
@@ -3774,18 +3804,31 @@ function afSetup(mode){
   {const w=windV||{x:0,y:0},a=Math.atan2(w.y||0,-(w.x||0)||-.001);AFX.sock.rotation.y=a;AFX.sockK=Math.min(1,Math.hypot(w.x||0,w.y||0)/.18);}
   // landasan basah
   const wet=weather==='fog'||weather==='over'||weather==='night';AFX.puddles.forEach(p=>p.visible=wet);if(AFX.rwMat)AFX.rwMat.color.setScalar(wet?.82:1);
+  /* aktiviti bergerak */
+  AFX.mv=[{m:AFX.mvJ,i:0,u:R(),v:9},{m:AFX.mvJ,i:1,u:R(),v:-8},{m:AFX.mvJ,i:2,u:R(),v:7.5},{m:AFX.mvB,i:0,u:R(),v:5},
+    ...(mode==='take'?[0,1,2,3].map(k=>({m:AFX.mvT,i:k,u:.31-k*.0035,v:4.2})):[])];AFX.mvJ.count=3;AFX.mvB.count=1;AFX.mvT.count=mode==='take'?4:0;
+  AFX.wk=[];for(let k=0;k<18;k++){const a=sl[(R()*sl.length)|0],b=sl[(R()*sl.length)|0];if(!a||!b)continue;const o=k<9?{x:-260+R()*60,z:-300-R()*200}:a;AFX.wk.push({x:o.x+(R()-.5)*20,z:o.z+(R()-.5)*20,tx:b.x+(R()-.5)*18,tz:b.z+(R()-.5)*18,sp:1.1+R()*.5,ph:R()*6,wait:R()*8});}
+  AFX.mvF.count=AFX.wk.length;afBaseLook(mode);
   AFX.emerg=false;AFX.amb.visible=AFX.crash.visible=false;AFX.flares.forEach(f=>scene.remove(f.s));AFX.flares.length=0;AFX.fired=false;
 }
 /* flare merah bila kapal rosak teruk semasa approach; ambulans + bomba kejar selepas touchdown */
 function afDamaged(){return P.hull<55||P.e.some(v=>v<=0)||(P.fire&&P.fire.some(Boolean))||P.wl<45||P.wr<45||P.tail<45;}
 function afFlare(){for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);s.position.set(-1.2,1.6,-6.5);scene.add(s);
   AFX.flares.push({s,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(2,6)),t:0});}noiseBurst(.25,'bandpass',800,300,.35);}
+const UP0=new THREE.Vector3(0,1,0);
 function afStep(dt,time){
   if(bomber.userData.wup)bomber.userData.wup.visible=!gearGroup.visible;
-  if(!airfield.visible)return;
+  if(!airfield.visible){if(AFX.tint&&AFX.tint!==0xffffff){AFX.tint=0xffffff;ground.material.color.setHex(0xffffff);}return;}
   // lambaian groundcrew
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);
   AFX.arms.forEach((a,i)=>{E.set(0,0,Math.PI*.82+Math.sin(time*a.sp+a.ph)*.45);Q.setFromEuler(E);M4.compose(V.set(a.x,1.65,a.z),Q,S);AFX.armM.setMatrixAt(i,M4);});AFX.armM.instanceMatrix.needsUpdate=true;
+  /* kenderaan beronda: ikut lengkung perimeter, menghadap arah gerak */
+  if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
+      Q.setFromAxisAngle(UP0,Math.atan2(d.x*sd,d.z*sd));M4.compose(V.set(p.x+d.z*4*sd,0,p.z-d.x*4*sd),Q,S);o.m.setMatrixAt(o.i,M4);}
+    [AFX.mvJ,AFX.mvB,AFX.mvT].forEach(m=>m.instanceMatrix.needsUpdate=true);}
+  /* kru berjalan: ke sasaran, berhenti sekejap (kerja), pilih tempat baru */
+  if(AFX.wk){AFX.wk.forEach((w,i)=>{if(w.wait>0){w.wait-=dt;}else{const dx=w.tx-w.x,dz=w.tz-w.z,L=Math.hypot(dx,dz);if(L<1.2){w.wait=rnd(4,14);const s=AFX.slots[(Math.random()*AFX.slots.length)|0];w.tx=s.x+rnd(-14,14);w.tz=s.z+rnd(-14,14);}else{w.x+=dx/L*w.sp*dt;w.z+=dz/L*w.sp*dt;w.ry=Math.atan2(dx,dz);}}
+      const bob=w.wait>0?0:Math.abs(Math.sin(time*w.sp*5.5+w.ph))*.05;Q.setFromAxisAngle(UP0,w.ry||0);M4.compose(V.set(w.x,bob,w.z),Q,S);AFX.mvF.setMatrixAt(i,M4);});AFX.mvF.instanceMatrix.needsUpdate=true;}
   // windsock berkibar
   if(AFX.sock){const k=AFX.sockK||.4;AFX.sock.rotation.z=-(1-k)*1.2+Math.sin(time*2.3)*.06;AFX.sock.rotation.x=Math.sin(time*3.7)*.05*k;}
   // flare
@@ -3797,6 +3840,17 @@ function afStep(dt,time){
 }
 function afTouchdown(){if(!afDamaged())return;AFX.emerg=true;AFX.amb.visible=AFX.crash.visible=true;AFX.amb.position.set(-110,0,-470);AFX.crash.position.set(-100,0,-490);
   setTimeout(()=>{if(state==='landing')radio(pick(['Control: Meat wagon and crash truck on their way, Fortress 1.','Control: Fortress 1, emergency vehicles rolling. Stay with it.']));},1800);}
+
+/* rupa pangkalan ikut lokasi: Thurleigh (konkrit), Poltava / Foggia (landasan plat keluli PSP), lapangan rumput Perancis (DE) */
+function afBaseName(mode){if(!endless)return'home';const L=typeof endLeg==='number'?endLeg:0;if(mode==='land')return SHB[L%3];return L===0?'home':SHB[(L-1)%3];}
+function afBaseLook(mode){if(DE||!AFX.rwMat)return;const nm=afBaseName(mode),psp=/Poltava|Foggia/.test(nm);
+  if(!AFX.rwC){AFX.rwC=AFX.rwMat.map;const c=document.createElement('canvas');c.width=128;c.height=1024;const g=c.getContext('2d');g.fillStyle='#4a4e4c';g.fillRect(0,0,128,1024);
+    for(let y=0;y<1024;y+=12)for(let x=(y/12)%2?0:16;x<128;x+=32){g.fillStyle='#3a3d3b';g.fillRect(x,y,28,10);g.fillStyle='#262826';for(let k=0;k<3;k++){g.beginPath();g.ellipse(x+5+k*9,y+5,2.6,2.6,0,0,6.283);g.fill();}}
+    for(let i=0;i<60;i++){g.fillStyle=`rgba(120,96,60,${Math.random()*.25})`;g.fillRect(Math.random()*128,Math.random()*1024,Math.random()*30,Math.random()*60);}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,14);AFX.rwP=t;}
+  const want=psp?AFX.rwP:AFX.rwC;if(AFX.rwMat.map!==want){AFX.rwMat.map=want;AFX.rwMat.needsUpdate=true;}
+  /* Foggia: debu tanah Itali, Poltava: rumput stepa, Thurleigh: hijau */
+  if(AFX.tint===undefined)AFX.tint=0;const tc=/Foggia/.test(nm)?0xd9c79a:/Poltava/.test(nm)?0xc8c99a:0xffffff;if(AFX.tint!==tc){AFX.tint=tc;try{ground.material.color.setHex(tc);}catch(e){}}}
 /* ---------- Flak bateri sebenar ----------
    Setiap kawasan pertahanan (GDA) dipecah kepada troop senapang (4 laras berat, 3 ringan) di kedudukan tetap
    sekitar bandar/pelabuhan/lapangan. Troop hanya menembak bila formasi dalam julat condong (slant) dan sentiasa
@@ -3809,6 +3863,15 @@ function afTouchdown(){if(!afDamaged())return;AFX.emerg=true;AFX.amb.visible=AFX
    Sumber kekuatan 1940: AA Command, susunan 11 Jul 1940 (HAA mengikut GDA). 1943: penilaian ikut sasaran. */
 const FLK={tr:[],sh:[],L:0,hd:0,S:0,msgT:-99,eng:0,tgH:0,cs:5};
 /* [nama, lon, lat, berat, ringan, jejari km, tarikh mula (pilihan), berat selepas tarikh] */
+/* laras berat sebenar (anggaran) di sasaran mengikut tarikh. Sumber: bateri 4-6 laras (8 dari 1944, Grossbatterie hingga 40),
+   ~7,900 laras berat Jan 1944 dan >10,000 Ogos 1944 di Reich; Leuna sekurang-kurangnya 1,700 laras 88/105 mm akhir 1944.
+   Angka sasaran lain ialah anggaran ikut kepentingan relatif (Berlin, Ruhr, Hamburg tertinggi; pangkalan U-boat Perancis sederhana). */
+const FLK_TGH={'St-Nazaire':[[-1e15,90],[D43(1944,1,1),110]],'Lorient':[[-1e15,80]],'Emden':[[-1e15,90],[D43(1944,1,1),120]],'Wilhelmshaven':[[-1e15,120],[D43(1944,1,1),160]],
+ 'Bremen':[[-1e15,200],[D43(1944,1,1),300]],'Kiel':[[-1e15,180],[D43(1944,1,1),250]],'Hamburg':[[-1e15,240],[D43(1943,9,1),330],[D43(1944,3,1),420]],
+ 'Gelsenkirchen':[[-1e15,260],[D43(1944,3,1),400]],'Cologne':[[-1e15,200],[D43(1944,3,1),300]],
+ 'Schweinfurt':[[-1e15,60],[D43(1943,9,1),120],[D43(1944,2,1),250]],'Regensburg':[[-1e15,30],[D43(1943,10,1),70],[D43(1944,3,1),120]],
+ 'Leuna':[[-1e15,400],[D43(1944,8,1),900],[D43(1944,10,15),1700]],'Berlin':[[-1e15,600],[D43(1944,4,1),750]],'Normandy':[[-1e15,60]]};
+function flkTgH(t,date){for(const k in FLK_TGH)if(t.n.indexOf(k)===0){let h=0;for(const [d,n] of FLK_TGH[k])if(date>=d)h=n;return h;}return Math.round(t.flak*45);}
 const FLK_EUR=[['Amsterdam-IJmuiden',4.6,52.46,40,24,7],['Rotterdam',4.48,51.92,40,24,7],['Antwerp',4.4,51.22,40,20,7],['Den Helder-Texel',4.76,52.96,20,16,6],['Heligoland',7.88,54.18,24,12,3],
  ['Cuxhaven',8.7,53.87,24,12,5],['Osnabrück',8.05,52.27,30,16,6],['Münster',7.63,51.96,40,20,6],['Hannover',9.73,52.37,60,30,8],['Frankfurt',8.68,50.11,80,40,9],['Kassel',9.5,51.32,40,20,6],
  ['Magdeburg',11.63,52.13,50,24,7],['Brunswick',10.52,52.27,50,24,7],['Paris',2.35,48.86,40,30,9],['Rouen',1.1,49.44,24,16,5],['Le Havre',0.11,49.49,30,20,5],['Brest',-4.49,48.39,40,24,6],
@@ -3820,10 +3883,11 @@ function flkRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.im
 function flkHash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h;}
 /* bina troop untuk misi: kawasan sebenar ikut teater + sasaran + lapangan musuh */
 function flakBuild(tgtI){
-  FLK.tr=[];FLK.sh=[];FLK.L=0;FLK.hd=0;FLK.S=0;FLK.msgT=-99;FLK.tgH=0;
+  FLK.rU=0;FLK.rA=0;FLK.dS=new Set();FLK.tr=[];FLK.sh=[];FLK.L=0;FLK.hd=0;FLK.S=0;FLK.msgT=-99;FLK.tgH=0;
   const date=camp&&camp.date||0,u=KMU*1000/FLK.cs;   // meter tempatan setiap unit peta
   const area=(nm,x,y,h,l,rkm,isT)=>{if(isT)FLK.tgH+=h;const R=flkRng(flkHash(nm)),rr=rkm*1000/u;
-    const put=(n,kind,per)=>{for(let k=0;k<Math.ceil(n/per);k++){const a=R()*6.283,d=Math.sqrt(R())*rr;FLK.tr.push({nm,x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,k:kind,n:per,t:R()*4,sk:.75+R()*.5});}};
+    const per4=(curTh!=='bob'&&date>=D43(1944,1,1))?6:4;   // bateri Jerman dibesarkan 1944
+    const put=(n,kind,per)=>{if(kind==='H')per=per4;for(let k=0;k<Math.ceil(n/per);k++){const a=R()*6.283,d=Math.sqrt(R())*rr;FLK.tr.push({nm,x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,k:kind,n:per,t:R()*4,sk:.75+R()*.5});}};
     put(h,'H',4);put(l,'L',3);};
   const src=curTh==='bob'?FLK_BOB:curTh==='eur'?FLK_EUR:[];
   for(const e of src){const h=e[6]&&date>=e[6]?e[7]:e[3];area(e[0],GLX(e[1]),GLY(e[2]),h,e[4],e[5]);}
@@ -3831,7 +3895,7 @@ function flakBuild(tgtI){
     /* lapangan RAF: Bofors + beberapa 3-inch, kecuali yang sudah dalam GDA */
     for(const a of AFS)area(a.nm,a.x,a.y,a.s>=3?4:2,a.s>=3?8:4,2);
   }else{
-    TGT.forEach((t,i)=>{if(i===tgtI||curTh==='fic')area(t.n,t.x,t.y,Math.round(t.flak*45*(1-((camp&&camp.tg&&camp.tg[i])||0)*.004)),Math.round(t.flak*14),t.d>=1.85?12:7,i===tgtI);});
+    TGT.forEach((t,i)=>{if(i===tgtI||curTh==='fic')area(t.n,t.x,t.y,Math.round((curTh==='eur'?flkTgH(t,date||D43(1944,3,1)):t.flak*45)*(1-((camp&&camp.tg&&camp.tg[i])||0)*.002)),Math.round(t.flak*14),t.d>=1.85?12:7,i===tgtI);});
     for(const a of AFS)area(a.nm,a.x,a.y,4,12,2);
     if(curTh==='fic')COAST.forEach(c=>area(c.nm,c.x,c.y,16,12,6));
   }
@@ -3842,10 +3906,10 @@ function flakBuild(tgtI){
 function flkSig(slant){
   let k=1;
   const radar=weather==='over'||weather==='fog'||weather==='night';
-  if(DE){k=1.85;if(radar)k*=1.9;else if(weather==='haze')k*=1.15;}          // 1940: predictor No.1/No.2, radar GL Mk I masih kasar
-  else{if(radar){k=1.3;if(flk.chaff)k*=1.45;}else if(weather==='haze')k=1.12;}  // 1943: Kommandogerät 40 + Würzburg; Window dari Dis 1943
+  if(DE){k=1.6;if(radar)k*=1.7;else if(weather==='haze')k*=1.15;}          // 1940: predictor No.1/No.2, radar GL Mk I masih kasar
+  else{if(radar){k=1.15;if(flk.chaff)k*=1.45;}else if(weather==='haze')k=1.08;}  // 1943: Kommandogerät 40 + Würzburg; Window dari Dis 1943
   if(weather==='night'&&FLK.cone>0)k*=.6;   // dalam kon lampu: peramal optik nampak sasaran
-  return (40+11*slant/1000)*k;
+  return (70+17*slant/1000)*k;   // ditala: ~1 lubang serpihan setiap ~250 butir, ~1 kemusnahan setiap ~8,000 (statistik AAF 1943-44)
 }
 function flkTarget(){const L=fleet.filter(T=>T.ok&&T.m.visible);return L.length?pick(L):null;}
 /* dipanggil setiap frame dari updateRoute; pulangkan keamatan (flakRate) untuk sistem lain */
@@ -3863,8 +3927,9 @@ function flakSys(dt,pos){
     const sl=Math.hypot(hz,AL);
     if(q.k==='H'){
       if(sl>10500||AL<300)continue;eng++;q.t-=dt;if(q.t>0)continue;q.t=rnd(3.6,5.6)/q.sk;
-      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,us=Math.random()<(DE?.42:.3);
+      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,us=Math.random()<(DE?.3:.2);
       const T=us?flkTarget():null;
+      if(T)FLK.rU=(FLK.rU||0)+q.n;FLK.rA=(FLK.rA||0)+q.n;
       for(let g=0;g<q.n;g++){
         if(T)FLK.sh.push({tb:mt+tof+rnd(-.25,.25),aS:FLK.S-T.m.position.z+v*tof,aL:FLK.L+T.m.position.x,aA:AL+T.m.position.y,e:[rnd(-1,1)*sg*1.2,(Math.random()+Math.random()+Math.random()-1.5)*sg*1.4,rnd(-1,1)*sg*1.2]});
         else FLK.sh.push({tb:mt+tof+rnd(-.3,.3),far:[rnd(-700,700),rnd(-160,260),rnd(-4200,-900)]});   // kumpulan lain dalam aliran pengebom
@@ -3953,6 +4018,10 @@ function flkVis(dt,pos){
     if(lock===0&&prevC>0&&FLK.cs0&&mt-FLK.cs0>5){FLK.cs0=0;radio('Pilot: We are out of the lights. Keep it dark.');}
     FLK.cone=lock;}
   else FLK.cone=0;
+  /* pesawat dalam kon disinari terang; kru silau bila memandang ke arah lampu */
+  {const k=Math.min(1,FLK.cone/4);slL.intensity+=((night?k*2.4:0)-slL.intensity)*Math.min(1,dt*3);
+   let el=$('slglare');if(!el){el=document.createElement('div');el.id='slglare';el.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at 50% 115%,rgba(225,232,255,.85),rgba(200,210,255,.25) 45%,transparent 75%);opacity:0';document.body.appendChild(el);}
+   const down=Math.max(0,-camera.getWorldDirection(_fd).y);el.style.opacity=(night&&FLK.cone>0?Math.min(.75,slL.intensity*.12+down*.5*k):0).toFixed(2);}
   FLKV.sm.count=s;FLKV.sm.instanceMatrix.needsUpdate=true;FLKV.sm.visible=s>0;
 }
 /* ---------- sasaran di tanah: kompleks ikut jenis, bandar keliling, kerosakan kekal, asap, smoke screen, flak darat, bom kumpulan ---------- */
@@ -4903,6 +4972,68 @@ function deCkAnim(dt,time){if(!deCkB)return;
       if(tg){const yw=Math.atan2(-tg.x,-tg.z),pt=Math.atan2(tg.y,Math.hypot(tg.x,tg.z));if(Math.abs(yw)<1.9){Pp.ty=clamp(yw,-1.3,1.3);Pp.tp=clamp(pt,-.5,.6);}}}
     Pp.ly+=(Pp.ty-Pp.ly)*Math.min(1,dt*3);Pp.lp+=(Pp.tp-Pp.lp)*Math.min(1,dt*3);Pp.hd.rotation.set(Pp.lp,Pp.ly,0,'YXZ');}}
   DECK.t-=dt;if(DECK.t<=0){DECK.t=.125;deCkDraw();}}
+
+/* ---------- Lapangan rumput KG 53, Lille-Vendeville 1940 ----------
+   Tiada landasan konkrit: padang rumput dipotong dengan kesan roda, He 111 bertebaran di tepi padang bawah jaring
+   penyamaran, khemah kru, hangar melengkung Perancis sebelum perang, rumah ladang dan château sebagai Gefechtsstand,
+   tong minyak 200 L (pengisian dari tong), timbunan bom SC 250, kubu 2 cm Flak bersandbag, pokok poplar berbaris, timbunan jerami. */
+function deAirfield(af,cv,pm,VC,mergeGeos){
+  af.children.slice().forEach(c=>{if(c.userData.us)af.remove(c);});
+  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+  const inst=(geo,mat,list)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,list.length));list.forEach((t,i)=>{Q.setFromAxisAngle(UP,t[3]||0);S.set(t[4]||1,t[5]||t[4]||1,t[6]||t[4]||1);M4.compose(V.set(t[0],t[1]||0,t[2]),Q,S);m.setMatrixAt(i,M4);});m.count=list.length;m.frustumCulled=false;af.add(m);return m;};
+  const L=c=>new THREE.MeshLambertMaterial({color:c});
+  /* landasan rumput dipotong */
+  if(AFX.rwMat){const t=cv(128,1024,(g,W,H)=>{g.fillStyle='#5f7a3c';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=16){g.fillStyle=(x/16)%2?'rgba(255,255,220,.06)':'rgba(0,0,0,.05)';g.fillRect(x,0,16,H);}
+      for(let i=0;i<900;i++){const v=Math.random();g.fillStyle=v<.5?'rgba(40,60,20,.25)':'rgba(150,160,90,.18)';g.fillRect(Math.random()*W,Math.random()*H,2,3+Math.random()*5);}
+      g.strokeStyle='rgba(70,58,38,.45)';g.lineWidth=4;[40,52,76,88].forEach(x=>{g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+6,H*.3,x-6,H*.6,x+3,H);g.stroke();});
+      for(let i=0;i<25;i++){g.fillStyle='rgba(90,72,46,.35)';g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,4+Math.random()*8,8+Math.random()*16,0,0,6.283);g.fill();}});
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,14);AFX.rwMat.map=t;AFX.rwMat.color.setHex(0xffffff);AFX.rwMat.needsUpdate=true;}
+  /* padang rumput luas di sekitar landasan (sedikit lebih gelap, tidak dipotong) */
+  {const t=cv(256,256,(g,W,H)=>{g.fillStyle='#55703a';g.fillRect(0,0,W,H);for(let i=0;i<3000;i++){g.fillStyle=Math.random()<.5?'rgba(30,50,15,.22)':'rgba(140,150,80,.16)';g.fillRect(Math.random()*W,Math.random()*H,2,4);}});
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,18);const f=new THREE.Mesh(new THREE.PlaneGeometry(1500,2300).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial(pm({map:t})));f.position.set(0,.07,-850);af.add(f);}
+  /* hangar melengkung Perancis (Bessonneau/Hangar Caquot style), pintu kayu */
+  {const roof=L(0x6a6c62),wall=L(0x7a7460),door=new THREE.MeshLambertMaterial({map:cv(128,64,(g,W,H)=>{g.fillStyle='#5a4a36';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=8){g.fillStyle='#4a3c2c';g.fillRect(x,0,1,H);}})});
+    [[-300,-230],[-300,-400]].forEach(([x,z])=>{const g=new THREE.Group();const r=new THREE.Mesh(new THREE.CylinderGeometry(17,17,44,18,1,true,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2),roof);r.material.side=THREE.DoubleSide;g.add(r);
+      [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.CircleGeometry(17,18,0,Math.PI),s<0?wall:door);e.position.z=s*22;if(s<0)e.rotation.y=Math.PI;g.add(e);});g.position.set(x,0,z);g.rotation.y=Math.PI/2;af.add(g);});}
+  /* château (Gefechtsstand) + rumah ladang bercat putih, bumbung jubin merah */
+  {const st=L(0xd8d0bc),tile=L(0x9a4a32),sl=L(0x4a4e56);
+    const house=(x,z,w,d,h,ry,mansard)=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),st);b.position.y=h/2;g.add(b);
+      const sh=new THREE.Shape();sh.moveTo(-w/2-.4,0);sh.lineTo(mansard?-w/2+1.6:0,mansard?3:w*.32);if(mansard)sh.lineTo(w/2-1.6,3);sh.lineTo(w/2+.4,0);sh.lineTo(-w/2-.4,0);
+      const r=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d+.6,bevelEnabled:false}).translate(0,0,-(d+.6)/2),mansard?sl:tile);r.position.y=h;g.add(r);g.position.set(x,0,z);g.rotation.y=ry;af.add(g);};
+    house(-470,-560,26,12,9,0,true);house(-450,-610,10,8,5,.1);house(-500,-600,12,7,5,1.5);house(-520,-140,14,9,5,.3);house(-545,-170,10,7,4.5,1.8);house(-505,-185,16,6,4,0);}
+  /* khemah kru (Mannschaftszelt) */
+  {const tg=new THREE.ConeGeometry(2.9,2.6,4).rotateY(Math.PI/4).translate(0,1.3,0),T=[];
+    for(let k=0;k<30;k++){const a=k*.7,r=20+(k%6)*7;T.push([-400+Math.cos(a)*r,0,-60+Math.sin(a)*r*.6,a]);}
+    AFX.slots.forEach((s,i)=>{if(i%3===0)T.push([s.x+16,0,s.z+14,i]);});inst(tg,L(0x5c6248),T);}
+  /* jaring penyamaran pada 10 tempat sebaran pertama: tiang + jaring berlubang */
+  {const nt=cv(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);for(let i=0;i<900;i++){g.fillStyle=['#3c4a2a','#4e4a30','#2e3a24','#5a5236'][i%4];g.globalAlpha=.85;g.fillRect(Math.random()*W,Math.random()*H,3+Math.random()*7,3+Math.random()*7);}
+      g.globalAlpha=1;for(let i=0;i<260;i++){g.fillStyle=['#33402a','#4a462c','#56503a'][i%3];g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,4+Math.random()*9,3+Math.random()*6,Math.random()*3,0,6.283);g.fill();}});
+    const nm=new THREE.MeshLambertMaterial({map:nt,alphaTest:.35,side:THREE.DoubleSide});AFX.netSlots=[];const N=[],P=[];
+    AFX.slots.forEach((s,i)=>{if(AFX.netSlots.length>=10||i%2)return;AFX.netSlots.push(i);N.push([s.x,5.6,s.z,s.ry]);[[-15,-13],[15,-13],[-15,13],[15,13]].forEach(([dx,dz])=>{const c=Math.cos(s.ry),sn=Math.sin(s.ry);P.push([s.x+dx*c+dz*sn,0,s.z-dx*sn+dz*c]);});});
+    const ng=new THREE.PlaneGeometry(34,30,4,4).rotateX(-Math.PI/2);{const p=ng.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const r=Math.min(1,Math.hypot(x/17,z/15));p.setY(i,-2.6*r*r);}}
+    inst(ng,nm,N);inst(new THREE.CylinderGeometry(.1,.12,5.8,5).translate(0,2.9,0),L(0x5a4a34),P);}
+  /* tong minyak 200 L bertimbun (pengisian dari tong di lapangan hadapan) + timbunan bom SC 250 */
+  {const D=[];[[-210,-120],[-215,-480],[380,-700],[-260,-900]].forEach(([x,z])=>{for(let k=0;k<30;k++)D.push([x+(k%6)*.7,.45+((k/18)|0)*.9,z+(((k/6)|0)%3)*.7,0]);});
+    inst(new THREE.CylinderGeometry(.3,.3,.88,10),L(0x3e4636),D);
+    const B=[];for(let k=0;k<36;k++)B.push([560+(k%6)*1.4,.2+((k/18)|0)*.42,-158-(((k/6)|0)%3)*3.2,Math.PI/2]);
+    const bg=mergeGeos([{g:new THREE.CylinderGeometry(.19,.19,1.1,10).rotateX(Math.PI/2),c:[.33,.33,.3]},{g:new THREE.ConeGeometry(.19,.4,10).rotateX(Math.PI/2).translate(0,0,.75),c:[.33,.33,.3]},{g:new THREE.BoxGeometry(.5,.5,.05).translate(0,0,-.65),c:[.25,.25,.22]}]);
+    inst(bg,VC,B);}
+  /* kubu 2 cm Flak 30: gelang sandbag + laras */
+  {const F=[[-160,40],[170,30],[-190,-1700],[200,-1650],[-420,-330]].map(([x,z])=>[x,0,z,Math.random()*6]);
+    inst(new THREE.TorusGeometry(2.6,.55,6,14).rotateX(Math.PI/2).translate(0,.45,0),L(0x8a7a58),F);
+    inst(mergeGeos([{g:new THREE.CylinderGeometry(.05,.06,2.3,6).rotateX(-1.1).translate(0,1.6,-.7),c:[.15,.15,.15]},{g:new THREE.BoxGeometry(.7,.6,.8).translate(0,.9,0),c:[.35,.37,.36]}]),VC,F);}
+  /* poplar berbaris sepanjang jalan dan tepi lapangan + timbunan jerami di ladang */
+  {const T=[];for(let z=-2300;z<400;z+=22){T.push([-760,0,z,0,1,1+Math.random()*.25]);T.push([780,0,z+11,0,1,1+Math.random()*.25]);}for(let x=-740;x<760;x+=24)T.push([x,0,420,0,1,1+Math.random()*.25]);
+    inst(new THREE.CylinderGeometry(1.6,2.6,17,6).translate(0,10,0),L(0x3e5a2c),T);inst(new THREE.CylinderGeometry(.3,.4,3,5).translate(0,1.5,0),L(0x4a3a2a),T);
+    const H=[];for(let i=0;i<40;i++){const x=(Math.random()<.5?-1:1)*rnd(900,2200),z=rnd(-2600,700);H.push([x,0,z,Math.random()*3,rnd(.8,1.3)]);}
+    inst(new THREE.ConeGeometry(2.6,3.4,10).translate(0,1.7,0),L(0xb59a52),H);}
+  /* Startposten: khemah jalur merah-putih, pegawai bendera di hujung landasan */
+  {const g=new THREE.Group();const st=cv(64,32,(c,W,H)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#e8e4dc':'#b02a22';c.fillRect(i*8,0,8,H);}});
+    const t=new THREE.Mesh(new THREE.ConeGeometry(2,2.2,4).rotateY(Math.PI/4).translate(0,1.1,0),new THREE.MeshLambertMaterial({map:st}));g.add(t);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.4,5).translate(1.6,1.2,0),L(0x333333));g.add(pole);
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(.7,.5).translate(1.95,2.2,0),new THREE.MeshLambertMaterial({map:cv(16,16,(c)=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){c.fillStyle=(x+y)%2?'#111':'#eee';c.fillRect(x*4,y*4,4,4);}}),side:THREE.DoubleSide}));g.add(flag);
+    g.position.set(-34,0,-12);af.add(g);}
+}
 /* ---------- mod endless ---------- */
 let endless=false,realCamp=null,endLeg=0,endBombSum=0;
 function startEndless(){
@@ -5157,12 +5288,18 @@ function tlAdd(t){if(!stats.tl)stats.tl=[];if(stats.tl.length<24)stats.tl.push([
 const ROT=['lead','high','low'];
 function pickSlot(){if(!camp||endless)return ROT[(Math.random()*3)|0];if(camp.sqo===undefined)camp.sqo=(Math.random()*3)|0;return ROT[(camp.m+camp.sqo)%3];}
 function pickPos(){const m=camp&&!endless?camp.m||0:6,r=Math.random();if(m<4)return r<.7?'tail':'second';if(m<12)return r<.3?'tail':r<.8?'second':'lead';return r<.15?'tail':r<.55?'second':'lead';}
+const SLOTD={lead:'1. STAFFEL (lead)',high:'2. STAFFEL (right, stepped up)',low:'3. STAFFEL (left, stepped down)'},POSD={lead:'Kettenführer of the lead Kette',second:'right wing of the second Kette',tail:'Kettenhund, left wing of the rear Kette'};
 const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON'},POSN={lead:'lead element (lead crew)',second:'second element',tail:'tail-end'};
 function fBoard(slot,pos){const sq={lead:[110,52],high:[172,26],low:[48,80]},el={lead:[[0,0],[-9,6],[9,6]],second:[[0,17],[-9,23],[9,23]]};let s='';
   for(const k of ROT){const [cx,cy]=sq[k];s+=`<text x="${cx}" y="${cy-9}" font-size="7" text-anchor="middle" fill="#2a2317">${k.toUpperCase()}</text>`;
     for(const e of ['lead','second'])el[e].forEach(([dx,dy],i)=>{const me=k===slot&&((pos==='lead'&&e==='lead'&&i===0)||(pos==='second'&&e==='second'&&i===0)||(pos==='tail'&&e==='second'&&i===2));
       s+=`<path d="M${cx+dx} ${cy+dy-3} l2.6 5 h-5.2z" fill="${me?'#b0241c':'#3d3426'}"/>${me?`<circle cx="${cx+dx}" cy="${cy+dy}" r="6" fill="none" stroke="#b0241c" stroke-width="1.2"/>`:''}`;});}
   return `<svg viewBox="0 0 220 112" style="width:100%;max-width:300px;display:block;margin:4px 0">${s}<text x="110" y="109" font-size="6.5" text-anchor="middle" fill="#2a2317">GROUP COMBAT BOX (seen from behind)</text></svg>`;}
+function fBoardDE(slot,pos){const st={lead:[110,30],high:[170,44],low:[50,44]},ke=[[0,0],[-16,14],[16,14]],v=[[0,0],[-5,5],[5,5]];let s='';
+  for(const k of ['lead','high','low']){const [cx,cy]=st[k];s+=`<text x="${cx}" y="${cy-9}" font-size="7" text-anchor="middle" fill="#1d1f1a">${k==='lead'?'1.':k==='high'?'2.':'3.'} STAFFEL</text>`;
+    ke.forEach(([kx,ky],ki)=>v.forEach(([dx,dy],i)=>{const x=cx+kx+dx,y=cy+ky+dy,me=k===slot&&((pos==='lead'&&ki===0&&i===0)||(pos==='second'&&ki===1&&i===2)||(pos==='tail'&&ki===2&&i===1));
+      s+=`<path d="M${x} ${y-2.6} l2.2 4.4 h-4.4z" fill="${me?'#b0241c':'#2e3128'}"/>${me?`<circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="#b0241c" stroke-width="1.2"/>`:''}`;}));}
+  return `<svg viewBox="0 0 220 100" style="width:100%;max-width:300px;display:block;margin:4px 0">${s}<text x="110" y="96" font-size="6.5" text-anchor="middle" fill="#1d1f1a">GRUPPE IN KETTEN (seen from above, flying up)</text></svg>`;}
 function slotDy(){return({lead:0,high:-55,low:55})[mis&&mis.slot]||0;}
 function planMission(o){tlKm=0;tlMin=0;tlCi=0;tlCo=0;tlFirst=0;stats.tl=[];
   windV=o.wd||mkWind();fuel=1;fuelSaid=100;fuelOutT=0;fuelShort=false;escWait=0;wxTr=null;boxF=1;boxSaid=5;
@@ -5225,7 +5362,9 @@ function drawMap(cv,o,vi,vo){
 function showWake(){$('screen').classList.remove('brief');
   const c=camp,h=pick(['0300','0315','0330','0345','0400']);
   $('card').className='card';
-  $('card').innerHTML=`<div class="mtitle" style="font-size:24px">${h} HOURS</div>
+  $('card').innerHTML=DE?`<div class="mtitle" style="font-size:24px">WECKEN · ${h.slice(0,2)}.${h.slice(2)} UHR</div>
+  <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['The Unteroffizier vom Dienst bangs on the door of the farmhouse loft. "Raus! Einsatz! Briefing in the château in forty minutes."','A torch in your face. "Willi. Up. We fly today."','Rain drips through the barn roof onto your blanket. Somebody is already lacing his flying boots.','A cock crows in the yard. French farm dogs bark at the lorries rolling in.'])}<br><i style="opacity:.8">${pick(['Ersatzkaffee again. It tastes of acorns.','Real Bohnenkaffee and white bread. That means a long one.','The French farmer\'s wife watches the lorries in silence.','Nobody talks much over the Kommissbrot.','A letter from home is still unopened in your pocket.'])}</i></p>`
+  +`<p style="font-size:12px;opacity:.75">Feindflug ${c.m+1} of ${tourN()} · ${fmtDate(c.date)}</p><button id="wk" class="pri">TO THE BRIEFING (GEFECHTSSTAND)</button>`:`<div class="mtitle" style="font-size:24px">${h} HOURS</div>
   <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['A flashlight in your face. "Mission today. Breakfast in thirty."','The CQ shakes your bunk. "Up. Briefing at five."','Rain on the tin roof. Somebody is already coughing in the dark.','Cold Nissen hut. The stove went out hours ago.'])}<br><i style="opacity:.8">${pick(['Powdered eggs again.','Real eggs. That means a long one.','Coffee tastes like the stove.','Nobody talks much at breakfast.'])}</i></p>
   <p style="font-size:12px;opacity:.75">Mission ${c.m+1} of ${tourN()}</p>
   <button id="wk" class="pri">TO THE BRIEFING ROOM</button>`;
@@ -5239,7 +5378,7 @@ function showMap(reveal){
   applyTheatre(camp.th||'fic');const c=camp;if(!c.offers||c.offersM!==c.m)genOffers();
   if(selO>2)selO=0;
   $('card').className='card wide';$('screen').classList.add('brief');
-  $('card').innerHTML=`<h1 style="margin-bottom:2px">BRIEFING · MISSION ${c.m+1}/${tourN()}</h1>
+  $('card').innerHTML=`<h1 style="margin-bottom:2px">${DE?'EINSATZBESPRECHUNG · FEINDFLUG':'BRIEFING · MISSION'} ${c.m+1}/${tourN()}</h1>
   <div style="position:relative;overflow:hidden"><div id="curt" style="position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#4a1d1a 0 14px,#5c2420 14px 28px);transition:transform 1.1s ease-in;transform:translateY(${reveal?'0':'-102%'})"></div><canvas id="mp" width="640" height="${Math.round(640*MH/MW)}" style="width:100%;border:1px solid var(--amber);touch-action:manipulation"></canvas></div>
   <p style="font-size:10.5px;opacity:.8;margin:3px 0">Red triangles: enemy airfields (circle = range). Orange circles: coastal flak. Blue line: escort range.</p>
   <div id="offs" style="display:flex;gap:5px;justify-content:center"></div>
@@ -5253,25 +5392,30 @@ function showMap(reveal){
     mk('vin',selIn,'in');mk('vout',selOut,'out');
     const th=threatEst(o.t,selIn,selOut),L=Math.round(routeL*KMU),dT=Math.round(Math.hypot(T.x-BASE.x,T.y-BASE.y)*KMU),er=Math.round(escRange()*KMU);
     const card=(t,b)=>`<div style="border:1px solid rgba(255,194,74,.35);border-radius:4px;padding:5px 6px;background:rgba(0,0,0,.25)"><div style="color:var(--amber);font-size:10px;letter-spacing:1px;margin-bottom:2px">${t}</div>${b}</div>`;
-    const ty=o.ty||'std',mt=MTN[ty];if(o._re===undefined||o._ro!==o.t)o._re=crewReact(o),o._ro=o.t;
+    const ty=o.ty||'std',mt=MTN[ty];if(o._re===undefined||o._ro!==o.t)o._re=DE?crewReact(o).split('<br>').map(deTx).join('<br>'):crewReact(o),o._ro=o.t;
     const stc={milk:'#2f7a2a',std:'#5a4a2a',max:'#b0241c',div:'#24569a'}[ty];
     const bad=o.wx==='fog'||o.wx==='over';
     const fo=(n,h,b)=>`<div style="margin:7px 0 0"><b>${n}. ${h}</b><div style="padding-left:14px">${b}</div></div>`;
     const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);
     const mul=ty==='div'?1.25:1,dd=T.date?T.date.split(' ').slice(-1)[0]:'';
-    $('mi').innerHTML=`<div style="position:relative;text-align:left;background:linear-gradient(#ece2c8,#e2d6b8);color:#2a2317;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
-     <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${mt[0]}</div>
-     <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:3px;font-size:11px;opacity:.6">SECRET</div>
-     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR" · OPERATIONS ORDER':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
+    /* Luftwaffe: Einsatzbefehl Geschwader, kertas kelabu, cop merah, tajuk Jerman berserta terjemahan */
+    const SEC=DE?['ZIEL <span style="font-weight:normal">(Target)</span>','FEINDLAGE · Ic <span style="font-weight:normal">(Enemy situation)</span>','WETTERBERATUNG <span style="font-weight:normal">(Weather)</span>','JAGDSCHUTZ <span style="font-weight:normal">(Fighter cover)</span>','AN- UND ABFLUG <span style="font-weight:normal">(Route)</span>','VERBAND <span style="font-weight:normal">(Formation)</span>']:['TARGET','ENEMY (S-2)','WEATHER','FRIENDLY FORCES','ROUTE','FORMATION'];
+    const MTD={milk:'LEICHTER EINSATZ',std:'EINSATZ',max:'GROSSANGRIFF',div:'SCHEINANGRIFF'},stamp=DE?MTD[ty]:mt[0];
+    const paper=DE?'linear-gradient(#dedfd0,#cfd1bf)':'linear-gradient(#ece2c8,#e2d6b8)',ink=DE?'#1d1f1a':'#2a2317';
+    $('mi').innerHTML=`<div style="position:relative;text-align:left;background:${paper};color:${ink};font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
+     <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${stamp}</div>
+     <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:${DE?1:3}px;font-size:${DE?9.5:11}px;opacity:.6">${DE?'GEHEIME<br>KOMMANDOSACHE':'SECRET'}</div>
+     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR"<br>GEFECHTSSTAND<br>LILLE-VENDEVILLE<br>GESCHWADERBEFEHL':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
      ${o.ev?`<div style="color:#a8221a;font-weight:bold;letter-spacing:2px;margin-top:4px">OPERATION: ${o.ev.toUpperCase()}</div>`:''}
-     <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">MISSION ${c.m+1}: ${T.n.toUpperCase()}</div>
+     <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">${DE?'EINSATZBEFEHL · FEINDFLUG':'MISSION'} ${c.m+1}: ${T.n.toUpperCase()}</div>
      ${T.note?`<i>${T.note}</i>`:''}
-     ${fo(1,'TARGET',`${T.n}${T.date?` (${T.date})`:''}. Route ${L} km, target ${dT} km out.${ty==='div'?'<br><b>Feint only: turn back at the IP, no bombing.</b>':''} Target damage so far ${(c.tg&&c.tg[o.t])||0}%.`)}
-     ${fo(2,'ENEMY (S-2)',`Estimate ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
-     ${fo(3,'WEATHER',`${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
-     ${fo(4,'FRIENDLY FORCES',`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
-     ${fo(5,'ROUTE',`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
-     ${fo(6,'FORMATION',`Your ship: <b>${SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.${fBoard(o.slot,o.pos)}`)}
+     ${fo(1,SEC[0],`${T.n}${T.date?` (${T.date})`:''}. Route ${L} km, target ${dT} km out.${ty==='div'?'<br><b>Feint only: turn back at the IP, no bombing.</b>':''} Target damage so far ${(c.tg&&c.tg[o.t])||0}%.`)}
+     ${fo(2,SEC[1],`${DE?'Ic (intelligence) estimates':'Estimate'} ${Math.max(0,Math.round(th*.75*mul))}-${Math.round(th*1.3*mul)} fighters.${T.d>1.5?' Heavy flak at target.':''}${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}.`:''}${threatEst.weak.length?`<br>Weakened by losses: ${threatEst.weak.slice(0,3).join(', ')}.`:''}${u.length?`<br><b>Enemy expects us over ${u.map(x=>x[0]).join(', ')}.</b>`:''}`)}
+     ${fo(3,SEC[2],`${DE?'Wetterflieger report: ':''}${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
+     ${fo(4,SEC[3],DE?`Bf 109 E of JG 26 and JG 51, close escort ${dT<er?'to the target and back':'<b>must turn back before the target: red fuel light</b>'} (range ${er} km). Rendezvous over Cap Gris-Nez.${o.ev?'<br>Every Gruppe of Luftflotte 2 flies today.':''}`:`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
+     ${fo(5,SEC[4],`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
+     ${fo(6,SEC[5],DE?`Your aircraft: <b>${SLOTD[o.slot||(o.slot=pickSlot())]}, ${POSD[o.pos||(o.pos=pickPos())]}</b>.<br>The Gruppe flies in three Staffeln of three Ketten (V of three). New crews fly as Kettenhund on the wing.${fBoardDE(o.slot,o.pos)}`:`Your ship: <b>${SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.${fBoard(o.slot,o.pos)}`)}
+     ${DE?'<div style="margin-top:9px;font-size:10.5px">F.d.R. (certified true copy)<br>gez. <span style="font-family:Georgia,serif;font-style:italic;font-size:13px">Der Kommodore</span> · Verteiler: I./KG 53, Stab</div>':''}
      <div style="margin-top:10px;font-family:Georgia,serif;font-style:italic;color:#3a2f8a;font-size:12.5px;transform:rotate(-1deg)">${o._re}</div></div>`;
     if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
      +card('S-2 INTELLIGENCE',`${Math.max(0,Math.round(th*.75*(ty==='div'?1.25:1)))}-${Math.round(th*1.3*(ty==='div'?1.25:1))} fighters expected${threatEst.vet.length?`<br>Veteran pilots: ${threatEst.vet.slice(0,3).join(', ')}`:''}${threatEst.weak.length?`<br>Weakened: ${threatEst.weak.slice(0,3).join(', ')}`:''}${(()=>{const u=COAST.map((cc,i)=>[cc.nm,(c.ru?c.ru.in[i]+c.ru.out[i]:0)]).filter(x=>x[1]>=1.6);return u.length?`<br><span style="color:#ff9a3a">Enemy expects us over ${u.map(x=>x[0]).join(', ')}</span>`:''})()}<br>Target damage ${(c.tg&&c.tg[o.t])||0}%${T.d>1.5?' · heavy flak':''}`)

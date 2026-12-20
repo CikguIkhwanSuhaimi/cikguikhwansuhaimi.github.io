@@ -10,6 +10,15 @@
    Sumber kekuatan 1940: AA Command, susunan 11 Jul 1940 (HAA mengikut GDA). 1943: penilaian ikut sasaran. */
 const FLK={tr:[],sh:[],L:0,hd:0,S:0,msgT:-99,eng:0,tgH:0,cs:5};
 /* [nama, lon, lat, berat, ringan, jejari km, tarikh mula (pilihan), berat selepas tarikh] */
+/* laras berat sebenar (anggaran) di sasaran mengikut tarikh. Sumber: bateri 4-6 laras (8 dari 1944, Grossbatterie hingga 40),
+   ~7,900 laras berat Jan 1944 dan >10,000 Ogos 1944 di Reich; Leuna sekurang-kurangnya 1,700 laras 88/105 mm akhir 1944.
+   Angka sasaran lain ialah anggaran ikut kepentingan relatif (Berlin, Ruhr, Hamburg tertinggi; pangkalan U-boat Perancis sederhana). */
+const FLK_TGH={'St-Nazaire':[[-1e15,90],[D43(1944,1,1),110]],'Lorient':[[-1e15,80]],'Emden':[[-1e15,90],[D43(1944,1,1),120]],'Wilhelmshaven':[[-1e15,120],[D43(1944,1,1),160]],
+ 'Bremen':[[-1e15,200],[D43(1944,1,1),300]],'Kiel':[[-1e15,180],[D43(1944,1,1),250]],'Hamburg':[[-1e15,240],[D43(1943,9,1),330],[D43(1944,3,1),420]],
+ 'Gelsenkirchen':[[-1e15,260],[D43(1944,3,1),400]],'Cologne':[[-1e15,200],[D43(1944,3,1),300]],
+ 'Schweinfurt':[[-1e15,60],[D43(1943,9,1),120],[D43(1944,2,1),250]],'Regensburg':[[-1e15,30],[D43(1943,10,1),70],[D43(1944,3,1),120]],
+ 'Leuna':[[-1e15,400],[D43(1944,8,1),900],[D43(1944,10,15),1700]],'Berlin':[[-1e15,600],[D43(1944,4,1),750]],'Normandy':[[-1e15,60]]};
+function flkTgH(t,date){for(const k in FLK_TGH)if(t.n.indexOf(k)===0){let h=0;for(const [d,n] of FLK_TGH[k])if(date>=d)h=n;return h;}return Math.round(t.flak*45);}
 const FLK_EUR=[['Amsterdam-IJmuiden',4.6,52.46,40,24,7],['Rotterdam',4.48,51.92,40,24,7],['Antwerp',4.4,51.22,40,20,7],['Den Helder-Texel',4.76,52.96,20,16,6],['Heligoland',7.88,54.18,24,12,3],
  ['Cuxhaven',8.7,53.87,24,12,5],['Osnabrück',8.05,52.27,30,16,6],['Münster',7.63,51.96,40,20,6],['Hannover',9.73,52.37,60,30,8],['Frankfurt',8.68,50.11,80,40,9],['Kassel',9.5,51.32,40,20,6],
  ['Magdeburg',11.63,52.13,50,24,7],['Brunswick',10.52,52.27,50,24,7],['Paris',2.35,48.86,40,30,9],['Rouen',1.1,49.44,24,16,5],['Le Havre',0.11,49.49,30,20,5],['Brest',-4.49,48.39,40,24,6],
@@ -21,10 +30,11 @@ function flkRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.im
 function flkHash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h;}
 /* bina troop untuk misi: kawasan sebenar ikut teater + sasaran + lapangan musuh */
 function flakBuild(tgtI){
-  FLK.tr=[];FLK.sh=[];FLK.L=0;FLK.hd=0;FLK.S=0;FLK.msgT=-99;FLK.tgH=0;
+  FLK.rU=0;FLK.rA=0;FLK.dS=new Set();FLK.tr=[];FLK.sh=[];FLK.L=0;FLK.hd=0;FLK.S=0;FLK.msgT=-99;FLK.tgH=0;
   const date=camp&&camp.date||0,u=KMU*1000/FLK.cs;   // meter tempatan setiap unit peta
   const area=(nm,x,y,h,l,rkm,isT)=>{if(isT)FLK.tgH+=h;const R=flkRng(flkHash(nm)),rr=rkm*1000/u;
-    const put=(n,kind,per)=>{for(let k=0;k<Math.ceil(n/per);k++){const a=R()*6.283,d=Math.sqrt(R())*rr;FLK.tr.push({nm,x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,k:kind,n:per,t:R()*4,sk:.75+R()*.5});}};
+    const per4=(curTh!=='bob'&&date>=D43(1944,1,1))?6:4;   // bateri Jerman dibesarkan 1944
+    const put=(n,kind,per)=>{if(kind==='H')per=per4;for(let k=0;k<Math.ceil(n/per);k++){const a=R()*6.283,d=Math.sqrt(R())*rr;FLK.tr.push({nm,x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,k:kind,n:per,t:R()*4,sk:.75+R()*.5});}};
     put(h,'H',4);put(l,'L',3);};
   const src=curTh==='bob'?FLK_BOB:curTh==='eur'?FLK_EUR:[];
   for(const e of src){const h=e[6]&&date>=e[6]?e[7]:e[3];area(e[0],GLX(e[1]),GLY(e[2]),h,e[4],e[5]);}
@@ -32,7 +42,7 @@ function flakBuild(tgtI){
     /* lapangan RAF: Bofors + beberapa 3-inch, kecuali yang sudah dalam GDA */
     for(const a of AFS)area(a.nm,a.x,a.y,a.s>=3?4:2,a.s>=3?8:4,2);
   }else{
-    TGT.forEach((t,i)=>{if(i===tgtI||curTh==='fic')area(t.n,t.x,t.y,Math.round(t.flak*45*(1-((camp&&camp.tg&&camp.tg[i])||0)*.004)),Math.round(t.flak*14),t.d>=1.85?12:7,i===tgtI);});
+    TGT.forEach((t,i)=>{if(i===tgtI||curTh==='fic')area(t.n,t.x,t.y,Math.round((curTh==='eur'?flkTgH(t,date||D43(1944,3,1)):t.flak*45)*(1-((camp&&camp.tg&&camp.tg[i])||0)*.002)),Math.round(t.flak*14),t.d>=1.85?12:7,i===tgtI);});
     for(const a of AFS)area(a.nm,a.x,a.y,4,12,2);
     if(curTh==='fic')COAST.forEach(c=>area(c.nm,c.x,c.y,16,12,6));
   }
@@ -43,10 +53,10 @@ function flakBuild(tgtI){
 function flkSig(slant){
   let k=1;
   const radar=weather==='over'||weather==='fog'||weather==='night';
-  if(DE){k=1.85;if(radar)k*=1.9;else if(weather==='haze')k*=1.15;}          // 1940: predictor No.1/No.2, radar GL Mk I masih kasar
-  else{if(radar){k=1.3;if(flk.chaff)k*=1.45;}else if(weather==='haze')k=1.12;}  // 1943: Kommandogerät 40 + Würzburg; Window dari Dis 1943
+  if(DE){k=1.6;if(radar)k*=1.7;else if(weather==='haze')k*=1.15;}          // 1940: predictor No.1/No.2, radar GL Mk I masih kasar
+  else{if(radar){k=1.15;if(flk.chaff)k*=1.45;}else if(weather==='haze')k=1.08;}  // 1943: Kommandogerät 40 + Würzburg; Window dari Dis 1943
   if(weather==='night'&&FLK.cone>0)k*=.6;   // dalam kon lampu: peramal optik nampak sasaran
-  return (40+11*slant/1000)*k;
+  return (70+17*slant/1000)*k;   // ditala: ~1 lubang serpihan setiap ~250 butir, ~1 kemusnahan setiap ~8,000 (statistik AAF 1943-44)
 }
 function flkTarget(){const L=fleet.filter(T=>T.ok&&T.m.visible);return L.length?pick(L):null;}
 /* dipanggil setiap frame dari updateRoute; pulangkan keamatan (flakRate) untuk sistem lain */
@@ -64,8 +74,9 @@ function flakSys(dt,pos){
     const sl=Math.hypot(hz,AL);
     if(q.k==='H'){
       if(sl>10500||AL<300)continue;eng++;q.t-=dt;if(q.t>0)continue;q.t=rnd(3.6,5.6)/q.sk;
-      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,us=Math.random()<(DE?.42:.3);
+      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,us=Math.random()<(DE?.3:.2);
       const T=us?flkTarget():null;
+      if(T)FLK.rU=(FLK.rU||0)+q.n;FLK.rA=(FLK.rA||0)+q.n;
       for(let g=0;g<q.n;g++){
         if(T)FLK.sh.push({tb:mt+tof+rnd(-.25,.25),aS:FLK.S-T.m.position.z+v*tof,aL:FLK.L+T.m.position.x,aA:AL+T.m.position.y,e:[rnd(-1,1)*sg*1.2,(Math.random()+Math.random()+Math.random()-1.5)*sg*1.4,rnd(-1,1)*sg*1.2]});
         else FLK.sh.push({tb:mt+tof+rnd(-.3,.3),far:[rnd(-700,700),rnd(-160,260),rnd(-4200,-900)]});   // kumpulan lain dalam aliran pengebom
@@ -154,5 +165,9 @@ function flkVis(dt,pos){
     if(lock===0&&prevC>0&&FLK.cs0&&mt-FLK.cs0>5){FLK.cs0=0;radio('Pilot: We are out of the lights. Keep it dark.');}
     FLK.cone=lock;}
   else FLK.cone=0;
+  /* pesawat dalam kon disinari terang; kru silau bila memandang ke arah lampu */
+  {const k=Math.min(1,FLK.cone/4);slL.intensity+=((night?k*2.4:0)-slL.intensity)*Math.min(1,dt*3);
+   let el=$('slglare');if(!el){el=document.createElement('div');el.id='slglare';el.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at 50% 115%,rgba(225,232,255,.85),rgba(200,210,255,.25) 45%,transparent 75%);opacity:0';document.body.appendChild(el);}
+   const down=Math.max(0,-camera.getWorldDirection(_fd).y);el.style.opacity=(night&&FLK.cone>0?Math.min(.75,slL.intensity*.12+down*.5*k):0).toFixed(2);}
   FLKV.sm.count=s;FLKV.sm.instanceMatrix.needsUpdate=true;FLKV.sm.visible=s>0;
 }

@@ -340,11 +340,11 @@ function applyP(){
   P.ok=true;P.state='form';recomputeHp(P);
 }
 /* ---- laluan ---- */
-const RK=[[0,'Pvt.'],[5,'Cpl.'],[11,'Sgt.']];
+/* pangkat (XP = misi + kill): USAAF Pvt. > Cpl. > Sgt. > S/Sgt. > T/Sgt.; Luftwaffe Gefr. > Ogefr. > Uffz. > Fw. > Ofw. (pegawai tidak dinaikkan) */
+const RK=DE?[[0,'Gefr.'],[4,'Ogefr.'],[9,'Uffz.'],[16,'Fw.'],[25,'Ofw.']]:[[0,'Pvt.'],[5,'Cpl.'],[11,'Sgt.'],[18,'S/Sgt.'],[27,'T/Sgt.']];
 function promote(r,notes){
-  if(!/^(Pbt|Kpl)\./.test(r.full))return;
+  const cur=RK.findIndex(a=>a[1]===r.full.split(' ')[0]);if(cur<0)return;
   let want=0;RK.forEach((a,i)=>{if(r.xp>=a[0])want=i;});
-  const cur=RK.findIndex(a=>a[1]===r.full.split(' ')[0]);
   if(want>cur){r.full=RK[want][1]+' '+(r.nm||r.full.split(' ').slice(1).join(' '));notes.push(`${r.full} promoted`);}
 }
 function ensureCamp(){
@@ -675,6 +675,19 @@ function endMission(kind){
   if(mis&&mis.home)notes.push('Bombs brought home: target covered');
   camp.cr+=earn;camp.kills+=stats.kills;camp.lost+=stats.lost;camp.yk+=YOU.kills;
   const MD=[];
+  if(DE){const has=k=>camp.med.some(m=>m.indexOf(k)===0),ny=camp.yk+YOU.kills,nm=camp.m+((mis&&mis.recalled)?0:1);
+    /* Luftwaffe 1940: Fliegerschützenabzeichen selepas feindflug pertama, EK II / EK I ikut prestasi dan bilangan feindflug, Frontflugspange (Bronze 20), Ehrenpokal */
+    if(!lostP&&!has('Fliegerschützenabzeichen'))MD.push('Fliegerschützenabzeichen: Air Gunner Badge, first sortie against the enemy');
+    if(!has('Eisernes Kreuz 2.')&&(ny>=2||nm>=8)&&!lostP)MD.push('Eisernes Kreuz 2. Klasse (Iron Cross 2nd Class)');
+    if(has('Eisernes Kreuz 2.')&&!has('Eisernes Kreuz 1.')&&(ny>=7||nm>=22)&&!lostP)MD.push('Eisernes Kreuz 1. Klasse (Iron Cross 1st Class)');
+    if(nm===20)MD.push('Frontflugspange für Kampfflieger in Bronze (Bomber Clasp, 20 sorties)');
+    if(has('Eisernes Kreuz 1.')&&!has('Ehrenpokal')&&ny>=12)MD.push('Ehrenpokal für besondere Leistung im Luftkrieg (Honour Goblet)');
+    if(stats.aceK)MD.push('Anerkennungsurkunde: commendation, enemy ace shot down');
+    if(bombPct>=85)MD.push(`Staffel commendation: bombs ${bombPct}% on target`);
+    if(alive===5)MD.push('Staffel commendation: every Heinkel returned');
+    if(!lostP&&landQ==='perut')MD.push('Commendation: belly landing at Vendeville');
+    if(!lostP&&P.hp<45)MD.push('Commendation: brought a wreck home');}
+  else{
   if(!lostP)MD.push('Safe Return Medal: landed with your own ship');
   if(stats.aceK)MD.push('Ace Hunter Medal: enemy ace shot down');
   if(YOU.kills>=3)MD.push(`Marksman Medal: ${YOU.kills} enemies downed`);
@@ -682,12 +695,12 @@ function endMission(kind){
   if(alive===5)MD.push('Formation Guardian Medal: every fortress returned');
   if(!lostP&&landQ==='perut')MD.push('Brave Landing Medal: belly landing');
   if(!lostP&&P.hp<45)MD.push('Battered Ship Medal: came home in a wreck');
-  if(stats.shots>60&&acc>=15)MD.push(`Sharp Eye Medal: ${acc}% accuracy`);
+  if(stats.shots>60&&acc>=15)MD.push(`Sharp Eye Medal: ${acc}% accuracy`);}
   if(!(mis&&mis.recalled))camp.m++;
   if(camp.m%5===0&&camp.m<tourN())camp.letter=pickLetter();
-  if(camp.m===5)MD.push('Air Ribbon: 5 missions');
-  if(camp.m===10)MD.push('Air Medal: 10 missions');
-  if(camp.m>=tourN())MD.push(`Tour Complete Medal: ${tourN()} missions`);
+  if(!DE&&camp.m===5)MD.push('Air Ribbon: 5 missions');
+  if(!DE&&camp.m===10)MD.push('Air Medal: 10 missions');
+  if(camp.m>=tourN())MD.push(DE?`Einsatz abgeschlossen: ${tourN()} Feindflüge, posted to a training unit`:`Tour Complete Medal: ${tourN()} missions`);
   MD.forEach(m=>camp.med.push(m));
   try{intelUpdate(notes);}catch(e){}
   try{stressUpdate(notes,lostP);}catch(e){}
@@ -695,7 +708,7 @@ function endMission(kind){
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.filter(g=>!g.off).map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
   $('card').className='card';
-  $('card').innerHTML=`<h1>DEBRIEF</h1><p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${kind==='neut'?'INTERNED IN '+((SG.res&&SG.res.to)||'').toUpperCase():lostP?'FORTRESS 1 IS DOWN':`Flying Fortress is home: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
+  $('card').innerHTML=`<h1>${DE?'EINSATZBERICHT':'DEBRIEF'}</h1>${DE?'<p style="font-size:11px;opacity:.7;margin:-6px 0 4px">Mission report to the Ic, Gefechtsstand KG 53</p>':''}<p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${kind==='neut'?'INTERNED IN '+((SG.res&&SG.res.to)||'').toUpperCase():lostP?(DE?'ANTON IS DOWN':'FORTRESS 1 IS DOWN'):`${DE?'Anton is back at Vendeville':'Flying Fortress is home'}: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
   <table><tr><td></td><td>Claimed</td><td>Confirmed</td></tr>
   <tr><td>You (${acc}% accuracy)</td><td>${YOU.claims||0}</td><td>${YOU.kills}</td></tr>
   ${rows}
@@ -709,7 +722,7 @@ function endMission(kind){
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}
   ${MD.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">${MD.map(m=>'★ '+m).join('<br>')}</p>`:''}
   ${gcHTML()}
-  ${stats.tl&&stats.tl.length?`<details open style="text-align:left;font-size:11.5px;margin-top:8px"><summary>S-2 INTERROGATION · MISSION TIMELINE</summary>${stats.tl.map(x=>`<div><span style="color:var(--amber)">${x[0]}</span> · ${x[1]}</div>`).join('')}</details>`:''}
+  ${stats.tl&&stats.tl.length?`<details open style="text-align:left;font-size:11.5px;margin-top:8px"><summary>${DE?'Ic DEBRIEFING · FLIGHT LOG (Flugbuch)':'S-2 INTERROGATION · MISSION TIMELINE'}</summary>${stats.tl.map(x=>`<div><span style="color:var(--amber)">${x[0]}</span> · ${x[1]}</div>`).join('')}</details>`:''}
   <button id="go2">BASE</button>`;
   $('screen').classList.remove('off');gcPlay();
   $('go2').addEventListener('click',showBase);
