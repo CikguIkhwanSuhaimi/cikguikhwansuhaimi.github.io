@@ -40,12 +40,12 @@ const BEVENTS=[{nm:'Kanalkampf',d:D43(1940,7,10),tg:['Channel'],k:1.0},{nm:'Adle
 /* ---- dialog: nama kru B-17 -> kru He 111 ikut tugas, istilah pihak lawan ditukar ---- */
 const DESLOT={Hank:1,Jack:3,Zeke:2,Eddie:3,Walt:0,Frank:5,Ray:5,Dan:0,Navigator:5,Bombardier:5};
 const deNm=n=>{const s=DESLOT[n];return s===undefined?n:(CREW[s]&&CREW[s].name)||n;};
-const DEW=[[/\bMe 109s\b/g,'Spitfires'],[/\bMe 109\b/g,'Spitfire'],[/\bFocke-Wulfs\b/g,'Spitfires'],[/\bFocke-Wulf\b/g,'Spitfire'],[/\b(?:FW|Fw) ?190s\b/g,'Hurricanes'],[/\b(?:FW|Fw) ?190\b/g,'Hurricane'],[/\b190s\b/g,'Hurricanes'],
+const DEW=[[/\bOne-oh-nines\b/g,'Spitfires'],[/\bOne-oh-nine\b/g,'Spitfire'],[/\bMe 109s\b/g,'Spitfires'],[/\bMe 109\b/g,'Spitfire'],[/\bFocke-Wulfs\b/g,'Spitfires'],[/\bFocke-Wulf\b/g,'Spitfire'],[/\b(?:FW|Fw) ?190s\b/g,'Hurricanes'],[/\b(?:FW|Fw) ?190\b/g,'Hurricane'],[/\b190s\b/g,'Hurricanes'],
  [/\bMesserschmitts\b/g,'Hurricanes'],[/\bMesserschmitt\b/g,'Hurricane'],[/\b109s\b/g,'Spitfires'],[/\b109\b/g,'Spitfire'],[/\bJerries\b/g,'Tommies'],[/\bJerry\b/g,'Tommy'],[/\bKrauts\b/g,'Tommies'],[/\bKraut\b/g,'Tommy'],[/\bHuns\b/g,'Tommies'],
  [/\bLuftwaffe\b/g,'RAF'],[/\b(Mustangs|Thunderbolts|P-51s|P-47s)\b/g,'@MES'],[/\b(Mustang|Thunderbolt|P-51|P-47)\b/g,'@ME'],[/\b(?:[Oo]ur )?[Ll]ittle friends\b/g,'our fighters'],[/\bLittle friend\b/g,'Escort'],
  [/\bFortress 1\b/g,'Anton'],[/\bFORTRESS 1\b/g,'ANTON'],[/\bFORTRESS\b/g,'HEINKEL'],[/\beighteen thousand\b/g,'five thousand five hundred metres'],[/\b(Eagle|Falcon|Swallow|Hawk)\b/g,m=>({Eagle:'Berta',Falcon:'Caesar',Swallow:'Dora',Hawk:'Emil'}[m])],[/\bFlying Fortress(es)?\b/g,'Heinkel$1'],[/\bFortresses\b/g,'Heinkels'],[/\bfortresses\b/g,'Heinkels'],[/\bFortress\b/g,'Heinkel'],[/\bfortress\b/g,'Heinkel'],[/\bB-17s\b/g,'He 111s'],[/\bB-17\b/g,'He 111'],
  [/\bfifties\b/g,'guns'],[/\bfifty\b/g,'MG'],[/\bThurleigh\b/g,'Lille'],[/\bthe Eighth\b/g,'the Geschwader'],[/\bBombardier\b/g,'Observer'],[/\bball turret\b/g,'gondola'],[/\btop turret\b/g,'dorsal gun'],[/\btail gun(ner)?\b/g,'dorsal gun$1'],
- [/\b(Germany|German|Germans|England|English)\b/g,m=>({Germany:'England',German:'English',Germans:'English',England:'France',English:'French'}[m])],[/@MES/g,'Messerschmitts'],[/@ME/g,'Messerschmitt']];
+ [/\b(Germany|German|Germans|England|English)\b/g,m=>({Germany:'England',German:'English',Germans:'English',England:'France',English:'French'}[m])],[/\bTwenty-one thousand feet\b/g,'6,400 metres'],[/\bTwenty thousand feet\b/g,'6,100 metres'],[/\bEighteen thousand feet\b/g,'5,500 metres'],[/\bFifteen thousand feet\b/g,'4,600 metres'],[/\bTwelve thousand feet\b/g,'3,700 metres'],[/\bTen thousand feet\b/g,'3,000 metres'],[/\bBall\b/g,'Gondola'],[/\bball\b/g,'gondola'],[/\b(Cheek|Chin)\b/g,'Nose'],[/\b(cheek|chin)\b/g,'nose'],[/\bbuncher beacon\b/g,'assembly beacon'],[/\b(Left|Right|left|right) waist\b/g,'$1 beam'],[/\bwaist\b/g,'beam'],[/\bWaist\b/g,'Beam'],[/(^|: )Top,/g,'$1Dorsal,'],[/(^|: )Ball,/g,'$1Ventral,'],[/(^|: )Chin,/g,'$1Nose,'],[/(^|: )Tail,/g,'$1Dorsal,'],[/(^|: )Cheek,/g,'$1Nose,'],[/(^|: )Radio,/g,'$1Dorsal,'],[/@MES/g,'Messerschmitts'],[/@ME/g,'Messerschmitt']];
 function deTx(msg){if(!DE||typeof msg!=='string')return msg;let s=msg;
   s=s.replace(/^(?:(Sgt|Cpl|Pvt|Lt)\. )?([A-Za-z]+):/,(a,r,n)=>{const k=DESLOT[n];if(k===undefined)return a;const c=CREW[k];return (r&&c?c.full:deNm(n))+':';}).replace(/\b(Hank|Jack|Zeke|Eddie|Walt|Frank|Ray|Dan)\b/g,n=>deNm(n));
   for(const [r,t] of DEW)s=s.replace(r,t);return s;}
@@ -61,7 +61,6 @@ function deSetup(){if(!DE)return;
   const L={0:'1 DORSAL',1:'2 VENTR',2:'3 BEAM-L',3:'4 BEAM-R',5:'5 NOSE'};
   document.querySelectorAll('#turrets button').forEach(b=>{const i=+b.dataset.i;if(GOFF.has(i))b.style.display='none';else b.textContent=L[i];});
   const tb=$('turrets');if(tb)tb.style.gridTemplateColumns='repeat(5,1fr)';
-  const tl=$('tlview');if(tl)tl.style.visibility='hidden';
   const st=document.createElement('style');st.textContent='#rld{pointer-events:auto;display:none;position:absolute;right:16px;bottom:calc(232px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:4px;border:2px solid #e8c25a;background:rgba(30,24,6,.8);color:#ffd27a;font:bold 13px "Courier New",monospace;letter-spacing:1px}#rld.emp{animation:pg .7s ease-in-out infinite}body.ext #rld{display:none!important}';document.head.appendChild(st);
   const rb=document.createElement('button');rb.id='rld';rb.textContent='RELOAD';$('clr').after(rb);
   rb.addEventListener('pointerdown',e=>{e.preventDefault();deReload();});
@@ -113,7 +112,7 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
     if(GOFF.has(k)){pv.userData.off=true;pv.visible=false;return;}
     pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);pv.add(new THREE.Mesh(HE.gun.g,glbMats(HE.gun.src,'orig',false)));});
   if(!g.userData.heInt){const im=new THREE.Mesh(HE.int.g,glbMats(HE.int.src,'orig',own));g.userData.gunGrp.add(im);g.userData.heInt=im;
-    const cm=new THREE.Mesh(HE.crew.g,glbMats(HE.crew.src,'orig',false));cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;}
+    const cm=new THREE.Mesh(heCrewGeo(),CREWM);cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;}
   g.userData.liv=null;
 }
 /* langkah setiap frame: dua enjin dalam empat slot, peluru dram, LOD dalaman */
@@ -147,3 +146,63 @@ function deGunMode(G,F){if(!DE)return;
 }
 function deFLoad(){fmLoad(SPIT,'spitgeo.json');fmLoad(HURRI,'hurrigeo.json');fmLoad(BF109,'bfgeo.json');}
 deSetup();
+/* ---- kru He 111 guna figura kita (pakaian Luftwaffe), bukan figura FG ---- */
+function heCrewGeo(){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new THREE.Group(),f=F('kneel',0x6e6650);f.rotation.x=-1.25;f.position.set(0,.08,.25);g.add(f);return g;};
+  const S=[[F('sit',0x6e6650),-.27,-.38,-5.70,0,.9],              // Flugzeugführer (kiri, dalam hidung berkaca)
+    [F('kneel',0x635c48),.12,-.78,-7.20,0,.84],                     // Beobachter di MG hidung
+    [F('sit',0x6e6650),0,.22,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)
+    [lie(),0,-1.12,-.55,Math.PI,.86],                                 // Bordmechaniker meniarap dalam gondola C-Stand
+    [F('stand',0x635c48),-.45,-.95,-.77,Math.PI/2,.85],[F('stand',0x6e6650),.45,-.95,-.77,-Math.PI/2,.85]];   // dua Bordschütze di tingkap sisi
+  return crewGeo(S);}
+/* ---- kokpit He 111H: hidung berkaca, panel instrumen tergantung dari bumbung, kolum kawalan berlengan ayun, dua tuil pendikit ---- */
+const ckDE=new THREE.Group();ckDE.visible=false;
+let deCkB=null;
+function deCkBuild(){if(deCkB)return;deCkB={};const Z=z=>z/BZ;
+  const L=c=>new THREE.MeshLambertMaterial({color:c}),bk=L(0x14150f),rl=L(0x4a4a44),gr=L(0x5b5e55),rd=L(0x9a2a1e);
+  const add=(geo,m,x,y,z,rx,ry,rz,par)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,Z(z));q.rotation.set(rx||0,ry||0,rz||0);(par||ckDE).add(q);return q;};
+  const cv=document.createElement('canvas');cv.width=640;cv.height=300;const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;deCkB.cv=cv;deCkB.tx=tx;
+  const pan=add(new THREE.PlaneGeometry(.44,.21),new THREE.MeshBasicMaterial({map:tx}),-.3,.86,-6.3,1.05);deCkB.pan=pan;
+  add(new THREE.BoxGeometry(.47,.23,.02),bk,-.3,.869,-6.31,1.05);add(new THREE.BoxGeometry(.02,.2,.02),rl,-.3,.98,-6.36);
+  const cv2=document.createElement('canvas');cv2.width=320;cv2.height=200;const tx2=new THREE.CanvasTexture(cv2);deCkB.cv2=cv2;deCkB.tx2=tx2;
+  add(new THREE.PlaneGeometry(.34,.21),new THREE.MeshBasicMaterial({map:tx2}),-.62,.2,-5.86,0,Math.PI/2);
+  /* kolum kawalan: lengan ayun dari kanan ke pilot, roda separa */
+  add(new THREE.BoxGeometry(.36,.04,.05),rl,-.1,-.12,-6.18,0,0,.35);
+  const col=new THREE.Group();col.position.set(-.27,-.06,Z(-6.16));ckDE.add(col);deCkB.col=col;
+  add(new THREE.CylinderGeometry(.018,.022,.26,8),rl,0,.13,0,0,0,0,col);
+  const wh=new THREE.Group();wh.position.set(0,.27,0);wh.rotation.x=.35;col.add(wh);deCkB.wh=wh;
+  add(new THREE.TorusGeometry(.12,.013,6,20,Math.PI*1.25),bk,0,0,0,0,0,-Math.PI*.125+Math.PI*.5,wh);add(new THREE.BoxGeometry(.22,.025,.02),bk,0,0,0,0,0,0,wh);
+  /* dua tuil pendikit + campuran di konsol kiri */
+  deCkB.thr=[0,1].map(i=>{const p=new THREE.Group();p.position.set(-.56+i*.05,.02,Z(-5.82));ckDE.add(p);add(new THREE.BoxGeometry(.018,.16,.018),gr,0,.08,0,0,0,0,p);add(new THREE.SphereGeometry(.022,8,6),rd,0,.17,0,0,0,0,p);return p;});
+  add(new THREE.BoxGeometry(.14,.06,.22),bk,-.53,-.02,-5.82);
+  /* barang peribadi: foto, tangkal tergantung, beg peta, termos */
+  const pc=document.createElement('canvas');pc.width=128;pc.height=160;{const g=pc.getContext('2d');g.fillStyle='#e8e0c8';g.fillRect(0,0,128,160);g.fillStyle='#6c6252';g.fillRect(10,10,108,108);g.fillStyle='#3a3329';g.beginPath();g.arc(64,56,24,0,6.283);g.fill();g.fillRect(36,78,56,40);g.fillStyle='#2a2620';g.font='italic 15px serif';g.fillText('Deine Grete',14,142);}
+  add(new THREE.PlaneGeometry(.06,.075),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc)}),-.48,.8,-6.22,1.05,.25);
+  const ch=new THREE.Group();ch.position.set(-.12,.84,Z(-6.05));ckDE.add(ch);deCkB.ch=ch;add(new THREE.CylinderGeometry(.002,.002,.1,4),bk,0,-.05,0,0,0,0,ch);add(new THREE.SphereGeometry(.018,8,6),L(0xb08a3a),0,-.11,0,0,0,0,ch);add(new THREE.BoxGeometry(.03,.035,.015),L(0x6a2a1a),0,-.14,0,0,0,0,ch);
+  add(new THREE.BoxGeometry(.24,.3,.04),L(0x4a3a26),.52,-.05,-5.55,0,-.3);add(new THREE.CylinderGeometry(.04,.04,.28,10),L(0x3d4a3a),.48,-.25,-5.3);
+  bomber.add(ckDE);deCkDraw(1);}
+function deCkShow(on){if(on)deCkBuild();ckDE.visible=!!on;}
+const DECK={t:0,pw:0,ph:0};
+function deDial(g,x,y,r,frac,lbl,lo,hi){g.fillStyle='#050604';g.beginPath();g.arc(x,y,r+4,0,6.283);g.fill();g.fillStyle='#101210';g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.strokeStyle='#777';g.lineWidth=2;g.stroke();
+  g.strokeStyle='#e8e2c8';g.lineWidth=1.3;for(let k=0;k<=10;k++){const b=-Math.PI*1.25+k/10*Math.PI*1.5;g.beginPath();g.moveTo(x+Math.cos(b)*r*.78,y+Math.sin(b)*r*.78);g.lineTo(x+Math.cos(b)*r*.93,y+Math.sin(b)*r*.93);g.stroke();}
+  const a=-Math.PI*1.25+clamp(frac,0,1)*Math.PI*1.5;g.strokeStyle='#fff5d0';g.lineWidth=2.6;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.76,y+Math.sin(a)*r*.76);g.stroke();
+  g.fillStyle='#cfc8a8';g.font=`${Math.round(r*.3)}px sans-serif`;g.textAlign='center';g.fillText(lbl,x,y+r*.55);if(lo!==undefined){g.font=`${Math.round(r*.22)}px sans-serif`;g.fillText(lo,x-r*.55,y+r*.85);g.fillText(hi,x+r*.55,y+r*.85);}}
+function deCkDraw(force){if(!deCkB)return;const g=deCkB.cv.getContext('2d');g.fillStyle='#1b1c18';g.fillRect(0,0,640,300);
+  const spd=state==='play'?300+(P.e.filter(v=>v>0).length<4?-60:0):clamp((state==='takeoff'?tkV:landV)*3.6,0,420),alt=Math.max(0,AL);
+  const rpm=DECK.pw*2400,ata=.9+DECK.pw*.45;
+  deDial(g,60,70,50,spd/750,'km/h','0','750');deDial(g,175,70,50,(alt%1000)/1000,'m ×1000',String((alt/1000)|0),'');
+  /* horizon tiruan */
+  g.save();g.beginPath();g.arc(290,70,50,0,6.283);g.clip();g.translate(290,70);g.rotate(-EV.b);g.fillStyle='#3d6fa0';g.fillRect(-80,-80,160,80+DECK.ph*120);g.fillStyle='#6b4a2a';g.fillRect(-80,DECK.ph*120,160,80);g.strokeStyle='#fff';g.beginPath();g.moveTo(-50,DECK.ph*120);g.lineTo(50,DECK.ph*120);g.stroke();g.restore();
+  g.strokeStyle='#f0c040';g.lineWidth=3;g.beginPath();g.moveTo(262,70);g.lineTo(318,70);g.stroke();g.strokeStyle='#777';g.lineWidth=2;g.beginPath();g.arc(290,70,50,0,6.283);g.stroke();
+  deDial(g,405,70,50,.5+(state==='takeoff'?.2:state==='landing'?-.15:0),'m/s','-15','+15');deDial(g,520,70,50,.5+EV.b*1.5,'Wende','L','R');
+  deDial(g,60,205,46,rpm/3000,'U/min','','');deDial(g,170,205,46,P.e[0]>0?rpm/3000:0,'U/min L','','');deDial(g,280,205,46,P.e[2]>0?rpm/3000:0,'U/min R','','');
+  deDial(g,395,205,46,(ata-.5)/1.3,'ata L','','');deDial(g,510,205,46,P.e[2]>0?(ata-.5)/1.3:.3,'ata R','','');
+  g.fillStyle='#9a9480';g.font='11px sans-serif';g.textAlign='left';g.fillText('He 111 H',590,290);deCkB.tx.needsUpdate=true;
+  const g2=deCkB.cv2.getContext('2d');g2.fillStyle='#1b1c18';g2.fillRect(0,0,320,200);deDial(g2,60,60,44,clamp(fuel,0,1),'Kraftstoff','0','1');deDial(g2,160,60,44,P.e[0]>0?.62:.1,'Öl °C','','');deDial(g2,260,60,44,P.e[2]>0?.64:.1,'Kühlst. °C','','');
+  deDial(g2,110,150,40,.7,'Öldruck','','');deDial(g2,210,150,40,.55,'Ladedruck','','');deCkB.tx2.needsUpdate=true;}
+function deCkAnim(dt,time){if(!deCkB)return;
+  DECK.pw=state==='takeoff'?(tkPh==='runup'?.3:tkPh==='roll'?1:.95):state==='landing'?(landPh==='approach'?.55:landPh==='rollout'?.1:.35):.8;
+  DECK.ph+=((state==='takeoff'&&tkPh==='climb'?-.12:state==='landing'&&landPh==='approach'?.05:0)-DECK.ph)*Math.min(1,dt*.8);
+  deCkB.wh.rotation.z=EV.b*2.2+Math.sin(time*1.7)*.02;deCkB.col.rotation.x=-DECK.ph*1.2;
+  deCkB.thr.forEach(p=>{p.rotation.x+=((.2-DECK.pw*.7)-p.rotation.x)*Math.min(1,dt*3);});
+  deCkB.ch.rotation.z=Math.sin(time*2.3)*.15+EV.b*.8;deCkB.ch.rotation.x=Math.sin(time*1.9)*.08;
+  DECK.t-=dt;if(DECK.t<=0){DECK.t=.125;deCkDraw();}}

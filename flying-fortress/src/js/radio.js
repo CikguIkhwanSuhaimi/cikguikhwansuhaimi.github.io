@@ -27,8 +27,8 @@ function voiceLineTTS(msg){
   speechSynthesis.speak(u);
 }
 var VOX={st:0,idx:null,buf:{},busy:0};
-function loadVox(){if(VOX.st||!AC)return;VOX.st=1;fetch('audio/idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch('audio/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
-const VALIAS={'Fortress 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
+function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/';fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
+const VALIAS=DE?{'Anton':'Pilot','Air-Sea Rescue':'Messerschmitt','Observer':'Karl','Bombardier':'Karl','Navigator':'Karl','Intercom':'Willi','Escort':'Messerschmitt'}:{'Fortress 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
 function voxKeys(I,t){
   if(I[t])return[t];
   if(CHK[t])return CHK[t].every(x=>I[x])?CHK[t]:null;
@@ -50,8 +50,8 @@ function voxSeg(I,t){const w=t.split(/\s+/).filter(Boolean),n=w.length;if(!n||n>
   for(let i=0;i<n;i++){if(!best[i])continue;for(let j=Math.min(n,i+32);j>i;j--){const k=w.slice(i,j).join(' ');if(I[k]&&(!best[j]||best[j].length>best[i].length+1))best[j]=best[i].concat([k]);}}
   return best[n]&&best[n].length<=6?best[n]:null;}
 function voxSay(sp,t){
-  const I=VOX.idx&&VOX.idx[sp],B=VOX.buf[sp];if(!I||!B)return false;
-  const ks=voxKeys(I,t);if(!ks)return false;
+  const I=VOX.idx&&VOX.idx[sp],B=VOX.buf[sp];if(!I||!B){(VOX.miss=VOX.miss||[]).push(sp+'|'+t);return false;}
+  const ks=voxKeys(I,t);if(!ks){(VOX.miss=VOX.miss||[]).push(sp+'|'+t);return false;}VOX.hit=(VOX.hit||0)+1;
   const now=AC.currentTime;if(now<VOX.busy-6)return true;
   const tense=P.hp<60||CREW.some(g=>g.gugup>1),rate=tense?1.07:1;
   let at=Math.max(now+.08,VOX.busy+.05),tot=0;
@@ -77,10 +77,10 @@ function voxSay(sp,t){
 function voiceLine(msg){
   if(muted||!SET.voice)return;
   const m=msg.match(/^([^:]{1,24}):\s*(.+)$/);if(!m)return;
-  if(VOX.st===-1||!AC)return voiceLineTTS(msg);
+  if(VOX.st===-1||!AC)return DE?undefined:voiceLineTTS(msg);
   if(VOX.st!==2)return;
   let sp=m[1].replace(/^(Sgt|Cpl|Pvt|Lt|Uffz|Fw|Ofw|Gefr|Oblt|Hptm)\.\s*/,'').trim();sp=VALIAS[sp]||sp.split(' ')[0];
-  if(!(VOX.idx&&VOX.idx[sp])){const gi=CREW.findIndex(x=>x.name===sp);if(gi>=0)sp=['Hank','Jack','Zeke','Eddie','Walt','Frank','Ray','Dan'][gi];}
+  if(!(VOX.idx&&VOX.idx[sp])){const gi=CREW.findIndex(x=>x.name===sp);if(gi>=0)sp=(DE?['Willi','Otto','Hans','Heinz','Willi','Karl','Karl','Willi']:['Hank','Jack','Zeke','Eddie','Walt','Frank','Ray','Dan'])[gi];}
   voxSay(sp,m[2]);
 }
 const _said=new Map();

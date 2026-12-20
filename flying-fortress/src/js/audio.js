@@ -11,9 +11,9 @@ function initAudio(){
     const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;
     const dg=AC.createGain();dg.gain.value=0.11;lp.connect(dg);dg.connect(master);droneG=dg;
     const elp=AC.createBiquadFilter();elp.type='lowpass';elp.frequency.value=260;elp.Q.value=.7;const eg=AC.createGain();eg.gain.value=0;elp.connect(eg);eg.connect(master);ENG.g=eg;ENG.lp=elp;
-    for(let i=0;i<4;i++){const o=AC.createOscillator();o.type='sawtooth';const b=[44.6,45.3,45.9,46.4][i];o.frequency.value=b;const og=AC.createGain();og.gain.value=.25;
+    for(let i=0;i<4;i++){const o=AC.createOscillator();o.type='sawtooth';const b=(DE?[52.1,52.1,53.5,53.5]:[44.6,45.3,45.9,46.4])[i];o.frequency.value=b;const og=AC.createGain();og.gain.value=.25;
       const s=AC.createOscillator();s.type='sine';s.frequency.value=b*3;const sg=AC.createGain();sg.gain.value=.35;   /* blade-pass 3 bilah */
-      const am=AC.createOscillator();am.frequency.value=b/2;const ag=AC.createGain();ag.gain.value=.08;am.connect(ag);ag.connect(og.gain);  /* letusan silinder */
+      const am=AC.createOscillator();am.frequency.value=b/2;const ag=AC.createGain();ag.gain.value=DE?.035:.08;am.connect(ag);ag.connect(og.gain);  /* letusan silinder */
       o.connect(og);s.connect(sg);sg.connect(og);og.connect(elp);o.start();s.start();am.start();ENG.e.push({o,s,am,og,b});}
     const rn=AC.createBufferSource();rn.buffer=noiseBuf;rn.loop=true;rn.playbackRate.value=.5;const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=110;const rg=AC.createGain();rg.gain.value=0;
     const rl=AC.createOscillator();rl.frequency.value=5.3;const rlg=AC.createGain();rlg.gain.value=0;rl.connect(rlg);rlg.connect(rg.gain);rl.start();

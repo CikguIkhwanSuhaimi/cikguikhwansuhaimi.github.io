@@ -9,6 +9,7 @@ effects
 dialog
 mission
 base
+flak
 target
 gcam
 k13

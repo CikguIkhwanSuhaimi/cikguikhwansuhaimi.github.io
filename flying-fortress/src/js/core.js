@@ -3,7 +3,13 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const D=Math.PI/180;
 /* fraksi: 'de' = Luftwaffe 1940 (He 111H) bila kempen tersimpan ialah teater Battle of Britain */
-const DE=(()=>{try{const o=JSON.parse(localStorage.getItem('kubuTerbangKempen1')||'null');return!!(o&&o.th==='bob');}catch(e){return false;}})();
+const FACK='kubuFaction1';
+/* fraksi pilihan pemain (menu depan): 'us' = USAAF B-17, 'de' = Luftwaffe He 111. Setiap fraksi ada slot kempen sendiri. */
+const DE=(()=>{try{let f=localStorage.getItem(FACK);
+  if(!f){const o=JSON.parse(localStorage.getItem('kubuTerbangKempen1')||'null');f=o&&o.th==='bob'?'de':'us';
+    if(f==='de'){localStorage.setItem('kubuTerbangKempenDE1',localStorage.getItem('kubuTerbangKempen1'));localStorage.removeItem('kubuTerbangKempen1');}   /* migrasi v140 */
+    localStorage.setItem(FACK,f);}
+  return f==='de';}catch(e){return false;}})();
 const GOFF=new Set(DE?[4,6,7]:[]);   /* slot turret tiada dalam He 111 */
 const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);
 const V3=THREE.Vector3;

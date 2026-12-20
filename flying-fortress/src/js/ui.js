@@ -1,7 +1,7 @@
 /* ---------- mod endless ---------- */
 let endless=false,realCamp=null,endLeg=0,endBombSum=0;
 function startEndless(){
-  applyTheatre('eur');realCamp=camp;camp=newCamp();camp.th='eur';camp.m=6;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
+  applyTheatre(DE?'bob':'eur');realCamp=camp;camp=newCamp();camp.th=DE?'bob':'eur';if(DE)camp.date=Date.UTC(1940,7,13);camp.m=6;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
   endless=true;endLeg=0;endBombSum=0;document.body.classList.remove('menu');$('screen').classList.remove('menu');
   launch({t:(Math.random()*TGT.length)|0,wx:pickWx()},(Math.random()*3)|0,(Math.random()*3)|0);
 }
@@ -11,12 +11,12 @@ function nextLeg(){bt={};fuel=1;fuelSaid=100;fuelShort=false;
   mis={t,wx:pickWx(),vi,vo};weather=mis.wx;applyWeather(weather);buildRoute(t,vi,vo);windX=rnd(-9,9);planMission({});
   const df=dif();
   afs=AFS.map(a=>({nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s)}));
-  flz=[...COAST.map(c=>({x:c.x,y:c.y,r:COR,k:.8})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[t].x,y:TGT[t].y,r:65,k:TGT[t].flak*.55}];
+  flz=[...COAST.map(c=>({x:c.x,y:c.y,r:COR,k:.8})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[t].x,y:TGT[t].y,r:65,k:TGT[t].flak*.55}];flakBuild(t);
   rs=0;rstate='in';wstate='fight';bombDropped=false;bombPct=0;ff=1;
   show(`LEG ${endLeg+1}: ${TGT[t].n}`);radio('Navigator: Next leg. New target selected, we are not going home.');
 }
 /* Endless = shuttle run (gaya Operation Frantic): mendarat di pangkalan hadapan, isi minyak dan peluru, baiki sedikit, berlepas semula. Kerosakan terkumpul sampai jatuh. */
-const SHB=['Poltava, Ukraine (USSR)','Foggia, Italy','Thurleigh, England'];
+const SHB=DE?['Cormeilles-en-Vexin, France','Vitry-en-Artois, France','Lille-Vendeville, France']:['Poltava, Ukraine (USSR)','Foggia, Italy','Thurleigh, England'];
 /* tour tamat kerana nasib kau (tetapan Realistic) */
 function showOver(){const c=camp,o=c.over;const T={pow:['PRISONER OF WAR','You spent the rest of the war in Stalag Luft IV. Your tour ended there.'],interned:['INTERNED','You sat out the war in a neutral country. The crew wrote to you once.'],
   evade:['EVADER','The Resistance hid you for weeks and walked you over the Pyrenees. Evaders were sent home and not allowed to fly over Europe again.'],lost:['MISSING AT SEA','Air-Sea Rescue searched for two days. Your name went on the Wall of the Missing.'],kia:['KILLED IN ACTION','Your name is on the memorial at the base.']}[o.f]||['TOUR OVER',''];
@@ -77,6 +77,12 @@ function endlessDebrief(kind){
   $('bk').addEventListener('click',showMenu);
 }
 
+/* surat dari rumah untuk kru Luftwaffe (dalam terjemahan English, sama macam UI) */
+const LETS_DE={Willi:['Dear Willi, the bakery is still open, though flour is rationed now. Father listens to the Wehrmacht report every evening and says nothing. Your little sister keeps your bicycle polished. Come home. Your Mother','Willi, the radio club asked about you. They say nobody in Bremen sends Morse as clean as you. Write when you can. Lotte'],
+ Otto:['Dear Otto, the boys miss their father. Klaus fixed the gate himself, just like you showed him. The garden gave us beans enough for the winter. We pray for you every night. Your Anna','Otto, the workshop foreman says your bench is waiting. He has not let anyone touch your tools. Come back in one piece. Gustav'],
+ Hans:['Dear Hans, your mother cried when she read that you are flying over England. Be careful, my boy, and do not try to be a hero. Your Father','Hans, the football team lost again without you in goal. Greta from the dairy asks about you, every single week. Paul'],
+ Heinz:['Dear Heinz, the harvest in the Pfalz was good, the wine will be young but honest. We saved a bottle for your return. Mother and Father','Heinz, I saw your photo at the post office and nearly did not recognise you in the uniform. Please write more often. Your sister Inge'],
+ Karl:['Dear Karl, the university has postponed your examinations until the war is over. Professor Lindner sends his regards and says the map room misses you. Your Mother','Karl, the little one took her first steps on Sunday. I wish you could have seen it. We are waiting for you in Kassel. Your Elisabeth']};
 const LETS={Hank:['Dear Hank, the harvest was good this year and the little ones keep asking when you are coming home. I tell them soon. Come back safe. Mary','Hank, the neighbours ask about you every Sunday after church. I tell them you are doing your duty and doing it well. We are waiting for you.'],
 Jack:['Jack, Mother has been baking again, enough for the whole street. Your sister says the cinema is not the same without you. Write when you can.','Dear Jack, I got a job at the factory, so do not worry about money. Just keep your head down in that little ball of yours.'],
 Zeke:['Zeke, your uncle opened a new diner and he saved you a stool at the counter. He says the first plate is on him. Hurry home. Love, Ma','Dear Zeke, I made your favourite pie and nobody would touch it until you got back. It is going stale. Please hurry.'],
@@ -86,7 +92,7 @@ Frank:['Frank, I sketched the house the way you like it, with the light on in th
 Ray:['Ray, I found your old maps in the attic and I traced the route you took to school. It is a silly thing, but it made me smile. Come home and show me the stars again.','Dear Ray, your father tells everyone you are the best navigator in the air force. He says it even to strangers. We miss you.'],
 Dan:['Dan, I kept the radio on all night in case you were on it. It was only dance music, but I listened anyway. Come home safe.','Dear Dan, the shop is quiet without your humming. Mother says the house has gone silent. We keep the lamp lit for you.']};
 const LETR=['Dear {n}, the whole family is thinking of you. The house is quiet and the supper table feels too big. Come back safe.','{n}, the neighbours ask after you every week. We keep your room as you left it. Write when you can.','Dear {n}, spring is here and the fields are green. I hope this letter finds you well. Hurry home.'];
-function pickLetter(){const c=camp.crew.filter(r=>r.out===0);if(!c.length)return null;const r=c[(Math.random()*c.length)|0],a=LETS[r.nm];return{nm:r.nm,t:a?a[(Math.random()*a.length)|0]:LETR[(Math.random()*LETR.length)|0].replace('{n}',r.nm)};}
+function pickLetter(){const c=camp.crew.filter(r=>r.out===0);if(!c.length)return null;const r=c[(Math.random()*c.length)|0],a=(DE?LETS_DE:LETS)[r.nm];return{nm:r.nm,t:a?a[(Math.random()*a.length)|0]:LETR[(Math.random()*LETR.length)|0].replace('{n}',r.nm)};}
 
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function fmtDate(ms){const d=new Date(ms||Date.UTC(1943,0,20));return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`;}
@@ -204,7 +210,11 @@ $('phs').addEventListener('click',()=>{try{photoView();renderer.render(scene,cam
   const a=$('phdl');a.href=u;a.download='flying-fortress-'+Date.now()+'.jpg';}catch(e){show('Photo failed');}});
 $('phclose').addEventListener('click',()=>{$('phout').style.display='none';});
 function photoView(){barrels.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=0;const L=extList(),it=L[extI%L.length],o=it.o.position,R=it.k*extZ;
-  camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o);camera.updateMatrixWorld(true);$('phn').textContent=it.n.toUpperCase()+' ›';}
+  camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o);camera.updateMatrixWorld(true);$('phn').textContent=it.n.toUpperCase()+' ›';
+  /* mod foto: semua yang wujud dalam permainan kelihatan (kru, housing turret, senapang, dalaman), ikut jarak kamera foto */
+  B17S.forEach(m=>{const near=m.visible&&m.position.distanceToSquared(camera.position)<260*260;['crew','crewT','crewB','navF','heInt'].forEach(k=>{if(m.userData[k])m.userData[k].visible=near;});
+    if(m.userData.gunPiv)m.userData.gunPiv.forEach(pv=>{pv.visible=!pv.userData.off;if(pv.userData.hs)pv.userData.hs.visible=true;});});
+  if(typeof p51Lod==='function')p51Lod();}
 $('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
   try{recAdd();}catch(e){}
   try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
@@ -261,7 +271,7 @@ function planMission(o){tlKm=0;tlMin=0;tlCi=0;tlCo=0;tlFirst=0;stats.tl=[];
 const WXW={clear:'clear',over:'overcast',haze:'haze',fog:'fog',dawn:'dawn',night:'night'};
 function fcText(o){const w=o.wd||{x:0,y:0},s=Math.round(Math.hypot(w.x,w.y)*170),from=['N','NE','E','SE','S','SW','W','NW'][((Math.round((Math.atan2(-w.x,-w.y)/6.2832)*8)%8)+8)%8];
   const fr=o.fr&&o.fr.length?o.fr.map(x=>`${WXW[x.wx]} ${x.f<.5?'on the way in':'on the way home'}`).join(', then '):'no change expected';
-  return `Winds aloft: from ${from} ~${s} mph${w.x>.06?' (headwind coming home)':w.x<-.06?' (headwind going in)':''}<br>Forecast: ${fr}`;}
+  return `Winds aloft: from ${from} ~${DE?Math.round(s*1.609)+' km/h':s+' mph'}${w.x>.06?' (headwind coming home)':w.x<-.06?' (headwind going in)':''}<br>Forecast: ${fr}`;}
 function misType(t){const T=TGT[t],d=Math.hypot(T.x-BASE.x,T.y-BASE.y);if(T.d>=1.85)return'max';if(T.d<=1.15&&d<escRange()*.95)return'milk';return'std';}
 const MTN={milk:['MILK RUN','#8fd06a'],std:['STANDARD','#e8e4d0'],max:['MAXIMUM EFFORT','#ff7a4a'],div:['DIVERSION','#7ab8ff']};
 function crewReact(o){const T=TGT[o.t],n=T.n.split(' ')[0],ty=o.ty||'std';

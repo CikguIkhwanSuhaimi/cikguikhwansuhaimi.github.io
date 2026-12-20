@@ -230,7 +230,7 @@ function applyWeather(k){
 }
 
 /* ---------- kempen: peta, laluan, gelombang emergent ---------- */
-let BASE={x:250,y:300};const CAMPKEY='kubuTerbangKempen1',tourN=()=>(camp&&camp.tour)||25;let MW=1000,MH=720,KMU=1,ESCB=450,ESCK=130,COR=55,ARA=105,ARB=22,curTh='fic';
+let BASE={x:250,y:300};const CAMPKEY=DE?'kubuTerbangKempenDE1':'kubuTerbangKempen1',tourN=()=>(camp&&camp.tour)||25;let MW=1000,MH=720,KMU=1,ESCB=450,ESCK=130,COR=55,ARA=105,ARB=22,curTh='fic';
 let LAND=[
  [[20,60],[60,35],[170,70],[262,135],[302,232],[322,330],[292,440],[240,545],[160,605],[92,520],[62,380],[30,240]],
  [[520,0],[640,35],[780,18],[1000,0],[1000,720],[560,720],[538,640],[598,560],[566,470],[604,380],[560,300],[592,220],[538,130],[498,62]]
@@ -449,7 +449,7 @@ function beginBomb(){
       else if(Math.random()<.6){mis.sec=1;tlAdd('Primary covered, secondary target');radio('Pilot: Primary is covered solid. Lead is taking us to the secondary.');}
       else{mis.home=1;rstate='out';wstate='fight';tlAdd('Target covered, bombs brought home');radio('Pilot: Cannot see a thing down there. Lead says bring the bombs home.');return;}}}
   if(NET.role==='host')netFx('t',0,0,0,0);
-  bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;flakRate=bFlak();placeTarget();flakCloud(70);
+  bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;placeTarget();if(FLK.tgH>0)flakCloud(Math.min(70,Math.round(FLK.tgH*.35)));
   show('BOMB RUN! Hold it straight and level!');radio('Bombardier: Target in sight! Bomb bay doors open!');radio(pick(['Hank: Heaviest flak yet! Hold her steady!','Hank: You could walk on this flak! Straight and level!','Zeke: Whole sky is exploding! Keep her steady!']));
 }
 function updateRoute(dt){
@@ -490,15 +490,8 @@ function updateRoute(dt){
   {const nf=wingmen.filter(w=>w.ok&&w.state==='form'&&Math.abs(w.base.z)<180).length;boxF=(1+nf)/5;
    if(rstate!=='form'&&nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
   // flak ikut zon
-  if(rstate==='bomb')flakRate=bFlak();
-  else if(rstate==='finish'||rstate==='form')flakRate=0;
-  else{
-    let k=0.06;
-    for(const z of flz){const d=Math.hypot(pos.x-z.x,pos.y-z.y);
-      if(d<z.r){k+=z.k*(1-d/z.r);if(!z.in&&z.k>=.7&&d<z.r*.7&&mt-flakMsg>25){z.in=true;flakMsg=mt;show('Flak! Hold her steady!');radio(pick(['Hank: Thick flak ahead! Brace yourselves!','Zeke: Look at that sky. Black with flak.','Pilot: Flak ahead. Stay in formation!','Walt: Here it comes. Flak, all around.','Ray: Heavy flak over the zone. Hold your course.']));}}
-      else z.in=false;}
-    flakRate=Math.min(2.6,k);
-  }
+  /* flak dari bateri sebenar sahaja (flak.js): tiada flak atas wilayah sendiri */
+  flakRate=rstate==='form'?0:flakSys(dt,pos);
   // musuh dari lapangan terbang
   if(rstate!=='finish'&&rstate!=='form'){
     const capE=5+Math.min(4,(camp.m/5)|0);
@@ -568,6 +561,7 @@ function launch(o,vi,vo){
   const evk=o.ev?(((curTh==='bob'?BEVENTS:EVENTS).find(e=>e.nm===o.ev)||{k:1}).k):1;
   afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)*(o.ty==='div'?1.25:1)*evk),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:Math.min(.85,I.sk+(o.ev?.08:0)),S:0,L:0};});
   flz=[...COAST.map((c,i)=>({x:c.x,y:c.y,r:COR,k:.8*(1+.1*Math.min(4,(camp.ru.in[i]||0)+(camp.ru.out[i]||0)))})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[o.t].x,y:TGT[o.t].y,r:65,k:TGT[o.t].flak*.55*(1-(camp.tg[o.t]||0)*.004)}];
+  flakBuild(o.t);
   startGame();
 }
 function startGame(){
@@ -738,25 +732,41 @@ function menuBoot(){
 function showMenu(){
   menuBoot();setMenuLook(true,false);
   const best=(()=>{try{return +localStorage.getItem(ENDK)||0;}catch(e){return 0;}})();
-  $('card').innerHTML=`<div class="mtitle">KUBU<br>TERBANG</div><p class="sub" style="margin:8px 0 14px">Gunner B-17 · 1943-44</p>
+  $('card').innerHTML=`<div class="mtitle">KUBU<br>TERBANG</div>${facStrip()}<p class="sub" style="margin:4px 0 12px">${DE?'Bordschütze, He 111H · KG 53 · 1940':'Gunner, B-17G · 8th Air Force · 1943-44'}</p>
   ${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN (mission ${saved.m+1})</button><button id="nw">NEW CAMPAIGN</button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}
   <button id="endl">ENDLESS MODE${best?` · best ${best}`:''}</button>
   <button id="coop">CO-OP (PLAY WITH FRIENDS)</button><button id="gar">GARAGE AND LIVERIES</button><button id="set">SETTINGS</button><button id="how">HOW TO PLAY</button><button id="rec">RECORDS</button>`;
+  facWire();
   if($('cont'))$('cont').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;showBase();});
   $('nw').addEventListener('click',showTheatrePick);
   $('coop').addEventListener('click',()=>showCoop(''));$('endl').addEventListener('click',startEndless);$('gar').addEventListener('click',showGarage);$('set').addEventListener('click',showSettings);$('how').addEventListener('click',showHow);$('rec').addEventListener('click',showRecords);
 }
 const showIntro=showMenu;
 function showTheatrePick(){
-  const mk=(id,t,d)=>`<button id="th_${id}" class="${id==='eur'?'pri':''}">${t}<br><small style="opacity:.8;font-weight:normal">${d}</small></button>`;
-  $('card').innerHTML=`<div class="mtitle" style="font-size:26px">CHOOSE THEATRE</div><p style="font-size:12px;margin:10px 0 4px">Each campaign is locked to one theatre.</p>
-  ${mk('eur','EUROPE 1943-44','Real map: Thurleigh to Wilhelmshaven, Schweinfurt, Regensburg, Berlin. Missions unlock as you progress.')}
-  ${mk('e44','EUROPE 1944','Start March 1944: Big B, P-51s all the way, chaff, D-Day, K-13 sights later in the year. 30-mission tour.')}
-  ${mk('bob','LUFTWAFFE 1940','Battle of Britain. He 111H gunner with KG 53 from Lille: MG 15 drums, Spitfires and Hurricanes, Bf 109 escort at the edge of its range.')}
-  ${mk('fic','FICTIONAL THEATRE','Original fictional map, 5 targets.')}<button id="bk" class="ghost">BACK</button>`;
-  const go=(id,y)=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');applyTheatre(id);camp=newCamp();camp.th=id;if(y===1944){camp.date=Date.UTC(1944,2,1);camp.tour=30;}if(id==='bob'){camp.date=Date.UTC(1940,6,10);camp.tour=30;}if((id==='bob')!==DE)camp.fresh=1;saveCamp();saved=camp;if((id==='bob')!==DE){$('card').innerHTML='<div class="mtitle">LOADING...</div>';location.reload();return;}showMap();};
-  $('th_e44').addEventListener('click',()=>go('eur',1944));$('th_eur').addEventListener('click',()=>go('eur'));$('th_fic').addEventListener('click',()=>go('fic'));$('th_bob').addEventListener('click',()=>go('bob'));$('bk').addEventListener('click',showMenu);
+  const mk=(id,t,d,p)=>`<button id="th_${id}" class="${p?'pri':''}">${t}<br><small style="opacity:.8;font-weight:normal">${d}</small></button>`;
+  $('card').innerHTML=`<div class="mtitle" style="font-size:26px">${DE?'LUFTWAFFE':'USAAF'} · NEW CAMPAIGN</div><p style="font-size:12px;margin:10px 0 4px">Each campaign is locked to one theatre. ${DE?'The Luftwaffe':'The USAAF'} keeps its own campaign save; switching air force on the main menu does not touch it.</p>
+  ${DE?mk('bob','BATTLE OF BRITAIN 1940','KG 53 from Lille-Vendeville, 10 July to 31 October 1940. Convoys, radar, RAF airfields, London. MG 15 drums, Spitfires and Hurricanes, Bf 109 escort at the edge of its range.',1)
+  :mk('eur','EUROPE 1943-44','Real map: Thurleigh to Wilhelmshaven, Schweinfurt, Regensburg, Berlin. Missions unlock as you progress.',1)+mk('e44','EUROPE 1944','Start March 1944: Big B, P-51s all the way, chaff, D-Day, K-13 sights later in the year. 30-mission tour.')+mk('fic','FICTIONAL THEATRE','Original fictional map, 5 targets.')}<button id="bk" class="ghost">BACK</button>`;
+  const go=(id,y)=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');applyTheatre(id);camp=newCamp();camp.th=id;if(y===1944){camp.date=Date.UTC(1944,2,1);camp.tour=30;}if(id==='bob'){camp.date=Date.UTC(1940,6,10);camp.tour=30;}saveCamp();saved=camp;showMap();};
+  if(DE)$('th_bob').addEventListener('click',()=>go('bob'));
+  else{$('th_e44').addEventListener('click',()=>go('eur',1944));$('th_eur').addEventListener('click',()=>go('eur'));$('th_fic').addEventListener('click',()=>go('fic'));}
+  $('bk').addEventListener('click',showMenu);
 }
+/* jalur pilihan tentera udara (gaya pilih pihak di depan) */
+const FACS=[{id:'us',n:'USAAF',s:'8th Air Force',a:'B-17G Flying Fortress',t:'England · 1943-44',ic:'<svg viewBox="0 0 60 36"><rect x="2" y="13" width="56" height="10" fill="#fff"/><rect x="2" y="15.5" width="56" height="5" fill="#b22"/><circle cx="30" cy="18" r="16" fill="#1d2a5e"/><polygon fill="#fff" points="30,4 33.6,14.2 44.3,14.3 35.7,20.7 38.9,31 30,24.8 21.1,31 24.3,20.7 15.7,14.3 26.4,14.2"/></svg>'},
+ {id:'de',n:'LUFTWAFFE',s:'Kampfgeschwader 53',a:'Heinkel He 111H',t:'France · 1940',ic:'<svg viewBox="0 0 60 36"><path d="M24 2h12v10h10v12H36v10H24V24H14V12h10z" fill="#fff"/><path d="M26.5 4.5h7v10h10v7h-10v10h-7v-10h-10v-7h10z" fill="#111"/></svg>'},
+ {id:'raf',n:'RAF',s:'Bomber Command',a:'Lancaster · night',t:'In development',ic:'<svg viewBox="0 0 60 36"><circle cx="30" cy="18" r="16" fill="#1d2a5e"/><circle cx="30" cy="18" r="10.5" fill="#fff"/><circle cx="30" cy="18" r="5.5" fill="#b22"/></svg>',off:1}];
+function facStrip(){const cur=DE?'de':'us';
+  return `<style>#facs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px}#facs .fc{margin:0;padding:8px 4px 7px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,14,.55);text-align:center;line-height:1.15;font-size:11px;border-radius:4px}
+  #facs .fc svg{width:44px;height:27px;display:block;margin:0 auto 4px}#facs .fc b{display:block;font-size:12.5px;letter-spacing:1.5px}#facs .fc small{display:block;opacity:.72;font-size:9.5px;margin-top:2px}
+  #facs .fc{opacity:.62}#facs .fc.on{opacity:1;border-color:#e8c25a;background:rgba(60,48,14,.7);box-shadow:0 0 0 2px #e8c25a inset,0 0 14px rgba(232,194,90,.35)}#facs .fc.on b{color:#ffd27a}#facs .fc.on:after{content:'ACTIVE';display:block;margin-top:4px;font-size:9px;letter-spacing:2px;color:#ffd27a}#facs .fc.off{opacity:.32}#facnote{font-size:11px;min-height:0;margin:2px 0 0;color:#ffd27a}</style>
+  <div id="facs">${FACS.map(f=>`<button class="fc${f.id===cur?' on':''}${f.off?' off':''}" data-f="${f.id}">${f.ic}<b>${f.n}</b><small>${f.s}<br>${f.a}<br>${f.t}</small></button>`).join('')}</div><p id="facnote"></p>`;}
+function facWire(){document.querySelectorAll('#facs .fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f,cur=DE?'de':'us';
+  if(f==='raf'){$('facnote').textContent='RAF Bomber Command is not built yet.';return;}
+  if(f===cur){$('facnote').textContent='';return;}
+  if(!b.dataset.k){document.querySelectorAll('#facs .fc').forEach(x=>delete x.dataset.k);b.dataset.k='1';$('facnote').textContent=`Tap ${FACS.find(x=>x.id===f).n} again to switch. The game reloads; each air force keeps its own campaign.`;return;}
+  try{localStorage.setItem(FACK,f);}catch(e){}$('card').innerHTML='<div class="mtitle">LOADING...</div>';location.reload();}));}
+
 const RECK='kubuTerbangRec1';
 function recGet(){let r={};try{r=JSON.parse(localStorage.getItem(RECK)||'{}')||{};}catch(e){}return Object.assign({sorties:0,landed:0,downed:0,kills:0,mine:0,aces:0,shots:0,hits:0,best:0,coop:0,endless:0},r);}
 let recSent=null;
@@ -777,8 +787,8 @@ function showRecords(){
   const row=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #3a3420;font-size:13px"><span>${a}</span><b style="color:#ffc24a">${b}</b></div>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">RECORDS</div>
   ${row('Sorties flown',r.sorties)}${row('Returned to base',r.landed)}${row('Fortress lost',r.downed)}${row('Enemy fighters downed (all guns)',r.kills)}${row('Your own kills',r.mine)}${row('Best single mission (yours)',r.best)}${row('Aces shot down',r.aces)}${row('Rounds fired',r.shots)}${row('Accuracy',acc+'%')}${row('Co-op sorties',r.coop)}${row('Endless runs',r.endless)}
-  <button id="bk" class="pri">BACK</button>`;
-  $('bk').addEventListener('click',showMenu);
+  <button id="farc">FILM ARCHIVE</button><button id="bk" class="pri">BACK</button>`;
+  $('farc').addEventListener('click',showFilmArc);$('bk').addEventListener('click',showMenu);
 }
 function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT+(GLB.on?'':' · (model not loaded yet)');c.appendChild(p);}},0);
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">HOW TO PLAY</div>
