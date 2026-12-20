@@ -225,7 +225,6 @@ function updateLanding(dt){
     const ts=LCK-LC.tsMe,T=LC.txMe,q=taxiPose(T,ts);landV=q.v;
     ground.position.y=-altT;AL=altT;airfield.position.set(-q.x,-altT,-q.z);GROT.x=q.x;GROT.z=q.z;
     if(landGear)setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);else setTilt(0,0,q.psi);
-    if(!LC.cutD&&ts>20&&ts<T.Tm-8){LC.cutD=1;$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='taxi'){LCK+=Math.max(0,T.Tm+.5-(LCK-LC.tsMe));$('fade').style.opacity=0;}},650);}
     if(!LC.pk&&q.park){LC.pk=1;radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
     if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){landPh='done';endMission();}
   }
