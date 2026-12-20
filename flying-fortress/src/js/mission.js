@@ -83,13 +83,13 @@ function startTakeoff(){
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
   ground.position.y=-3.4;airfield.position.set(0,-3.4,140);afSetup('take');
-  tkLead=wingmen.find(w=>w.ok)||null;
-  if(tkLead){tkLead.m.visible=true;tkLead.tk={z:-560,v:40,y:0};}
+  tkLead=null;castTakeoff();
   setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
 }
 function updateTakeoff(dt){
   tkT+=dt;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
   const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
+  castTakeStep(dt);
   if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
     if(tkLead.m.parent!==TILT)TILT.add(tkLead.m);
     tkLead.m.position.set(-2,L.y-(ground.position.y+3.4),L.z);tkLead.m.rotation.set(GLB.on||HE.on?tkAtt(L.v):(L.v>TK_ROT?.06:0),0,0);
@@ -121,7 +121,7 @@ function updateTakeoff(dt){
   setTilt(tkPh==='climb'||tkPh==='fade'?.06*Math.max(.6,1-tkT/20):tkAtt(tkV));
 }
 function beginForm(skip){
-  setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
+  castHome();setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});
   $('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';$('tkskip').style.display='none';
   if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
@@ -160,7 +160,7 @@ function beginApproach(){
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=landGear;airfield.visible=true;
   useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
-  ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));afSetup('land');
+  ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));afSetup('land');castLanding();
   setTurret(2,false);userPitch=-10*D;$('fade').style.opacity=0;$('frost').style.opacity=0;
   bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
 }
@@ -176,6 +176,7 @@ function touchdown(){
 function updateLanding(dt){
   landT+=dt;
   if(landPh==='fadeout'){if(landT>1.5)beginApproach();return;}
+  castLandStep(dt);
   const altT=landGear?3.4:2.7;
   if(landPh==='approach'){
     const sp=Math.min(1,landT/TA);
@@ -540,6 +541,7 @@ function updateRoute(dt){
 }
 let rTmr=0,flakMsg=-99;
 function resetFleet(){
+  castHome();
   try{clearFlak();}catch(e){}
   fighters.slice().forEach(removeFighter);
   escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
@@ -611,6 +613,7 @@ const CASU=0;
 /* ---- tamat misi ---- */
 const ctrF=()=>{const w=weather==='over'?.35:weather==='fog'?.3:weather==='haze'?.7:weather==='night'?.5:1;return w*clamp((AL-3600)/1400,0,1);};
 function endMission(kind){
+  castHome();
   if(state==='end')return;
   if(NET.role==='client'&&NET.started)return;
   if(SG.res&&SG.res.kind==='neut')kind='neut';

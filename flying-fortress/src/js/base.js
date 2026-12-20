@@ -156,7 +156,7 @@ function afSetup(mode){
     if(R()<.4&&nj<14){Q.setFromAxisAngle(UP,R()*6.28);M4.compose(V.set(s.x-12,0,s.z+10),Q,S.set(1,1,1));AFX.vj.setMatrixAt(nj++,M4);}
     if(mode==='take'&&R()<.3&&nt<12){Q.setFromAxisAngle(UP,s.ry);M4.compose(V.set(s.x+9,0,s.z-12),Q,S.set(1,1,1));AFX.vt.setMatrixAt(nt++,M4);}}
   // kapal beratur di perimeter menunggu giliran (takeoff) atau baru mendarat taxi (landing)
-  if(mode==='take'){put(-60,40,-.9);put(-105,75,-.75);put(-150,105,-.65);}
+  if(mode==='take'){if(R()<.5)put(-150,105,-.65);}   /* kawan kumpulan sendiri kini pelakon bergerak (cast.js); satu kapal skuadron lain kadang menunggu */
   else{put(-40,-1320,Math.PI*.8);put(130,-1780,Math.PI*.6);}
   AFX.park.count=n;AFX.gear.count=n;AFX.park.instanceMatrix.needsUpdate=AFX.gear.instanceMatrix.needsUpdate=true;
   // kenderaan di apron teknikal

@@ -10,6 +10,7 @@ dialog
 chat2
 mission
 base
+cast
 flak
 target
 gcam
