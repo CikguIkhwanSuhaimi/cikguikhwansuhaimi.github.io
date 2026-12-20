@@ -706,14 +706,14 @@ function endMission(kind){
   try{stressUpdate(notes,lostP);}catch(e){}
   camp.offers=null;saveCamp();saved=camp;
   const T=TGT[(mis||{t:0}).t];
-  const rows=CREW.filter(g=>!g.off).map(g=>`<tr><td>· ${g.full}</td><td>${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
+  const rows=CREW.filter(g=>!g.off).map(g=>`<tr><td style="white-space:nowrap">· ${g.full}</td><td style="text-align:center">${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
   $('card').className='card';
   $('card').innerHTML=`<h1>${DE?'EINSATZBERICHT':'DEBRIEF'}</h1>${DE?'<p style="font-size:11px;opacity:.7;margin:-6px 0 4px">Mission report to the Ic, Gefechtsstand KG 53</p>':''}<p class="sub">${mis&&mis.ty?`<b style="color:${MTN[mis.ty][1]}">${MTN[mis.ty][0]}${mis.recalled?' · RECALLED':''}</b><br>`:''}${kind==='neut'?'INTERNED IN '+((SG.res&&SG.res.to)||'').toUpperCase():lostP?(DE?'ANTON IS DOWN':'FORTRESS 1 IS DOWN'):`${DE?'Anton is back at Vendeville':'Flying Fortress is home'}: ${LQ[landQ]||'safe'}, ${we} engines running`}<br>${T.n}</p>
-  <table><tr><td></td><td>Claimed</td><td>Confirmed</td></tr>
-  <tr><td>You (${acc}% accuracy)</td><td>${YOU.claims||0}</td><td>${YOU.kills}</td></tr>
+  <table style="width:100%;font-size:11.5px"><tr style="opacity:.75;font-size:10.5px"><td></td><td style="text-align:center">Claimed</td><td>Confirmed</td></tr>
+  <tr><td style="white-space:nowrap">You <small>${acc}% hits</small></td><td style="text-align:center">${YOU.claims||0}</td><td>${YOU.kills}</td></tr>
   ${rows}
-  <tr><td>· Other fortresses</td><td>${wc}</td><td>${wk}</td></tr><tr><td>· ${escW('Mustang')}</td><td>${ec}</td><td>${ek}</td></tr>
-  <tr><td><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
+  <tr><td style="white-space:nowrap">· Other ${DE?'Heinkels':'fortresses'}</td><td style="text-align:center">${wc}</td><td>${wk}</td></tr><tr><td style="white-space:nowrap">· ${DE?'Bf 109 escort':escW('Mustang')}</td><td style="text-align:center">${ec}</td><td>${ek}</td></tr>
+  <tr><td style="white-space:nowrap"><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
   <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
   <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
@@ -742,6 +742,8 @@ function menuBoot(){
   resetFleet();wingmen.forEach((w,i)=>{if(!w.m.parent)scene.add(w.m);w.m.visible=true;w.ok=true;w.state='form';});
   weather='dawn';applyWeather('dawn');refreshLivery();applyFrame();
 }
+/* menu utama sahaja tanpa panel; skrin lain dalam menu (tetapan, rekod, cara main, co-op, teater) dapat panel gelap supaya teks jelas atas latar 3D */
+new MutationObserver(()=>{const c=$('card');c.classList.toggle('mm',!!c.querySelector('#facs'));}).observe($('card'),{childList:true});
 function showMenu(){
   menuBoot();setMenuLook(true,false);
   const best=(()=>{try{return +localStorage.getItem(ENDK)||0;}catch(e){return 0;}})();
@@ -779,7 +781,7 @@ function facStrip(){const cur=DE?'de':'us',F=FACS.find(f=>f.id===cur);
   #facs .fc.on{opacity:1;border-color:#e8c25a;background:rgba(60,48,14,.72);box-shadow:0 0 0 1px #e8c25a inset,0 0 14px rgba(232,194,90,.3)}#facs .fc.on b{color:#ffd27a}
   #facs .fc.on:before{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#e8c25a}
   #facs .fc.off{opacity:.3}#facu{font-size:11px;letter-spacing:.5px;text-align:center;margin:10px 0 0;color:#f4e3b8;text-shadow:0 1px 3px #000,0 0 8px #000}#facnote{font-size:11px;margin:4px 0 0;color:#ffd27a;text-align:center;min-height:0}
-  #mtt{text-align:center;margin:4px 0 2px}#mtt b{display:block;font:normal clamp(30px,10.5vw,48px)/1 'BOps',Impact,'Arial Narrow Bold','Haettenschweiler','Franklin Gothic Bold',sans-serif;letter-spacing:2px;color:#f3dfae;text-shadow:0 2px 0 #6b4a1c,0 4px 12px rgba(0,0,0,.6)}
+  #mtt{text-align:center;margin:4px 0 2px}#mtt b{display:block;font:normal ${DE?'clamp(24px,8.2vw,44px)':'clamp(28px,10vw,48px)'}/1 'BOps',Impact,'Arial Narrow Bold','Haettenschweiler','Franklin Gothic Bold',sans-serif;letter-spacing:2px;color:#f3dfae;text-shadow:0 2px 0 #6b4a1c,0 4px 12px rgba(0,0,0,.6)}
   #mtt i{display:block;font-style:normal;font:bold clamp(10px,3.2vw,13px) 'Courier New',monospace;letter-spacing:3px;color:#ffd27a;margin-top:8px;text-shadow:0 1px 3px #000}
   .mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mg button{margin:0!important;padding:12px 6px!important;font-size:14px!important;text-align:center}
   #card button.pri small{display:block;font-size:11px;opacity:.75;margin-top:3px;letter-spacing:.5px}</style>

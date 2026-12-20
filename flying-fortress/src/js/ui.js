@@ -153,7 +153,7 @@ function showBase(){$('screen').classList.remove('brief');
   const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
   if(c.stDay!==c.m){c.stDay=c.m;c.crew.forEach(r=>{r.st=Math.max(0,(r.st||0)-5);});}
   const stc=s=>s>=70?'#ff5a3c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
-  const crow=c.crew.map((r,i)=>GOFF.has(i)?'':`<tr><td>${TN[i]}</td><td>${r.full}${(r.k||0)>=5?' ★':''}</td><td>${r.msn||0}</td><td>${r.k||0}</td><td>${r.xp}</td><td style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?` <button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
+  const crow=c.crew.map((r,i)=>GOFF.has(i)?'':`<tr><td style="white-space:nowrap;line-height:1.15;padding-top:4px"><small>${TN[i]}</small><br>${r.full}${(r.k||0)>=5?' ★':''}</td><td style="text-align:center">${r.msn||0}</td><td style="text-align:center">${r.k||0}</td><td style="text-align:center">${r.xp}</td><td style="color:${stc(r.st||0)};white-space:nowrap">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?`<br><button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
   const urow=Object.keys(UPN).map(k=>`<tr><td style="font-size:11.5px">${UPN[k][0]} L${lvl(k)}<br><span style="opacity:.7">${UPN[k][1]}</span></td><td>${lvl(k)>=3?'MAX':`<button class="sm" data-u="${k}" ${c.cr<upCost(k)?'disabled':''}>${upCost(k)}</button>`}</td></tr>`).join('');
   const p=c.P;
   $('card').className='card';
@@ -162,7 +162,7 @@ function showBase(){$('screen').classList.remove('brief');
   ensureCamp();
   $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${tourN()} · credit <b>${c.cr}</b></p>${letHtml}
   <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${(DE?[p.e[0],p.e[2]]:p.e).map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
-  <table style="font-size:11.5px;width:100%"><tr><td></td><td>Crew</td><td>Missions</td><td>Kills</td><td>XP</td><td>Nerves</td></tr>${crow}</table>
+  <table style="font-size:11.5px;width:100%"><tr style="opacity:.75;font-size:10.5px"><td>Crew</td><td style="text-align:center">Msn</td><td style="text-align:center">Kills</td><td style="text-align:center">XP</td><td>Nerves</td></tr>${crow}</table>
   <table style="font-size:11.5px;width:100%"><tr><td>${DE?'Aircraft':'Fortress'}</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
   <table style="width:100%">${urow}</table>
   <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
