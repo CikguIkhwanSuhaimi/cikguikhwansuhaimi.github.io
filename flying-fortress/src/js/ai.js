@@ -309,6 +309,7 @@ function enemyShot(f){
   const D=f.dm||{pilot:0,tail:0};const q=(f.ace?.006:.011)*(1+1.3*(1-(f.sk===undefined?.5:f.sk)))*(1+1.6*D.pilot+.8*D.tail+(f.jolt||0)*1.5);_a.copy(f.fw);_a.x+=rnd(-1,1)*q+f.bx;_a.y+=rnd(-1,1)*q+f.by;_a.z+=rnd(-1,1)*q;_a.normalize();
   _b.copy(f.vel).addScaledVector(_a,520);
   fD.copy(p).addScaledVector(f.fw,4);
+  if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);
   spawnBulletV('e',fD,_b,1.5,0.6,null);stats.enf=(stats.enf||0)+1;f.nf=(f.nf||0)+1;
 }
 function initComp(T){T.e=[100,100,100,100];T.fire=[false,false,false,false];T.fireT=[0,0,0,0];T.spread=[false,false,false,false];T.wl=100;T.wr=100;T.hull=100;T.tail=100;T.leak=[false,false];T.v=90;T.sink=0;T.hp=100;}
@@ -531,7 +532,7 @@ function gunnerTick(g,o,dt,find){
       gD.copy(gA).sub(o).normalize();
       const sc=g.sk.scatter*2.1*hm*(1+1.3*Math.min(1.5,g.gugup));
       gD.x+=rnd(-1,1)*sc;gD.y+=rnd(-1,1)*sc;gD.z+=rnd(-1,1)*sc;gD.normalize();
-      spawnBullet('a',o,gD,650,0.95,0.6,g);if(NET.role==='host'&&g.kind==='wing'&&NET.wf.length<12)NET.wf.push([g.wi,g.gk,q2(gD.x),q2(gD.y),q2(gD.z)]);g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=.5;g.fired=(g.fired||0)+1;S.ammo--;
+      spawnBullet('a',o,gD,650,0.95,0.6,g);{const dd=o.length();if(dd<2600&&(!DE||(g.mz=(g.mz||0)+1)%2)){spawnPart('flash',o.x+gD.x*1.5,o.y+gD.y*1.5,o.z+gD.z*1.5,0,0,0,dd<500?2.2:dd<1200?4:7,-.5,.065,SPEED);if(dd<700)spawnPart('fire',o.x+gD.x*2.2,o.y+gD.y*2.2,o.z+gD.z*2.2,gD.x*6,gD.y*6,gD.z*6,.7,.5,.09,SPEED);}}if(NET.role==='host'&&g.kind==='wing'&&NET.wf.length<12)NET.wf.push([g.wi,g.gk,q2(gD.x),q2(gD.y),q2(gD.z)]);g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=.5;g.fired=(g.fired||0)+1;S.ammo--;
       if(Math.random()<0.0007*jamMul()){S.jam=1;S.jamT=rnd(4,9);g.burst=0;if(g.kind==='crew'&&Math.random()<.6)radio(`${g.name}: ${pick(['Gun jammed! Clearing it!','Jam! Give me a second!','Stoppage on my gun!','My fifties just quit on me!','Gun is stuck! Cover my sector!'])}`);}
     }
   }else{
@@ -613,7 +614,7 @@ function updateEscort(e,dt,time){
       _a.copy(e.fw);_a.x+=rnd(-1,1)*0.007;_a.y+=rnd(-1,1)*0.007;_a.z+=rnd(-1,1)*0.007;_a.normalize();
       _b.copy(e.vel).addScaledVector(_a,600);
       fD.copy(p).addScaledVector(e.fw,3);
-      e.firedAt=time;spawnBulletV('a',fD,_b,1.4,1.7,e);e.fired=(e.fired||0)+1;stats.efired=(stats.efired||0)+1;
+      e.firedAt=time;if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);spawnBulletV('a',fD,_b,1.4,1.7,e);e.fired=(e.fired||0)+1;stats.efired=(stats.efired||0)+1;
     }
   }else{
     e.wpv.set(RACE[e.wi][0],e.alt,RACE[e.wi][2]);
