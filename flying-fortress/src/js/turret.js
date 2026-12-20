@@ -307,15 +307,17 @@ function setTurret(i,autoAim){
   $('tname').textContent='TURRET '+TURRETS[i].n;showFrames(i);
 }
 const SETK='kubuTerbangSet1',ENDK=DE?'kubuTerbangEndlessDE1':'kubuTerbangEndless1';
-let SET={fate:'real',k13:'hist',tlv:'cockpit',hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
+let SET={fate:'real',k13:'hist',tlv:'cockpit',hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide',gq:'auto',fps:false};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}};
 const FOVV={normal:52,wide:68,ultra:82};
 function applyFov(){const base=FOVV[SET.fov]||68;camera.fov=[2,3,5,6,7].includes(cur)?Math.min(base,54):base;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);fitSight();try{setGunMode(cur);}catch(e){}}
 applyFov();
 function applyFrame(){$('frame').style.display=SET.frame==='tiada'?'none':'';frames.forEach(g=>{g.children.forEach(c=>{});});const sc=SET.frame==='penuh'?1.5:SET.frame==='tiada'?0:1;frameSc=sc||.0001;fitSight();}
 let kcT=0,kcF=null,kcA=0,garageOn=false,gSel=0,gZ=1,mT=0,mI=0,mA=0;
-const dispM=makeFighter('escort'),dispE=makeFighter('enemy'),dispT=makeFighter('escort');dispM.userData.noP47=true;dispT.userData.forceP47=true;[dispM,dispE,dispT].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
-function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.name,o:w.m,k:34})),{n:'Bf 109',o:dispM,k:15},{n:'Spitfire',o:dispE,k:15},{n:'Hurricane',o:dispT,k:15}]:[
+const dispM=makeFighter('escort'),dispE=makeFighter('enemy'),dispT=makeFighter('escort'),dispZ=makeFighter('escort');dispM.userData.noP47=true;dispT.userData.forceP47=true;
+if(DE){dispM.userData.rk='bfE';dispE.userData.rk='spit';dispT.userData.rk='hurri';dispZ.userData.rk='zE';}
+[dispM,dispE,dispT,dispZ].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
+function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.name,o:w.m,k:34})),{n:'Bf 109',o:dispM,k:15},{n:'Bf 110',o:dispZ,k:25},{n:'Spitfire',o:dispE,k:15},{n:'Hurricane',o:dispT,k:15}]:[
   {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
   {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15}];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
@@ -385,7 +387,7 @@ function extList(){
   const L=[{n:DE?'Anton':'Fortress 1',o:P.m,k:DE?34:44}];
   wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent)L.push({n:w.name,o:w.m,k:DE?34:44});});
   let bd=1e9,bf=null;fighters.forEach(f=>{if(f.state==='fly'){const d=f.m.position.length();if(d<bd){bd=d;bf=f;}}});if(bf)L.push({n:bf.ace?'Enemy ace':'Enemy fighter',o:bf.m,k:15});
-  bd=1e9;let be=null;escorts.forEach(e=>{if(e.state!=='bye'){const d=e.m.position.length();if(d<bd){bd=d;be=e;}}});if(be)L.push({n:DE?'Bf 109':'Mustang',o:be.m,k:15});
+  bd=1e9;let be=null;escorts.forEach(e=>{if(e.state!=='bye'){const d=e.m.position.length();if(d<bd){bd=d;be=e;}}});if(be)L.push({n:DE?(be.m.userData.rk==='zE'?'Bf 110':'Bf 109'):'Mustang',o:be.m,k:15});
   return L;
 }
 

@@ -27,7 +27,13 @@ function voiceLineTTS(msg){
   speechSynthesis.speak(u);
 }
 var VOX={st:0,idx:null,buf:{},busy:0};
-function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/';fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
+function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/';fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{voxMerge();VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
+/* pek suara tambahan "Nama_x": sambung ke penimbal penutur asal, ofset idx dianjak */
+function voxMerge(){for(const k of Object.keys(VOX.buf)){const m=k.match(/^(.+)_x$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
+  if(A&&X&&VOX.idx[b]){const N=AC.createBuffer(1,A.length+X.length,A.sampleRate);N.getChannelData(0).set(A.getChannelData(0),0);N.getChannelData(0).set(X.getChannelData(0),A.length);
+    const d=A.length/A.sampleRate;for(const t in VOX.idx[k])VOX.idx[b][t]=[VOX.idx[k][t][0]+d,VOX.idx[k][t][1]];VOX.buf[b]=N;}
+  else if(X){VOX.buf[b]=X;VOX.idx[b]=VOX.idx[k];}
+  delete VOX.buf[k];delete VOX.idx[k];}}
 const VALIAS=DE?{'Anton':'Pilot','Air-Sea Rescue':'Messerschmitt','Observer':'Karl','Bombardier':'Karl','Navigator':'Karl','Intercom':'Willi','Escort':'Messerschmitt'}:{'Fortress 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
 function voxKeys(I,t){
   if(I[t])return[t];

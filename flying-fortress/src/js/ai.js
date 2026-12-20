@@ -229,7 +229,7 @@ function downEscort(e,cause){
 function updateFighter(f,dt){
   const p=f.m.position;
   f.m.userData.prop.rotation.z+=(f.engOut?(f.state==='dead'?0:6):40*(1-.45*(f.dm?f.dm.eng:0)))*dt;
-  if(f.m.userData.pblade){const st=f.engOut;f.m.userData.pblade.visible=st;f.m.userData.prop.children[0].visible=!st;}
+  if(f.m.userData.pblade){const st=f.engOut;f.m.userData.pblade.visible=st;f.m.userData.prop.children[0].visible=!st;}fmP2(f.m);
   if(f.state==='dead'){
     const c=f.cause;
     if(c==='pilot'){f.va.y-=7*dt;f.va.multiplyScalar(1-0.02*dt);}
@@ -585,7 +585,7 @@ function spawnEscorts(n,near){
   radio('Mustang: Little Friends are here! We have your high cover.');
 }
 function updateEscort(e,dt,time){
-  const p=e.m.position;e.m.userData.prop.rotation.z+=(e.state==='dead'?4:40)*dt;if(e.m.userData.pblade){const dd=e.state==='dead';e.m.userData.pblade.visible=dd;e.m.userData.prop.children[0].visible=!dd;}
+  const p=e.m.position;e.m.userData.prop.rotation.z+=(e.state==='dead'?4:40)*dt;if(e.m.userData.pblade){const dd=e.state==='dead';e.m.userData.pblade.visible=dd;e.m.userData.prop.children[0].visible=!dd;}fmP2(e.m);
   if(e.state==='bye'){e.byeT+=dt;dd.set(p.x>=0?.5:-.5,.35,.8).normalize();flyStep(e,dt,dd,270,3,e.roll);if(e.byeT>28){scene.remove(e.m);const bi=escorts.indexOf(e);if(bi>=0)escorts.splice(bi,1);}return;}
   e.retarget-=dt;e.cool-=dt;
   if(e.leak){if(Math.random()<dt*14)spawnPart('trail',p.x,p.y,p.z-1,0,0,0,1.8,7,2.2,SPEED);e.leakT-=dt;if(e.leakT<=0){downEscort(e,'bail');return;}}

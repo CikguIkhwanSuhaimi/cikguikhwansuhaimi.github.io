@@ -123,7 +123,7 @@ function effects(dt){
 }
 function ambient(dt){
   if(state==='landing')return;
-  flakStep(dt);   /* letupan flak kini dari bateri sebenar (flak.js), tiada letupan rawak ambien */
+  flakStep(dt);if(FLKV&&FLKV.g.visible&&(state!=='play'||mt-FLK.vt>.5))FLKV.g.visible=false;   /* letupan flak kini dari bateri sebenar (flak.js), tiada letupan rawak ambien */
   {const tt=performance.now()/1000;if(!sqShips[0].placed){try{placeSquadrons();}catch(e){}}for(const f of fars){if(f.sq){f.m.position.x=f.bx+Math.sin(tt*.21+f.ph)*3;f.m.position.z=f.bz+Math.sin(tt*.17+f.ph*1.3)*4;f.m.rotation.z=Math.sin(tt*.31+f.ph)*.03;f.m.rotation.x=Math.sin(tt*.27+f.ph)*.01;}else f.m.position.z+=f.vz*dt;}}
 }
 

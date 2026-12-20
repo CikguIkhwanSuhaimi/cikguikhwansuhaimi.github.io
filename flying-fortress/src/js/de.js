@@ -1,9 +1,10 @@
 /* ---------- Luftwaffe 1940: He 111H dengan KG 53, Battle of Britain ----------
    Model: FlightGear (GPL v2) — He 111 oleh Emmanuel Baranger, Spitfire oleh Vivian Meazza dll., Hurricane IIb. */
 const DRUM=75;
-const HE_CREDIT='He 111H: FlightGear "Heinkel He 111" by Emmanuel Baranger (helijah), GPL v2; crew figure by Bertrand Augras · Spitfire: FlightGear Spitfire by Vivian Meazza et al., GPL v2 · Hurricane: FlightGear Hurricane IIb, GPL v2 (stand-in for the Mk I) · Bf 109G: "Croatian BF-109G" by 42manako, CC BY 4.0 (stand-in for the Bf 109E)';
+const HE_CREDIT='He 111H: FlightGear "Heinkel He 111" by Emmanuel Baranger (helijah), GPL v2; crew figure by Bertrand Augras · Spitfire: FlightGear Spitfire by Vivian Meazza et al., GPL v2 · Hurricane: FlightGear Hurricane IIb, GPL v2 (stand-in for the Mk I) · Bf 110: FlightGear "Messerschmitt Bf 110" by Emmanuel Baranger, GPL v2, 1940 day camouflage added · Bf 109G: "Croatian BF-109G" by 42manako, CC BY 4.0 (stand-in for the Bf 109E)';
 const SPIT={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3(),nopilot:1},HURRI={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3(),nopilot:1};
-FMOD.spit=SPIT;FMOD.hurri=HURRI;FMOD.bfE=BF109;
+const BF110={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3(),camo:1};
+FMOD.spit=SPIT;FMOD.hurri=HURRI;FMOD.bfE=BF109;FMOD.zE=BF110;
 /* kedudukan sebenar (meter, hidung -z): pangsi senapang, mata gunner, arah rehat */
 const HEG={piv:{0:[0,1.223,-2.022],1:[0,-1.045,.247],2:[-.82,.40,-.77],3:[.82,.40,-.77],5:[.174,-.174,-8.257]},
   rest:{0:[0,.12,1],1:[0,-.2,1],2:[-1,.05,.1],3:[1,.05,.1],5:[0,-.3,-1]}};
@@ -77,7 +78,7 @@ function deGeo(file,cb){
   const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap(b));
   fetch(file).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.json();}).then(J=>{
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
-    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});
+    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.name=f;t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});
       const M={};for(const k in J.mats){const d=J.mats[k];const m=new THREE.MeshBasicMaterial({map:d.tex?T[d.tex]:null,color:new THREE.Color(d.c[0],d.c[1],d.c[2]),transparent:!!d.blend,opacity:d.c[3]});m.name=k;M[k]=m;}
       const S=new THREE.Group();for(const n in J.meshes){const o=J.meshes[n],g=new THREE.Group();g.name=n;g.position.fromArray(o.t);
         o.prims.forEach(p=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(dec(p.pos,Float32Array),3));G.setAttribute('normal',new THREE.BufferAttribute(dec(p.nrm,Float32Array),3));G.setAttribute('uv',new THREE.BufferAttribute(dec(p.uv,Float32Array),2));G.setIndex(new THREE.BufferAttribute(dec(p.idx,Uint32Array),1));g.add(new THREE.Mesh(G,M[p.mat]));});
@@ -100,8 +101,19 @@ function heLoad(){deGeo('he111geo.json',(S,J)=>{try{
   if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=HE.lo.g;AFX.park.material=loM;AFX.gear.geometry=HE.gear.g;AFX.gear.material=glbMats(HE.gear.src,'orig',false);}
   setTurret(cur,false);
 }catch(e){console.warn('HE',e);}});}
+/* kod fiuslaj KG 53 "Legion Condor": A1 + Balkenkreuz + huruf pesawat (warna Staffel: putih, 1. Staffel) + H. Kiri: A1 di depan; kanan: dicerminkan supaya A1 tetap ke hidung */
+const HECODE=['A1+AH','A1+BH','A1+CH','A1+DH','A1+EH'],HECT=[];
+function heCodeTex(k,img){if(HECT[k])return HECT[k];const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
+  const s=c.width/1024,L='ABCDE'[k];g.textBaseline='middle';g.lineJoin='round';
+  const t=(x,y,txt,big,col)=>{g.font=`bold ${Math.round((big?44:34)*s)}px "DejaVu Sans",Arial,sans-serif`;g.textAlign='center';if(col!=='#121212'){g.lineWidth=4*s;g.strokeStyle='#121212';g.strokeText(txt,x*s,y*s);}g.fillStyle=col;g.fillText(txt,x*s,y*s);};
+  /* kiri (jalur atas, hidung ke kiri imej): pusat salib (627,150) */
+  t(565,151,'A1',0,'#121212');t(680,151,L,1,'#e8e6dc');t(712,151,'H',1,'#121212');
+  /* kanan (jalur kedua, hidung ke kanan imej): pusat salib (383,290) */
+  t(445,291,'A1',0,'#121212');t(298,291,L,1,'#e8e6dc');t(330,291,'H',1,'#121212');
+  const tx=new THREE.CanvasTexture(c);tx.flipY=false;tx.encoding=img.__enc||THREE.LinearEncoding;tx.anisotropy=4;HECT[k]=tx;return tx;}
+function heCodeMats(ms,k){if(k<0||k>4)return ms;return ms.map(m=>{if(!m.map||!m.map.image||!/he111_tex/.test(m.map.image.src||m.map.name||''))return m;const n=m.clone();const t=heCodeTex(k,m.map.image);t.encoding=m.map.encoding;t.flipY=m.map.flipY;t.wrapS=m.map.wrapS;t.wrapT=m.map.wrapT;n.map=t;return n;});}
 function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
-  body.geometry=HE.hull.g;body.material=glbMats(HE.hull.src,'orig',own);
+  body.geometry=HE.hull.g;body.material=heCodeMats(glbMats(HE.hull.src,'orig',own),B17S.indexOf(g));
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
   if(g.userData.doors)g.userData.doors.forEach(d=>d.visible=false);
   if(g.userData.glows)g.userData.glows.forEach(s=>s.visible=false);
@@ -112,7 +124,8 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
     if(GOFF.has(k)){pv.userData.off=true;pv.visible=false;return;}
     pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);pv.add(new THREE.Mesh(HE.gun.g,glbMats(HE.gun.src,'orig',false)));});
   if(!g.userData.heInt){const im=new THREE.Mesh(HE.int.g,glbMats(HE.int.src,'orig',own));g.userData.gunGrp.add(im);g.userData.heInt=im;
-    const cm=new THREE.Mesh(heCrewGeo(),CREWM);cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;}
+    const cm=new THREE.Mesh(heCrewGeo(own),CREWM);cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;
+    if(own){const pm=new THREE.Mesh(hePilGeo(),CREWM);cm.add(pm);g.userData.heP=pm;}}
   g.userData.liv=null;
 }
 /* langkah setiap frame: dua enjin dalam empat slot, peluru dram, LOD dalaman */
@@ -144,16 +157,17 @@ function deGunMode(G,F){if(!DE)return;
   mg15.visible=true;mg15.scale.setScalar(G*.85);mg15.position.set(0,-.34*F,-.95);
   const tp=new THREE.Vector3(0,0,-.86*G*.85).add(mg15.position);MZ.xd=0;MZ.x1=0;MZ.y=tp.y;MZ.z=tp.z;flashes[1].position.set(0,tp.y,tp.z+.1);
 }
-function deFLoad(){fmLoad(SPIT,'spitgeo.json');fmLoad(HURRI,'hurrigeo.json');fmLoad(BF109,'bfgeo.json');}
+function deFLoad(){fmLoad(BF110,'bf110geo.json');fmLoad(SPIT,'spitgeo.json');fmLoad(HURRI,'hurrigeo.json');fmLoad(BF109,'bfgeo.json');}
 deSetup();
 /* ---- kru He 111 guna figura kita (pakaian Luftwaffe), bukan figura FG ---- */
-function heCrewGeo(){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new THREE.Group(),f=F('kneel',0x6e6650);f.rotation.x=-1.25;f.position.set(0,.08,.25);g.add(f);return g;};
+function heCrewGeo(noPil){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new THREE.Group(),f=F('kneel',0x6e6650);f.rotation.x=-1.25;f.position.set(0,.08,.25);g.add(f);return g;};
   const S=[[F('sit',0x6e6650),-.27,-.38,-5.70,0,.9],              // Flugzeugführer (kiri, dalam hidung berkaca)
-    [F('kneel',0x635c48),.12,-.78,-7.20,0,.84],                     // Beobachter di MG hidung
-    [F('sit',0x6e6650),0,.22,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)
+    [F('kneel',0x635c48),.12,-.70,-6.95,0,.84],                     // Beobachter di MG hidung
+    [F('sit',0x6e6650),0,.04,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)
     [lie(),0,-1.12,-.55,Math.PI,.86],                                 // Bordmechaniker meniarap dalam gondola C-Stand
     [F('stand',0x635c48),-.45,-.95,-.77,Math.PI/2,.85],[F('stand',0x6e6650),.45,-.95,-.77,-Math.PI/2,.85]];   // dua Bordschütze di tingkap sisi
-  return crewGeo(S);}
+  return crewGeo(noPil?S.slice(1):S);}
+const hePilGeo=()=>crewGeo([[mkFig('sit',0x6e6650,0,'de'),-.27,-.38,-5.70,0,.9]]);
 /* ---- kokpit He 111H: hidung berkaca, panel instrumen tergantung dari bumbung, kolum kawalan berlengan ayun, dua tuil pendikit ---- */
 const ckDE=new THREE.Group();ckDE.visible=false;
 let deCkB=null;
@@ -179,8 +193,15 @@ function deCkBuild(){if(deCkB)return;deCkB={};const Z=z=>z/BZ;
   add(new THREE.PlaneGeometry(.06,.075),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc)}),-.48,.8,-6.22,1.05,.25);
   const ch=new THREE.Group();ch.position.set(-.12,.84,Z(-6.05));ckDE.add(ch);deCkB.ch=ch;add(new THREE.CylinderGeometry(.002,.002,.1,4),bk,0,-.05,0,0,0,0,ch);add(new THREE.SphereGeometry(.018,8,6),L(0xb08a3a),0,-.11,0,0,0,0,ch);add(new THREE.BoxGeometry(.03,.035,.015),L(0x6a2a1a),0,-.14,0,0,0,0,ch);
   add(new THREE.BoxGeometry(.24,.3,.04),L(0x4a3a26),.52,-.05,-5.55,0,-.3);add(new THREE.CylinderGeometry(.04,.04,.28,10),L(0x3d4a3a),.48,-.25,-5.3);
+  /* Flugzeugführer bergerak: tangan kiri ke pendikit masa berlepas/mendarat, kanan di roda; kepala menoleh ke pejuang */
+  {const g=mkFig('sit',0x6e6650,0,'de');const s=.9;g.scale.set(s,s,s/BZ);g.position.set(-.27,-.38,Z(-5.70));ckDE.add(g);
+   g.children.slice().forEach(c=>{if(Math.abs(Math.abs(c.position.x)-.27)<.002)g.remove(c);});
+   const hd=new THREE.Group();hd.position.set(0,1.12,0);g.children.slice().forEach(c=>{if(c.position.y>=1.1&&Math.abs(c.position.x)<=.2){g.remove(c);c.position.y-=1.12;hd.add(c);}});g.add(hd);
+   const jk=L(0x6e6650),gv=L(0x17140f),U=new THREE.CylinderGeometry(.058,.05,.3,10),F=new THREE.CylinderGeometry(.05,.045,.3,10),Gl=new THREE.SphereGeometry(.055,10,8);
+   const arms=[-1,1].map(s2=>{const u=new THREE.Mesh(U,jk),f=new THREE.Mesh(F,jk),h=new THREE.Mesh(Gl,gv);h.scale.set(1,.85,1.25);g.add(u,f,h);return{s:s2,u,f,h,S:new THREE.Vector3(s2*.27,.97,-.06),T:new THREE.Vector3(s2*.27,.7,-.4),C:new THREE.Vector3(s2*.27,.7,-.4)};});
+   deCkB.pil={g,hd,arms,ly:0,lp:0,ty:0,tp:0,lt:1};}
   bomber.add(ckDE);deCkDraw(1);}
-function deCkShow(on){if(on)deCkBuild();ckDE.visible=!!on;}
+function deCkShow(on){if(on)deCkBuild();ckDE.visible=!!on;if(bomber.userData.heP)bomber.userData.heP.visible=!on;}
 const DECK={t:0,pw:0,ph:0};
 function deDial(g,x,y,r,frac,lbl,lo,hi){g.fillStyle='#050604';g.beginPath();g.arc(x,y,r+4,0,6.283);g.fill();g.fillStyle='#101210';g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.strokeStyle='#777';g.lineWidth=2;g.stroke();
   g.strokeStyle='#e8e2c8';g.lineWidth=1.3;for(let k=0;k<=10;k++){const b=-Math.PI*1.25+k/10*Math.PI*1.5;g.beginPath();g.moveTo(x+Math.cos(b)*r*.78,y+Math.sin(b)*r*.78);g.lineTo(x+Math.cos(b)*r*.93,y+Math.sin(b)*r*.93);g.stroke();}
@@ -205,4 +226,13 @@ function deCkAnim(dt,time){if(!deCkB)return;
   deCkB.wh.rotation.z=EV.b*2.2+Math.sin(time*1.7)*.02;deCkB.col.rotation.x=-DECK.ph*1.2;
   deCkB.thr.forEach(p=>{p.rotation.x+=((.2-DECK.pw*.7)-p.rotation.x)*Math.min(1,dt*3);});
   deCkB.ch.rotation.z=Math.sin(time*2.3)*.15+EV.b*.8;deCkB.ch.rotation.x=Math.sin(time*1.9)*.08;
+  {const Pp=deCkB.pil;if(Pp&&ckDE.visible){ckDE.updateMatrixWorld(true);const w=new THREE.Vector3(),[Lf,Rt]=Pp.arms;
+    const onThr=(state==='takeoff')||(state==='landing'&&landPh!=='rollout'&&landPh!=='stop')||(state==='play'&&(DECK.tj||0)>0);
+    if(onThr){deCkB.thr[0].localToWorld(w.set(.025,.17,0));Lf.T.copy(Pp.g.worldToLocal(w));}else{deCkB.wh.localToWorld(w.set(-.11,0,0));Lf.T.copy(Pp.g.worldToLocal(w));}
+    deCkB.wh.localToWorld(w.set(.11,0,0));Rt.T.copy(Pp.g.worldToLocal(w));Pp.arms.forEach(A=>armIK(A,dt));
+    DECK.tj=(DECK.tj||0)-dt;if(DECK.tj<-rnd(4,9))DECK.tj=rnd(1,2.5);
+    Pp.lt-=dt;if(Pp.lt<=0){Pp.lt=rnd(1.5,4.5);const r=Math.random();if(r<.3){Pp.ty=rnd(-.7,-.3);Pp.tp=0;}else if(r<.45){Pp.ty=rnd(.3,.6);Pp.tp=.05;}else if(r<.65){Pp.ty=0;Pp.tp=-.3;}else{Pp.ty=rnd(-.1,.1);Pp.tp=rnd(-.05,.05);}}
+    if(state==='play'){let bd=1600,tg=null;for(const f of fighters){if(f.state!=='fly')continue;const p=f.m.position;if(p.z<150){const d=p.length();if(d<bd){bd=d;tg=p;}}}
+      if(tg){const yw=Math.atan2(-tg.x,-tg.z),pt=Math.atan2(tg.y,Math.hypot(tg.x,tg.z));if(Math.abs(yw)<1.9){Pp.ty=clamp(yw,-1.3,1.3);Pp.tp=clamp(pt,-.5,.6);}}}
+    Pp.ly+=(Pp.ty-Pp.ly)*Math.min(1,dt*3);Pp.lp+=(Pp.tp-Pp.lp)*Math.min(1,dt*3);Pp.hd.rotation.set(Pp.lp,Pp.ly,0,'YXZ');}}
   DECK.t-=dt;if(DECK.t<=0){DECK.t=.125;deCkDraw();}}

@@ -569,7 +569,7 @@ function startGame(){
   hyp=0;suitOff=0;o2T=rnd(50,90);o2Busy=0;try{$('o2btn').style.display='none';$('view').style.filter='';}catch(e){}
   camera.up.set(0,1,0);
   $('screen').classList.remove('brief');
-  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
+  document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}});
   stats.elost=0;
@@ -803,11 +803,12 @@ function showSettings(){
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
   <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">If Fortress 1 goes down (your own fate)</p>${o('fate','real','Realistic (POW or interned ends the tour)')}${o('fate','easy','You always make it back')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
+  <p style="font-size:12.5px;margin:12px 0 2px">Graphics quality</p>${o('gq','auto','Auto')}${o('gq','high','High')}${o('gq','med','Medium')}${o('gq','low','Low')}<p style="font-size:12.5px;margin:12px 0 2px">Show FPS</p>${o('fps',true,'On')}${o('fps',false,'Off')}
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
   <button id="bk" class="pri">BACK</button>`;
-  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();applyFrame();applyFov();showSettings();}));
+  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();applyFrame();applyFov();if(b.dataset.k==='gq')applyQual();showSettings();}));
   {const vs=$('vstat');if(vs)vs.textContent=VOX.st===2?'AI voices loaded ('+Object.keys(VOX.buf).length+')':VOX.st===1?'Loading voices...':VOX.st===-1?'AI voices failed to load, using phone voice':'Tap anywhere to load voices';
-  const vt=$('vtest');if(vt)vt.addEventListener('click',()=>{initAudio();loadVox();VOX.busy=0;if(VOX.st===2){const sp=pick(['Hank','Eddie','Zeke','Walt','Dan','Frank']);voxSay(sp,pick(['Gun is clear.','Back in business.','Cleared. Firing again.']));}else if(VOX.st===-1)voiceLineTTS('Test: Radio check. Fortress one, loud and clear.');});}
+  const vt=$('vtest');if(vt)vt.addEventListener('click',()=>{initAudio();loadVox();VOX.busy=0;if(VOX.st===2){const sp=pick(DE?['Willi','Otto','Hans','Heinz']:['Hank','Eddie','Zeke','Walt','Dan','Frank']);voxSay(sp,pick(['Gun is clear.','Back in business.','Cleared. Firing again.']));}else if(VOX.st===-1)voiceLineTTS('Test: Radio check. Fortress one, loud and clear.');});}
   $('snd').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:0.55;$('mute').textContent='SOUND: '+(muted?'OFF':'ON');showSettings();});
   $('bk').addEventListener('click',showMenu);
 }
@@ -817,15 +818,19 @@ const GINFO=[
  'North American P-51D Mustang. Six .50s, range over 2,000 km with drop tanks. It changed the war because it could finally escort bombers all the way to Berlin. In the game its range follows your tank upgrades.',
  'Messerschmitt Bf 109G. Main Luftwaffe fighter, 20 mm cannon and two machine guns, top speed around 620 km/h. A single pass can bring down an already damaged fortress.',
  'Republic P-47D Thunderbolt "Razorback". Eight .50s, big radial engine, very tough. The main 8th Air Force escort in 1943, but short-legged: before drop tanks became common it could not follow the bombers deep into Germany. In the campaign it escorts you until December 1943.'];
+const GINFO_DE=['Heinkel He 111H-2/H-3, KG 53 "Legion Condor". Crew of 5, up to seven MG 15 7.92 mm guns on hand mounts, 2,000 kg bomb load, about 400 km/h, mission altitude 4-5 km. The glazed nose gives a fine view and almost no protection; drum magazines of 75 rounds must be changed by hand.',
+ 'Messerschmitt Bf 109E. 20 mm MG FF cannon and two MG 17, about 570 km/h. Superb fighter but only around 10 minutes over London on internal fuel, so close escort often has to turn back early.',
+ 'Messerschmitt Bf 110C Zerstörer. Twin engines, four MG 17 and two 20 mm cannon in the nose, a radio operator with a rear MG 15. Fast and well armed but not agile; against Spitfires and Hurricanes it often needed escort itself. (Model is a later night-fighter variant, repainted.)',
+ 'Supermarine Spitfire Mk I. Eight .303 Brownings, about 580 km/h. Fighter Command tried to send Spitfires against your escort while Hurricanes went for the bombers.',
+ 'Hawker Hurricane Mk I. Eight .303 Brownings, steady gun platform, the RAF fighter that shot down most German aircraft in 1940. Model is the Mk IIb standing in for the Mk I.'];
 const EMBN=['Fortress','Eagle','Hornbill','Swallow','Star','Bomb','Pin-up'],COLS=['#c8362a','#e0b030','#3f7fc8','#7a4fa0','#d86a20','#3a9a5a','#e8e4d0','#202020'];
 function showGarage(){
   garageOn=true;setMenuLook(true,true);ext=false;
-  const L=garageList();dispM.visible=gSel===5;dispE.visible=gSel===6;dispT.visible=gSel===7;
-  [dispM,dispE,dispT].forEach(m=>m.position.set(0,-12,-110));
+  const L=garageList();[dispM,dispE,dispT,dispZ].forEach(m=>{m.visible=gSel>=5&&L[gSel]&&L[gSel].o===m;m.position.set(0,-12,-110);});
   const it=L[gSel],D=LIVD[gSel];
   const tabs=L.map((x,i)=>`<button class="sm ${i===gSel?'sel':''}" data-t="${i}">${x.n}</button>`).join('');
   let body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO[0]:gSel<5?GINFO[0].split('.')[0]+'. A fortress of your group. Name and emblem can be changed.':GINFO[gSel]}</p>`;
-  if(DE){if(gSel<5)body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO[0]:GINFO[0].split('.')[0]+'. An aircraft of your Staffel.'}</p>`;body+=`<p style="font-size:10px;opacity:.6;margin-top:8px">${HE_CREDIT}</p>`;}
+  if(DE){body=`<p style="font-size:11.5px;line-height:1.45;margin:6px 0">${gSel===0?GINFO_DE[0]:gSel<5?'Heinkel He 111H, '+(HECODE[gSel]||'')+'. An aircraft of your Staffel, 1./KG 53.':GINFO_DE[gSel-4]}</p>`;if(gSel<5)body+=`<p style="font-size:11px;opacity:.8">Fuselage code ${HECODE[gSel]} (KG 53 "A1", aircraft letter, Staffel letter H).</p>`;body+=`<p style="font-size:10px;opacity:.6;margin-top:8px">${HE_CREDIT}</p>`;}
   else if(gSel<5&&GLB.on)body+=`<p style="font-size:12px;margin:8px 0 2px">Paint</p><button class="sm ${(D.gp||'orig')==='orig'?'sel':''}" data-g="orig">Original (bare metal)</button><button class="sm ${D.gp==='od'?'sel':''}" data-g="od">Olive drab</button><p style="font-size:10px;opacity:.6;margin-top:8px">${GLB_CREDIT}</p>`;
   else if(gSel<5)body+=`<p style="font-size:12px;margin:6px 0 2px">Nose art name</p><input id="gnm" maxlength="16" value="${D.name}">
    <p style="font-size:12px;margin:8px 0 2px">Emblem</p>${EMBN.map((n,i)=>`<button class="sm ${D.emb===i?'sel':''}" data-e="${i}">${n}</button>`).join('')}
@@ -843,5 +848,5 @@ function showGarage(){
     $('gcd').addEventListener('input',e=>{D.code=(e.target.value||'WK').toUpperCase();upd();});
     $('glt').addEventListener('input',e=>{D.letter=(e.target.value||'A').toUpperCase();upd();});}
   $('zi').addEventListener('click',()=>{gZ=Math.max(.35,gZ/1.35);});$('zo').addEventListener('click',()=>{gZ=Math.min(2.4,gZ*1.35);});
-  $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;showMenu();});
+  $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;showMenu();});
 }

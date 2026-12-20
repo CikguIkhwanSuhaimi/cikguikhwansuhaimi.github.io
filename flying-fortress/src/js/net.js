@@ -268,7 +268,8 @@ function frame(now){
   requestAnimationFrame(frame);
   const raw=Math.min(0.1,(now-last)/1000);last=now;
   ema=ema*.95+raw*.05;qT+=raw;
-  if(qT>3&&ema>0.034&&qual>.5){qual=.5;pr=1;resize();}
+  if(SET.gq==='auto'&&qT>3&&ema>0.034&&QL.lv>0){QL.lv--;qualLv(QL.lv);qT=0;ema=.025;}
+  QL.t-=raw;if(QL.t<=0){QL.t=.5;const el=$('fps');if(el){el.style.display=SET.fps?'block':'none';if(SET.fps)el.textContent=Math.round(1/Math.max(.001,ema))+' FPS · '+['LOW','MEDIUM','HIGH'][QL.lv]+(SET.gq==='auto'?' (AUTO)':'');}}
   let dt=Math.min(0.05,raw);
   if(hitstop>0){hitstop-=dt;dt*=0.12;}
   if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
@@ -278,4 +279,10 @@ function frame(now){
 setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
 try{if(DE){heLoad();deFLoad();}else{glbLoad();p51Load();}}catch(e){}
+/* kualiti grafik: Auto turun HIGH->MEDIUM->LOW bila purata bingkai > 34 ms selama 3 s */
+const QL={lv:2,t:0};
+function qualLv(l){const D=window.devicePixelRatio||1;QL.lv=l;if(l===2){pr=Math.min(D,2);qual=1;}else if(l===1){pr=Math.min(D,1.4);qual=1;}else{pr=1;qual=.5;}resize();}
+function applyQual(){qualLv(SET.gq==='low'?0:SET.gq==='med'?1:2);qT=0;}
+{const d=document.createElement('div');d.id='fps';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top));z-index:60;font:bold 11px "Courier New",monospace;color:#9fe08a;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:3px;pointer-events:none;display:none';document.body.appendChild(d);}
+applyQual();
 requestAnimationFrame(frame);

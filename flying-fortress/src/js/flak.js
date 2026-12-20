@@ -36,6 +36,7 @@ function flakBuild(tgtI){
     for(const a of AFS)area(a.nm,a.x,a.y,4,12,2);
     if(curTh==='fic')COAST.forEach(c=>area(c.nm,c.x,c.y,16,12,6));
   }
+  flkBalBuild();
   if(curTh==='bob'){const t=TGT[tgtI];if(t)FLK.tgH=FLK.tr.filter(q=>q.k==='H'&&Math.hypot(q.x-t.x,q.y-t.y)*u<14000).length*4;}
 }
 /* ralat peramal (meter, sigma setiap paksi) */
@@ -44,11 +45,13 @@ function flkSig(slant){
   const radar=weather==='over'||weather==='fog'||weather==='night';
   if(DE){k=1.85;if(radar)k*=1.9;else if(weather==='haze')k*=1.15;}          // 1940: predictor No.1/No.2, radar GL Mk I masih kasar
   else{if(radar){k=1.3;if(flk.chaff)k*=1.45;}else if(weather==='haze')k=1.12;}  // 1943: Kommandogerät 40 + Würzburg; Window dari Dis 1943
+  if(weather==='night'&&FLK.cone>0)k*=.6;   // dalam kon lampu: peramal optik nampak sasaran
   return (40+11*slant/1000)*k;
 }
 function flkTarget(){const L=fleet.filter(T=>T.ok&&T.m.visible);return L.length?pick(L):null;}
 /* dipanggil setiap frame dari updateRoute; pulangkan keamatan (flakRate) untuk sistem lain */
 function flakSys(dt,pos){
+  if(state==='play')flkVis(dt,pos);
   if(!FLK.tr.length||state!=='play')return 0;
   const u=KMU*1000/FLK.cs,v=Math.max(40,SPEED||80);
   /* trek sebenar tempatan: pusingan elak (EV.b) ubah arah, arah kembali perlahan selepas pusingan */
@@ -67,7 +70,7 @@ function flakSys(dt,pos){
         if(T)FLK.sh.push({tb:mt+tof+rnd(-.25,.25),aS:FLK.S-T.m.position.z+v*tof,aL:FLK.L+T.m.position.x,aA:AL+T.m.position.y,e:[rnd(-1,1)*sg*1.2,(Math.random()+Math.random()+Math.random()-1.5)*sg*1.4,rnd(-1,1)*sg*1.2]});
         else FLK.sh.push({tb:mt+tof+rnd(-.3,.3),far:[rnd(-700,700),rnd(-160,260),rnd(-4200,-900)]});   // kumpulan lain dalam aliran pengebom
       }
-      if(hz<6500){spawnPart('flash',rm,-AL+4,-fm,0,0,0,70,10,.18,SPEED);if(hz<2500&&Math.random()<.5)spawnPart('flak',rm,-AL+30,-fm,0,4,0,60,30,6,SPEED);}
+      if(hz<(weather==='night'?12000:6500)){spawnPart('flash',rm,-AL+4,-fm,0,0,0,70,10,.18,SPEED);if(hz<2500&&Math.random()<.5)spawnPart('flak',rm,-AL+30,-fm,0,4,0,60,30,6,SPEED);}
     }else{
       if(sl>2600)continue;eng++;q.t-=dt;if(q.t>0)continue;q.t=rnd(.08,.22);
       const T=flkTarget();if(!T)continue;
@@ -85,4 +88,71 @@ function flakSys(dt,pos){
     if(Math.hypot(x,y,z)>9000)continue;flakBurst(x,y,z,true);}
   FLK.eng=eng;
   return eng?Math.min(2.8,.4+eng*.05):0;
+}
+/* ---------- Belon halangan (Balloon Command 1940) & lampu sorot ----------
+   Belon LZ: 19 m panjang, terbang ~1,500 m (sebahagian London hingga ~3,000 m), kabel keluli ke winch. Hanya BoB.
+   Lampu sorot: satu bagi setiap troop berat, malam sahaja. Mencari secara rawak; bila pancaran hampir lurus ke formasi
+   ia mengunci (cone), lampu lain berdekatan menyertai. Peramal optik dapat sasaran jelas -> ralat flak lebih kecil. */
+const FLK_BAL=[['London',-0.10,51.51,450,14],['Thames Estuary',0.62,51.47,60,10],['Dover',1.31,51.13,24,3],['Portsmouth',-1.09,50.80,60,5],
+ ['Southampton',-1.40,50.91,40,5],['Bristol-Filton',-2.59,51.50,50,6],['Harwich',1.28,51.94,20,3],['Portland',-2.45,50.56,12,2]];
+FLK.bl=[];FLK.cone=0;FLK.cT=0;FLK.saw=0;FLK.bSaw=0;FLK.bMsg=-99;FLK.vt=-9;
+function flkMerge(L){L=L.map(g=>g.index?g.toNonIndexed():g);let n=0;L.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;
+  L.forEach(g=>{g=g.index?g.toNonIndexed():g;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count;});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));return G;}
+let FLKV=null;const BALN=140,SLN=26;
+function flkVisInit(){if(FLKV)return;const g=new THREE.Group();g.frustumCulled=false;scene.add(g);
+  const body=new THREE.SphereGeometry(1,14,10);body.scale(3.8,3.8,9.6);
+  const fin=(rz)=>{const f=new THREE.BoxGeometry(.25,3.4,3.2);f.translate(0,2.6,7.6);f.rotateZ(rz);return f;};
+  const bm=new THREE.InstancedMesh(flkMerge([body,fin(0),fin(2.094),fin(-2.094)]),new THREE.MeshLambertMaterial({color:0xa4aaa8}),BALN);bm.count=0;bm.frustumCulled=false;g.add(bm);
+  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(BALN*6),3));
+  const cl=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0x2a2c2a,transparent:true,opacity:.45}));cl.frustumCulled=false;g.add(cl);
+  const sg=new THREE.CylinderGeometry(55,.9,1,14,1,true);sg.translate(0,.5,0);
+  const sm=new THREE.InstancedMesh(sg,new THREE.MeshBasicMaterial({color:0xd8e0ff,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),SLN);sm.count=0;sm.frustumCulled=false;g.add(sm);
+  FLKV={g,bm,cl,sm};}
+function flkBalBuild(){FLK.bl=[];FLK.cone=0;FLK.cT=0;FLK.saw=0;FLK.bSaw=0;FLK.bMsg=-99;FLK.byaw=Math.random()*6.283;
+  if(curTh!=='bob')return;const u=KMU*1000/FLK.cs;
+  for(const e of FLK_BAL){const R=flkRng(flkHash('bal'+e[0])),rr=e[4]*1000/u,x0=GLX(e[1]),y0=GLY(e[2]);
+    for(let k=0;k<e[3];k++){const a=R()*6.283,d=Math.sqrt(R())*rr;FLK.bl.push({x:x0+Math.cos(a)*d,y:y0+Math.sin(a)*d,h:(e[0]==='London'&&R()<.18)?2300+R()*700:1250+R()*500,bob:R()*6.283});}}}
+const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new THREE.Vector3(),_fp=new THREE.Vector3(),_fu=new THREE.Vector3(0,1,0),_fd=new THREE.Vector3();
+function flkVis(dt,pos){
+  const night=weather==='night',u=KMU*1000/FLK.cs;
+  if(!FLK.bl.length&&!night){if(FLKV)FLKV.g.visible=false;return;}
+  flkVisInit();FLKV.g.visible=true;FLK.vt=mt;
+  const loc=(x,y)=>{const dx=x-pos.x,dy=y-pos.y;return[(dx*pos.hy-dy*pos.hx)*u,(dx*pos.hx+dy*pos.hy)*u];};
+  /* belon */
+  let n=0,near=0,lowAhead=false;const cp=FLKV.cl.geometry.attributes.position.array,yw=FLK.byaw-Math.atan2(pos.hx,pos.hy);
+  for(const b of FLK.bl){if(n>=BALN)break;const[rm,fm]=loc(b.x,b.y);const hz=Math.hypot(rm,fm);if(hz>11000)continue;
+    const y=-AL+b.h+Math.sin(mt*.3+b.bob)*6;_fp.set(rm,y,-fm);_fq.setFromAxisAngle(_fu,yw+Math.sin(mt*.2+b.bob)*.15);_fs.set(1,1,1);_fm.compose(_fp,_fq,_fs);FLKV.bm.setMatrixAt(n,_fm);
+    cp.set([rm,-AL,-fm,rm,y-3.8,-fm],n*6);n++;if(hz<8000)near++;
+    if(fm>0&&fm<3500&&Math.abs(rm)<600&&AL<b.h+250)lowAhead=true;
+    /* hentaman kabel: kabel menegak dari tanah ke belon */
+    for(const T of fleet){if(!T.ok||!T.m.visible)continue;const p=T.m.position;if(p.y<-AL||p.y>y)continue;
+      if(Math.hypot(p.x-rm,p.z+fm)<11&&!(b.cut)){b.cut=1;for(let k=0;k<3;k++){fq.set((Math.random()<.5?-1:1)*rnd(2.5,10),rnd(-.3,.3),rnd(-1,1)).add(p);hitFleet(T,fq,rnd(3,5));}
+        if(T===P){shake=Math.max(shake,.7);vib(60);radio('Pilot: Balloon cable! Hold on!');}}}}
+  FLKV.bm.count=n;FLKV.bm.instanceMatrix.needsUpdate=true;FLKV.cl.geometry.setDrawRange(0,n*2);FLKV.cl.geometry.attributes.position.needsUpdate=true;
+  FLKV.bm.visible=FLKV.cl.visible=n>0;FLKV.bm.material.color.setHex(night?0x3a3e46:0xa4aaa8);
+  if(DE&&near>0&&!FLK.bSaw&&AL>2500&&!night){FLK.bSaw=1;radio('Karl: Barrage balloons over the city, well below us.');}
+  if(DE&&lowAhead&&mt-FLK.bMsg>30){FLK.bMsg=mt;radio('Karl: Balloons ahead at our height! Climb!');}
+  /* lampu sorot */
+  let s=0,lock=0;const tgt=P&&P.m?P.m.position:_fp.set(0,0,0);
+  if(night){const prevC=FLK.cone;
+    for(const q of FLK.tr){if(q.k!=='H'||s>=SLN)continue;const[rm,fm]=loc(q.x,q.y);const hz=Math.hypot(rm,fm);if(hz>15000)continue;
+      if(q.az===undefined){q.az=Math.random()*6.283;q.el=rnd(.6,1.3);q.lk=0;q.wt=rnd(0,3);}
+      const o=_fp.set(rm,-AL+2,-fm),toT=_fd.copy(tgt).sub(o),sl=toT.length();toT.normalize();
+      const taz=Math.atan2(toT.x,-toT.z),tel=Math.asin(clamp(toT.y,-1,1));
+      if(q.lk>0){q.lk-=dt;q.az+=(taz-q.az+((taz-q.az)>Math.PI?-6.283:(taz-q.az)<-Math.PI?6.283:0))*Math.min(1,dt*2.5);q.el+=(tel-q.el)*Math.min(1,dt*2.5);
+        if(sl>10500||Math.random()<dt*(Math.abs(EV.b)>.2?.22:.03))q.lk=0;}
+      else{/* sound locator / radar GL beri arah kasar: pancaran menyapu sekitar anggaran itu */
+        q.wt-=dt;if(q.wt<=0){q.wt=rnd(2,5);const e=weather==='night'&&DE?.22:.16;q.ea=rnd(-e,e)*(sl/6000);q.ee=rnd(-e,e)*.6;}
+        const ga=taz+(q.ea||0),ge=clamp(tel+(q.ee||0),.4,1.5),dA=((ga-q.az)%6.283+9.425)%6.283-3.1416;q.az+=clamp(dA*1.2,-.35,.35)*dt+Math.sin(mt*.7+q.t*9)*.05*dt;q.el+=clamp((ge-q.el)*1.2,-.15,.15)*dt;
+        let da=Math.abs(((q.az-taz)%6.283+9.425)%6.283-3.1416);const off=Math.hypot(da*Math.cos(tel),q.el-tel);
+        if(sl<9500&&(off<.06&&Math.random()<dt*1.2||prevC>0&&prevC<8&&hz<9000&&Math.random()<dt*.22))q.lk=rnd(8,25);}
+      if(q.lk>0)lock++;
+      const dir=_fd.set(Math.sin(q.az)*Math.cos(q.el),Math.sin(q.el),-Math.cos(q.az)*Math.cos(q.el));_fq.setFromUnitVectors(_fu,dir);_fs.set(1,q.lk>0?Math.max(200,sl-160):11000,1);_fm.compose(o,_fq,_fs);FLKV.sm.setMatrixAt(s++,_fm);}
+    if(s>0&&!FLK.saw){FLK.saw=1;radio('Pilot: Searchlights below. They are hunting for us.');}
+    if(lock>0&&prevC===0&&mt-FLK.cT>40){FLK.cT=mt;radio('Pilot: We are coned! Searchlights on us, flak is coming!');FLK.cs0=mt;}
+    if(lock===0&&prevC>0&&FLK.cs0&&mt-FLK.cs0>5){FLK.cs0=0;radio('Pilot: We are out of the lights. Keep it dark.');}
+    FLK.cone=lock;}
+  else FLK.cone=0;
+  FLKV.sm.count=s;FLKV.sm.instanceMatrix.needsUpdate=true;FLKV.sm.visible=s>0;
 }
