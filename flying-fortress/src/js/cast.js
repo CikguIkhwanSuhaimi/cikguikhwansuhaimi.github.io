@@ -49,9 +49,10 @@ function lcShip(e,sx,sy,u){
     return{x:-2*R,z:LC.zb+v*(u-u1e),y:yD0+(yS-yD0)*f,psi:Math.PI,bank:0,v,ph:'app',gear:u>u2-6,sec:'dw'};}
   if(u>=u1s){const f=(u-u1s)/D,a=Math.PI*f,b=sstep(0,5,u-u1s);
     return{x:-R+R*Math.cos(a)+sx*(1-b),z:LC.zb-R*Math.sin(a),y:LC.Yov-15*f+sy*(1-b),psi:a,bank:Bk*Math.min(1,(u-u1s)/2.5,(u1e-u)/2.5),v,ph:'app',gear:false,sec:'t1'};}
-  return{x:sx,z:LC.zb+LC.vin*(u1s-u),y:LC.Yov+sy,psi:0,bank:0,v:LC.vin,ph:'app',gear:false,sec:'in'};}
+  {const tb=u1s-u,by=LC.Yov+sy,L=LC.fly?(1-sstep(18,30,tb))*sstep(0,8,tb):0;
+  return{x:sx,z:LC.zb+LC.vin*tb,y:by+(60-by)*L,psi:0,bank:0,v:LC.vin,ph:'app',gear:false,sec:'in',tb};}}
 const lcMe=()=>lcShip(LC.eMe,0,0,LCK-(LC.Dp+TA));
-function castLanding(){castHome();LCK=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=false;LB.b=0;LC.txMe=null;LC.tsMe=0;LC.cut=0;LC.endT=0;
+function castLanding(){castHome();LCK=0;LC.fly=(P.hull>60&&P.e.every(v=>v>0)&&stats.lost===0&&(stats.kills>=3||Math.random()<.2));LC.flyMsg=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=false;LB.b=0;LC.txMe=null;LC.tsMe=0;LC.cut=0;LC.endT=0;
   const W=wingmen.filter(w=>w.ok);if(!W.length){LC.slotMe=txAssign(1)[0];return;}CAST.on=true;CAST.t=0;
   const dmg=w=>w.hp<55||(w.e&&w.e.some(v=>v<=0))||(w.fire&&w.fire.some(Boolean));
   const meD=afDamaged();const bad=W.filter(dmg),good=W.filter(w=>!dmg(w)).sort(()=>Math.random()-.5);
@@ -65,7 +66,7 @@ function castLanding(){castHome();LCK=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=f
   const D=Math.PI*LC.R/LC.v,Z0=67*TA-280,base=TA+2*D+(Z0-LC.zb)/LC.v;
   let Tb0=0,accT=0;circ.forEach((it,i)=>{it.Ttd=TA-it.d;if(i===0)Tb0=it.Ttd-base;accT+=i?(DE?LC.gb+rnd(1,5):LC.gb):0;it.Tb=Tb0+accT;it.e=Math.max(0,((it.Ttd-it.Tb)-base)/(1+67/LC.v));});
   const meC=circ.find(it=>it.me);
-  if(meC){LC.peel=true;LC.Dp=LC.tmin-Tb0;LC.eMe=meC.e;}
+  if(meC){LC.peel=true;LC.Dp=LC.tmin-Tb0+(LC.fly?34:0);LC.eMe=meC.e;}
   const sxs=[26,-32,52,-58,38,-44];
   items.forEach((it,i)=>{if(it.me)return;const w=it.w;w.m.visible=true;
     if(it.bad||!circ.includes(it)){w.cst={mode:'fin',Ttd:LC.Dp+TA-it.d,fl:dmg(w)&&it.d>0?0:-1};castGear(w,true);w.cst.g=1;}

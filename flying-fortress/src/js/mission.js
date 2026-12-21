@@ -178,7 +178,7 @@ function touchdown(){
 }
 /* pose kita dalam litar: bingkai airfield dipusing/dicondongkan melalui TILT (yaw, bank), kamera kekal di asal */
 const lcRadio={i:0};
-function lcApplyMe(dt){const p=lcMe();LC.v_=p.v;landV=p.v;const alt=p.y+3.4;ground.position.y=-alt;AL=alt;
+function lcApplyMe(dt){const p=lcMe();LC.v_=p.v;landV=p.v;if(LC.fly&&p.sec==='in'){if(LC.flyMsg===0&&p.tb<17){LC.flyMsg=1;radio('Pilot: Low pass over the field. Let them see us.');}else if(LC.flyMsg===1&&p.tb<7){LC.flyMsg=2;radio('Control: Nice and low, Fortress group. Welcome home.');}}const alt=p.y+3.4;ground.position.y=-alt;AL=alt;
   airfield.position.set(-p.x,-alt,-p.z);LB.b=p.bank;
   setTilt(.035*(p.sec==='in'||p.sec==='t1'?0:1)*(1-Math.min(1,p.bank/Math.atan(p.v*p.v/(9.8*LC.R)))),p.bank,p.psi);
   if(GROT.on){GROT.x=p.x;GROT.z=p.z;}
