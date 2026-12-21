@@ -76,14 +76,16 @@ let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,l
 /* ---- berlepas dan berkumpul (berskrip: urutan; dinamik: enjin, cuaca, wingman lambat/abort) ---- */
 let tkTx=null,tkPh='',tkT=0,tkV=0,tkMsg=0,tkLead=null,climbV=0,formT=0;
 const TK_ROT=52;
+let endSlotV=-1;
 function startTakeoff(){
+  fleet.forEach(T=>{T.cut=false;T.cutE=null;});
   tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron, ${({lead:'lead element',second:'second element',tail:'tail-end'})[mis.pos]||''})`:''));
   state='takeoff';tkPh='runup';tkT=0;tkV=0;tkMsg=0;firing=false;climbV=0;
   $('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';$('tkskip').textContent='SKIP TAKEOFF';$('tkskip').style.display='';
   flakRate=0;AL=0;P.v=0;SPEED=0;CLG=1;clouds.forEach(c=>placeCloud(c,false));
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
-  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);AFX.rsv=null;if(AFX.slots&&AFX.slots.length&&AFX.crv){const fr=AFX.slots.map((s,i)=>i).filter(i=>AFX.slots[i].x>40&&AFX.slots[i].z<-120).sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z+140)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z+140)).slice(0,DE?2:4);if(fr.length)AFX.rsv=new Set([fr[(Math.random()*fr.length)|0]]);}afSetup('take');
+  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);AFX.rsv=null;if(endless&&typeof endLeg==='number'&&endLeg>0&&AFX.slots&&AFX.slots[endSlotV]&&AFX.crv)AFX.rsv=new Set([endSlotV]);else if(AFX.slots&&AFX.slots.length&&AFX.crv){const fr=AFX.slots.map((s,i)=>i).filter(i=>AFX.slots[i].x>40&&AFX.slots[i].z<-120).sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z+140)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z+140)).slice(0,DE?2:4);if(fr.length)AFX.rsv=new Set([fr[(Math.random()*fr.length)|0]]);}afSetup('take');
   tkLead=null;castTakeoff();tkTx=null;
   if(AFX.rsv&&AFX.rsv.size){const fr=[...AFX.rsv];if(fr.length){const si=fr[0],s=AFX.slots[si];AFX.used.add(si);tkTx={T:taxiOutPlan(si),ts:0,si};
       tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=s.x;GROT.z0=GROT.z=s.z;
@@ -94,7 +96,7 @@ function startTakeoff(){
   setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
 }
 function updateTakeoff(dt){
-  tkT+=dt;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
+  tkT+=dt;P.cutE=tkPh==='park'?[0,1,2,3].map(i=>tkT<2.6+(DE?i>>1:i)*1.4):null;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
   const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
   if(tkPh==='park'||tkPh==='taxi'){
     shake=Math.max(shake,tkPh==='taxi'?.035:.015);const s=AFX.slots[tkTx.si];
@@ -175,7 +177,7 @@ function startLanding(){
 }
 function beginApproach(){
   fighters.slice().forEach(removeFighter);escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
-  landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;LC.hMsg=0;LC.fmT=0;LC.sMsg=0;LC.brk=(afDamaged()&&Math.random()<.45)?rnd(.5,.7):1;LC.brkMsg=0;LC.hyd=(afDamaged()&&(P.hull<45||P.e.filter(v=>v<=0).length>=2)&&Math.random()<.4)?rnd(.75,1.3):0;LC.over=0;LC.cw=clamp((windV&&windV.y||0)*5+rnd(-.05,.05),-.11,.11);
+  fleet.forEach(T=>{T.cut=false;T.cutE=null;});landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;LC.hMsg=0;LC.fmT=0;LC.sMsg=0;LC.brk=(afDamaged()&&Math.random()<.45)?rnd(.5,.7):1;LC.brkMsg=0;LC.hyd=(afDamaged()&&(P.hull<45||P.e.filter(v=>v<=0).length>=2)&&Math.random()<.4)?rnd(.75,1.3):0;LC.over=0;LC.cw=clamp((windV&&windV.y||0)*5+rnd(-.05,.05),-.11,.11);
   landGear=P.hull>25&&P.wl>25&&P.wr>25;
   const work=P.e.filter(v=>v>0).length;landQ=!landGear?'perut':(work<=2?'kasar':'lembut');
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
@@ -250,7 +252,7 @@ function updateLanding(dt){
       if(landT>9&&LC.sMsg===1){LC.sMsg=2;radio('Pilot: Everybody okay? Sound off.');}
       afFoam(dt);
       if(landT>24&&LCK>=LC.endT){landPh='done';endMission();}
-    }else if(landT>1){landPh='taxi';landT=0;LC.tsMe=LCK;LC.cutD=0;const zs=-airfield.position.z;LC.txMe=taxiPlan(zs,LC.slotMe);LC.endMe=LCK+LC.txMe.Ttot;
+    }else if(landT>1){landPh='taxi';landT=0;LC.tsMe=LCK;LC.cutD=0;const zs=-airfield.position.z;LC.txMe=taxiPlan(zs,LC.slotMe);endSlotV=LC.slotMe;LC.endMe=LCK+LC.txMe.Ttot;
       GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=0;GROT.z0=GROT.z=zs;
       $('tkskip').textContent='SKIP TO DEBRIEF';$('tkskip').style.display='';
       radio(DE?'Control: Anton, clear the runway. Taxi to your dispersal.':'Control: Fortress 1, clear the runway. Taxi to your hardstand.');}
@@ -258,7 +260,7 @@ function updateLanding(dt){
     const ts=LCK-LC.tsMe,T=LC.txMe,q=taxiPose(T,ts);landV=q.v;
     ground.position.y=-altT;AL=altT;airfield.position.set(-q.x,-altT,-q.z);GROT.x=q.x;GROT.z=q.z;
     if(landGear)setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);else setTilt(0,0,q.psi);
-    if(!LC.pk&&q.park){LC.pk=1;afCrewTo(LC.slotMe);radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
+    if(!LC.pk&&q.park){LC.pk=1;P.cut=true;afCrewTo(LC.slotMe);radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
     if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){landPh='done';endMission();}
   }
   if(landPh==='taxi'||landPh==='peel'){}else if(landGear){const cw=LC.cw||0,cr=landPh==='approach'?cw*(1-sstep(.86,1,landT/TA)):landPh==='rollout'?cw*.15*Math.exp(-landT*1.2):0;setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0,-cr*.5,cr);}else setTilt(0);
@@ -611,7 +613,7 @@ function updateRoute(dt){
 }
 let rTmr=0,flakMsg=-99;
 function resetFleet(){
-  castHome();
+  castHome();fleet.forEach(T=>{T.cut=false;T.cutE=null;});
   try{clearFlak();}catch(e){}
   fighters.slice().forEach(removeFighter);
   escorts.forEach(e=>scene.remove(e.m));escorts.length=0;

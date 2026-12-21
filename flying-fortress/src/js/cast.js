@@ -84,7 +84,7 @@ function castLandStep(dt){if(!CAST.on)return;
     w.m.visible=z<9000;
     castPut(w,x,3.4+p.y,z,yaw,att,p.bank);
     if(p.ph==='roll'){castDust(w,p.v);if(!c.td){c.td=1;for(let i=0;i<6;i++){const q=w.m.getWorldPosition(_kv);spawnPart('smoke',q.x+rnd(-5,5),q.y-2.6,q.z,rnd(-2,2),rnd(.5,2),0,5,11,1.6,landV);}}}
-    if(c.Tpk&&!c.pk&&LCK>c.Tpk){c.pk=1;afCrewTo(c.si);}
+    if(c.Tpk&&!c.pk&&LCK>c.Tpk){c.pk=1;afCrewTo(c.si);w.cut=true;}
     if(c.Ttd&&!c.sv&&LCK>c.Ttd){c.sv=1;afServe(c.si);}
     if(c.fl===0&&p.ph==='app'&&p.z<Z0f()-200){c.fl=1;castFlare(w);}
     {const wn=(w.name||'').split(' ')[0];if(wn&&c.rc===undefined)c.rc=Math.random()<.8?0:9;
