@@ -111,7 +111,7 @@ function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan
   const cv=mkCv(256,160,artFn(i));cv.redraw(0);const mt=new THREE.MeshLambertMaterial({map:cv.tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
   [-1,1].forEach(sd=>{const o=g.localToWorld(new THREE.Vector3(sd*6,.2,-9.15)),d=new THREE.Vector3(-sd,0,0).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));rcL.set(o,d);rcL.far=12;const h=rcL.intersectObject(body,false)[0];if(!h)return;
     const n=h.face.normal.clone().transformDirection(body.matrixWorld);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),mt);m.position.copy(h.point).addScaledVector(n,.025);m.lookAt(m.position.clone().add(n));scene.add(m);g.attach(m);});
-  g.userData.liv={redraw:(t)=>cv.redraw(t)};
+  g.userData.liv={redraw:(t,gen,kl)=>cv.redraw(t,kl)};
 }
 /* muat geometri (base64 dalam JSON) + tekstur PNG melalui fetch: tiada data:/blob: URL, selamat dalam app Claude */
 function glbLoad(){
