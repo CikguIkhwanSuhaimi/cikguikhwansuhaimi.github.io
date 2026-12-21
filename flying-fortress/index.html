@@ -3037,7 +3037,7 @@ function startLanding(){
 }
 function beginApproach(){
   fighters.slice().forEach(removeFighter);escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
-  landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;
+  landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;LC.cw=clamp((windV&&windV.y||0)*5+rnd(-.05,.05),-.11,.11);
   landGear=P.hull>25&&P.wl>25&&P.wr>25;
   const work=P.e.filter(v=>v>0).length;landQ=!landGear?'perut':(work<=2?'kasar':'lembut');
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
@@ -3110,7 +3110,7 @@ function updateLanding(dt){
     if(!LC.pk&&q.park){LC.pk=1;radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
     if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){landPh='done';endMission();}
   }
-  if(landPh==='taxi'||landPh==='peel'){}else if(landGear)setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0);else setTilt(0);
+  if(landPh==='taxi'||landPh==='peel'){}else if(landGear){const cw=LC.cw||0,cr=landPh==='approach'?cw*(1-sstep(.86,1,landT/TA)):landPh==='rollout'?cw*.15*Math.exp(-landT*1.2):0;setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0,-cr*.5,cr);}else setTilt(0);
 }
 /* ---------- cuaca ---------- */
 const stars=new THREE.Points((()=>{const g=new THREE.BufferGeometry();const a=new Float32Array(2100);for(let i=0;i<700;i++){const u=Math.random()*2-1,t=Math.random()*6.283,r=Math.sqrt(1-u*u);a[i*3]=Math.cos(t)*r*5500;a[i*3+1]=Math.abs(u)*5200+200;a[i*3+2]=Math.sin(t)*r*5500;}g.setAttribute('position',new THREE.BufferAttribute(a,3));return g;})(),new THREE.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false,transparent:true,depthWrite:false}));
