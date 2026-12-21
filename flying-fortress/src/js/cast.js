@@ -9,7 +9,7 @@ function castPut(w,x,y,z,yaw,att,bank){const m=w.m;if(m.parent!==airfield)airfie
   _kq.setFromAxisAngle(_ky,yaw);_kq2.setFromAxisAngle(_kx,att);_kq.multiply(_kq2);if(bank){_kq2.setFromAxisAngle(new THREE.Vector3(0,0,1),bank);_kq.multiply(_kq2);}
   _kv.copy(WPIV);const off=_kv.clone().sub(_kv.clone().applyQuaternion(_kq));m.position.set(x+off.x,y+off.y,z+off.z);m.quaternion.copy(_kq);}
 function castHome(){for(const w of wingmen){if(w.m.parent===airfield)scene.attach(w.m);w.m.rotation.set(0,0,0);castGear(w,false);w.cst=null;}CAST.on=false;CAST.L.length=0;}
-function castDust(w,v){if(state!=='takeoff'&&state!=='landing')return;if(v<8||Math.random()>v/60)return;const p=w.m.getWorldPosition(_kv);
+function castDust(w,v){if(state!=='takeoff'&&state!=='landing')return;if(tkPh==='park'||tkPh==='taxi')return;if(v<8||Math.random()>v/60)return;const p=w.m.getWorldPosition(_kv);
   spawnPart('smoke',p.x+rnd(-4,4),p.y-2.6,p.z+rnd(2,8),rnd(-1,1),rnd(.3,1.4),rnd(1,3),DE?5:3.2,DE?10:6,DE?2.6:1.4,state==='takeoff'?tkV:landV);}
 /* ---- takeoff ---- */
 function castTakeoff(){castHome();const W=wingmen.filter(w=>w.ok);if(!W.length)return;CAST.on=true;CAST.t=0;

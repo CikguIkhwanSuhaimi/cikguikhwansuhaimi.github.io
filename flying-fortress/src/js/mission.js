@@ -90,6 +90,7 @@ function startTakeoff(){
       tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=s.x;GROT.z0=GROT.z=s.z;
       airfield.position.set(-s.x,-3.4,-s.z);ground.position.y=-3.4;setTilt(TAIL0,0,s.ry);
       if(tkLead)tkLead.m.visible=false;
+      CAST.L.forEach(w=>{const c=w.cst;if(!c)return;if(c.ph==='roll'){c.ph='hold';c.ht=1e9;c.v=0;c.z=-140-rnd(300,460);}else if(c.ph==='air'){w.m.visible=false;}});
       afCrewTo(si);tkParkStage(s);}}
   setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
 }
@@ -107,9 +108,9 @@ function updateTakeoff(dt){
     }else{
       tkTx.ts+=dt;const q=taxiOutPose(tkTx.T,tkTx.ts);tkV=q.v;P.v=q.v;
       airfield.position.set(-q.x,-3.4,-q.z);GROT.x=q.x;GROT.z=q.z;setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);
-      if(q.park||tkTx.ts>260){tkPh='runup';tkT=0;tkV=0;P.v=0;tkMsg=0;GROT.on=false;airfield.position.set(0,-3.4,140);setTilt(tkAtt(0));if(tkLead)tkLead.m.visible=true;}
+      if(q.park||tkTx.ts>260){tkPh='runup';tkT=0;tkV=0;P.v=0;tkMsg=0;GROT.on=false;airfield.position.set(0,-3.4,140);setTilt(tkAtt(0));if(tkLead)tkLead.m.visible=true;CAST.L.forEach(w=>{const c=w.cst;if(!c)return;if(c.ph==='hold'&&c.ht>1e8){c.ph='roll';c.v=rnd(0,7);}else if(c.ph==='air'){c.z-=1500;w.m.visible=true;}});}
     }
-    return;}
+    castTakeStep(0);return;}
   castTakeStep(dt);
   if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
     if(tkLead.m.parent!==TILT)TILT.add(tkLead.m);
