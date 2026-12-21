@@ -74,7 +74,7 @@ const tkAtt=v=>TAIL0*(1-sstep(24,38,v))+.06*sstep(48,TK_ROT+4,v);const rwLights=
 const TA=34;
 let landPh='',landT=0,landV=67,landGear=true,landQ='lembut',landMsg=0,bounce=0,landSpT=0;
 /* ---- berlepas dan berkumpul (berskrip: urutan; dinamik: enjin, cuaca, wingman lambat/abort) ---- */
-let tkPh='',tkT=0,tkV=0,tkMsg=0,tkLead=null,climbV=0,formT=0;
+let tkTx=null,tkPh='',tkT=0,tkV=0,tkMsg=0,tkLead=null,climbV=0,formT=0;
 const TK_ROT=52;
 function startTakeoff(){
   tlAdd('Takeoff'+(mis&&mis.slot?` (${mis.slot} squadron, ${({lead:'lead element',second:'second element',tail:'tail-end'})[mis.pos]||''})`:''));
@@ -84,12 +84,32 @@ function startTakeoff(){
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
   ground.position.y=-3.4;airfield.position.set(0,-3.4,140);afSetup('take');
-  tkLead=null;castTakeoff();
+  tkLead=null;castTakeoff();tkTx=null;
+  if(AFX.slots&&AFX.slots.length&&AFX.crv){const fr=AFX.slots.map((s,i)=>i).filter(i=>!AFX.used.has(i)&&AFX.slots[i].x>40&&AFX.slots[i].z<-120).sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z+140)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z+140)).slice(0,4);
+    if(fr.length){const si=fr[(Math.random()*fr.length)|0],s=AFX.slots[si];AFX.used.add(si);tkTx={T:taxiOutPlan(si),ts:0,si};
+      tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=s.x;GROT.z0=GROT.z=s.z;
+      airfield.position.set(-s.x,-3.4,-s.z);ground.position.y=-3.4;setTilt(TAIL0,0,s.ry);
+      if(tkLead)tkLead.m.visible=false;
+      afCrewTo(si);tkParkStage(s);}}
   setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
 }
 function updateTakeoff(dt){
   tkT+=dt;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
   const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
+  if(tkPh==='park'||tkPh==='taxi'){
+    shake=Math.max(shake,tkPh==='taxi'?.035:.015);const s=AFX.slots[tkTx.si];
+    if(tkPh==='park'){
+      say(1,.8,'Pilot: Crew chief says the bombs are loaded and the pins are in.');
+      say(2,3,DE?'Pilot: Starting engines. Left, right.':'Pilot: Starting engines. One, two, three, four.');
+      setTilt(TAIL0,0,s.ry);
+      if(tkT>11){tkPh='taxi';tkT=0;tkMsg=0;tkTx.ts=0;AFX.mv.forEach(o=>{if(o.m===AFX.mvT&&o.v0===undefined)o.v=4.2;});
+        radio(DE?'Control: Anton, Control. Taxi to the runway and hold.':'Control: Fortress 1, Control. Taxi to the runway and hold.');setTimeout(()=>{if(state==='takeoff'&&tkPh==='taxi')radio('Pilot: Chocks away. Rolling.');},2600);}
+    }else{
+      tkTx.ts+=dt;const q=taxiOutPose(tkTx.T,tkTx.ts);tkV=q.v;P.v=q.v;
+      airfield.position.set(-q.x,-3.4,-q.z);GROT.x=q.x;GROT.z=q.z;setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);
+      if(q.park||tkTx.ts>260){tkPh='runup';tkT=0;tkV=0;P.v=0;tkMsg=0;GROT.on=false;airfield.position.set(0,-3.4,140);setTilt(tkAtt(0));if(tkLead)tkLead.m.visible=true;}
+    }
+    return;}
   castTakeStep(dt);
   if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
     if(tkLead.m.parent!==TILT)TILT.add(tkLead.m);
@@ -932,3 +952,12 @@ function showGarage(){
   $('zi').addEventListener('click',()=>{gZ=Math.max(.35,gZ/1.35);});$('zo').addEventListener('click',()=>{gZ=Math.min(2.4,gZ*1.35);});
   $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;showMenu();});
 }
+
+/* hardstand kita: kereta api bom (traktor + 3 treler) diparkir di perimeter, bowser, kru berdiri */
+function tkParkStage(s){
+  const L=AFX.crv.getLength(),u0=txRing(s.x,s.z);
+  AFX.mv.forEach(o=>{if(o.m===AFX.mvT){o.u=((u0-.004*o.i+.014)%1+1)%1;o.v0=undefined;o.v=0;}});
+  afServe(tkTx.si);
+  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Vv=new THREE.Vector3(),S=new THREE.Vector3(1,1,1),UP=new THREE.Vector3(0,1,0);let nf=AFX.figs.count;
+  for(let k=0;k<6&&nf<60;k++){const a=k*1.05+.5,r=14+(k%2)*3;Q.setFromAxisAngle(UP,a+Math.PI);M4.compose(Vv.set(s.x+Math.cos(a)*r,0,s.z+Math.sin(a)*r),Q,S);AFX.figs.setMatrixAt(nf++,M4);}
+  AFX.figs.count=nf;AFX.figs.instanceMatrix.needsUpdate=true;}

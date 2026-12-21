@@ -126,3 +126,14 @@ function castFlare(w){const q=w.m.getWorldPosition(new THREE.Vector3());for(let 
 }
 
 function afCrewTo(si){const s=AFX.slots&&AFX.slots[si];if(!s||!AFX.wk||!AFX.wk.length)return;let n=0;const o=AFX.wk.map((w,i)=>[Math.hypot(w.x-s.x,w.z-s.z),i]).sort((a,b)=>a[0]-b[0]);for(const [,i] of o){if(n>=4)break;const w=AFX.wk[i];if(w.cr)continue;w.cr=1;w.wait=0;const a=n*1.57+.6;w.tx=s.x+Math.cos(a)*13;w.tz=s.z+Math.sin(a)*13;n++;}}
+
+/* ---- taxi keluar: hardstand -> hujung landasan (arah takeoff -z), laluan terbalik daripada taxiPlan pendaratan ---- */
+function taxiOutPlan(si){
+  const s=AFX.slots[si],S=s.x<0?-1:1,zs=-78,zt=zs-32,V=(x,z)=>new THREE.Vector3(x,0,z);
+  const T0=taxiPlan(zs,si),sp=T0.curve.getSpacedPoints(Math.max(24,Math.ceil(T0.L/16)));
+  let k=0;while(k<sp.length&&Math.abs(sp[k].x)<33)k++;
+  const pts=sp.slice(k).reverse().map(p=>p.clone());
+  new THREE.CubicBezierCurve3(V(S*34,zt),V(S*12,zt),V(0,zt+1),V(0,zt-30)).getPoints(10).slice(1).forEach(p=>pts.push(p));
+  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),L=curve.getLength(),a=TX.a,vm=TX.v,ta=vm/a,sa=.5*a*ta*ta,Tc=Math.max(0,(L-2*sa)/vm),Tm=2*ta+Tc;
+  return{curve,L,ta,sa,Tc,Tm,psA:0,dp:0,Ttot:Tm,si,s0:s.ry};}
+function taxiOutPose(T,ts){const q=taxiPose(T,ts);let d=q.psi-T.s0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;q.psi=T.s0+d*sstep(0,4,ts);return q;}

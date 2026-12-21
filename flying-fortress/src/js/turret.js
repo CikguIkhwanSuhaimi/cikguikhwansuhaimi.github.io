@@ -668,7 +668,7 @@ function ckAnim(dt,time){
   const fl=state==='play'&&fighters.some(f=>f.state==='fly'&&f.m.position.length()<2500);
   const PB=P,U=ckpt.userData,pf=U.pf,thr=U.thr,yk=U.yk;if(!pf)return;
   let pw=.6,pitch=0,spd=0,vsi=0;
-  if(state==='takeoff'){spd=tkV;if(tkPh==='runup')pw=.55;else if(tkPh==='roll'){pw=1;pitch=tkV>TK_ROT-7?.05+.17*Math.min(1,(tkV-(TK_ROT-7))/7):-.05;}else{pw=tkT<6?1:.88;pitch=.1;vsi=6;}
+  if(state==='takeoff'){spd=tkV;if(tkPh==='park')pw=.2;else if(tkPh==='taxi')pw=.4;else if(tkPh==='runup')pw=.55;else if(tkPh==='roll'){pw=1;pitch=tkV>TK_ROT-7?.05+.17*Math.min(1,(tkV-(TK_ROT-7))/7):-.05;}else{pw=tkT<6?1:.88;pitch=.1;vsi=6;}
     if(tkPh==='climb'&&tkMsg>=1&&ckS.last!=='gu'){ckS.last='gu';ckS.rT=1.8;}}
   else if(state==='landing'){spd=landV;if(landPh==='approach'){const left=TA-landT;pw=left<9?.22:.42;pitch=left<3.5?.06+.2*(1-left/3.5):.04+Math.sin(time*.9)*.02;vsi=-3;
       if(landMsg>=1&&ckS.last!=='gd'){ckS.last='gd';ckS.rT=1.8;}if(landMsg>=2&&ckS.last==='gd'&&landT>14){ckS.last='fl';ckS.rT=1.6;}}

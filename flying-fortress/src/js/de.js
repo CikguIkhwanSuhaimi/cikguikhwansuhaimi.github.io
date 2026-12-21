@@ -221,7 +221,7 @@ function deCkDraw(force){if(!deCkB)return;const g=deCkB.cv.getContext('2d');g.fi
   const g2=deCkB.cv2.getContext('2d');g2.fillStyle='#1b1c18';g2.fillRect(0,0,320,200);deDial(g2,60,60,44,clamp(fuel,0,1),'Kraftstoff','0','1');deDial(g2,160,60,44,P.e[0]>0?.62:.1,'Öl °C','','');deDial(g2,260,60,44,P.e[2]>0?.64:.1,'Kühlst. °C','','');
   deDial(g2,110,150,40,.7,'Öldruck','','');deDial(g2,210,150,40,.55,'Ladedruck','','');deCkB.tx2.needsUpdate=true;}
 function deCkAnim(dt,time){if(!deCkB)return;
-  DECK.pw=state==='takeoff'?(tkPh==='runup'?.3:tkPh==='roll'?1:.95):state==='landing'?(landPh==='approach'?.55:landPh==='rollout'?.1:.35):.8;
+  DECK.pw=state==='takeoff'?(tkPh==='park'?.2:tkPh==='taxi'?.35:tkPh==='runup'?.3:tkPh==='roll'?1:.95):state==='landing'?(landPh==='approach'?.55:landPh==='rollout'?.1:.35):.8;
   DECK.ph+=((state==='takeoff'&&tkPh==='climb'?-.12:state==='landing'&&landPh==='approach'?.05:0)-DECK.ph)*Math.min(1,dt*.8);
   deCkB.wh.rotation.z=EV.b*2.2+Math.sin(time*1.7)*.02;deCkB.col.rotation.x=-DECK.ph*1.2;
   deCkB.thr.forEach(p=>{p.rotation.x+=((.2-DECK.pw*.7)-p.rotation.x)*Math.min(1,dt*3);});
