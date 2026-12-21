@@ -169,6 +169,7 @@ function beginApproach(){
   bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
 }
 function touchdown(){
+  afServe(LC.slotMe);
   tlKm+=0;tlAdd(landQ==='lembut'?'Landed':landQ==='kasar'?'Hard landing':'Belly landing');
   const pw=landQ==='perut'?1:landQ==='kasar'?.8:.4;
   shake=Math.max(shake,pw);sndBoom(.25);noiseBurst(.5,'lowpass',500,60,.5*pw);

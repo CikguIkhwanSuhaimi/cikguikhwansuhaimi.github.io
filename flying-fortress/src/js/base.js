@@ -194,7 +194,7 @@ function afStep(dt,time){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);
   AFX.arms.forEach((a,i)=>{E.set(0,0,Math.PI*.82+Math.sin(time*a.sp+a.ph)*.45);Q.setFromEuler(E);M4.compose(V.set(a.x,1.65,a.z),Q,S);AFX.armM.setMatrixAt(i,M4);});AFX.armM.instanceMatrix.needsUpdate=true;
   /* kenderaan beronda: ikut lengkung perimeter, menghadap arah gerak */
-  if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
+  if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){if(o.tu!==undefined){const du=(((o.tu-o.u)%1)+1)%1;if(o.hold>0){o.hold-=dt;if(o.hold<=0){o.tu=undefined;o.v=o.v0;if(o.q&&o.q.length)afServeGo(o,o.q.shift());}}else if(du<.0035||du>.995){o.hold=24;o.v0=o.v;}else o.u=(o.u+Math.max(Math.abs(o.v),20)*dt/L)%1;}else o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
       Q.setFromAxisAngle(UP0,Math.atan2(d.x*sd,d.z*sd));M4.compose(V.set(p.x+d.z*4*sd,0,p.z-d.x*4*sd),Q,S);o.m.setMatrixAt(o.i,M4);}
     [AFX.mvJ,AFX.mvB,AFX.mvT].forEach(m=>m.instanceMatrix.needsUpdate=true);}
   /* kru berjalan: ke sasaran, berhenti sekejap (kerja), pilih tempat baru */
@@ -222,3 +222,6 @@ function afBaseLook(mode){if(DE||!AFX.rwMat)return;const nm=afBaseName(mode),psp
   const want=psp?AFX.rwP:AFX.rwC;if(AFX.rwMat.map!==want){AFX.rwMat.map=want;AFX.rwMat.needsUpdate=true;}
   /* Foggia: debu tanah Itali, Poltava: rumput stepa, Thurleigh: hijau */
   if(AFX.tint===undefined)AFX.tint=0;const tc=/Foggia/.test(nm)?0xd9c79a:/Poltava/.test(nm)?0xc8c99a:0xffffff;if(AFX.tint!==tc){AFX.tint=tc;try{ground.material.color.setHex(tc);}catch(e){}}}
+
+function afServeGo(o,tu){o.tu=tu;o.hold=0;}
+function afServe(si){if(!AFX.mv||!AFX.crv||!AFX.slots[si])return;const s=AFX.slots[si],tu=(typeof txRing==='function')?txRing(s.x,s.z):0;const o=AFX.mv.find(q=>q.m===AFX.mvB);if(!o)return;if(o.tu!==undefined){(o.q=o.q||[]).push(tu);}else afServeGo(o,tu);}
