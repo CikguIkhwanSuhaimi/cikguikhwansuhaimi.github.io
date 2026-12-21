@@ -71,7 +71,7 @@ function castLanding(){castHome();LCK=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=f
     if(it.bad||!circ.includes(it)){w.cst={mode:'fin',Ttd:LC.Dp+TA-it.d,fl:dmg(w)&&it.d>0?0:-1};castGear(w,true);w.cst.g=1;}
     else{w.cst={mode:'lc',Ttd:LC.Dp+it.Ttd,e:it.e,sx:sxs[i%6]*rnd(.8,1.2),sy:rnd(-12,12),g:0};castGear(w,false);}});
   const sl=txAssign(items.length);LC.endT=0;
-  items.forEach((it,i)=>{if(it.me){LC.slotMe=sl[i];return;}const c=it.w.cst;c.tx=taxiPlan(TX.zs,sl[i]);c.Tpk=c.Ttd+67/6+c.tx.Ttot;LC.endT=Math.max(LC.endT,c.Tpk);});
+  items.forEach((it,i)=>{if(it.me){LC.slotMe=sl[i];return;}const c=it.w.cst;c.si=sl[i];c.tx=taxiPlan(TX.zs,sl[i]);c.Tpk=c.Ttd+67/6+c.tx.Ttot;LC.endT=Math.max(LC.endT,c.Tpk);});
   CAST.L=items.filter(it=>!it.me).map(it=>it.w);}
 function castLandStep(dt){if(!CAST.on)return;
   for(const w of CAST.L){const c=w.cst;if(!c)continue;const u=LCK-c.Ttd;
@@ -83,6 +83,7 @@ function castLandStep(dt){if(!CAST.on)return;
     w.m.visible=z<9000;
     castPut(w,x,3.4+p.y,z,yaw,att,p.bank);
     if(p.ph==='roll'){castDust(w,p.v);if(!c.td){c.td=1;for(let i=0;i<6;i++){const q=w.m.getWorldPosition(_kv);spawnPart('smoke',q.x+rnd(-5,5),q.y-2.6,q.z,rnd(-2,2),rnd(.5,2),0,5,11,1.6,landV);}}}
+    if(c.Tpk&&!c.pk&&LCK>c.Tpk){c.pk=1;afCrewTo(c.si);}
     if(c.fl===0&&p.ph==='app'&&p.z<Z0f()-200){c.fl=1;castFlare(w);}
     {const wn=(w.name||'').split(' ')[0];if(wn&&c.rc===undefined)c.rc=Math.random()<.8?0:9;
      if(c.rc===0&&u>-18&&u<-10){c.rc=1;radio(`Control: ${wn}, cleared to land.`);}
@@ -121,3 +122,5 @@ function txAssign(n){const used=AFX.used||new Set();let free=AFX.slots.map((s,i)
 const Z0f=()=>67*TA-280;
 function castFlare(w){const q=w.m.getWorldPosition(new THREE.Vector3());for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);airfield.add(s);s.position.copy(airfield.worldToLocal(q.clone().add(new THREE.Vector3(-1,2,-6))));AFX.flares.push({s,loc:1,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(-6,-2)),t:0});}
 }
+
+function afCrewTo(si){const s=AFX.slots&&AFX.slots[si];if(!s||!AFX.wk||!AFX.wk.length)return;let n=0;const o=AFX.wk.map((w,i)=>[Math.hypot(w.x-s.x,w.z-s.z),i]).sort((a,b)=>a[0]-b[0]);for(const [,i] of o){if(n>=4)break;const w=AFX.wk[i];if(w.cr)continue;w.cr=1;w.wait=0;const a=n*1.57+.6;w.tx=s.x+Math.cos(a)*13;w.tz=s.z+Math.sin(a)*13;n++;}}

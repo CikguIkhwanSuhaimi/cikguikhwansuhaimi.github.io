@@ -227,7 +227,7 @@ function updateLanding(dt){
     const ts=LCK-LC.tsMe,T=LC.txMe,q=taxiPose(T,ts);landV=q.v;
     ground.position.y=-altT;AL=altT;airfield.position.set(-q.x,-altT,-q.z);GROT.x=q.x;GROT.z=q.z;
     if(landGear)setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);else setTilt(0,0,q.psi);
-    if(!LC.pk&&q.park){LC.pk=1;radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
+    if(!LC.pk&&q.park){LC.pk=1;afCrewTo(LC.slotMe);radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
     if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){landPh='done';endMission();}
   }
   if(landPh==='taxi'||landPh==='peel'){}else if(landGear){const cw=LC.cw||0,cr=landPh==='approach'?cw*(1-sstep(.86,1,landT/TA)):landPh==='rollout'?cw*.15*Math.exp(-landT*1.2):0;setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0,-cr*.5,cr);}else setTilt(0);
