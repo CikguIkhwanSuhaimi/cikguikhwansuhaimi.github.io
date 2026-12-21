@@ -155,7 +155,7 @@ function startLanding(){
 }
 function beginApproach(){
   fighters.slice().forEach(removeFighter);escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
-  landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;LC.cw=clamp((windV&&windV.y||0)*5+rnd(-.05,.05),-.11,.11);
+  landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;LC.brk=(afDamaged()&&Math.random()<.45)?rnd(.5,.7):1;LC.brkMsg=0;LC.cw=clamp((windV&&windV.y||0)*5+rnd(-.05,.05),-.11,.11);
   landGear=P.hull>25&&P.wl>25&&P.wr>25;
   const work=P.e.filter(v=>v>0).length;landQ=!landGear?'perut':(work<=2?'kasar':'lembut');
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
@@ -206,9 +206,11 @@ function updateLanding(dt){
     if(landMsg<3&&landT>25){landMsg=3;radio('Pilot: Runway threshold. Standby!');}
     if(sp>=1){landPh='rollout';landT=0;landSpT=0;touchdown();}
   }else if(landPh==='rollout'){
-    landV=Math.max(0,landV-(landGear?6:9)*dt*(landQ==='kasar'?1.15:1));
+    landV=Math.max(0,landV-(landGear?6*(LC.brk||1):9)*dt*(landQ==='kasar'?1.15:1));
     bounce=landQ==='kasar'?Math.abs(Math.sin(landT*6))*0.9*Math.exp(-landT*2.2):(landQ==='lembut'?Math.abs(Math.sin(landT*5))*0.25*Math.exp(-landT*3):0);
     ground.position.y=-(altT+bounce);airfield.position.set(0,-(altT+bounce),airfield.position.z+landV*dt);
+    if(LC.brk<1&&!LC.brkMsg&&landT>1.2){LC.brkMsg=1;radio('Pilot: Brakes are weak! We need more runway.');}
+    if(LC.brk<1&&LC.brkMsg===1&&landT>4.5){LC.brkMsg=2;radio('Control: Roger, crash crews are rolling. Stay on the centreline.');}
     if(landV>6&&Math.random()<dt*30)spawnPart('smoke',(Math.random()<.5?-3.4:3.4),-altT+.4,rnd(-2,3),rnd(-1,1),rnd(.5,2),0,5,11,1.6,landV);
     landSpT-=dt;
     if(!landGear&&landV>3){
