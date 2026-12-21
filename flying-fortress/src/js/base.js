@@ -174,7 +174,7 @@ function afSetup(mode){
   // windsock ikut angin (hujung menghala ikut arah angin bertiup)
   {const w=windV||{x:0,y:0},a=Math.atan2(w.y||0,-(w.x||0)||-.001);AFX.sock.rotation.y=a;AFX.sockK=Math.min(1,Math.hypot(w.x||0,w.y||0)/.18);}
   // landasan basah
-  const wet=weather==='fog'||weather==='over'||weather==='night';AFX.puddles.forEach(p=>p.visible=wet);if(AFX.rwMat)AFX.rwMat.color.setScalar(wet?.82:1);if(DE){if(AFX.rwMat)AFX.rwMat.color.setRGB(wet?.7:1,wet?.64:1,wet?.52:1);if(AFX.dirtMat)AFX.dirtMat.color.setScalar(wet?.62:1);}
+  const wet=weather==='fog'||weather==='over'||weather==='night';AFX.puddles.forEach(p=>p.visible=wet);if(AFX.rwMat)AFX.rwMat.color.setScalar(wet?.82:1);if(DE){if(AFX.rwMat)AFX.rwMat.color.setRGB(wet?.7:1,wet?.64:1,wet?.52:1);if(AFX.dirtMats)AFX.dirtMats.forEach(m=>m.color.setScalar(wet?.62:1));}
   /* aktiviti bergerak */
   AFX.mv=[{m:AFX.mvJ,i:0,u:R(),v:9},{m:AFX.mvJ,i:1,u:R(),v:-8},{m:AFX.mvJ,i:2,u:R(),v:7.5},{m:AFX.mvB,i:0,u:R(),v:5},
     ...(mode==='take'?[0,1,2,3].map(k=>({m:AFX.mvT,i:k,u:.31-k*.0035,v:4.2})):[])];AFX.mvJ.count=3;AFX.mvB.count=1;AFX.mvT.count=mode==='take'?4:0;

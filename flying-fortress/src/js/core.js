@@ -166,12 +166,13 @@ const cloudTex=[0,1,2].map(()=>{
   return new THREE.CanvasTexture(c);
 });
 const clouds=[];
+let CLG=0;
 function placeCloud(c,far){
   const deck=c.userData.deck;let x,y,z,n=0;
   if(deck){x=rnd(-3400,3400);y=rnd(-1250,-850);z=far?rnd(-3300,-2800):rnd(-3300,1100);const s=rnd(900,1800)*cloudMul;c.scale.set(s,s*.5,1);c.position.set(x,y,z);return;}
   do{x=rnd(-1900,1900);y=rnd(-700,450);z=far?rnd(-2900,-2300):rnd(-2900,900);n++;}
   while(n<20&&Math.abs(x)<150&&Math.abs(y)<100&&z>-320&&z<520);
-  c.position.set(x,y,z);const s=rnd(160,520)*cloudMul;c.scale.set(s,s*0.55,1);
+  if(CLG)y=rnd(100,520);c.position.set(x,y,z);const s=rnd(160,520)*cloudMul;c.scale.set(s,s*0.55,1);
 }
 /* awan: 3 InstancedMesh billboard (satu draw call setiap tekstur) dan proksi Object3D untuk kedudukan/skala */
 const CLM={opacity:.92,color:new THREE.Color(0xffffff)};
