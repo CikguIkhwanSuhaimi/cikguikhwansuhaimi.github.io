@@ -2966,10 +2966,9 @@ function startTakeoff(){
   flakRate=0;AL=0;P.v=0;SPEED=0;
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
-  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);afSetup('take');
+  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);AFX.rsv=null;if(AFX.slots&&AFX.slots.length&&AFX.crv){const fr=AFX.slots.map((s,i)=>i).filter(i=>AFX.slots[i].x>40&&AFX.slots[i].z<-120).sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z+140)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z+140)).slice(0,DE?2:4);if(fr.length)AFX.rsv=new Set([fr[(Math.random()*fr.length)|0]]);}afSetup('take');
   tkLead=null;castTakeoff();tkTx=null;
-  if(AFX.slots&&AFX.slots.length&&AFX.crv){const fr=AFX.slots.map((s,i)=>i).filter(i=>!AFX.used.has(i)&&AFX.slots[i].x>40&&AFX.slots[i].z<-120).sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z+140)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z+140)).slice(0,4);
-    if(fr.length){const si=fr[(Math.random()*fr.length)|0],s=AFX.slots[si];AFX.used.add(si);tkTx={T:taxiOutPlan(si),ts:0,si};
+  if(AFX.rsv&&AFX.rsv.size){const fr=[...AFX.rsv];if(fr.length){const si=fr[0],s=AFX.slots[si];AFX.used.add(si);tkTx={T:taxiOutPlan(si),ts:0,si};
       tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=s.x;GROT.z0=GROT.z=s.z;
       airfield.position.set(-s.x,-3.4,-s.z);ground.position.y=-3.4;setTilt(TAIL0,0,s.ry);
       if(tkLead)tkLead.m.visible=false;
@@ -3065,7 +3064,7 @@ function beginApproach(){
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   airfield.visible=true;
   useCruiseGround(false);groundTex.repeat.set(250,250);groundTile=240;
-  ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));afSetup('land');castLanding();
+  ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));AFX.rsv=null;afSetup("land");castLanding();
   landPh=LC.peel?'peel':'approach';gearGroup.visible=landGear&&!LC.peel;
   if(LC.peel){GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;{const p=lcMe();GROT.x0=GROT.x=p.x;GROT.z0=GROT.z=p.z;}landV=LC.vin;lcApplyMe(0);lcRadio.i=0;$('tkskip').textContent='SKIP TO FINAL';$('tkskip').style.display='';}
   LC.dusk=(weather==='clear'||weather==='haze')&&Math.random()<.25;if(LC.dusk){applyWeather('dawn');radio('Control: Sun is low, Fortress group. Runway lights are on.');}
@@ -3994,7 +3993,7 @@ function afSetup(mode){
   const sl=AFX.slots,seed=((camp&&camp.m)||0)*7+(mode==='land'?3:1);let r=seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
   const lost=wingmen.filter(w=>!w.ok&&!w.abt).length;
   let nPark=mode==='take'?5:Math.max(4,15-lost*2);
-  const used=new Set();AFX.used=used;const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
+  const used=new Set(AFX.rsv?[...AFX.rsv]:[]);AFX.used=used;const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
   const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);
     if(GLB.on||HE.on){const qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),TAIL0),c=WPIV.clone(),c2=c.clone().applyQuaternion(qx);V.add(c.sub(c2).applyQuaternion(Q));Q.multiply(qx);}
@@ -4021,7 +4020,7 @@ function afSetup(mode){
   // windsock ikut angin (hujung menghala ikut arah angin bertiup)
   {const w=windV||{x:0,y:0},a=Math.atan2(w.y||0,-(w.x||0)||-.001);AFX.sock.rotation.y=a;AFX.sockK=Math.min(1,Math.hypot(w.x||0,w.y||0)/.18);}
   // landasan basah
-  const wet=weather==='fog'||weather==='over'||weather==='night';AFX.puddles.forEach(p=>p.visible=wet);if(AFX.rwMat)AFX.rwMat.color.setScalar(wet?.82:1);
+  const wet=weather==='fog'||weather==='over'||weather==='night';AFX.puddles.forEach(p=>p.visible=wet);if(AFX.rwMat)AFX.rwMat.color.setScalar(wet?.82:1);if(DE){if(AFX.rwMat)AFX.rwMat.color.setRGB(wet?.7:1,wet?.64:1,wet?.52:1);if(AFX.dirtMat)AFX.dirtMat.color.setScalar(wet?.62:1);}
   /* aktiviti bergerak */
   AFX.mv=[{m:AFX.mvJ,i:0,u:R(),v:9},{m:AFX.mvJ,i:1,u:R(),v:-8},{m:AFX.mvJ,i:2,u:R(),v:7.5},{m:AFX.mvB,i:0,u:R(),v:5},
     ...(mode==='take'?[0,1,2,3].map(k=>({m:AFX.mvT,i:k,u:.31-k*.0035,v:4.2})):[])];AFX.mvJ.count=3;AFX.mvB.count=1;AFX.mvT.count=mode==='take'?4:0;
@@ -5352,6 +5351,21 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
   const inst=(geo,mat,list)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,list.length));list.forEach((t,i)=>{Q.setFromAxisAngle(UP,t[3]||0);S.set(t[4]||1,t[5]||t[4]||1,t[6]||t[4]||1);M4.compose(V.set(t[0],t[1]||0,t[2]),Q,S);m.setMatrixAt(i,M4);});m.count=list.length;m.frustumCulled=false;af.add(m);return m;};
   const L=c=>new THREE.MeshLambertMaterial({color:c});
+  /* tempat sebaran rapat tepi padang + landasan haus (tanah kelihatan) + lopak berlumpur; gantikan gelung perimeter US 650 m */
+  {const rs=(()=>{let s=77;return()=>(s=(s*9301+49297)%233280)/233280;})();
+    AFX.slots.length=0;for(let k=0;k<15;k++)for(const sx of[-1,1]){const x=sx*(138+rs()*34),z=-190-k*105-(sx>0?0:52)+rs()*14;AFX.slots.push({x,z,ry:sx*Math.PI/2+(rs()-.5)*.5});}
+    AFX.slots.sort((a,b)=>b.z-a.z);
+    AFX.crv=new THREE.CatmullRomCurve3([[-96,60],[-96,-900],[-100,-1860],[100,-1860],[96,-900],[96,60]].map(p=>new THREE.Vector3(p[0],0,p[1])),true,'catmullrom',.3);
+    const dt=cv(64,64,(g,W,H)=>{g.fillStyle='#74623f';g.fillRect(0,0,W,H);for(let i=0;i<260;i++){g.fillStyle=['rgba(50,40,24,.35)','rgba(150,130,90,.3)','rgba(90,110,50,.25)'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*4,2+Math.random()*3);}});
+    dt.wrapS=dt.wrapT=THREE.RepeatWrapping;const dm=new THREE.MeshBasicMaterial(pm({map:dt,transparent:true,opacity:.78,depthWrite:false}));AFX.dirtMat=dm;
+    const dg=[];const add=(g,x,z,ry)=>{const m=new THREE.Mesh(g,dm);m.position.set(x,.115,z);m.rotation.y=ry||0;m.renderOrder=3;af.add(m);};
+    {const N=260,w=7,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,p=AFX.crv.getPointAt(t%1),q=AFX.crv.getTangentAt(t%1),nx=-q.z,nz=q.x;pos.push(p.x+nx*w/2,0,p.z+nz*w/2,p.x-nx*w/2,0,p.z-nz*w/2);uv.push(0,t*120,1,t*120);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new THREE.Mesh(g,dm);m.position.y=.115;m.renderOrder=3;af.add(m);}
+    const padG=new THREE.CircleGeometry(17,18).rotateX(-Math.PI/2);
+    AFX.slots.forEach(s=>{add(padG,s.x,s.z);const sx=s.x<0?-1:1,len=Math.abs(s.x)-96;add(new THREE.PlaneGeometry(len,6).rotateX(-Math.PI/2),sx*(96+len/2),s.z);});
+    [-110,-680,-1180].forEach(z=>[-1,1].forEach(sx=>add(new THREE.PlaneGeometry(74,9).rotateX(-Math.PI/2),sx*60,z)));
+    if(AFX.puddles)AFX.puddles.forEach(p=>{p.material=p.material.clone();p.material.color.setHex(0x6a5a3e);p.material.opacity=.6;});
+    for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),AFX.puddles.length?AFX.puddles[0].material:dm);p.scale.set(rnd(2,6),1,rnd(3,8));const sl=AFX.slots[i%AFX.slots.length];p.position.set(sl.x+rnd(-18,18),.16,sl.z+rnd(-18,18));p.visible=false;p.userData.keep=1;af.add(p);AFX.puddles.push(p);}}
   /* landasan rumput dipotong */
   if(AFX.rwMat){const t=cv(128,1024,(g,W,H)=>{g.fillStyle='#5f7a3c';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=16){g.fillStyle=(x/16)%2?'rgba(255,255,220,.06)':'rgba(0,0,0,.05)';g.fillRect(x,0,16,H);}
       for(let i=0;i<900;i++){const v=Math.random();g.fillStyle=v<.5?'rgba(40,60,20,.25)':'rgba(150,160,90,.18)';g.fillRect(Math.random()*W,Math.random()*H,2,3+Math.random()*5);}

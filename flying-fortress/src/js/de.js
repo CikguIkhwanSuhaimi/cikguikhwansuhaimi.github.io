@@ -246,6 +246,21 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
   const inst=(geo,mat,list)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,list.length));list.forEach((t,i)=>{Q.setFromAxisAngle(UP,t[3]||0);S.set(t[4]||1,t[5]||t[4]||1,t[6]||t[4]||1);M4.compose(V.set(t[0],t[1]||0,t[2]),Q,S);m.setMatrixAt(i,M4);});m.count=list.length;m.frustumCulled=false;af.add(m);return m;};
   const L=c=>new THREE.MeshLambertMaterial({color:c});
+  /* tempat sebaran rapat tepi padang + landasan haus (tanah kelihatan) + lopak berlumpur; gantikan gelung perimeter US 650 m */
+  {const rs=(()=>{let s=77;return()=>(s=(s*9301+49297)%233280)/233280;})();
+    AFX.slots.length=0;for(let k=0;k<15;k++)for(const sx of[-1,1]){const x=sx*(138+rs()*34),z=-190-k*105-(sx>0?0:52)+rs()*14;AFX.slots.push({x,z,ry:sx*Math.PI/2+(rs()-.5)*.5});}
+    AFX.slots.sort((a,b)=>b.z-a.z);
+    AFX.crv=new THREE.CatmullRomCurve3([[-96,60],[-96,-900],[-100,-1860],[100,-1860],[96,-900],[96,60]].map(p=>new THREE.Vector3(p[0],0,p[1])),true,'catmullrom',.3);
+    const dt=cv(64,64,(g,W,H)=>{g.fillStyle='#74623f';g.fillRect(0,0,W,H);for(let i=0;i<260;i++){g.fillStyle=['rgba(50,40,24,.35)','rgba(150,130,90,.3)','rgba(90,110,50,.25)'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*4,2+Math.random()*3);}});
+    dt.wrapS=dt.wrapT=THREE.RepeatWrapping;const dm=new THREE.MeshBasicMaterial(pm({map:dt,transparent:true,opacity:.78,depthWrite:false}));AFX.dirtMat=dm;
+    const dg=[];const add=(g,x,z,ry)=>{const m=new THREE.Mesh(g,dm);m.position.set(x,.115,z);m.rotation.y=ry||0;m.renderOrder=3;af.add(m);};
+    {const N=260,w=7,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,p=AFX.crv.getPointAt(t%1),q=AFX.crv.getTangentAt(t%1),nx=-q.z,nz=q.x;pos.push(p.x+nx*w/2,0,p.z+nz*w/2,p.x-nx*w/2,0,p.z-nz*w/2);uv.push(0,t*120,1,t*120);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new THREE.Mesh(g,dm);m.position.y=.115;m.renderOrder=3;af.add(m);}
+    const padG=new THREE.CircleGeometry(17,18).rotateX(-Math.PI/2);
+    AFX.slots.forEach(s=>{add(padG,s.x,s.z);const sx=s.x<0?-1:1,len=Math.abs(s.x)-96;add(new THREE.PlaneGeometry(len,6).rotateX(-Math.PI/2),sx*(96+len/2),s.z);});
+    [-110,-680,-1180].forEach(z=>[-1,1].forEach(sx=>add(new THREE.PlaneGeometry(74,9).rotateX(-Math.PI/2),sx*60,z)));
+    if(AFX.puddles)AFX.puddles.forEach(p=>{p.material=p.material.clone();p.material.color.setHex(0x6a5a3e);p.material.opacity=.6;});
+    for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),AFX.puddles.length?AFX.puddles[0].material:dm);p.scale.set(rnd(2,6),1,rnd(3,8));const sl=AFX.slots[i%AFX.slots.length];p.position.set(sl.x+rnd(-18,18),.16,sl.z+rnd(-18,18));p.visible=false;p.userData.keep=1;af.add(p);AFX.puddles.push(p);}}
   /* landasan rumput dipotong */
   if(AFX.rwMat){const t=cv(128,1024,(g,W,H)=>{g.fillStyle='#5f7a3c';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=16){g.fillStyle=(x/16)%2?'rgba(255,255,220,.06)':'rgba(0,0,0,.05)';g.fillRect(x,0,16,H);}
       for(let i=0;i<900;i++){const v=Math.random();g.fillStyle=v<.5?'rgba(40,60,20,.25)':'rgba(150,160,90,.18)';g.fillRect(Math.random()*W,Math.random()*H,2,3+Math.random()*5);}
