@@ -161,7 +161,7 @@ function deGunMode(G,F){if(!DE)return;
 function deFLoad(){fmLoad(BF110,'bf110geo.json');fmLoad(SPIT,'spitgeo.json');fmLoad(HURRI,'hurrigeo.json');fmLoad(BF109,'bfgeo.json');}
 deSetup();
 /* ---- kru He 111 guna figura kita (pakaian Luftwaffe), bukan figura FG ---- */
-function heCrewGeo(noPil){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new THREE.Group(),f=F('kneel',0x6e6650);f.rotation.x=-1.25;f.position.set(0,.08,.25);g.add(f);return g;};
+function heCrewGeo(noPil){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new THREE.Group(),f=F('kneel',0x6e6650);f.rotation.x=-1.25;f.position.set(0,.08,.25);g.add(f);f.scale.x=.5;return g;};
   const S=[[F('sit',0x6e6650),-.27,-.38,-5.70,0,.9],              // Flugzeugführer (kiri, dalam hidung berkaca)
     [F('kneel',0x635c48),.12,-.70,-6.95,0,.84],                     // Beobachter di MG hidung
     [F('sit',0x6e6650),0,.04,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)

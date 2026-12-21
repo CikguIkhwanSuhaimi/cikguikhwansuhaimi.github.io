@@ -108,7 +108,7 @@ function buildB17(){
 const B17GEOS={od:buildB17(),nmf:(()=>{const o=COL.olive,g=COL.grey;COL.olive=[.66,.68,.71];COL.grey=[.6,.62,.65];const r=buildB17();COL.olive=o;COL.grey=g;return r;})()};
 const B17GEO=B17GEOS.od;
 const B17MAT=new THREE.MeshPhongMaterial({vertexColors:true,shininess:24,specular:0x2c2c2c});
-const NEARU={value:0};
+const NEARU={value:0},NEARB={value:0};
 const B17OWN=new THREE.MeshPhongMaterial({vertexColors:true,shininess:24,specular:0x2c2c2c,side:THREE.DoubleSide});
 B17OWN.onBeforeCompile=sh=>{sh.uniforms.uNear=NEARU;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;');
