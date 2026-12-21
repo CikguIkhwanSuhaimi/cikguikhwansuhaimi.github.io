@@ -258,7 +258,7 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new THREE.Mesh(g,dm);m.position.y=.115;m.renderOrder=3;af.add(m);}
     const padG=new THREE.CircleGeometry(17,18).rotateX(-Math.PI/2);
     AFX.slots.forEach(s=>{add(padG,s.x,s.z);const sx=s.x<0?-1:1,len=Math.abs(s.x)-96;add(new THREE.PlaneGeometry(len,6).rotateX(-Math.PI/2),sx*(96+len/2),s.z);});
-    [-110,-680,-1180].forEach(z=>[-1,1].forEach(sx=>add(new THREE.PlaneGeometry(74,9).rotateX(-Math.PI/2),sx*60,z)));
+    AFX.xz=[-110,-230,-350,-470,-590,-710,-830,-950,-1070,-1190];AFX.xz.forEach(z=>[-1,1].forEach(sx=>add(new THREE.PlaneGeometry(74,9).rotateX(-Math.PI/2),sx*60,z)));
     if(AFX.puddles)AFX.puddles.forEach(p=>{p.material=p.material.clone();p.material.color.setHex(0x6a5a3e);p.material.opacity=.6;});
     for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),AFX.puddles.length?AFX.puddles[0].material:dm);p.scale.set(rnd(2,6),1,rnd(3,8));const sl=AFX.slots[i%AFX.slots.length];p.position.set(sl.x+rnd(-18,18),.16,sl.z+rnd(-18,18));p.visible=false;p.userData.keep=1;af.add(p);AFX.puddles.push(p);}}
   /* landasan rumput dipotong */

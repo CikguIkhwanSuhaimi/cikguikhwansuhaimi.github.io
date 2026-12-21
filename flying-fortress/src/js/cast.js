@@ -94,10 +94,10 @@ function castLandStep(dt){if(!CAST.on)return;
 const TX={v:11,a:2.5,zs:-280-(67*(67/6)-3*(67/6)*(67/6)),tail:7};
 function txRing(x,z){const c=AFX.crv;let bu=0,bd=1e12;for(let i=0;i<480;i++){const u=i/480,p=c.getPointAt(u),d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;bu=u;}}return bu;}
 function taxiPlan(zs,si){
-  const s=AFX.slots[si],S=s.x<0?-1:1,zt=zs-32,pts=[],V=(x,z)=>new THREE.Vector3(x,0,z);
+  const s=AFX.slots[si],S=s.x<0?-1:1,pts=[],V=(x,z)=>new THREE.Vector3(x,0,z);let zt=zs-32;if(DE&&AFX.xz)zt=AFX.xz.reduce((a,z)=>Math.abs(z-zt)<Math.abs(a-zt)?z:a,AFX.xz[0]);
   new THREE.CubicBezierCurve3(V(0,zs),V(0,zs-18),V(S*16,zt),V(S*34,zt)).getPoints(7).forEach(p=>pts.push(p));
-  if(!DE&&AFX.crv){
-    const uj=txRing(S*660,zt),us=txRing(s.x,s.z),jp=AFX.crv.getPointAt(uj);
+  if(AFX.crv){
+    const uj=txRing(S*(DE?96:660),zt),us=txRing(s.x,s.z),jp=AFX.crv.getPointAt(uj);
     for(let x=S*94;Math.abs(x)<Math.abs(jp.x)-44;x+=S*60)pts.push(V(x,zt));
     let d=us-uj;if(d>.5)d-=1;if(d<-.5)d+=1;
     const n=Math.max(2,Math.ceil(Math.abs(d)*AFX.crv.getLength()/35));
