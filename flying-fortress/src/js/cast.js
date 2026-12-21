@@ -58,12 +58,12 @@ function castLanding(){castHome();LCK=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=f
   /* giliran mendarat: yang rosak dahulu (kecuali kita yang paling teruk), kemudian rawak; kita di tengah-tengah */
   const pos=mis&&mis.pos||'tail',myIdx=meD?0:Math.min(good.length,pos==='lead'?0:pos==='second'?1:Math.min(2,good.length));
   const seq=[...bad,...good.slice(0,myIdx),'ME',...good.slice(myIdx)];if(meD){seq.splice(seq.indexOf('ME'),1);seq.unshift('ME');}
-  const me=seq.indexOf('ME'),gap=()=>rnd(14,18),dd=[];let off=0;
+  const me=seq.indexOf('ME'),gap=()=>DE?rnd(26,52):rnd(12,17),dd=[];let off=0;
   for(let i=me-1;i>=0;i--){off+=gap();dd[i]=off;}dd[me]=0;off=0;for(let i=me+1;i<seq.length;i++){off-=gap();dd[i]=off;}
   const items=seq.map((s,i)=>({w:s==='ME'?null:s,d:dd[i],me:s==='ME',bad:s!=='ME'&&dmg(s)}));
   const circ=items.filter(it=>!it.bad&&(!it.me||!meD));
   const D=Math.PI*LC.R/LC.v,Z0=67*TA-280,base=TA+2*D+(Z0-LC.zb)/LC.v;
-  let Tb0=0;circ.forEach((it,i)=>{it.Ttd=TA-it.d;if(i===0)Tb0=it.Ttd-base;it.Tb=Tb0+i*LC.gb;it.e=Math.max(0,((it.Ttd-it.Tb)-base)/(1+67/LC.v));});
+  let Tb0=0,accT=0;circ.forEach((it,i)=>{it.Ttd=TA-it.d;if(i===0)Tb0=it.Ttd-base;accT+=i?(DE?LC.gb+rnd(1,5):LC.gb):0;it.Tb=Tb0+accT;it.e=Math.max(0,((it.Ttd-it.Tb)-base)/(1+67/LC.v));});
   const meC=circ.find(it=>it.me);
   if(meC){LC.peel=true;LC.Dp=LC.tmin-Tb0;LC.eMe=meC.e;}
   const sxs=[26,-32,52,-58,38,-44];
