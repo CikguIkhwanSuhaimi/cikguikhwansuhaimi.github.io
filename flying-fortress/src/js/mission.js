@@ -700,7 +700,7 @@ function endMission(kind){
   const wk=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+g.kills,0),0);
   const wc=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+(g.claims||0),0),0);
   const ek=stats.ek||0,ec=stats.ecl||0;
-  const alive=fleet.filter(x=>x.ok).length,we=P.e.filter(v=>v>0).length;
+  const alive=fleet.filter(x=>x.ok).length,we=DE?[P.e[0],P.e[2]].filter(v=>v>0).length:P.e.filter(v=>v>0).length;
   const CAUSEN={sayap:'wing',ekor:'tail',badan:'fuselage',api:'fire'};
   const LQ={lembut:'a smooth landing',kasar:'a rough landing',perut:'a belly landing'};
   const sv=dnCause==='ditch'?.8:dnCause==='sayap'?.35:dnCause==='ekor'?.5:dnCause==='badan'?.3:.45;
