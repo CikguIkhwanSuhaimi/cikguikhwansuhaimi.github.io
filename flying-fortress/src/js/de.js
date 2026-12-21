@@ -92,7 +92,7 @@ function heLoad(){deGeo('he111geo.json',(S,J)=>{try{
   HE.hull=heZ(glbMerge(get('hull')));HE.lo=heZ(glbMerge(get('hull_lo')));HE.gear=heZ(glbMerge(get('gear')));HE.int=heZ(glbMerge(get('int')));HE.crew=heZ(glbMerge(get('crew')));HE.gun=mg('gun');
   HE.hubs=['propL','propR'].map(n=>{const p=get(n).position;return new THREE.Vector3(p.x,p.y,p.z/BZ);});HE.props=[mg('propL'),mg('propR')];
   /* mata gunner (meter): di belakang breech, sedikit atas paksi laras */
-  const NT={0:[0,1.36,-2.78],1:[0,-.93,-.42],2:[-.42,.47,-.77],3:[.42,.47,-.77],5:[.17,-.05,-7.58]};
+  const NT={0:[0,1.72,-2.78],1:[0,-.93,-.42],2:[-.42,.47,-.77],3:[.42,.47,-.77],5:[.17,-.05,-7.58]};
   for(const k in NT){const T=TURRETS[k];T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2];TV[k].set(T.p[0],T.p[1],T.p[2]);}
   for(const k in HEG.piv)GPIV[k][0]=[HEG.piv[k][0],HEG.piv[k][1],HEG.piv[k][2]/BZ];
   HE.on=true;B17S.forEach(g=>heApplyTo(g));
