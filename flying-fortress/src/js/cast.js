@@ -83,7 +83,10 @@ function castLandStep(dt){if(!CAST.on)return;
     w.m.visible=z<9000;
     castPut(w,x,3.4+p.y,z,yaw,att,p.bank);
     if(p.ph==='roll'){castDust(w,p.v);if(!c.td){c.td=1;for(let i=0;i<6;i++){const q=w.m.getWorldPosition(_kv);spawnPart('smoke',q.x+rnd(-5,5),q.y-2.6,q.z,rnd(-2,2),rnd(.5,2),0,5,11,1.6,landV);}}}
-    if(c.fl===0&&p.ph==='app'&&p.z<Z0f()-200){c.fl=1;castFlare(w);}}}
+    if(c.fl===0&&p.ph==='app'&&p.z<Z0f()-200){c.fl=1;castFlare(w);}
+    {const wn=(w.name||'').split(' ')[0];if(wn&&c.rc===undefined)c.rc=Math.random()<.8?0:9;
+     if(c.rc===0&&u>-18&&u<-10){c.rc=1;radio(`Control: ${wn}, cleared to land.`);}
+     else if(c.rc===1&&u>-9&&u<-2){c.rc=2;radio(`${wn}: ${['Turning final.','Gear down, three greens.','Short final, runway in sight.'][(Math.random()*3)|0]}`);}}}}
 /* ---- taxi: dari tempat berhenti ke hardstand (laluan melengkung, fungsi masa sahaja) ---- */
 const TX={v:11,a:2.5,zs:-280-(67*(67/6)-3*(67/6)*(67/6)),tail:7};
 function txRing(x,z){const c=AFX.crv;let bu=0,bd=1e12;for(let i=0;i<480;i++){const u=i/480,p=c.getPointAt(u),d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;bu=u;}}return bu;}
