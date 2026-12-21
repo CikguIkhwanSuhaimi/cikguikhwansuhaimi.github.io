@@ -225,3 +225,6 @@ function afBaseLook(mode){if(DE||!AFX.rwMat)return;const nm=afBaseName(mode),psp
 
 function afServeGo(o,tu){o.tu=tu;o.hold=0;}
 function afServe(si){if(!AFX.mv||!AFX.crv||!AFX.slots[si])return;const s=AFX.slots[si],tu=(typeof txRing==='function')?txRing(s.x,s.z):0;const o=AFX.mv.find(q=>q.m===AFX.mvB);if(!o)return;if(o.tu!==undefined){(o.q=o.q||[]).push(tu);}else afServeGo(o,tu);}
+
+function afRescue(){if(!AFX.wk||!AFX.wk.length)return;const px=0,pz=-airfield.position.z;let n=0;const o=AFX.wk.map((w,i)=>[Math.hypot(w.x-px,w.z-pz),i]).sort((a,b)=>a[0]-b[0]);for(const [,i] of o){if(n>=6)break;const w=AFX.wk[i];w.cr=1;w.wait=0;const a=n*1.05+.4;w.tx=px+Math.cos(a)*16;w.tz=pz+Math.sin(a)*16;n++;}}
+function afFoam(dt){if(!AFX.emerg||!AFX.crash||!(P.fire&&P.fire.some(Boolean)||LC.hyd))return;LC.fmT=(LC.fmT||0)+dt;if(LC.fmT>16)return;const c=AFX.crash.position,apz=airfield.position.z,wy=airfield.position.y+3.2,wz=c.z+apz;if(Math.random()<dt*45){const dx=-c.x,dz=-wz,L=Math.hypot(dx,dz)||1;spawnPart('smoke',c.x,wy,wz,dx/L*9+rnd(-1,1),rnd(1,4),dz/L*9+rnd(-1,1),1.4,4,1.2,0);}}
