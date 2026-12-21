@@ -252,8 +252,8 @@ const landTexD=(function(){
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const x=i*cs+R()*8-4,y=j*cs+R()*8-4,w=cs*(.75+R()*.5),h=cs*(.75+R()*.5);
     g.fillStyle=FC[(R()*FC.length)|0];g.fillRect(x,y,w,h);
-    if(R()<.55){g.strokeStyle='rgba(40,52,30,.22)';g.lineWidth=1;const v=R()<.5,n=3+((R()*5)|0);for(let k=1;k<n;k++){g.beginPath();if(v){g.moveTo(x+w*k/n,y);g.lineTo(x+w*k/n,y+h);}else{g.moveTo(x,y+h*k/n);g.lineTo(x+w,y+h*k/n);}g.stroke();}}
-    g.strokeStyle='rgba(34,50,28,.55)';g.lineWidth=1.6;g.strokeRect(x,y,w,h);
+    if(R()<.55){g.strokeStyle='rgba(40,52,30,.12)';g.lineWidth=1;const v=R()<.5,n=3+((R()*5)|0);for(let k=1;k<n;k++){g.beginPath();if(v){g.moveTo(x+w*k/n,y);g.lineTo(x+w*k/n,y+h);}else{g.moveTo(x,y+h*k/n);g.lineTo(x+w,y+h*k/n);}g.stroke();}}
+    g.strokeStyle='rgba(34,50,28,.3)';g.lineWidth=1.6;g.strokeRect(x,y,w,h);
   }
   for(let k=0;k<16;k++){const x=R()*GT,y=R()*GT,r=40+R()*90;for(let m=0;m<18;m++){g.fillStyle=R()<.5?'#2f4a2a':'#3a5630';g.beginPath();g.arc(x+(R()-.5)*r*1.4,y+(R()-.5)*r*1.4,r*(.25+R()*.4),0,6.283);g.fill();}}
   const river=(y0,amp,ph,wd)=>{g.strokeStyle='#6b8796';g.lineWidth=wd;g.lineJoin='round';g.beginPath();for(let x=0;x<=GT;x+=16){const y=y0+Math.sin(x/GT*6.283*2+ph)*amp+Math.sin(x/GT*6.283*5+ph*2)*amp*.25;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.strokeStyle='rgba(20,40,50,.6)';g.lineWidth=1.4;g.stroke();};
@@ -261,10 +261,9 @@ const landTexD=(function(){
   const tw=[[300,300,150],[1180,860,110],[1620,1620,170],[560,1360,80],[1700,380,95],[760,1850,70]];
   tw.forEach(([x,y,r])=>townList.push([x,y,r]));
   // jalan antara bandar
-  g.strokeStyle='rgba(190,178,140,.8)';g.lineWidth=2.2;
-  for(let i=0;i<tw.length;i++){const a=tw[i],b=tw[(i+1)%tw.length];g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2+(R()-.5)*160,(a[1]+b[1])/2+(R()-.5)*160,b[0],b[1]);g.stroke();}
+  for(let i=0;i<tw.length;i++){R();R();}
   // rel
-  g.strokeStyle='rgba(60,56,52,.8)';g.lineWidth=1.6;g.setLineDash([6,3]);g.beginPath();g.moveTo(tw[0][0],tw[0][1]);g.lineTo(tw[2][0],tw[2][1]);g.stroke();g.setLineDash([]);
+
   const RF=['#a85a40','#b86a4a','#8c4a36','#6c7076','#c09a70','#5a5c64','#cdb890'];
   const town=(x,y,r,dense)=>{
     g.fillStyle='rgba(150,140,120,.6)';g.beginPath();g.arc(x,y,r*1.15,0,6.283);g.fill();
@@ -276,7 +275,7 @@ const landTexD=(function(){
   for(let k=0;k<34;k++){const x=R()*GT,y=R()*GT;town(x,y,12+R()*16,1.2);townList.push([x,y,16]);}
   // kawasan industri
   [[1500,1000],[420,820]].forEach(([x,y])=>{g.fillStyle='#6d6f6c';g.fillRect(x,y,70,46);for(let k=0;k<7;k++){g.fillStyle=k%2?'#85867f':'#5c5e5c';g.fillRect(x+(R()*60),y+(R()*38),8+R()*14,6+R()*10);}g.fillStyle='#3a3a3a';g.fillRect(x+58,y+4,3,3);});
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GROUND_REP,GROUND_REP);t.anisotropy=4;return t;
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GROUND_REP,GROUND_REP);t.anisotropy=8;return t;
 })();
 const landLightsTex=(function(){
   const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),k=1024/GT;g.fillStyle='#000';g.fillRect(0,0,1024,1024);
@@ -1081,7 +1080,7 @@ function menuCamera(dt){
   camera.position.set(o.x+R*Math.sin(ang)*Math.cos(pit),o.y+R*Math.sin(pit),o.z+R*Math.cos(ang)*Math.cos(pit));camera.lookAt(o.x,o.y+.6,o.z);
   const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,garageOn?0:-W*.17,garageOn?H*.2:0,W,H);
 }
-let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
+const _extV=new THREE.Vector3();let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
 function extList(){
   const L=[{n:DE?'Anton':'Fortress 1',o:P.m,k:DE?34:44}];
   wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent)L.push({n:w.name,o:w.m,k:DE?34:44});});
@@ -1493,8 +1492,9 @@ function applyView(dt,time,wash){
      barrels.visible=false;ringS.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=DE?.05:3.6;$('frame').style.visibility='hidden';$('glare').style.opacity=0;crEl.style.visibility='hidden';
      if(DE)deCkAnim(dt,time);else ckAnim(dt,time);}}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
-  if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
-    camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
+  if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)];const o=it.o.parent&&it.o.parent!==scene?it.o.getWorldPosition(_extV):it.o.position,R=it.k*extZ;
+    let cy=o.y+R*Math.sin(extPitch);if(state==='takeoff'||state==='landing')cy=Math.max(cy,ground.position.y+4);
+    camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),cy,o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
   if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;if(!kcF.kc2&&kcT<1.3){kcF.kc2=1;kcA+=2.3;}const o=kcF.m.position,R2=kcF.kc2?14:26;camera.position.set(o.x+R2*Math.sin(kcA),o.y+(kcF.kc2?-3:7),o.z+R2*Math.cos(kcA));camera.lookAt(o);}
   document.body.classList.toggle('ext',ext||(kcT>0&&state==='play'));
   if(state==='menu')menuCamera(dt);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
@@ -3858,7 +3858,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
   // konkrit landasan: papak, sambungan, kesan tayar, tompok minyak
   setTimeout(()=>{const lv=[.08,.09,.1,.12,.14,.16];airfield.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false;
     if(o.isMesh&&o.material&&o.material.polygonOffset){let y=o.position.y;if(o.parent&&o.parent!==airfield)y=.12;let r=lv.findIndex(v=>Math.abs(v-y)<.006);if(r<0)r=3;
-      o.renderOrder=1+r;o.material.depthWrite=false;o.material.polygonOffsetFactor=-4;o.material.polygonOffsetUnits=-4;o.material.needsUpdate=true;}});},0);
+      o.renderOrder=1+r;o.material.depthWrite=false;o.material.polygonOffsetFactor=-8;o.material.polygonOffsetUnits=-12;o.material.needsUpdate=true;}});},0);
   if(AFX.rwMat){const t=cv(128,1024,(g,W,H)=>{g.fillStyle='#55575a';g.fillRect(0,0,W,H);
       for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){const v=80+(Math.random()*16|0);g.fillStyle=`rgb(${v},${v+1},${v+3})`;g.fillRect(x+1,y+1,30,30);}
       for(let i=0;i<70;i++){g.fillStyle=`rgba(20,20,20,${Math.random()*.2})`;g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,Math.random()*9+2,Math.random()*20+4,0,0,6.283);g.fill();}

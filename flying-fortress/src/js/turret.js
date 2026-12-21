@@ -382,7 +382,7 @@ function menuCamera(dt){
   camera.position.set(o.x+R*Math.sin(ang)*Math.cos(pit),o.y+R*Math.sin(pit),o.z+R*Math.cos(ang)*Math.cos(pit));camera.lookAt(o.x,o.y+.6,o.z);
   const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,garageOn?0:-W*.17,garageOn?H*.2:0,W,H);
 }
-let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
+const _extV=new THREE.Vector3();let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
 function extList(){
   const L=[{n:DE?'Anton':'Fortress 1',o:P.m,k:DE?34:44}];
   wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent)L.push({n:w.name,o:w.m,k:DE?34:44});});
@@ -794,8 +794,9 @@ function applyView(dt,time,wash){
      barrels.visible=false;ringS.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=DE?.05:3.6;$('frame').style.visibility='hidden';$('glare').style.opacity=0;crEl.style.visibility='hidden';
      if(DE)deCkAnim(dt,time);else ckAnim(dt,time);}}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
-  if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)],o=it.o.position,R=it.k*extZ;
-    camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
+  if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)];const o=it.o.parent&&it.o.parent!==scene?it.o.getWorldPosition(_extV):it.o.position,R=it.k*extZ;
+    let cy=o.y+R*Math.sin(extPitch);if(state==='takeoff'||state==='landing')cy=Math.max(cy,ground.position.y+4);
+    camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),cy,o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
   if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;if(!kcF.kc2&&kcT<1.3){kcF.kc2=1;kcA+=2.3;}const o=kcF.m.position,R2=kcF.kc2?14:26;camera.position.set(o.x+R2*Math.sin(kcA),o.y+(kcF.kc2?-3:7),o.z+R2*Math.cos(kcA));camera.lookAt(o);}
   document.body.classList.toggle('ext',ext||(kcT>0&&state==='play'));
   if(state==='menu')menuCamera(dt);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();

@@ -11,7 +11,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
   // konkrit landasan: papak, sambungan, kesan tayar, tompok minyak
   setTimeout(()=>{const lv=[.08,.09,.1,.12,.14,.16];airfield.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false;
     if(o.isMesh&&o.material&&o.material.polygonOffset){let y=o.position.y;if(o.parent&&o.parent!==airfield)y=.12;let r=lv.findIndex(v=>Math.abs(v-y)<.006);if(r<0)r=3;
-      o.renderOrder=1+r;o.material.depthWrite=false;o.material.polygonOffsetFactor=-4;o.material.polygonOffsetUnits=-4;o.material.needsUpdate=true;}});},0);
+      o.renderOrder=1+r;o.material.depthWrite=false;o.material.polygonOffsetFactor=-8;o.material.polygonOffsetUnits=-12;o.material.needsUpdate=true;}});},0);
   if(AFX.rwMat){const t=cv(128,1024,(g,W,H)=>{g.fillStyle='#55575a';g.fillRect(0,0,W,H);
       for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){const v=80+(Math.random()*16|0);g.fillStyle=`rgb(${v},${v+1},${v+3})`;g.fillRect(x+1,y+1,30,30);}
       for(let i=0;i<70;i++){g.fillStyle=`rgba(20,20,20,${Math.random()*.2})`;g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,Math.random()*9+2,Math.random()*20+4,0,0,6.283);g.fill();}
