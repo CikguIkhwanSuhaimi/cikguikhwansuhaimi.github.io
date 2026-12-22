@@ -9,9 +9,14 @@ const phCss=()=>{const a=PHL[PH.look][1],b=PH.lt!==1?`brightness(${PH.lt})`:'';r
 const phLow=()=>state==='takeoff'||state==='landing'||AL<900;
 function phSync(){$('phui').classList.toggle('fr',PH.free);$('phm').textContent=PH.free?'ORBIT CAMERA':'FREE CAMERA';$('phm').classList.toggle('on',PH.free);$('phf').textContent='LOOK: '+PHL[PH.look][0];$('phsp').textContent='SPEED '+PH.sp+'×';$('phsp').style.display=PH.free?'':'none';
   $('phz').value=Math.round(Math.log(PH.mm/12)/Math.log(200/12)*100);$('phzv').textContent=Math.round(PH.mm)+'mm';$('phr').value=PH.roll;$('phrv').textContent=Math.round(PH.roll)+'°';$('phl').value=Math.round(PH.lt*100);$('phlv').textContent=Math.round(PH.lt*100)+'%';$('view').style.filter=phCss();}
-function phOpen(){photo=true;ext=true;PH.free=false;PH.mm=28;PH.roll=0;PH.lt=1;PH.jx=PH.jy=PH.up=0;PH.f0=camera.fov;PH.flt=$('view').style.filter;extI=0;PH.t=performance.now();$('pause').classList.remove('on');document.body.classList.add('photo');$('phui').classList.remove('hid');
+function phOpen(){photo=true;phHide();ext=true;PH.free=false;PH.mm=28;PH.roll=0;PH.lt=1;PH.jx=PH.jy=PH.up=0;PH.f0=camera.fov;PH.flt=$('view').style.filter;extI=0;PH.t=performance.now();$('pause').classList.remove('on');document.body.classList.add('photo');$('phui').classList.remove('hid');
   $('phm').style.display=paused?'':'none';phSync();}   /* co-op: pertempuran tak beku, jadi orbit sahaja */
-function phClose(){photo=false;ext=false;PH.free=false;document.body.classList.remove('photo');$('view').style.filter=PH.flt||'';camera.up.set(0,1,0);camera.fov=PH.f0;camera.updateProjectionMatrix();$('pause').classList.add('on');}
+/* sorok semua yang dipasang pada kamera/gunner (teropong bidik, senapang, bingkai, kokpit), dan pulangkan tepat seperti asal bila selesai */
+const PHH=[];
+function phHide(){const u=bomber.userData;PHH.length=0;const S=(o,v)=>{if(o){PHH.push([o,o.visible]);o.visible=v;}};camera.children.forEach(o=>S(o,false));S(rig,false);S(ckpt,false);S(ckDE,false);S(u.gunGrp,true);S(u.heP,true);u.props.forEach(p=>S(p,!p.userData.gone&&!p.userData.heOff));
+  PH.uf=[NEARU.value,NEARB.value,GLFP.value];NEARU.value=NEARB.value=GLFP.value=0;discPhoto(true);}
+function phShow(){PHH.splice(0).reverse().forEach(([o,v])=>{o.visible=v;});if(PH.uf)[NEARU.value,NEARB.value,GLFP.value]=PH.uf;discPhoto(false);}
+function phClose(){photo=false;phShow();ext=false;PH.free=false;document.body.classList.remove('photo');$('view').style.filter=PH.flt||'';camera.up.set(0,1,0);camera.fov=PH.f0;camera.updateProjectionMatrix();$('pause').classList.add('on');}
 function phLook(dx,dy){const k=camera.fov/innerHeight*Math.PI/180*1.25;PH.yaw+=dx*k;PH.pitch=clamp(PH.pitch+dy*k,-1.54,1.54);}
 $('pphoto').addEventListener('click',phOpen);$('phx').addEventListener('click',phClose);
 $('phm').addEventListener('click',()=>{PH.free=!PH.free;if(PH.free){PH.p.copy(camera.position);{const q=phLow()?gndQ():PH.q.set(0,0,0,1);PH.e.setFromQuaternion(q.clone().invert().multiply(camera.quaternion),'YXZ');}PH.yaw=PH.e.y;PH.pitch=PH.e.x;}phSync();});
@@ -38,7 +43,7 @@ $('phs').addEventListener('click',()=>{try{photoView();const k=Math.min(3,Math.m
   PH.img=c;$('phimg').src=c.toDataURL('image/jpeg',.93);$('phnote').textContent='Long-press the photo, or tap SAVE.';$('phout').style.display='flex';}catch(e){resize();show('Photo failed');}});
 $('phdl').addEventListener('click',()=>{if(PH.img)PH.img.toBlob(b=>gcSaveFile(b,'flying-fortress-'+Date.now()+'.jpg',$('phnote')),'image/jpeg',.93);});
 $('phclose').addEventListener('click',()=>{$('phout').style.display='none';});
-function photoView(){barrels.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=0;const now=performance.now(),dt=Math.min(.1,(now-PH.t)/1000);PH.t=now;const L=extList();if(extI>=L.length)extI=0;const it=L[extI],low=phLow(),gq=gndQ();if(!low){gq.set(0,0,0,1);_gN.set(0,1,0);}camera.up.copy(_gN);
+function photoView(){const now=performance.now(),dt=Math.min(.1,(now-PH.t)/1000);PH.t=now;const L=extList();if(extI>=L.length)extI=0;const it=L[extI],low=phLow(),gq=gndQ();if(!low){gq.set(0,0,0,1);_gN.set(0,1,0);}camera.up.copy(_gN);
   if(PH.free){const key=k=>keys[k]||keys[k.toUpperCase()],x=PH.jx+(key('d')?1:0)-(key('a')?1:0),y=PH.jy+(key('s')?1:0)-(key('w')?1:0),u=PH.up+(key('e')?1:0)-(key('q')?1:0),V=16*PH.sp*(keys.Shift?4:1)*dt;
     PH.e.set(PH.pitch,PH.yaw,0,'YXZ');PH.q.setFromEuler(PH.e).premultiply(gq);PH.p.add(PH.v.set(x*V,0,y*V).applyQuaternion(PH.q));PH.p.addScaledVector(_gN,u*V);if(PH.p.length()>4000)PH.p.setLength(4000);if(low)gndLift(PH.p,1);camera.position.copy(PH.p);camera.quaternion.copy(PH.q);}
   else{const o=it.o.getWorldPosition(PH.w),R=it.k;camera.position.set(R*Math.sin(extYaw)*Math.cos(extPitch),R*Math.sin(extPitch),R*Math.cos(extYaw)*Math.cos(extPitch)).applyQuaternion(gq).add(o);if(low)gndLift(camera.position,1);camera.lookAt(o);}

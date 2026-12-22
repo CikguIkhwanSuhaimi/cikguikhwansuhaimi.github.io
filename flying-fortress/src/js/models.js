@@ -113,11 +113,22 @@ const B17OWN=new THREE.MeshPhongMaterial({vertexColors:true,shininess:24,specula
 B17OWN.onBeforeCompile=sh=>{sh.uniforms.uNear=NEARU;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uNear;').replace('void main() {','void main() {\nif(uNear>0.0&&distance(vWP,cameraPosition)<uNear)discard;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=(gl_FrontFacing?1.0:-1.0);');};
-const propDiscTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);
-  /* kabur kipas berputar: pusat lutsinar, badan bilah samar, jalur hujung kuning */
-  [[0,'rgba(30,32,28,0)'],[.16,'rgba(30,32,28,0)'],[.24,'rgba(30,32,28,.55)'],[.6,'rgba(30,32,28,.38)'],[.86,'rgba(30,32,28,.26)'],[.9,'rgba(200,170,40,.24)'],[.97,'rgba(200,170,40,.14)'],[1,'rgba(200,170,40,0)']].forEach(([o,cl])=>gr.addColorStop(o,cl));
-  x.fillStyle=gr;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t;})();
-const propDisc=new THREE.CircleGeometry(1.77,32),propDiscMat=new THREE.MeshBasicMaterial({map:propDiscTex,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false});
+/* cakera kipas berputar. yl = hujung kuning (USAAF/RAF; Luftwaffe tiada), n = bilangan bilah. Dua peta: 'live' = kabur sekata, 'photo' = bilah tersapu ~1/250 s macam gambar sebenar */
+const DISCS=[];
+function mkDisc(yl,n){const tex=ph=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),I=x.createImageData(N,N),D=I.data,ss=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v);};
+    for(let y=0;y<N;y++)for(let q=0;q<N;q++){const X=(q+.5)/N*2-1,Y=(y+.5)/N*2-1,r=Math.hypot(X,Y),k=(y*N+q)*4;let a=0;const tip=yl?ss(.925,.94,r):0;
+      if(r<1){const ed=ss(.1,.2,r)*(1-ss(.975,.998,r));if(ph){const st=Math.PI*2/n;let t=((Math.atan2(Y,X)%st)+st)%st;t=Math.abs(t-st/2);const hw=.24+.05/Math.max(.2,r);a=(.05+.66*(1-ss(hw*.35,hw,t)))*ed;}else a=(.40-.20*r)*ed*(tip?.8:1);}
+      D[k]=34+tip*170;D[k+1]=36+tip*134;D[k+2]=32+tip*14;D[k+3]=a*255;}
+    x.putImageData(I,0,0);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;};
+  const m=new THREE.MeshBasicMaterial({transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false});m.isDisc=true;m.userData.mk=tex;m.userData.live=m.map=tex(false);DISCS.push(m);return m;}
+function discPhoto(on){DISCS.forEach(m=>{if(on&&!m.userData.ph)m.userData.ph=m.userData.mk(true);m.map=on?m.userData.ph:m.userData.live;});}
+const propDisc=new THREE.CircleGeometry(1.77,40),propDiscMat=mkDisc(true,3),propDisc4=mkDisc(true,4),propDiscDE=mkDisc(false,3);
+/* spinner/hab dipisah dari bilah supaya kekal nampak bila bilah kabur */
+function hubSplit(geo,R){if(geo.userData.hub)return geo.userData.hub;const P=geo.attributes.position,I=geo.index,G=geo.groups.length?geo.groups:[{start:0,count:I.count,materialIndex:0}],mk=()=>{const g=new THREE.BufferGeometry();for(const a in geo.attributes)g.setAttribute(a,geo.attributes[a]);return g;},H=mk(),B=mk(),hi=[],bi=[];
+  const rr=v=>P.getX(v)*P.getX(v)+P.getY(v)*P.getY(v);
+  for(const g of G){const h0=hi.length,b0=bi.length;for(let i=g.start;i<g.start+g.count;i+=3){const a=I.getX(i),b=I.getX(i+1),c=I.getX(i+2);(Math.max(rr(a),rr(b),rr(c))<R*R?hi:bi).push(a,b,c);}
+    H.addGroup(h0,hi.length-h0,g.materialIndex);B.addGroup(b0,bi.length-b0,g.materialIndex);}
+  H.setIndex(hi);B.setIndex(bi);[H,B].forEach(g=>g.computeBoundingSphere());return geo.userData.hub={hub:H,blade:B};}
 const bsh=new THREE.Shape();bsh.moveTo(-.12,.22);bsh.lineTo(.12,.22);bsh.quadraticCurveTo(.15,1.1,.065,1.76);bsh.lineTo(-.065,1.76);bsh.quadraticCurveTo(-.12,1.1,-.12,.22);
 const propBlades=mergeGeos([0,1,2].map(k=>({g:new THREE.ExtrudeGeometry(bsh,{depth:.04,bevelEnabled:false}).rotateZ(k*Math.PI*2/3),c:COL.dark}))),propBladeMat=new THREE.MeshLambertMaterial({vertexColors:true});
 const GUNM=new THREE.MeshLambertMaterial({color:0x1a1b17});
@@ -223,7 +234,7 @@ function buildFighter(style){
 }
 const FGEO={enemy:buildFighter('enemy'),escort:buildFighter('escort')};
 const FMAT=new THREE.MeshPhongMaterial({vertexColors:true,shininess:18,specular:0x222222});
-const fPropDisc=new THREE.CircleGeometry(1.5,12),fPropBlade=new THREE.BoxGeometry(0.16,3,0.04),fBladeH=new THREE.BoxGeometry(.2,1.5,.04).translate(0,.75,0),fPropBladeMat=new THREE.MeshLambertMaterial({color:0x222222});
+const fPropDisc=new THREE.CircleGeometry(1.5,32),fPropBlade=new THREE.BoxGeometry(0.16,3,0.04),fBladeH=new THREE.BoxGeometry(.2,1.5,.04).translate(0,.75,0),fPropBladeMat=new THREE.MeshLambertMaterial({color:0x222222});
 function makeFighter(style){
   const g=new THREE.Group();g.add(new THREE.Mesh(FGEO[style],FMAT));
   const pg=new THREE.Group();pg.position.z=style==='escort'?5.1:4.7;if(style==='escort')pg.scale.set(1.13,1.13,1);g.add(pg);pg.add(new THREE.Mesh(fPropDisc,propDiscMat));{const nb=style==='escort'?4:3;for(let k=0;k<nb;k++){const bl=new THREE.Mesh(fBladeH,fPropBladeMat);bl.rotation.z=k*2*Math.PI/nb;pg.add(bl);}}

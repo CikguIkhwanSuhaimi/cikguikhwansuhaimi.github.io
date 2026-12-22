@@ -35,8 +35,8 @@ function fmApply(g,style){
   else if(style==='escort'&&(g.userData.forceP47||(escP47()&&!g.userData.noP47)))style='p47';
   const M=FMOD[style];if(!M||!M.on||g.userData.fm)return;g.userData.fm=style;
   const body=g.children[0];body.geometry=M.hi;body.material=M.mats;
-  const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
-  pg.position.copy(M.hub);const pm=new THREE.Mesh(M.prop,M.pmats);pm.scale.set(1/pg.scale.x,1/pg.scale.y,1);pg.add(pm);pm.visible=false;g.userData.pblade=pm;
+  const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(!c.material.isDisc)pg.remove(c);else c.material=style==='escort'||style==='p47'?propDisc4:style==='spit'||style==='hurri'?propDiscMat:propDiscDE;});
+  pg.position.copy(M.hub);const hs=hubSplit(M.prop,.46),pm=new THREE.Mesh(hs.blade,M.pmats),hm=new THREE.Mesh(hs.hub,M.pmats);[pm,hm].forEach(o=>o.scale.set(1/pg.scale.x,1/pg.scale.y,1));hm.userData.hub=true;pg.add(pm,hm);pm.visible=false;g.userData.pblade=pm;
   if(M.hub2){const p2=new THREE.Group();p2.position.copy(M.hub2);p2.scale.copy(pg.scale);pg.children.forEach(c=>{const q=c.clone();p2.add(q);});g.add(p2);g.userData.prop2=p2;}
   if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=M.hub.y;});
   if(M.nopilot)return;

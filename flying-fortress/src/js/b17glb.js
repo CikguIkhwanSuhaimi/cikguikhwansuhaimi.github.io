@@ -27,18 +27,18 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;vON=normal;');
     let f=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uKB;':'uniform float uFP;'));
     /* pandangan gunner He 111: struktur dekat (rangka kaca, dinding) dalam bayang kabin, bukan disinari matahari dari luar */
-    if(own&&!glass)f=f.replace('#include <output_fragment>','if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.22,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.3;\n#include <output_fragment>');
+    if(own&&!glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.62,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.7;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
     if(own)f=f.replace('void main() {','void main() {\nif(uNear>0.0&&distance(vWP,cameraPosition)<uNear&&!(uKB>0.5&&vWP.y<cameraPosition.y-.3))discard;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=(gl_FrontFacing?1.0:-1.0);');
     if(od)f=f.replace('#include <map_fragment>',`#include <map_fragment>
       {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/max(mx,.001);
        float metal=(1.0-smoothstep(.2,.28,sat))*smoothstep(.25,.4,mx)*(1.0-smoothstep(.9,.95,mx));float up=smoothstep(-.25,.25,normalize(vON).y);
        vec3 od=mix(vec3(.47,.49,.46),vec3(.29,.30,.19),up)*(.78+.3*mx);diffuseColor.rgb=mix(c,od,metal);}`);
-    if(glass)f=f.replace('#include <output_fragment>',`{float fr=pow(1.0-clamp(abs(dot(normalize(-vViewPosition),normal)),0.0,1.0),2.2);
+    if(glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`{float fr=pow(1.0-clamp(abs(dot(normalize(-vViewPosition),normal)),0.0,1.0),2.2);
       vec3 rv=reflect(normalize(vViewPosition),normal);float sk=smoothstep(-.25,.55,rv.y);vec3 env=mix(vec3(.36,.38,.33),vec3(.80,.87,.93),sk)+vec3(.25)*smoothstep(.55,.7,rv.y)*(1.0-smoothstep(.7,.85,rv.y));
-      float kf=1.0-uFP*.85;outgoingLight=mix(outgoingLight,env,(.22+fr*.55)*kf);diffuseColor.a=clamp((diffuseColor.a+.1+fr*.62)*kf,0.0,.88);}
-      #include <output_fragment>`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
+      float kf=1.0-uFP*.85;outgoingLight=mix(outgoingLight,env,(.22+fr*.55)*kf);diffuseColor.a=clamp((diffuseColor.a+.1+fr*.62)*kf,0.0,.88)*mix(1.0,smoothstep(1.8,3.2,distance(vWP,cameraPosition)),uFP);}
+      gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
     sh.fragmentShader=f;};
-  m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'');
+  m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'')+(glass?'gl':'');
   return GLB.mats[key]=m;}
 const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
 function glbApplyTo(g,i,own){
@@ -48,8 +48,8 @@ function glbApplyTo(g,i,own){
   // buang decal lama (nombor kod, ekor, kesan ekzos) — model ada tanda sendiri; nose art diletak semula
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
   if(g.userData.doors)g.userData.doors.forEach(d=>d.visible=false);
-  g.userData.props.forEach((pg,k)=>{pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
-    const p=new THREE.Mesh(GLB.props[k].g,glbMats(GLB.props[k].src,'metal',false));pg.add(p);const h=GLB.hubs[k];pg.position.set(h.x,h.y,h.z);});
+  g.userData.props.forEach((pg,k)=>{pg.children.slice().forEach(c=>{if(!c.material.isDisc)pg.remove(c);});
+    const hs=hubSplit(GLB.props[k].g,.42),pm=glbMats(GLB.props[k].src,'metal',false),hm=new THREE.Mesh(hs.hub,pm);hm.userData.hub=true;pg.add(new THREE.Mesh(hs.blade,pm),hm);const h=GLB.hubs[k];pg.position.set(h.x,h.y,h.z);});
   g.userData.eng.forEach((e,k)=>{const h=GLB.hubs[k];e.set(h.x,h.y+.1,h.z+2.4);});
   if(g.userData.glows)g.userData.glows.forEach((s,k)=>{const h=GLB.hubs[k];s.position.set(h.x,h.y,h.z+2.6);});
   if(g.userData.gunPiv)g.userData.gunPiv.forEach((pv,k)=>{pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);const G=GLB.guns&&GLB.guns[k];if(G){pv.children.slice().forEach(c=>pv.remove(c));pv.add(new THREE.Mesh(G.g,glbMats(G.src,'orig',false)));}

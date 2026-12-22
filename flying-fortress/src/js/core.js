@@ -25,7 +25,7 @@ let pr=Math.min(window.devicePixelRatio||1,2);
 renderer.setPixelRatio(pr);
 const scene=new THREE.Scene();
 scene.fog=new THREE.FogExp2(0xcfe0ee,0.0002);
-const camera=new THREE.PerspectiveCamera(52,1,0.3,9000);
+const camera=new THREE.PerspectiveCamera(52,1,0.3,45000)   /* jauh: tanah mesti sampai ke ufuk; 9000 dulu memotong tanah ~19-31 darjah di bawah ufuk (garis lurus tajam yang ikut goyang kamera) */;
 camera.rotation.order='YXZ';
 scene.add(camera);
 const WORLD=new THREE.Group();scene.add(WORLD);   /* dunia luar formasi: berputar bila formasi condong (pusingan elak) */
@@ -43,9 +43,9 @@ const slL=new THREE.DirectionalLight(0xdfe6ff,0);slL.position.set(.25,-1,.15);sc
 
 /* langit */
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyTex=new THREE.CanvasTexture(skyC);
-function drawSky(c){const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);[0,.38,.5,.58,1].forEach((o,i)=>gr.addColorStop(o,c[i]));g.fillStyle=gr;g.fillRect(0,0,4,256);skyTex.needsUpdate=true;}
+function drawSky(c,f){const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);[0,.38,.5].forEach((o,i)=>gr.addColorStop(o,c[i]));/* bawah ufuk = warna kabus, supaya tepi tanah lebur tanpa garis */const F=f===undefined?c[2]:'#'+f.toString(16).padStart(6,'0');gr.addColorStop(.53,F);gr.addColorStop(.62,F);gr.addColorStop(1,c[4]);g.fillStyle=gr;g.fillRect(0,0,4,256);skyTex.needsUpdate=true;}
 drawSky(['#27589f','#5f98d4','#cfe0ee','#dfe8ef','#b9c8d6']);
-const SKY=new THREE.Mesh(new THREE.SphereGeometry(6000,24,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));SKY.renderOrder=-2;scene.add(SKY);
+const SKY=new THREE.Mesh(new THREE.SphereGeometry(6000,24,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false,depthTest:false}));SKY.renderOrder=-20;scene.add(SKY);
 function softTex(inner,outer){
   const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
   const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,inner);gr.addColorStop(1,outer);
@@ -126,6 +126,7 @@ const seaTex=(function(){
 })();
 const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:seaTex}));seaMesh.position.y=-5503;scene.add(seaMesh);airFog(seaMesh.material);seaMesh.material.depthWrite=false;seaMesh.renderOrder=-11;seaMesh.visible=false;
 const lightsMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:landLightsTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));lightsMesh.position.y=-5498;scene.add(lightsMesh);lightsMesh.visible=false;
+lightsMesh.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMV;').replace('#include <project_vertex>','#include <project_vertex>\nvMV=mvPosition.xyz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMV;').replace('#include <fog_fragment>','gl_FragColor.a*=1.0-smoothstep(7000.0,15000.0,length(vMV));');};   /* lampu bandar pudar sebelum ufuk */
 const ctTex=(function(){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');const R=srand(5);
   for(let k=0;k<70;k++){const x=R()*512,r=6+R()*14,a=.05+R()*.08;const gr=g.createRadialGradient(x,32+(R()-.5)*8,0,x,32,r);gr.addColorStop(0,`rgba(255,255,255,${a*2.2})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,0,2*r,64);}
   const t=new THREE.CanvasTexture(c);return t;})();

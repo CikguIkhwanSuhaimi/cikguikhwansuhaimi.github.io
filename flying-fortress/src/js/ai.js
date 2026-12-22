@@ -488,7 +488,7 @@ function updateFleet(dt,time,vis){
     if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140&&!(m===bomber&&FPV&&!(DE&&ckOn));m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.crewB)m.userData.crewB.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
     m.userData.props.forEach((pg,i)=>{const run=T.e[i]>0&&!T.cut&&!(T.cutE&&T.cutE[i]);let sp=pg.userData.sp;if(sp===undefined)sp=run?40:0;
       const tg=run?40:0;sp+=(tg-sp)*Math.min(1,dt*(tg>sp?3:(T.cut?.55:1.6)));if(!run&&sp<.4)sp=0;pg.userData.sp=sp;pg.rotation.z+=sp*dt;   /* cakera kabur bila laju; perlahan = bilah nampak */
-      const on=sp>14;pg.children.forEach(c=>{c.visible=c.material===propDiscMat?on:!on;});});
+      const on=sp>14;pg.children.forEach(c=>{c.visible=c.userData.hub||(c.material.isDisc?on:!on);});});
     m.updateMatrixWorld(true);
     if(Math.random()<dt*20){
       for(let i=0;i<4;i++){const s=T.st[i];if(!s)continue;

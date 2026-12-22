@@ -117,8 +117,8 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
   if(g.userData.doors)g.userData.doors.forEach(d=>d.visible=false);
   if(g.userData.glows)g.userData.glows.forEach(s=>s.visible=false);
-  g.userData.props.forEach((pg,k)=>{const j=k<2?0:1,h=HE.hubs[j];pg.children.slice().forEach(c=>{if(c.material!==propDiscMat)pg.remove(c);});
-    pg.add(new THREE.Mesh(HE.props[j].g,glbMats(HE.props[j].src,'orig',false)));pg.position.copy(h);pg.userData.heOff=(k===1||k===3);pg.visible=!pg.userData.heOff;});
+  g.userData.props.forEach((pg,k)=>{const j=k<2?0:1,h=HE.hubs[j];pg.children.slice().forEach(c=>{if(!c.material.isDisc)pg.remove(c);else c.material=propDiscDE;});
+    const hs=hubSplit(HE.props[j].g,.5),pm=glbMats(HE.props[j].src,'orig',false),hm=new THREE.Mesh(hs.hub,pm);hm.userData.hub=true;pg.add(new THREE.Mesh(hs.blade,pm),hm);pg.position.copy(h);pg.userData.heOff=(k===1||k===3);pg.visible=!pg.userData.heOff;});
   g.userData.eng.forEach((e,k)=>{const h=HE.hubs[k<2?0:1];e.set(h.x,h.y+.1,h.z+2.6/BZ);});
   g.userData.gunPiv.forEach((pv,k)=>{pv.children.slice().forEach(c=>pv.remove(c));
     if(GOFF.has(k)){pv.userData.off=true;pv.visible=false;return;}

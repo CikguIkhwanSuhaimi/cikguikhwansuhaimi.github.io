@@ -144,7 +144,7 @@ function updateTakeoff(dt){
   setTilt(tkPh==='climb'||tkPh==='fade'?.06*Math.max(.6,1-tkT/20):tkAtt(tkV));
 }
 function beginForm(skip){
-  castHome();setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
+  castHome();fleet.forEach(T=>{T.cut=false;T.cutE=null;});setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});
   $('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';$('tkskip').style.display='none';
   if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
@@ -294,7 +294,7 @@ function applyWeather(k){
   sunDir.set(w.sd[0],w.sd[1]*(dayW?SN.sy:1),w.sd[2]).normalize();sunL.position.copy(sunDir);
   GSN.s.value=w.star?SN.snow*.55:SN.snow;GSN.t.value.setRGB(SN.tint[0],SN.tint[1],SN.tint[2]);sunL.color.setHex(w.sc||0xfff0d0);sunL.intensity=w.sun;
   sun.position.copy(sunDir).multiplyScalar(5000);sun.material.color.setHex(w.spc||0xffffff);sun.scale.set(w.sunS,w.sunS,1);
-  cloudMul=w.cm;wxGlare=w.gl;drawSky(w.sky);
+  cloudMul=w.cm;wxGlare=w.gl;drawSky(w.sky,w.fogc);
   ground.material.color.setHex(w.gnd||0xffffff);
   stars.visible=!!w.star;nightGlow=false;
   [bomber,...wingmen.map(T=>T.m),...fighters.map(f=>f.m),...escorts.map(e=>e.m)].forEach(m=>{if(m.userData.glows)m.userData.glows.forEach(g=>{g.visible=nightGlow;});});
