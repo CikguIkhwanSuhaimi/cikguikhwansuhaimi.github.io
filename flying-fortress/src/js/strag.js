@@ -32,13 +32,12 @@ function sgStep(dt){
   if(!SG.on)return;
   // formasi hilang dari pandangan bila kita berpisah haluan
   if(SG.sep)wingmen.forEach(w=>{if(w.ok&&w.base.z<=-860){w.m.visible=false;w.sep=true;}});
-  // escort kadang lindungi straggler
-  if(!SG.escSaid&&escorts.length&&Math.random()<dt*.04){SG.escSaid=true;radio(pick(['Mustang: Big friend, we see you down there. We will hang around a while.','Mustang: Little friends here. Hold on, we will cover you for a bit.']));}
   if(SG.cloudT>0){for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode==='approach'&&Math.random()<dt*.12){f.mode='egress';f.age=99;}SG.cloudT-=dt;if(SG.cloudT<=0)radio(pick(['Pilot: Out of the cloud. Eyes open again.','Pilot: We are in the clear. They may find us again.']));}
   if(SG.div){SG.div.T-=dt;
     if(SG.div.T<12&&!SG.div.s1){SG.div.s1=1;radio(SG.div.to==='Switzerland'?'Pilot: Swiss border below. Two fighters with white crosses coming up. They want us to follow them down.':'Pilot: Swedish coast ahead. A Swedish fighter is waving us down.');}
     if(SG.div.T<=0){SG.res={kind:'neut',to:SG.div.to,fld:SG.div.fld,where:'neutral'};tlAdd(`Landed in ${SG.div.to}, crew interned`);startLanding();}
     return;}
+  if(VG.in&&!(P.hull<15||P.wl<12||P.wr<12||P.tail<12||P.spread.some(Boolean)))return;   /* sudah ada formasi lain: pilot kekal bersama mereka */
   SG.decT-=dt;if(SG.decT>0)return;SG.decT=rnd(30,45);
   // keputusan pilot ikut keadaan sebenar
   const eng=P.e.filter(v=>v>0).length,hk=sgHomeKm(),nt=sgNeutral(),where=sgWhere();
@@ -58,7 +57,7 @@ function sgStep(dt){
   sgSay('alone',['Pilot: We are going home alone. Gunners, they will come in close. Make every burst count.','Pilot: Just us now. Keep calling them out, I will turn into their attacks.']);
 }
 /* pengurangan serangan semasa dalam awan: dipakai oleh pemilihan sasaran / pelancaran */
-function sgTargetW(){return SG.cloudT>0?.35:(SG.on||SG.lone)?2.6:1;}
+function sgTargetW(){return SG.cloudT>0?.35:VG.in?1.15:(SG.on||SG.lone)?2.1:1;}
 /* ---- bail out: loceng, kau tekan JUMP (auto selepas 8 s) ---- */
 function sgBailOrder(why){if(state!=='play')return;dnCause=why==='fire'?'api':'badan';
   SG.bailSaid=1;radio(why==='fire'?'Pilot: The wing is burning, she is going to blow! Bail out! Bail out!':'Pilot: She is coming apart! Bail out! Everybody out!');loseP(dnCause);}

@@ -307,7 +307,7 @@ function updateFighter(f,dt){
 }
 /* satu "tembakan" = 0.07 s salvo. Luftwaffe: sebahagian ialah peluru meriam 20 mm (~20 kena dari belakang atau ~5 dari depan menjatuhkan B-17); RAF 1940: lapan .303, tiada meriam.
    Ditala dengan bal2.py ke kadar hilang sebenar (Eighth AF 1943 ~5% setiap sorti, 1944 ~2-3.5%; Black Thursday ~20%). */
-const TUN={cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,dq:DE?1.2:2.6,cr:DE?.09:.018};
+const TUN={cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,bb:1.45,ef:DE?.02:.02,dq:DE?1.2:2.6,cr:DE?.09:.013};
 /* cr: jarang, tembakan kena tempat genting (tangki, kabel kawalan, tiang utama): boleh melumpuhkan dengan satu salvo, sebab itu sasaran mudah pun tak pernah 100% selamat */
 function shotDmg(f){if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
   if(DE)return .6*TUN.de*rnd(.6,1.4);const c=Math.random()<TUN.cn;return(c?TUN.dc*rnd(.7,1.3):TUN.mg)*(f.type==='head'?TUN.hd:1);}
@@ -336,7 +336,8 @@ function damageAt(T,q,amt){
   const pl=T.isPlayer;let ei=-1,bd=9;
   for(let i=0;i<4;i++){const dx=Math.abs(q.x-EX[i]);if(dx<(DE?.95:1.7)&&q.z<(DE?-2.6:1)&&q.z>(DE?-8.4:-5.2)&&q.y>-2.3&&q.y<0.9&&dx<bd){bd=dx;ei=i;}}
   if(ei>=0){
-    const was=T.e[ei];T.e[ei]=Math.max(0,was-amt);
+    const was=T.e[ei];T.e[ei]=Math.max(0,was-amt);if(T.e[ei]>0&&Math.random()<amt*TUN.ef)T.e[ei]=0;   /* minyak, kawalan kipas atau penyejuk kena: enjin mati terus */
+    
     if(was>0&&T.e[ei]<=0){if(pl){show(`${ENGU(ei)} out!`);radio(`Pilot: ${ENGN(ei)} is out. ${DE?'We cannot hold height on one engine.':'We are slowing down.'}`);}else radio(`${T.name}: ${ENGN(ei)} is out!`);}
     if(!T.fire[ei]&&T.e[ei]<60&&Math.random()<0.12*Math.min(2.5,amt/3))ignite(T,ei);
   }else if(Math.abs(q.x)>(DE?1.05:2.1)){
@@ -459,7 +460,7 @@ function updateFleet(dt,time,vis){
     if(!vis){const cp=.62+.38*work/4;T.v+=(90*(FRM.on?Math.min(cp+(work===4?.05:0),FRM.p+clamp((T.fd||0)/250,-.03,.06)):cp)-T.v)*Math.min(1,dt*0.25);if(FRM.on)T.fd=(T.fd||0)+(90*FRM.p-T.v)*dt;
     T.sink=work>=3?0:(work===2?2.5:work===1?5:8);
     if(climbV>0)T.sink-=climbV*(work/4);
-    else if(FRM.on){T.fy=(T.fy||0)+(T.sink-FRM.s)*dt;if(work>=3){T.sink+=FRM.s;if(T.fy>3&&(!T.isPlayer||AL<5490)){T.sink-=1.6;T.fy-=1.6*dt;}else if(T.fy<-3){T.sink+=1.2;T.fy+=1.2*dt;}}}}
+    else if(FRM.on){if(work>=3)T.sink+=FRM.s;T.fy=(T.fy||0)+(T.sink-FRM.s)*dt;if(work>=3){if(T.fy>3&&(!T.isPlayer||AL<5490)){T.sink-=1.6;T.fy-=1.6*dt;}else if(T.fy<-3){T.sink+=1.2;T.fy+=1.2*dt;}}}}
     if(!T.isPlayer){if(!vis){
       if(state==='takeoff')T.v=P.v;
       T.base.z=clamp(T.base.z+(P.v-T.v)*dt,-900,900);
@@ -590,7 +591,7 @@ function updateCrew(dt){
 const RACE=[[-450,0,-500],[-450,0,450],[450,0,450],[450,0,-500]];
 function pickWp(e){
   const p=e.m.position;let best=-1,bd=1e9;
-  for(let k=0;k<4;k++){wp.set(RACE[k][0],e.alt,RACE[k][2]).sub(p);const dl=wp.length();if(wp.dot(e.fw)>0.2*dl&&dl<bd){bd=dl;best=k;}}
+  const C=egC(e),sc=e.gd?.55:1;for(let k=0;k<4;k++){wp.set(RACE[k][0]*sc,e.alt,RACE[k][2]*sc).add(C).sub(p);const dl=wp.length();if(wp.dot(e.fw)>0.2*dl&&dl<bd){bd=dl;best=k;}}
   if(best>=0)e.wi=best;
 }
 function spawnEscorts(n,near){
@@ -608,12 +609,12 @@ function updateEscort(e,dt,time){
   if(e.state==='bye'){e.byeT+=dt;dd.set(p.x>=0?.5:-.5,.35,.8).normalize();flyStep(e,dt,dd,270,3,e.roll);if(e.byeT>28){scene.remove(e.m);const bi=escorts.indexOf(e);if(bi>=0)escorts.splice(bi,1);}return;}
   e.retarget-=dt;e.cool-=dt;
   if(e.leak){if(Math.random()<dt*14)spawnPart('trail',p.x,p.y,p.z-1,0,0,0,1.8,7,2.2,SPEED);e.leakT-=dt;if(e.leakT<=0){downEscort(e,'bail');return;}}
-  if(e.tgt){e.engT+=dt;const far=p.length()>1000||e.tgt.m.position.length()>1150;if(e.tgt.state!=='fly'||e.engT>28||far){if(e.engT>28||far)e.cool=far?10:8;e.tgt=null;e.engT=0;pickWp(e);}}
+  if(e.tgt){e.engT+=dt;const C=egC(e),far=p.distanceTo(C)>1000||e.tgt.m.position.distanceTo(C)>1150;if(e.tgt.state!=='fly'||e.engT>28||far){if(e.engT>28||far)e.cool=far?10:8;e.tgt=null;e.engT=0;pickWp(e);}}
   if(!e.tgt&&e.retarget<=0&&e.cool<=0){
     e.retarget=1;let bd=1e9;
-    for(const f of fighters){if(f.state!=='fly')continue;const dl=f.m.position.length();if(dl>900)continue;const sc=p.distanceTo(f.m.position)+(f.mode==='approach'?0:500);if(sc<bd){bd=sc;e.tgt=f;}}
+    for(const f of fighters){if(f.state!=='fly')continue;const dl=f.m.position.distanceTo(egC(e));if(dl>900)continue;const sc=p.distanceTo(f.m.position)+(f.mode==='approach'?0:500);if(sc<bd){bd=sc;e.tgt=f;}}
   }
-  let vT=e.vc,g=e.g;if(p.length()>1500)vT=270;
+  let vT=e.vc,g=e.g;const eC=egC(e),eS=e.gd?.55:1;if(p.distanceTo(eC)>1500)vT=270;
   if(e.tgt){
     const tp=e.tgt.m.position;
     wp.copy(tp).addScaledVector(e.tgt.vel,Math.min(1.2,p.distanceTo(tp)/300));
@@ -630,9 +631,9 @@ function updateEscort(e,dt,time){
       e.firedAt=time;if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);spawnBulletV('a',fD,_b,1.4,1.7,e);e.fired=(e.fired||0)+1;stats.efired=(stats.efired||0)+1;
     }
   }else{
-    e.wpv.set(RACE[e.wi][0],e.alt,RACE[e.wi][2]);
+    e.wpv.set(RACE[e.wi][0]*eS,e.alt*(e.gd?.7:1),RACE[e.wi][2]*eS).add(eC);
     uw.copy(e.wpv).sub(p);const dl=uw.length();
-    if(dl<320||(uw.dot(e.vel)<0&&dl<900)){e.wi=(e.wi+1)%4;e.wpv.set(RACE[e.wi][0],e.alt,RACE[e.wi][2]);}
+    if(dl<320||(uw.dot(e.vel)<0&&dl<900)){e.wi=(e.wi+1)%4;e.wpv.set(RACE[e.wi][0]*eS,e.alt*(e.gd?.7:1),RACE[e.wi][2]*eS).add(eC);}
     interceptDir(dd,p,e.wpv,e.vc);
   }
   for(const T of flkFleet()){

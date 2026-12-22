@@ -152,7 +152,7 @@ function afSetup(mode){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(1,1,1),V=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
   const sl=AFX.slots,seed=((camp&&camp.m)||0)*7+(mode==='land'?3:1);let r=seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
   const lost=wingmen.filter(w=>!w.ok&&!w.abt).length;
-  let nPark=mode==='take'?5:Math.max(4,15-lost-SQ.lost);
+  let nPark=mode==='take'?5:Math.max(4,15-lost-SQ.lost-SQ.strag-SQ.sea);
   const used=new Set(AFX.rsv?[...AFX.rsv]:[]);AFX.used=used;const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
   const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);

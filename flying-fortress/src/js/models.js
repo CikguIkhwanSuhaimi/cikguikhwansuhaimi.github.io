@@ -321,7 +321,7 @@ function formSlots(){const pi={lead:0,second:3,tail:4}[mis&&mis.pos]??0,me=SQSLO
   const rest=SQSLOT.map((s,i)=>i).filter(i=>i!==pi&&i!==5).concat(pi===5?[]:[5]).filter(i=>i!==pi).slice(0,4);
   return rest.map(i=>[SQSLOT[i][0]-me[0],SQSLOT[i][1]-me[1],SQSLOT[i][2]-me[2]]);}
 const sqShips=[];
-for(let k=0;k<12;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;scene.add(m);const f={m,vz:0,oy:0,sq:1,ph:Math.random()*6,bx:0,bz:0};fars.push(f);sqShips.push(f);}
+for(let k=0;k<18;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;scene.add(m);const f={m,vz:0,oy:0,sq:1,ph:Math.random()*6,bx:0,bz:0};fars.push(f);sqShips.push(f);}
 /* skuadron lain dalam kumpulan ikut slot kita (lead/high/low) dan kedudukan kita dalam skuadron */
 function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,tail:4}[mis&&mis.pos]??0,me=SQSLOT[pi],my=SQOFF[sl];
   const others=['lead','high','low'].filter(x=>x!==sl);let k=0;

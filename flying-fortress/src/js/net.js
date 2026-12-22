@@ -1,6 +1,6 @@
 /* ---------- CO-OP (hos berkuasa, rakan jadi gunner) ---------- */
 const r1=v=>Math.round(v*10)/10,q2=v=>Math.round(v*100)/100;
-const BUILD='2026.12.22-a';
+const BUILD='2026.12.22-b';
 const PEERMODE=()=>typeof Peer!=='undefined';
 
 /* --- PeerJS: bilik tanpa sign-in (versi laman sendiri). Hos = bintang; presence dipantulkan kepada semua --- */
@@ -83,7 +83,7 @@ function hostSnap(){
   const ga=[];CREW.forEach((c,k)=>{let d=null;if(k===cur&&firing&&state==='play'){d=camera.getWorldDirection(nDir2);}else if(NET.occ.has(k)){for(const pp in NET.rem){const r=NET.rem[pp];if(r.k===k&&r.f&&r.dir)d=r.dir;}}else if(c.burst>0&&c.aimV&&c.aimT>0){d=c.aimV;}if(d)ga.push([k,q2(d.x),q2(d.y),q2(d.z)]);});
   return {q:++NET.seq,rt:rstate,ga,st:state,w:weather,v:r1(SPEED),al:Math.round(AL),fu:+fuel.toFixed(3),fd:wxTr?+scene.fog.density.toFixed(5):0,rs:Math.round(rs),k:stats.kills,hc:cur,
     p:[Math.round(P.hp),Math.round(P.wl),Math.round(P.wr),Math.round(P.hull),Math.round(P.tail),P.e.map(Math.round),P.fire.map(x=>x?1:0),P.leak.map(x=>x?1:0)],
-    f,e,g,a:NET.asg,kn:CREW.map(c=>c.kills|0),sq:sqPack(),rd:NET.rdq,fx:NET.fxq,wf:NET.wf.splice(0),b:BUILD,sb:state==='end'?netScore():undefined};
+    f,e,g,a:NET.asg,kn:CREW.map(c=>c.kills|0),sq:sqPack(),s2:sqPack2(),rd:NET.rdq,fx:NET.fxq,wf:NET.wf.splice(0),b:BUILD,sb:state==='end'?netScore():undefined};
 }
 function netHostTick(dt){
   NET.tH-=dt;
@@ -201,7 +201,7 @@ function netClientApply(dt){
   netMk(fighters,()=>makeFighter('enemy'),null,rt,'f');
   netMk(escorts,()=>makeFighter('escort'),null,rt,'e');
   const sn=NET.sn,L=sn[sn.length-1];
-  sqUnpack(L.h?L.h.sq:L.sq,dt);
+  sqUnpack(L.h&&L.h.sq,dt);sqUnpack2(L.h&&L.h.s2,dt);
   L.g.forEach((b,i)=>{const w=wingmen[i];if(!w)return;
     if(b[0]&1){if(!w.m.parent)scene.add(w.m);}w.m.visible=!!(b[0]&1);w.ok=!!(b[0]&2);
     {const fl=b[0];for(let k=0;k<4;k++){w.fire[k]=!!(fl&(4<<k));w.e[k]=(fl&(1024<<k))?0:((fl&(64<<k))?50:100);}

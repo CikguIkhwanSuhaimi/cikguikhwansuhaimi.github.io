@@ -14,8 +14,8 @@ RUN="""(sc)=>{const t=window.__t;t.ev('window.__sc='+JSON.stringify(sc));return 
  stats.enf=stats.enh=stats.enhP=0;launch({t:ti,wx:wx==='night'?'clear':wx,ty:misType(ti),ev:sc.ev||null},(Math.random()*3)|0,(Math.random()*3)|0);mis.rcl=0;
  state='takeoff';beginForm(true);let T=0,minH=100;const cap=30*2600;let i=0;
  for(;i<cap;i++){update(1/30);if(state!=='play')break;}
- paused=true;const t2=()=>SQ.lost+SQ.strag;const dmg=T2=>Math.min(T2.hull,T2.tail,T2.wl,T2.wr,...T2.e)<99;
- return {st:state,s:Math.round(i/30),sp:stats.spawned,k:stats.kills,ek:stats.ek,hit:stats.enh||0,ef:stats.enf||0,sq:t2(),hS:stats.enhS||0,sk:stats.sk||0,hP:stats.enhP||0,fk:stats.flkh||0,lost:stats.lost,P:(state==='down'||!P.ok)?1:0,c:dnCause,dm:fleet.filter(x=>x.ok&&dmg(x)).length,hp:Math.round(P.hull),w:wingmen.map(w=>w.ok?'ok':(w.endk+':'+w.cause)).join(',')};})()`)}"""
+ paused=true;const t2=()=>SQ.lost+SQ.strag+SQ.sea;const dmg=T2=>Math.min(T2.hull,T2.tail,T2.wl,T2.wr,...T2.e)<99;
+ return {st:state,s:Math.round(i/30),sp:stats.spawned,k:stats.kills,ek:stats.ek,hit:stats.enh||0,ef:stats.enf||0,sq:t2(),hS:stats.enhS||0,T:(stats.tl||[]).map(x=>JSON.stringify(x)).join('|'),lt:SQ.late,eo:[P,...wingmen].filter(x=>x.e.some(v=>v<=0)).length,es:sqShips.slice(0,12).filter(x=>x.e.some(v=>v<=0)).length,se:SQ.sea,sk:stats.sk||0,hP:stats.enhP||0,fk:stats.flkh||0,lost:stats.lost,P:(state==='down'||!P.ok)?1:0,c:dnCause,dm:fleet.filter(x=>x.ok&&dmg(x)).length,hp:Math.round(P.hull),w:wingmen.map(w=>w.ok?'ok':(w.endk+':'+w.cause)).join(',')};})()`)}"""
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
@@ -33,11 +33,13 @@ async def main():
                 c=await pg.context.new_cdp_session(pg);await c.send('Profiler.enable');await c.send('Profiler.start')
             for i in range(N):
                 t0=time.time();o=await pg.evaluate(RUN,sc);o['rt']=round(time.time()-t0);A.append(o)
-                if '-v' in sys.argv or i==0:print('  ',r[0],json.dumps(o))
+                if '-v' in sys.argv or i==0:print('  ',r[0],json.dumps({k:v for k,v in o.items() if k!='T'}))
             if '-prof' in sys.argv:
                 P=(await c.send('Profiler.stop'))['profile'];tm={};nd={x['id']:x['callFrame']['functionName']+':'+str(x['callFrame']['lineNumber']) for x in P['nodes']}
                 for a,d in zip(P['samples'],P['timeDeltas']):tm[nd[a]]=tm.get(nd[a],0)+d/1e6
                 print(sorted(((round(v,1),k) for k,v in tm.items()),reverse=True)[:16])
+            import re as _r
+            print('   ',{k:sum(len(_r.findall(k,a['T'])) for a in A) for k in('Joined another','passes us','lost ship joins','escort stays','escort covers','Fell behind the other','Fell out','slows down','leaves us|left behind')},'enjin mati/misi',round(sum(a['eo'] for a in A)/len(A),2),round(sum(a['es'] for a in A)/len(A),2),'lewat',sum(a['lt'] for a in A),'laut',sum(a['se'] for a in A))
             n=len(A);f=lambda k:sum(a[k] for a in A)/n
             print(f"{r[0]:12s} n={n} hilang/kapal={(f('lost')+f('P'))/5*100:.1f}%  kita={f('P')*100:.0f}%  wing={f('lost')/4*100:.1f}%  SKUADRON={f('sq')/12*100:.1f}% kenaS={f('hS'):.0f} jatuhS={f('sk'):.1f}  musuh={f('sp'):.0f} jatuh={f('k'):.1f} kena={f('hit'):.0f}/{f('ef'):.0f} rosak={f('dm')/5*100:.0f}% saat={f('s'):.0f}",flush=True)
         print(errs[:3] or 'NO PAGE ERRORS');await b.close()

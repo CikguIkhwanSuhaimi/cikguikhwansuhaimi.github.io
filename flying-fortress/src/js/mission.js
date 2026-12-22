@@ -204,7 +204,7 @@ function formStep(dt){
     radio(left.length?'Pilot: We cannot wait any longer. He will have to catch up.':n>=4?'Pilot: Group assembled. Departing on course for the coast.':n>0?`Pilot: ${n+1} ships in the box. That will have to do. Departing on course.`:'Pilot: Nobody made it up with us. We go alone.');}
 }
 function startLanding(){
-  state='landing';landPh='fadeout';landT=0;landMsg=0;firing=false;
+  state='landing';landPh='fadeout';landT=0;landMsg=0;firing=false;sqSettle();
   $('fade').style.opacity=1;$('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';
   radio(SG.res&&SG.res.kind==='neut'?(SG.res.to==='Switzerland'?'Pilot: Swiss field ahead. Gear down. For us the war is over.':'Pilot: Swedish field ahead. Gear down. We made it, boys.'):'Pilot: Field in sight. We are going home.');
   flakRate=0;
@@ -289,7 +289,7 @@ function updateLanding(dt){
     }else if(landT>1){landPh='taxi';landT=0;LC.tsMe=LCK;LC.cutD=0;const zs=-airfield.position.z;LC.txMe=taxiPlan(zs,LC.slotMe);endSlotV=LC.slotMe;LC.endMe=LCK+LC.txMe.Ttot;
       GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=0;GROT.z0=GROT.z=zs;
       $('tkskip').textContent='SKIP TO DEBRIEF';$('tkskip').style.display='';
-      radio(DE?'Control: Anton, clear the runway. Taxi to your dispersal.':'Control: Fortress 1, clear the runway. Taxi to your hardstand.');}
+      sqNews();radio(DE?'Control: Anton, clear the runway. Taxi to your dispersal.':'Control: Fortress 1, clear the runway. Taxi to your hardstand.');}
   }else if(landPh==='taxi'){
     const ts=LCK-LC.tsMe,T=LC.txMe,q=taxiPose(T,ts);landV=q.v;
     ground.position.y=-altT;AL=altT;airfield.position.set(-q.x,-altT,-q.z);GROT.x=q.x;GROT.z=q.z;
@@ -492,6 +492,8 @@ function routeAt(s){
   const a=rpts[i-1],b=rpts[i],l=(rcum[i]-rcum[i-1])||1,u=clamp((s-rcum[i-1])/l,0,1);
   return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,hx:(b.x-a.x)/l,hy:(b.y-a.y)/l};
 }
+/* 15 Sep 1940: Big Wing dari Duxford + semua skuadron 11 Group; satu-satunya hari London dipertahankan sekuat ini */
+const bbK=()=>DE&&mis&&mis.ev==='Battle of Britain Day'?TUN.bb:1;
 const dif=()=>{const d=mis?TGT[mis.t].d:1;if(curTh==='fic'||endless)return 1+0.04*camp.m+(d-1)*(curTh!=='fic'?(d>=1.85?1.3:.75):.35);
   return (1.3+.01*camp.m+(d-1)*(d>=1.85?.85:.25))*lwK();};
 /* tenaga pemburu musuh ikut tarikh: Luftwaffe memuncak musim luruh 1943, patah selepas Big Week (Feb 1944), hampir hilang selepas D-Day */
@@ -604,7 +606,7 @@ function updateRoute(dt){
     else{if(!wxTr.done){wxTr.done=true;weather=wxTr.to;applyWeather(weather);tlFront(weather);wxTr.f1=scene.fog.density;}
       const k=Math.min(1,(T-4)/5);scene.fog.density=PK+(wxTr.f1-PK)*k;
       if(k>=1){const w=weather;wxTr=null;radio(w==='clear'?'Pilot: We are out of it. Clear sky. Watch the sun.':w==='fog'?'Pilot: Socked in now. Keep the wingtips in sight.':w==='over'?'Hank: Overcast up there. They can hide in it.':'Ray: Haze is getting thicker. Visibility going down.');}}}
-  {const nf=wingmen.filter(w=>w.ok&&w.state==='form'&&Math.abs(w.base.z)<180).length;boxF=(1+nf)/5;
+  {const nf=wingmen.filter(w=>w.ok&&w.state==='form'&&Math.abs(w.base.z)<180).length;boxF=(1+nf+(VG.in?Math.min(4,sqNear(2).length):0))/5;
    if(rstate!=='form'&&nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
   // flak ikut zon
   /* flak dari bateri sebenar sahaja (flak.js): tiada flak atas wilayah sendiri */
@@ -618,12 +620,12 @@ function updateRoute(dt){
       if(d>a.rad){a.on=false;continue;}
       if(!a.on){a.on=true;a.t=Math.max(a.t,rnd(5,12));if(!a.said){a.said=true;const n=a.nm,sp=pick(['Navigator','Ray','Dan','Pilot']);radio(`${sp}: `+pick([`Entering the ${n} zone. Enemy radar is active.`,`We are over the ${n} sector now. They know we are here.`,`${n} area ahead. Their fighter field is close.`,`Crossing into ${n}. Expect company.`,`Radar has us by now. ${n} fighters will be climbing.`,`${n} zone. That is a fighter base down there.`,`Coming up on ${n}. Keep your eyes open, they will scramble.`,`Over ${n}. Their controllers are counting us right now.`,`This is ${n} territory. Guns ready.`,`Passing ${n}. Last time they came up fast here.`,`${n} below us. Somebody down there is already on the phone.`,`Entering ${n} airspace. Watch high and low.`]));}}
       a.t-=dt;
-      if(a.t<=0&&a.n>0&&activeE()<Math.round(capE*sqMul())&&flakRate<1.2){
+      if(a.t<=0&&a.n>0&&activeE()<Math.round(capE*sqMul()*bbK())&&flakRate<1.2){
         const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0));a.n-=k;
-        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
+        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()/bbK()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
         let type=ang<65?'head':ang>115?'rear':'side';const sg=r>=0?1:-1;if(DE&&type==='head'&&Math.random()<.75)type=Math.random()<.65?'rear':'side';   /* RAF 1940: kebanyakan serangan dari belakang atau sukuan, head-on jarang */
-        const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0),0,.92):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
+        const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0)+(bbK()>1?.2:0),0,.95):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
         for(let j=0;j<k;j++){const dly=tac==='abreast'?1.5+j*rnd(.2,.5):(tac==='string'?1.5+j*rnd(3,6.5):1.5+j*rnd(2,4.5));queue.push({t:mt+dly,type,s:tac==='pincer'?(j%2?-1:1):(type==='side'?sg:0),af:a,tac,j,k,gid,G});}
         queue.sort((p,q)=>p.t-q.t);
       }
@@ -840,7 +842,7 @@ function endMission(kind){
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
   <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
   <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
-  ${SQ.lost+SQ.strag?`<tr><td>Other squadrons</td><td><b>${12-SQ.lost-SQ.strag}/12</b></td></tr>`:''}
+  ${SQ.lost+SQ.strag+SQ.sea+SQ.late?`<tr><td>Other squadrons</td><td><b>${12-SQ.lost-SQ.strag-SQ.sea}/12</b>${SQ.late?` <small>${SQ.late} late</small>`:''}${SQ.sea?` <small>${SQ.sea} ditched</small>`:''}</td></tr>`:''}
   <tr><td>Your hull</td><td><b>${lostP?0:Math.round(P.hp)}%</b></td></tr>
   <tr><td>Credit earned</td><td><b>+${earn}</b></td></tr></table>
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}

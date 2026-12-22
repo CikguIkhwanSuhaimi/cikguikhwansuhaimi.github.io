@@ -467,6 +467,58 @@
 [
 "Jack",
 "Fighters going after the low squadron!"
+],
+[
+"Pilot",
+"Formation coming up behind us. I will try to tuck in under them."
+],
+[
+"Pilot",
+"They are slowing down for us. We have company again."
+],
+[
+"Pilot",
+"They cannot wait for us. There they go."
+],
+[
+"Pilot",
+"A lost ship is closing in from behind. Make room, he is flying with us."
+],
+[
+"Pilot",
+"He is in the slot. Welcome aboard."
+],
+[
+"Pilot",
+"We are losing them. Too slow again."
+],
+[
+"Walt",
+"Bombers behind us, and they are friendly! A whole formation!"
+],
+[
+"Mustang",
+"My fuel is low. He is on his own now."
+],
+[
+"Mustang",
+"Big friend, we see you. One of us is staying with you."
+],
+[
+"Mustang",
+"I have your cripple. Staying with him."
+],
+[
+"Control",
+"A straggler from the other squadrons just landed. Shot up, but home."
+],
+[
+"Control",
+"One of the missing ships made an emergency landing near the coast. The crew is safe."
+],
+[
+"Control",
+"One of the missing ships is down in the sea. The rescue boat is on its way."
 ]
 ],
 "de": [
@@ -1069,6 +1121,71 @@
 "Otto",
 "Fighters going after the low squadron!",
 "Jäger greifen die untere Staffel an!"
+],
+[
+"Pilot",
+"Formation coming up behind us. I will try to tuck in under them.",
+"Ein Verband kommt von hinten auf. Ich versuche, mich unter ihn zu hängen."
+],
+[
+"Pilot",
+"They are slowing down for us. We have company again.",
+"Sie werden langsamer für uns. Wir sind nicht mehr allein."
+],
+[
+"Pilot",
+"They cannot wait for us. There they go.",
+"Sie können nicht auf uns warten. Da fliegen sie davon."
+],
+[
+"Pilot",
+"A lost ship is closing in from behind. Make room, he is flying with us.",
+"Eine verirrte Maschine kommt von hinten näher. Macht Platz, sie fliegt mit uns."
+],
+[
+"Pilot",
+"He is in the slot. Welcome aboard.",
+"Er ist auf seinem Platz. Willkommen bei uns."
+],
+[
+"Pilot",
+"We are losing them. Too slow again.",
+"Wir verlieren sie. Wieder zu langsam."
+],
+[
+"Willi",
+"Bombers behind us, and they are friendly! A whole formation!",
+"Bomber hinter uns, und es sind eigene! Ein ganzer Verband!"
+],
+[
+"Messerschmitt",
+"My fuel is low. He is on his own now.",
+"Mein Sprit wird knapp. Ab jetzt ist er allein."
+],
+[
+"Messerschmitt",
+"Big friend, we see you. One of us is staying with you.",
+"Dicker, wir sehen euch. Einer von uns bleibt bei euch."
+],
+[
+"Messerschmitt",
+"I have your cripple. Staying with him.",
+"Ich habe den Angeschlagenen. Ich bleibe bei ihm."
+],
+[
+"Control",
+"A straggler from the other squadrons just landed. Shot up, but home.",
+"Ein Nachzügler der anderen Staffeln ist gerade gelandet. Zerschossen, aber zu Hause."
+],
+[
+"Control",
+"One of the missing ships made an emergency landing near the coast. The crew is safe.",
+"Eine der vermissten Maschinen ist an der Küste notgelandet. Die Besatzung ist wohlauf."
+],
+[
+"Control",
+"One of the missing ships is down in the sea. The rescue boat is on its way.",
+"Eine der vermissten Maschinen liegt im Wasser. Das Rettungsboot ist unterwegs."
 ]
 ]
 }

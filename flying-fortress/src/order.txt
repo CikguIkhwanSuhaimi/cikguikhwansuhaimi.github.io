@@ -18,6 +18,7 @@ k13
 strag
 formasi
 skuad
+sesat
 snd3d
 b17glb
 p51
