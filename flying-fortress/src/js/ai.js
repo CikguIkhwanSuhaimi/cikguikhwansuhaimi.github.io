@@ -251,7 +251,7 @@ function updateFighter(f,dt){
   if(!fighterStatus(f,dt))return;
   if(!f.tgt.ok)f.tgt=pickTarget(f.sk);
   if(f.mode==='dog'&&dfFighter(f,dt))return;
-  if(!f.called&&p.length()<2700){f.called=true;callout(f);}
+  if(!f.called&&!f.duel&&p.length()<2700){f.called=true;callout(f);}
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
   f.t+=dt;f.age+=dt;

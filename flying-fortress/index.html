@@ -935,7 +935,7 @@ function makePortal(c){
 const refl=new THREE.Group();refl.visible=false;camera.add(refl);
 {
  [-1,1].forEach(sd=>{});
- const gp=new THREE.Mesh(new THREE.PlaneGeometry(.14,.1),new THREE.MeshPhongMaterial({color:0xcfe8ee,transparent:true,opacity:.025,shininess:150,specular:0xffffff,depthWrite:false}));gp.position.set(0,0,-.6);refl.add(gp);}
+ const gp=new THREE.Mesh(new THREE.PlaneGeometry(.14,.1),new THREE.MeshPhongMaterial({color:0xcfe8ee,transparent:true,opacity:.025,shininess:150,specular:0xffffff,depthWrite:false}));gp.position.set(0,0,-.6);gp.visible=false;refl.add(gp);}   /* kaca reflector: rumahnya sudah tiada, jadi nampak seperti kotak terapung */
 // ring sight (waist dan hidung): gelang, tiang, jaring
 const sightH=new THREE.Group();sightH.visible=false;camera.add(sightH);sightH.position.z=-.6;
 {const hm=new THREE.MeshPhongMaterial({color:0x202428,shininess:20,specular:0x30343a}),hl=new THREE.MeshPhongMaterial({color:0x9aa0a4,shininess:50,specular:0xbbbbbb}),mg=new THREE.MeshPhongMaterial({color:0x3a3f44,shininess:25,specular:0x555555});
@@ -2154,7 +2154,7 @@ function updateFighter(f,dt){
   if(!fighterStatus(f,dt))return;
   if(!f.tgt.ok)f.tgt=pickTarget(f.sk);
   if(f.mode==='dog'&&dfFighter(f,dt))return;
-  if(!f.called&&p.length()<2700){f.called=true;callout(f);}
+  if(!f.called&&!f.duel&&p.length()<2700){f.called=true;callout(f);}
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
   f.t+=dt;f.age+=dt;
