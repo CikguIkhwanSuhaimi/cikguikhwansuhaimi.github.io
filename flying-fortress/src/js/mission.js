@@ -85,33 +85,29 @@ function startTakeoff(){
   flakRate=0;AL=0;P.v=0;SPEED=0;CLG=1;clouds.forEach(c=>placeCloud(c,false));
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(62.5,62.5);groundTile=960;
-  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);AFX.rsv=null;if(endless&&typeof endLeg==='number'&&endLeg>0&&AFX.slots&&AFX.slots[endSlotV]&&AFX.crv)AFX.rsv=new Set([endSlotV]);else if(AFX.slots&&AFX.slots.length&&AFX.crv){const fr=AFX.slots.map((s,i)=>i).filter(i=>AFX.slots[i].x>40&&AFX.slots[i].z<-120).sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z+140)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z+140)).slice(0,DE?2:4);if(fr.length)AFX.rsv=new Set([fr[(Math.random()*fr.length)|0]]);}afSetup('take');
-  tkLead=null;castTakeoff();tkTx=null;
-  if(AFX.rsv&&AFX.rsv.size){const fr=[...AFX.rsv];if(fr.length){const si=fr[0],s=AFX.slots[si];AFX.used.add(si);tkTx={T:taxiOutPlan(si),ts:0,si};
-      tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=s.x;GROT.z0=GROT.z=s.z;
-      airfield.position.set(-s.x,-3.4,-s.z);ground.position.y=-3.4;setTilt(TAIL0,0,s.ry);
-      if(tkLead)tkLead.m.visible=false;
-      CAST.L.forEach(w=>{const c=w.cst;if(!c)return;if(c.ph==='roll'){c.ph='hold';c.ht=1e9;c.v=0;c.z=-140-rnd(300,460);}else if(c.ph==='air'){w.m.visible=false;}});
-      afCrewTo(si);tkParkStage(s);}}
+  ground.position.y=-3.4;airfield.position.set(0,-3.4,TK0);tkLead=null;tkTx=null;AFX.rsv=tkPlan();afSetup('take');
+  if(TQ.me>=0){const q=tkMe(),p=tkPose(q);tkTx={T:q.T,si:q.si,q};
+    tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=p.x;GROT.z0=GROT.z=p.z;
+    airfield.position.set(-p.x,-3.4,-p.z);setTilt(TAIL0,0,p.psi);afCrewTo(q.si);tkParkStage(AFX.slots[q.si],p.psi);}
+  castTakeoff();
   setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
 }
 function updateTakeoff(dt){
   tkT+=dt;P.cutE=tkPh==='park'?[0,1,2,3].map(i=>tkT<2.6+(DE?i>>1:i)*1.4):null;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
   const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
   if(tkPh==='park'||tkPh==='taxi'){
-    shake=Math.max(shake,tkPh==='taxi'?.035:.015);const s=AFX.slots[tkTx.si];
+    shake=Math.max(shake,tkPh==='taxi'&&tkV>.5?.035:.015);const Q=tkTx.q;
     if(tkPh==='park'){
       say(1,.8,'Pilot: Crew chief says the bombs are loaded and the pins are in.');
       say(2,3,DE?'Pilot: Starting engines. Left, right.':'Pilot: Starting engines. One, two, three, four.');
-      setTilt(TAIL0,0,s.ry);
-      if(tkT>11){tkPh='taxi';tkT=0;tkMsg=0;tkTx.ts=0;AFX.mv.forEach(o=>{if(o.m===AFX.mvT&&o.v0===undefined)o.v=4.2;});
+      if(tkT>11){tkPh='taxi';tkT=0;tkMsg=0;tkTx.ts=0;Q.t0=0;AFX.mv.forEach(o=>{if(o.m===AFX.mvT&&o.v0===undefined)o.v=4.2;});
         radio(DE?'Control: Anton, Control. Taxi to the runway and hold.':'Control: Fortress 1, Control. Taxi to the runway and hold.');setTimeout(()=>{if(state==='takeoff'&&tkPh==='taxi')radio('Pilot: Chocks away. Rolling.');},2600);}
     }else{
-      tkTx.ts+=dt;const q=taxiOutPose(tkTx.T,tkTx.ts);tkV=q.v;P.v=q.v;
+      tkTx.ts+=dt;const q=tkPose(Q);tkV=q.v;P.v=q.v;
       airfield.position.set(-q.x,-3.4,-q.z);GROT.x=q.x;GROT.z=q.z;setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);
-      if(q.park||tkTx.ts>260){tkPh='runup';tkT=0;tkV=0;P.v=0;tkMsg=0;GROT.on=false;airfield.position.set(0,-3.4,140);setTilt(tkAtt(0));if(tkLead)tkLead.m.visible=true;CAST.L.forEach(w=>{const c=w.cst;if(!c)return;if(c.ph==='hold'&&c.ht>1e8){c.ph='roll';c.v=rnd(0,7);}else if(c.ph==='air'){c.z-=1500;w.m.visible=true;}});}
+      if(Q.st==='line'){tkPh='runup';tkT=0;tkV=0;P.v=0;tkMsg=0;GROT.on=false;airfield.position.set(0,-3.4,TK0);setTilt(tkAtt(0));}
     }
-    castTakeStep(0);return;}
+    castTakeStep(dt);return;}
   castTakeStep(dt);
   if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
     if(tkLead.m.parent!==TILT)TILT.add(tkLead.m);
@@ -966,10 +962,10 @@ function showGarage(){
 }
 
 /* hardstand kita: kereta api bom (traktor + 3 treler) diparkir di perimeter, bowser, kru berdiri */
-function tkParkStage(s){
+function tkParkStage(s,psi){
   const L=AFX.crv.getLength(),u0=txRing(s.x,s.z);
   AFX.mv.forEach(o=>{if(o.m===AFX.mvT){o.u=((u0-.004*o.i+.014)%1+1)%1;o.v0=undefined;o.v=0;}});
   afServe(tkTx.si);
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Vv=new THREE.Vector3(),S=new THREE.Vector3(1,1,1),UP=new THREE.Vector3(0,1,0);let nf=AFX.figs.count;
-  for(let k=0;k<6&&nf<60;k++){const a=k*1.05+.5,r=14+(k%2)*3;Q.setFromAxisAngle(UP,a+Math.PI);M4.compose(Vv.set(s.x+Math.cos(a)*r,0,s.z+Math.sin(a)*r),Q,S);AFX.figs.setMatrixAt(nf++,M4);}
+  for(let k=0;k<6&&nf<60;k++){const a=(k%2?1:-1)*(1.75+(k>>1)*.42),r=(DE?14:18)+(k%2)*2,wx=-Math.sin(psi+a),wz=-Math.cos(psi+a);Q.setFromAxisAngle(UP,Math.atan2(-wx,-wz));M4.compose(Vv.set(s.x+wx*r,0,s.z+wz*r),Q,S);AFX.figs.setMatrixAt(nf++,M4);}
   AFX.figs.count=nf;AFX.figs.instanceMatrix.needsUpdate=true;}

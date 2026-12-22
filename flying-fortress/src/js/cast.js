@@ -11,25 +11,48 @@ function castPut(w,x,y,z,yaw,att,bank){const m=w.m;if(m.parent!==airfield)airfie
 function castHome(){for(const w of wingmen){if(w.m.parent===airfield)scene.attach(w.m);w.m.rotation.set(0,0,0);castGear(w,false);w.cst=null;}CAST.on=false;CAST.L.length=0;}
 function castDust(w,v){if(state!=='takeoff'&&state!=='landing')return;if(tkPh==='park'||tkPh==='taxi')return;if(v<8||Math.random()>v/60)return;const p=w.m.getWorldPosition(_kv);
   spawnPart('smoke',p.x+rnd(-4,4),p.y-2.6,p.z+rnd(2,8),rnd(-1,1),rnd(.3,1.4),rnd(1,3),DE?5:3.2,DE?10:6,DE?2.6:1.4,state==='takeoff'?tkV:landV);}
-/* ---- takeoff ---- */
-function castTakeoff(){castHome();const W=wingmen.filter(w=>w.ok);if(!W.length)return;CAST.on=true;CAST.t=0;
-  const pos=mis&&mis.pos||'tail',nA=Math.min(W.length,pos==='lead'?(Math.random()<.7?0:1):pos==='second'?1+(Math.random()<.4?1:0):2+(Math.random()<.35?1:0));
-  const order=W.slice().sort(()=>Math.random()-.5);
-  order.forEach((w,i)=>{const z0=-airfield.position.z;   // kedudukan kita dalam bingkai airfield
-    if(i<nA){const k=nA-1-i;   // k=0 paling dekat (sedang roll), k=1 sudah naik
-      w.cst=k===0?{ph:'roll',x:rnd(-1,1),z:z0-rnd(480,620),v:rnd(34,44),y:0,yaw:0}:{ph:'air',x:rnd(-30,30),z:z0-rnd(1700,2300),v:66,y:rnd(35,70),yaw:rnd(-.05,.05)};}
-    else{const j=i-nA;w.cst={ph:'wait',x:-34-rnd(0,4),z:z0+52+j*rnd(34,42),v:0,y:0,yaw:-Math.PI/2+rnd(-.15,.15),go:rnd(3,6)+j*rnd(24,32),j};}
-    castGear(w,w.cst.ph!=='air');w.m.visible=true;});
-  CAST.L=order;}
-function castTakeStep(dt){if(!CAST.on)return;CAST.t+=dt;if(tkPh!=='runup')CAST.rt=(CAST.rt||0)+dt;
-  for(const w of CAST.L){const c=w.cst;if(!c)continue;
-    if(c.ph==='roll'){c.v=Math.min(72,c.v+2.6*dt);c.z-=c.v*dt;if(c.v>TK_ROT){c.y+=Math.min(9,(c.v-TK_ROT)*.55)*dt;if(c.y>8)castGear(w,false);}if(c.y>2)c.ph=c.y>40?'air':'roll';castDust(w,c.v);}
+/* ---- takeoff: iring-iringan. Setiap kapal keluar dari hardstand sendiri, ikut jalan perimeter, beratur dengan jarak,
+   berhenti di garisan tunggu, masuk landasan bila kapal depan sudah jauh, sedia sekejap, kemudian berlepas. Kita salah satu daripadanya. ---- */
+const TK0=40;   /* titik mula roll: 40 m dari ambang */
+const TQ={L:[],me:-1};
+function tkPlan(){   /* pilih hardstand berturutan pada sebelah yang sama; kedudukan kita ikut slot elemen */
+  TQ.L=[];TQ.me=-1;if(!AFX.slots||!AFX.slots.length||!AFX.crv)return null;
+  const W=wingmen.filter(w=>w.ok).sort(()=>Math.random()-.5),n=W.length,pos=mis&&mis.pos||'tail';
+  let nA=Math.min(n,pos==='lead'?(Math.random()<.7?0:1):pos==='second'?1+(Math.random()<.5?1:0):2+(Math.random()<.4?1:0));
+  const again=endless&&typeof endLeg==='number'&&endLeg>0&&AFX.slots[endSlotV],SD=again?(AFX.slots[endSlotV].x<0?-1:1):1;
+  const C=AFX.crv,Lc=C.getLength(),uT=(()=>{let b=0,bd=1e9;for(let i=0;i<1920;i++){const p=C.getPointAt(i/1920);if(p.z>-20&&Math.abs(p.x)<bd){bd=Math.abs(p.x);b=i/1920;}}return b;})(),cd=[];
+  AFX.slots.forEach((s,i)=>{if(s.x*SD<40)return;const u=s.u!==undefined?s.u:txRing(s.x,s.z);let d=uT-u;if(d>.5)d-=1;if(d<-.5)d+=1;if(Math.abs(d)*Lc<150)return;cd.push({i,u,d,r:Math.abs(d)*Lc});});
+  cd.sort((a,b)=>a.r-b.r);if(!cd.length)return null;
+  let st=0;if(again){const k=cd.findIndex(x=>x.i===endSlotV);if(k<0)return null;nA=Math.min(nA,k);st=k-nA;}
+  const Q=cd.slice(st,st+n+1);nA=Math.min(nA,Q.length-1);
+  TQ.L=Q.map((x,k)=>({si:x.i,w:k===nA?null:W.pop(),T:taxiOutPlan(x),s:0,v:0,st:'slot',t0:0,ht:rnd(3,6)}));TQ.me=nA;TQ.sp=W;
+  /* masa mula: yang di depan bergerak dahulu, yang belakang ikut selepas kapal depan lalu */
+  TQ.L.forEach((q,k)=>{q.t0=k<nA?1+k*rnd(3,6):k===nA?1e9:rnd(2,6);});
+  return new Set(TQ.L.map(q=>q.si));}
+function castTakeoff(){castHome();CAST.on=true;CAST.t=0;const L=[];
+  TQ.L.forEach(q=>{if(!q.w)return;q.w.cst={ph:'taxi',q};q.w.cut=true;q.w.m.visible=true;castGear(q.w,true);L.push(q.w);});
+  (TQ.L.length?TQ.sp:wingmen.filter(w=>w.ok)).forEach((w,k)=>{w.cst={ph:'air',x:rnd(-30,30),z:-1700-k*400,v:66,y:rnd(35,70),yaw:rnd(-.05,.05)};castGear(w,false);w.m.visible=true;L.push(w);});
+  CAST.L=L;tkQStep(0);castTakeStep(0);}
+/* jarak yang sudah digolek kapal q di landasan (untuk giliran seterusnya) */
+function tkRun(q){if(!q)return 1e9;if(!q.w)return tkPh==='roll'||tkPh==='climb'||tkPh==='fade'?airfield.position.z-TK0:-1;const c=q.w.cst;return !c?1e9:c.ph==='roll'||c.ph==='air'?-TK0-c.z:-1;}
+function tkQStep(dt){for(let k=0;k<TQ.L.length;k++){const q=TQ.L[k],pv=k?TQ.L[k-1]:null,T=q.T;if(q.st==='gone')continue;
+    if(q.st==='slot'){if(CAST.t<q.t0)continue;
+      if(q.w){if(q.w.cut){q.w.cut=false;q.te=CAST.t+rnd(6,9);}if(CAST.t<q.te)continue;}
+      if(pv&&pv.st!=='gone'&&pv.st!=='line'&&(pv.st==='slot'||T.L-(pv.T.L-pv.s)<55))continue;q.st='taxi';}
+    if(q.st==='taxi'){let D=T.L;const clr=tkRun(pv)>420;if(!clr)D=Math.min(D,T.hold);
+      if(pv&&(pv.st==='taxi'||pv.st==='slot'))D=Math.min(D,T.L-(pv.T.L-pv.s)-(DE?42:50));if(q.s>T.hold)D=T.L;
+      const lf=Math.max(0,D-q.s),a=T.curve.getTangentAt(Math.min(1,q.s/T.L)),b=T.curve.getTangentAt(Math.min(1,(q.s+13)/T.L)),bend=Math.acos(clamp(a.dot(b),-1,1));
+      const vt=Math.min(TX.v-6.4*Math.min(1,bend/.75),Math.sqrt(2*1.1*lf));q.v=q.v<vt?Math.min(vt,q.v+1.1*dt):Math.max(vt,q.v-2.6*dt);
+      q.s=Math.min(T.L,q.s+q.v*dt);if(lf<.25&&D===T.L){q.s=T.L;q.v=0;q.st='line';}}
+    else if(q.st==='line'&&q.w){q.ht-=dt;if(q.ht<=0){q.st='gone';q.w.cst={ph:'roll',x:0,z:-TK0,v:0,y:0,yaw:0};}}}}
+const tkMe=()=>TQ.L[TQ.me];
+function tkPose(q){const T=q.T,u=Math.min(1,q.s/T.L);T.curve.getPointAt(u,_tp);T.curve.getTangentAt(u,_tt);return{x:_tp.x,z:_tp.z-WPIV.z,psi:Math.atan2(-_tt.x,-_tt.z),v:q.v};}   /* laluan = kedudukan RODA utama; kapal dipusing pada WPIV, jadi titik bingkai ialah roda - WPIV.z (dulu tersasar sampai 11 m dari jalan bila menghadap belakang) */
+function castTakeStep(dt){if(!CAST.on)return;CAST.t+=dt;if(dt)tkQStep(dt);
+  for(const w of CAST.L){let c=w.cst;if(!c)continue;
+    if(c.ph==='taxi'){const p=tkPose(c.q);castPut(w,p.x,3.4,p.z,p.psi,tkAtt(p.v),0);continue;}
+    if(c.ph==='roll'){c.v=Math.min(72,c.v+2.9*dt);c.z-=c.v*dt;if(c.v>TK_ROT){c.y+=Math.min(9,(c.v-TK_ROT)*.55)*dt;if(c.y>8)castGear(w,false);}if(c.y>40)c.ph='air';castDust(w,c.v);}
     else if(c.ph==='air'){c.v=Math.min(78,c.v+1.2*dt);c.z-=c.v*dt;c.y+=4.2*dt;c.yaw+=(-.25-c.yaw)*dt*.05;}
-    else if(c.ph==='wait'){if(tkPh!=='runup'&&(CAST.rt||0)>c.go){c.ph='taxi';c.tt=0;c.sx=c.x;c.sz=c.z;}}
-    else if(c.ph==='taxi'){c.tt+=dt;const u=Math.min(1,c.tt/11),e=u*u*(3-2*u);c.x=c.sx+(0-c.sx)*e;c.z=c.sz-14*Math.sin(e*1.5708);c.yaw=-Math.PI/2*(1-e);c.v=3;
-      if(u>=1){c.ph='hold';c.ht=rnd(2,5);c.v=0;}}
-    else if(c.ph==='hold'){c.ht-=dt;if(c.ht<=0){c.ph='roll';c.v=0;}}
-    const att=c.ph==='air'?.07:tkAtt(c.v);castPut(w,c.x,3.4+c.y,c.z,c.yaw,att,c.ph==='air'?c.yaw*-.6:0);
+    castPut(w,c.x,3.4+c.y,c.z,c.yaw,c.ph==='air'?.07:tkAtt(c.v),c.ph==='air'?c.yaw*-.6:0);
     if(c.ph==='air'&&c.z<-airfield.position.z-4500)w.m.visible=false;}}
 /* ---- landing: litar. Kapal pecah (peel-off) atas padang -> downwind -> pusing final -> final ---- */
 const LC={R:450,v:66,vin:72,zb:-250,Yov:300,gb:6,tmin:4,Dp:0,peel:false,eMe:0};
@@ -92,12 +115,15 @@ function castLandStep(dt){if(!CAST.on)return;
      else if(c.rc===1&&u>-9&&u<-2){c.rc=2;radio(`${wn}: ${['Turning final.','Gear down, three greens.','Short final, runway in sight.'][(Math.random()*3)|0]}`);}}}}
 /* ---- taxi: dari tempat berhenti ke hardstand (laluan melengkung, fungsi masa sahaja) ---- */
 const TX={v:11,a:2.5,zs:-280-(67*(67/6)-3*(67/6)*(67/6)),tail:7};
-function txRing(x,z){const c=AFX.crv;let bu=0,bd=1e12;for(let i=0;i<480;i++){const u=i/480,p=c.getPointAt(u),d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;bu=u;}}return bu;}
+function txRing(x,z){const c=AFX.crv,f=u=>{const p=c.getPointAt(((u%1)+1)%1);return(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);};let bu=0,bd=1e12;for(let i=0;i<480;i++){const d=f(i/480);if(d<bd){bd=d;bu=i/480;}}
+  for(let h=1/960;h>2e-6;h/=2)for(const g of[-h,h]){const d=f(bu+g);if(d<bd){bd=d;bu+=g;}}return((bu%1)+1)%1;}
+/* titik perimeter yang betul-betul setentang jalan keluar landasan z=zt pada sebelah S */
+function txExit(S,zt){const c=AFX.crv;let bu=0,bd=1e12;for(let i=0;i<1920;i++){const p=c.getPointAt(i/1920);if(p.x*S<0)continue;const d=Math.abs(p.z-zt);if(d<bd){bd=d;bu=i/1920;}}return bu;}
 function taxiPlan(zs,si){
   const s=AFX.slots[si],S=s.x<0?-1:1,pts=[],V=(x,z)=>new THREE.Vector3(x,0,z);let zt=zs-32;if(DE&&AFX.xz)zt=AFX.xz.reduce((a,z)=>Math.abs(z-zt)<Math.abs(a-zt)?z:a,AFX.xz[0]);
-  new THREE.CubicBezierCurve3(V(0,zs),V(0,zs-18),V(S*16,zt),V(S*34,zt)).getPoints(7).forEach(p=>pts.push(p));
+  new THREE.CubicBezierCurve3(V(0,zs+WPIV.z),V(0,zs-18+WPIV.z),V(S*16,zt),V(S*34,zt)).getPoints(7).forEach(p=>pts.push(p));
   if(AFX.crv){
-    const uj=txRing(S*(DE?96:660),zt),us=txRing(s.x,s.z),jp=AFX.crv.getPointAt(uj);
+    const uj=txExit(S,zt),us=s.u!==undefined?s.u:txRing(s.x,s.z),jp=AFX.crv.getPointAt(uj);
     for(let x=S*94;Math.abs(x)<Math.abs(jp.x)-44;x+=S*60)pts.push(V(x,zt));
     let d=us-uj;if(d>.5)d-=1;if(d<-.5)d+=1;
     const n=Math.max(2,Math.ceil(Math.abs(d)*AFX.crv.getLength()/35));
@@ -117,7 +143,7 @@ function taxiPose(T,ts){ts=Math.max(0,ts);const a=TX.a,vm=TX.v;let s,v;
   const u=Math.min(1,s/T.L);T.curve.getPointAt(u,_tp);T.curve.getTangentAt(u,_tt);
   let psi=Math.atan2(-_tt.x,-_tt.z);
   if(ts>T.Tm){const k=sstep(0,TX.tail-1,ts-T.Tm);psi=T.psA+T.dp*k;}
-  return{x:_tp.x,z:_tp.z,psi,v,park:ts>=T.Ttot};}
+  return{x:_tp.x,z:_tp.z-WPIV.z,psi,v,park:ts>=T.Ttot};}
 /* hardstand kosong paling dekat tempat keluar landasan, ikut urutan mendarat */
 function txAssign(n){const used=AFX.used||new Set();let free=AFX.slots.map((s,i)=>i).filter(i=>!used.has(i));if(free.length<n)free=AFX.slots.map((s,i)=>i);
   free.sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z-TX.zs-30)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z-TX.zs-30));return free.slice(0,n);}
@@ -127,13 +153,14 @@ function castFlare(w){const q=w.m.getWorldPosition(new THREE.Vector3());for(let 
 
 function afCrewTo(si){const s=AFX.slots&&AFX.slots[si];if(!s||!AFX.wk||!AFX.wk.length)return;let n=0;const o=AFX.wk.map((w,i)=>[Math.hypot(w.x-s.x,w.z-s.z),i]).sort((a,b)=>a[0]-b[0]);for(const [,i] of o){if(n>=4)break;const w=AFX.wk[i];if(w.cr)continue;w.cr=1;w.wait=0;const a=n*1.57+.6;w.tx=s.x+Math.cos(a)*13;w.tz=s.z+Math.sin(a)*13;n++;}}
 
-/* ---- taxi keluar: hardstand -> hujung landasan (arah takeoff -z), laluan terbalik daripada taxiPlan pendaratan ---- */
-function taxiOutPlan(si){
-  const s=AFX.slots[si],S=s.x<0?-1:1,zs=-78,zt=zs-32,V=(x,z)=>new THREE.Vector3(x,0,z);
-  const T0=taxiPlan(zs,si),sp=T0.curve.getSpacedPoints(Math.max(24,Math.ceil(T0.L/16)));
-  let k=0;while(k<sp.length&&Math.abs(sp[k].x)<33)k++;
-  const pts=sp.slice(k).reverse().map(p=>p.clone());
-  new THREE.CubicBezierCurve3(V(S*34,zt),V(S*12,zt),V(0,zt+1),V(0,zt-30)).getPoints(10).slice(1).forEach(p=>pts.push(p));
-  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),L=curve.getLength(),a=TX.a,vm=TX.v,ta=vm/a,sa=.5*a*ta*ta,Tc=Math.max(0,(L-2*sa)/vm),Tm=2*ta+Tc;
-  return{curve,L,ta,sa,Tc,Tm,psA:0,dp:0,Ttot:Tm,si,s0:s.ry};}
-function taxiOutPose(T,ts){const q=taxiPose(T,ts);let d=q.psi-T.s0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;q.psi=T.s0+d*sstep(0,4,ts);return q;}
+/* ---- taxi keluar: hardstand (hidung ke jalan) -> jalan perimeter -> hujung landasan -> garis tengah ---- */
+function taxiOutPlan(x){const s=AFX.slots[x.i],S=s.x<0?-1:1,C=AFX.crv,Lc=C.getLength(),V=(a,b)=>new THREE.Vector3(a,0,b),at=u=>C.getPointAt(((u%1)+1)%1).setY(0),pts=[];
+  const R=at(x.u),n=V(s.x-R.x,s.z-R.z),nl=n.length();n.normalize();const sg=x.d<0?-1:1,rc=24;
+  pts.push(V(s.x,s.z));if(nl>rc+10)pts.push(R.clone().addScaledVector(n,(nl+rc)/2));
+  const r1=at(x.u+sg*rc/Lc);new THREE.QuadraticBezierCurve3(R.clone().addScaledVector(n,rc),R,r1).getPoints(6).forEach(p=>pts.push(p));
+  let last=r1;for(let k=rc+9;k<x.r;k+=9){const p=at(x.u+sg*k/Lc);if(Math.abs(p.x)<31)break;pts.push(p);last=p;}
+  const zr=last.z;new THREE.CubicBezierCurve3(last,V(S*9,zr+(zr-pts[pts.length-3].z)*.6),V(0,zr-2),V(0,zr-36)).getPoints(9).slice(1).forEach(p=>pts.push(p));
+  for(let z=zr-50;z>-TK0+WPIV.z+6;z-=14)pts.push(V(0,z));pts.push(V(0,-TK0+WPIV.z));
+  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');curve.arcLengthDivisions=Math.max(200,pts.length*8);const L=curve.getLength();
+  let hold=L;for(let u=1;u>0;u-=2/L){if(Math.abs(curve.getPointAt(u).x)>=(DE?40:52)){hold=u*L;break;}}
+  return{curve,L,hold,si:x.i};}

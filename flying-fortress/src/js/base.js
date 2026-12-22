@@ -10,7 +10,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
   const hx=n=>[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];
   // konkrit landasan: papak, sambungan, kesan tayar, tompok minyak
   setTimeout(()=>{const lv=[.08,.09,.1,.12,.14,.16];airfield.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false;
-    if(o.isMesh&&o.material&&o.material.polygonOffset){let y=o.position.y;if(o.parent&&o.parent!==airfield)y=.12;let r=lv.findIndex(v=>Math.abs(v-y)<.006);if(r<0)r=3;
+    if(o.isMesh&&o.material&&o.material.polygonOffset){let y=o.position.y;if(o.parent&&o.parent!==airfield)y=.12;let r=lv.findIndex(v=>Math.abs(v-y)<.006);if(r<0)r=o.geometry.type==='ShapeGeometry'?-1:o.material===concM?2:y<.02?4:3;   /* rumput dalaman sentiasa di bawah semua jalan */
       o.renderOrder=1+r;o.material.depthWrite=false;o.material.polygonOffsetFactor=-8;o.material.polygonOffsetUnits=-12;o.material.needsUpdate=true;}});},0);
   if(AFX.rwMat){const t=cv(128,1024,(g,W,H)=>{g.fillStyle='#55575a';g.fillRect(0,0,W,H);
       for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){const v=80+(Math.random()*16|0);g.fillStyle=`rgb(${v},${v+1},${v+3})`;g.fillRect(x+1,y+1,30,30);}
@@ -36,7 +36,9 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     if(Math.abs(p.x)<70&&p.z>-40)continue;   /* ambang landasan */
     const off=44,cx=p.x+nx*off,cz=p.z+nz*off;M4.makeTranslation(cx,.09,cz);pads.setMatrixAt(np,M4);
     Q.setFromAxisAngle(UP,Math.atan2(nx,nz));S.set(1,1,off-14);M4.compose(Vp.set(p.x+nx*off*.5,.09,p.z+nz*off*.5),Q,S);stubs.setMatrixAt(np,M4);
-    AFX.slots.push({x:cx,z:cz,ry:Math.atan2(-nx,-nz)});np++;}
+    AFX.slots.push({x:cx,z:cz,ry:Math.atan2(-nx,-nz),u:t});np++;}
+  /* hujung landasan bersambung dengan perimeter (tempat pusing dan garisan tunggu) */
+  strip([0,84],[0,-4],46,concM,.1);
   // taxiway penghubung landasan - perimeter (tempat keluar landasan ~ z -686)
   [-1,1].forEach(S=>{let bx=S*640,bd=1e9;for(let i=0;i<480;i++){const p=crv.getPointAt(i/480);if(p.x*S>0){const d=Math.abs(p.z+686)+Math.abs(p.x*S-640)*.01;if(d<bd){bd=d;bx=p.x;}}}
     strip([S*22,-686],[bx,-686],16,concM,.095);});
@@ -191,9 +193,15 @@ function afDamaged(){return P.hull<55||P.e.some(v=>v<=0)||(P.fire&&P.fire.some(B
 function afFlare(){for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);s.position.set(-1.2,1.6,-6.5);scene.add(s);
   AFX.flares.push({s,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(2,6)),t:0});}noiseBurst(.25,'bandpass',800,300,.35);}
 const UP0=new THREE.Vector3(0,1,0);
-/* tempat menepi yang paling jauh dari laluan taxi kita (kiri/kanan jalan) */
-function afYield(p,nx,nz){const T=state==='takeoff'?(typeof tkTx!=='undefined'&&tkTx&&tkTx.T):LC.txMe,c=T&&T.curve;if(!c)return DE?27:32;const P=T.pp||(T.pp=c.getSpacedPoints(90));
-  let b=4,bd=-1;for(const l of[24,-24,32,-32,42,-42]){const x=p.x+nx*l,z=p.z+nz*l;let d=1e9;for(const q of P)d=Math.min(d,Math.hypot(q.x-x,q.z-z));d=Math.min(d,DE?19:24)-Math.abs(l)*.03;if(d>bd){bd=d;b=l;}}return b;}
+/* semua kapal yang sedang bergerak di darat (kita dan kawan), untuk kenderaan dan kru beri laluan */
+function afShips(){const L=[],put=(x,z,fx,fz,c)=>L.push({x,z,fx,fz,c});
+  if(state==='takeoff')TQ.L.forEach(q=>{if((q.st==='taxi'&&q.s<q.T.L)||(!q.w&&tkPh==='taxi')){const p=tkPose(q);put(p.x,p.z,-Math.sin(p.psi),-Math.cos(p.psi),q.T);}});
+  else if(state==='landing'){if(landPh==='taxi'&&LC.txMe){const p=taxiPose(LC.txMe,LCK-LC.tsMe);put(-airfield.position.x,-airfield.position.z,-Math.sin(p.psi),-Math.cos(p.psi),LC.txMe);}
+    CAST.L.forEach(w=>{const c=w.cst;if(!c||!c.tx||!c.Ttd)return;const t=LCK-c.Ttd-67/6;if(t<0||t>c.tx.Ttot)return;const p=taxiPose(c.tx,t);put(p.x,p.z,-Math.sin(p.psi),-Math.cos(p.psi),c.tx);});}
+  return L;}
+/* tempat menepi yang paling jauh dari laluan taxi kapal itu (kiri/kanan jalan) */
+function afYield(p,nx,nz,T){const c=T&&T.curve;if(!c)return DE?27:32;const P=T.pp||(T.pp=c.getSpacedPoints(120));
+  let b=4,bd=-1;for(const l of[24,-24,32,-32,42,-42]){const x=p.x+nx*l,z=p.z+nz*l;let d=1e9;for(const q of P)d=Math.min(d,Math.hypot(q.x-x,q.z-z));for(const s of AFX.slots)if(Math.hypot(s.x-x,s.z-z)<26)d-=9;d=Math.min(d,DE?19:24)-Math.abs(l)*.03;if(d>bd){bd=d;b=l;}}return b;}
 function afStep(dt,time){
   if(bomber.userData.wup)bomber.userData.wup.visible=!gearGroup.visible;
   if(!airfield.visible){if(AFX.tint&&AFX.tint!==0xffffff){AFX.tint=0xffffff;ground.material.color.setHex(0xffffff);}return;}
@@ -201,9 +209,10 @@ function afStep(dt,time){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);
   AFX.arms.forEach((a,i)=>{E.set(0,0,Math.PI*.82+Math.sin(time*a.sp+a.ph)*.45);Q.setFromEuler(E);M4.compose(V.set(a.x,1.65,a.z),Q,S);AFX.armM.setMatrixAt(i,M4);});AFX.armM.instanceMatrix.needsUpdate=true;
   /* kenderaan beronda: ikut lengkung perimeter, menghadap arah gerak */
+  const SH=afShips();
   if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){if(o.ys){}else if(o.tu!==undefined){const du=(((o.tu-o.u)%1)+1)%1;if(o.hold>0){o.hold-=dt;if(o.hold<=0){o.tu=undefined;o.v=o.v0;if(o.q&&o.q.length)afServeGo(o,o.q.shift());}}else if(du<.0035||du>.995){o.hold=24;o.v0=o.v;}else o.u=(o.u+Math.max(Math.abs(o.v),20)*dt/L)%1;}else o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
       /* beri laluan: bila kapal kita taxi dekat, kenderaan keluar ke rumput sehingga hujung sayap lepas */
-      const nx=d.z*sd,nz=-d.x*sd;let tl=4;if((state==='takeoff'&&tkPh==='taxi')||(state==='landing'&&(landPh==='taxi'||landPh==='rollout'))){const ax=-airfield.position.x,az=-airfield.position.z,D=Math.hypot(p.x-ax,p.z-az);if(D<95){if(!o.ys)o.ys=afYield(p,nx,nz);tl=o.ys;}}
+      const nx=d.z*sd,nz=-d.x*sd;let tl=4;for(const s of SH)if(Math.hypot(p.x-s.x,p.z-s.z)<95){if(!o.ys)o.ys=afYield(p,nx,nz,s.c);tl=o.ys;break;}
       if(tl===4&&Math.abs((o.lat===undefined?4:o.lat)-4)<.1)o.ys=0;
       const l0=o.lat===undefined?4:o.lat,l1=o.lat=l0+clamp(tl-l0,-9*dt,9*dt),tn=clamp((l1-l0)/Math.max(dt,.001)/9,-1,1)*.9;
       Q.setFromAxisAngle(UP0,Math.atan2(d.x*sd+nx*tn,d.z*sd+nz*tn));M4.compose(V.set(p.x+nx*l1,0,p.z+nz*l1),Q,S);o.m.setMatrixAt(o.i,M4);}
@@ -212,6 +221,8 @@ function afStep(dt,time){
   if(AFX.wk){AFX.wk.forEach((w,i)=>{if(w.wait>0){w.wait-=dt;}else{const q=!w.cr&&w.wp&&w.wp.length?w.wp[0]:null,gx=q?q[0]:w.tx,gz=q?q[1]:w.tz,dx=gx-w.x,dz=gz-w.z,L=Math.hypot(dx,dz);w.tt=(w.tt||0)+dt;
       if(L<(q?2.2:1.2)||(!q&&w.tt>240)){if(q)w.wp.shift();else{w.wait=rnd(4,14);w.tt=0;wkNext(w);}}
       else{w.x+=dx/L*w.sp*dt;w.z+=dz/L*w.sp*dt;w.ry=Math.atan2(dx,dz);wkClear(w);}}
+      /* kru menepi dari laluan kapal yang datang (roda dan kipas) */
+      for(const s of SH){const dx=w.x-s.x,dz=w.z-s.z,al=dx*s.fx+dz*s.fz,la=dx*-s.fz+dz*s.fx;if(al>-14&&al<75&&Math.abs(la)<21){const g=(la<0?-1:1)*Math.min(21-Math.abs(la),3.6*dt);w.x+=-s.fz*g;w.z+=s.fx*g;}}
       const bob=w.wait>0?0:Math.abs(Math.sin(time*w.sp*5.5+w.ph))*.05;Q.setFromAxisAngle(UP0,w.ry||0);M4.compose(V.set(w.x,bob,w.z),Q,S);AFX.mvF.setMatrixAt(i,M4);});AFX.mvF.instanceMatrix.needsUpdate=true;}
   // windsock berkibar
   if(AFX.sock){const k=AFX.sockK||.4;AFX.sock.rotation.z=-(1-k)*1.2+Math.sin(time*2.3)*.06;AFX.sock.rotation.x=Math.sin(time*3.7)*.05*k;}

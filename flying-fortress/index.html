@@ -3010,33 +3010,29 @@ function startTakeoff(){
   flakRate=0;AL=0;P.v=0;SPEED=0;CLG=1;clouds.forEach(c=>placeCloud(c,false));
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(62.5,62.5);groundTile=960;
-  ground.position.y=-3.4;airfield.position.set(0,-3.4,140);AFX.rsv=null;if(endless&&typeof endLeg==='number'&&endLeg>0&&AFX.slots&&AFX.slots[endSlotV]&&AFX.crv)AFX.rsv=new Set([endSlotV]);else if(AFX.slots&&AFX.slots.length&&AFX.crv){const fr=AFX.slots.map((s,i)=>i).filter(i=>AFX.slots[i].x>40&&AFX.slots[i].z<-120).sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z+140)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z+140)).slice(0,DE?2:4);if(fr.length)AFX.rsv=new Set([fr[(Math.random()*fr.length)|0]]);}afSetup('take');
-  tkLead=null;castTakeoff();tkTx=null;
-  if(AFX.rsv&&AFX.rsv.size){const fr=[...AFX.rsv];if(fr.length){const si=fr[0],s=AFX.slots[si];AFX.used.add(si);tkTx={T:taxiOutPlan(si),ts:0,si};
-      tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=s.x;GROT.z0=GROT.z=s.z;
-      airfield.position.set(-s.x,-3.4,-s.z);ground.position.y=-3.4;setTilt(TAIL0,0,s.ry);
-      if(tkLead)tkLead.m.visible=false;
-      CAST.L.forEach(w=>{const c=w.cst;if(!c)return;if(c.ph==='roll'){c.ph='hold';c.ht=1e9;c.v=0;c.z=-140-rnd(300,460);}else if(c.ph==='air'){w.m.visible=false;}});
-      afCrewTo(si);tkParkStage(s);}}
+  ground.position.y=-3.4;airfield.position.set(0,-3.4,TK0);tkLead=null;tkTx=null;AFX.rsv=tkPlan();afSetup('take');
+  if(TQ.me>=0){const q=tkMe(),p=tkPose(q);tkTx={T:q.T,si:q.si,q};
+    tkPh='park';GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x0=GROT.x=p.x;GROT.z0=GROT.z=p.z;
+    airfield.position.set(-p.x,-3.4,-p.z);setTilt(TAIL0,0,p.psi);afCrewTo(q.si);tkParkStage(AFX.slots[q.si],p.psi);}
+  castTakeoff();
   setTurret(0,false);userPitch=-3*D;userYaw=0;$('fade').style.opacity=0;$('frost').style.opacity=0;
 }
 function updateTakeoff(dt){
   tkT+=dt;P.cutE=tkPh==='park'?[0,1,2,3].map(i=>tkT<2.6+(DE?i>>1:i)*1.4):null;const pw=P.e.reduce((a,v)=>a+Math.min(100,Math.max(0,v)),0)/400;
   const say=(n,t,m)=>{if(tkMsg<n&&tkT>t){tkMsg=n;radio(m);}};
   if(tkPh==='park'||tkPh==='taxi'){
-    shake=Math.max(shake,tkPh==='taxi'?.035:.015);const s=AFX.slots[tkTx.si];
+    shake=Math.max(shake,tkPh==='taxi'&&tkV>.5?.035:.015);const Q=tkTx.q;
     if(tkPh==='park'){
       say(1,.8,'Pilot: Crew chief says the bombs are loaded and the pins are in.');
       say(2,3,DE?'Pilot: Starting engines. Left, right.':'Pilot: Starting engines. One, two, three, four.');
-      setTilt(TAIL0,0,s.ry);
-      if(tkT>11){tkPh='taxi';tkT=0;tkMsg=0;tkTx.ts=0;AFX.mv.forEach(o=>{if(o.m===AFX.mvT&&o.v0===undefined)o.v=4.2;});
+      if(tkT>11){tkPh='taxi';tkT=0;tkMsg=0;tkTx.ts=0;Q.t0=0;AFX.mv.forEach(o=>{if(o.m===AFX.mvT&&o.v0===undefined)o.v=4.2;});
         radio(DE?'Control: Anton, Control. Taxi to the runway and hold.':'Control: Fortress 1, Control. Taxi to the runway and hold.');setTimeout(()=>{if(state==='takeoff'&&tkPh==='taxi')radio('Pilot: Chocks away. Rolling.');},2600);}
     }else{
-      tkTx.ts+=dt;const q=taxiOutPose(tkTx.T,tkTx.ts);tkV=q.v;P.v=q.v;
+      tkTx.ts+=dt;const q=tkPose(Q);tkV=q.v;P.v=q.v;
       airfield.position.set(-q.x,-3.4,-q.z);GROT.x=q.x;GROT.z=q.z;setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);
-      if(q.park||tkTx.ts>260){tkPh='runup';tkT=0;tkV=0;P.v=0;tkMsg=0;GROT.on=false;airfield.position.set(0,-3.4,140);setTilt(tkAtt(0));if(tkLead)tkLead.m.visible=true;CAST.L.forEach(w=>{const c=w.cst;if(!c)return;if(c.ph==='hold'&&c.ht>1e8){c.ph='roll';c.v=rnd(0,7);}else if(c.ph==='air'){c.z-=1500;w.m.visible=true;}});}
+      if(Q.st==='line'){tkPh='runup';tkT=0;tkV=0;P.v=0;tkMsg=0;GROT.on=false;airfield.position.set(0,-3.4,TK0);setTilt(tkAtt(0));}
     }
-    castTakeStep(0);return;}
+    castTakeStep(dt);return;}
   castTakeStep(dt);
   if(tkLead&&tkLead.tk){const L=tkLead.tk;L.v=Math.min(72,L.v+2.4*dt);L.z+=(tkV-L.v)*dt;if(L.v>TK_ROT)L.y+=Math.min(9,(L.v-TK_ROT)*.6)*dt;
     if(tkLead.m.parent!==TILT)TILT.add(tkLead.m);
@@ -3891,12 +3887,12 @@ function showGarage(){
 }
 
 /* hardstand kita: kereta api bom (traktor + 3 treler) diparkir di perimeter, bowser, kru berdiri */
-function tkParkStage(s){
+function tkParkStage(s,psi){
   const L=AFX.crv.getLength(),u0=txRing(s.x,s.z);
   AFX.mv.forEach(o=>{if(o.m===AFX.mvT){o.u=((u0-.004*o.i+.014)%1+1)%1;o.v0=undefined;o.v=0;}});
   afServe(tkTx.si);
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Vv=new THREE.Vector3(),S=new THREE.Vector3(1,1,1),UP=new THREE.Vector3(0,1,0);let nf=AFX.figs.count;
-  for(let k=0;k<6&&nf<60;k++){const a=k*1.05+.5,r=14+(k%2)*3;Q.setFromAxisAngle(UP,a+Math.PI);M4.compose(Vv.set(s.x+Math.cos(a)*r,0,s.z+Math.sin(a)*r),Q,S);AFX.figs.setMatrixAt(nf++,M4);}
+  for(let k=0;k<6&&nf<60;k++){const a=(k%2?1:-1)*(1.75+(k>>1)*.42),r=(DE?14:18)+(k%2)*2,wx=-Math.sin(psi+a),wz=-Math.cos(psi+a);Q.setFromAxisAngle(UP,Math.atan2(-wx,-wz));M4.compose(Vv.set(s.x+wx*r,0,s.z+wz*r),Q,S);AFX.figs.setMatrixAt(nf++,M4);}
   AFX.figs.count=nf;AFX.figs.instanceMatrix.needsUpdate=true;}
 /* ---------- pangkalan USAAF Class A (gaya Thurleigh): landasan A, perimeter, hardstand, T2, menara, Nissen, kampung ---------- */
 const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:[],puddles:[],rwMat:null,emerg:false};
@@ -3910,7 +3906,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
   const hx=n=>[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];
   // konkrit landasan: papak, sambungan, kesan tayar, tompok minyak
   setTimeout(()=>{const lv=[.08,.09,.1,.12,.14,.16];airfield.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false;
-    if(o.isMesh&&o.material&&o.material.polygonOffset){let y=o.position.y;if(o.parent&&o.parent!==airfield)y=.12;let r=lv.findIndex(v=>Math.abs(v-y)<.006);if(r<0)r=3;
+    if(o.isMesh&&o.material&&o.material.polygonOffset){let y=o.position.y;if(o.parent&&o.parent!==airfield)y=.12;let r=lv.findIndex(v=>Math.abs(v-y)<.006);if(r<0)r=o.geometry.type==='ShapeGeometry'?-1:o.material===concM?2:y<.02?4:3;   /* rumput dalaman sentiasa di bawah semua jalan */
       o.renderOrder=1+r;o.material.depthWrite=false;o.material.polygonOffsetFactor=-8;o.material.polygonOffsetUnits=-12;o.material.needsUpdate=true;}});},0);
   if(AFX.rwMat){const t=cv(128,1024,(g,W,H)=>{g.fillStyle='#55575a';g.fillRect(0,0,W,H);
       for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){const v=80+(Math.random()*16|0);g.fillStyle=`rgb(${v},${v+1},${v+3})`;g.fillRect(x+1,y+1,30,30);}
@@ -3936,7 +3932,9 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     if(Math.abs(p.x)<70&&p.z>-40)continue;   /* ambang landasan */
     const off=44,cx=p.x+nx*off,cz=p.z+nz*off;M4.makeTranslation(cx,.09,cz);pads.setMatrixAt(np,M4);
     Q.setFromAxisAngle(UP,Math.atan2(nx,nz));S.set(1,1,off-14);M4.compose(Vp.set(p.x+nx*off*.5,.09,p.z+nz*off*.5),Q,S);stubs.setMatrixAt(np,M4);
-    AFX.slots.push({x:cx,z:cz,ry:Math.atan2(-nx,-nz)});np++;}
+    AFX.slots.push({x:cx,z:cz,ry:Math.atan2(-nx,-nz),u:t});np++;}
+  /* hujung landasan bersambung dengan perimeter (tempat pusing dan garisan tunggu) */
+  strip([0,84],[0,-4],46,concM,.1);
   // taxiway penghubung landasan - perimeter (tempat keluar landasan ~ z -686)
   [-1,1].forEach(S=>{let bx=S*640,bd=1e9;for(let i=0;i<480;i++){const p=crv.getPointAt(i/480);if(p.x*S>0){const d=Math.abs(p.z+686)+Math.abs(p.x*S-640)*.01;if(d<bd){bd=d;bx=p.x;}}}
     strip([S*22,-686],[bx,-686],16,concM,.095);});
@@ -4091,9 +4089,15 @@ function afDamaged(){return P.hull<55||P.e.some(v=>v<=0)||(P.fire&&P.fire.some(B
 function afFlare(){for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);s.position.set(-1.2,1.6,-6.5);scene.add(s);
   AFX.flares.push({s,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(2,6)),t:0});}noiseBurst(.25,'bandpass',800,300,.35);}
 const UP0=new THREE.Vector3(0,1,0);
-/* tempat menepi yang paling jauh dari laluan taxi kita (kiri/kanan jalan) */
-function afYield(p,nx,nz){const T=state==='takeoff'?(typeof tkTx!=='undefined'&&tkTx&&tkTx.T):LC.txMe,c=T&&T.curve;if(!c)return DE?27:32;const P=T.pp||(T.pp=c.getSpacedPoints(90));
-  let b=4,bd=-1;for(const l of[24,-24,32,-32,42,-42]){const x=p.x+nx*l,z=p.z+nz*l;let d=1e9;for(const q of P)d=Math.min(d,Math.hypot(q.x-x,q.z-z));d=Math.min(d,DE?19:24)-Math.abs(l)*.03;if(d>bd){bd=d;b=l;}}return b;}
+/* semua kapal yang sedang bergerak di darat (kita dan kawan), untuk kenderaan dan kru beri laluan */
+function afShips(){const L=[],put=(x,z,fx,fz,c)=>L.push({x,z,fx,fz,c});
+  if(state==='takeoff')TQ.L.forEach(q=>{if((q.st==='taxi'&&q.s<q.T.L)||(!q.w&&tkPh==='taxi')){const p=tkPose(q);put(p.x,p.z,-Math.sin(p.psi),-Math.cos(p.psi),q.T);}});
+  else if(state==='landing'){if(landPh==='taxi'&&LC.txMe){const p=taxiPose(LC.txMe,LCK-LC.tsMe);put(-airfield.position.x,-airfield.position.z,-Math.sin(p.psi),-Math.cos(p.psi),LC.txMe);}
+    CAST.L.forEach(w=>{const c=w.cst;if(!c||!c.tx||!c.Ttd)return;const t=LCK-c.Ttd-67/6;if(t<0||t>c.tx.Ttot)return;const p=taxiPose(c.tx,t);put(p.x,p.z,-Math.sin(p.psi),-Math.cos(p.psi),c.tx);});}
+  return L;}
+/* tempat menepi yang paling jauh dari laluan taxi kapal itu (kiri/kanan jalan) */
+function afYield(p,nx,nz,T){const c=T&&T.curve;if(!c)return DE?27:32;const P=T.pp||(T.pp=c.getSpacedPoints(120));
+  let b=4,bd=-1;for(const l of[24,-24,32,-32,42,-42]){const x=p.x+nx*l,z=p.z+nz*l;let d=1e9;for(const q of P)d=Math.min(d,Math.hypot(q.x-x,q.z-z));for(const s of AFX.slots)if(Math.hypot(s.x-x,s.z-z)<26)d-=9;d=Math.min(d,DE?19:24)-Math.abs(l)*.03;if(d>bd){bd=d;b=l;}}return b;}
 function afStep(dt,time){
   if(bomber.userData.wup)bomber.userData.wup.visible=!gearGroup.visible;
   if(!airfield.visible){if(AFX.tint&&AFX.tint!==0xffffff){AFX.tint=0xffffff;ground.material.color.setHex(0xffffff);}return;}
@@ -4101,9 +4105,10 @@ function afStep(dt,time){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);
   AFX.arms.forEach((a,i)=>{E.set(0,0,Math.PI*.82+Math.sin(time*a.sp+a.ph)*.45);Q.setFromEuler(E);M4.compose(V.set(a.x,1.65,a.z),Q,S);AFX.armM.setMatrixAt(i,M4);});AFX.armM.instanceMatrix.needsUpdate=true;
   /* kenderaan beronda: ikut lengkung perimeter, menghadap arah gerak */
+  const SH=afShips();
   if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){if(o.ys){}else if(o.tu!==undefined){const du=(((o.tu-o.u)%1)+1)%1;if(o.hold>0){o.hold-=dt;if(o.hold<=0){o.tu=undefined;o.v=o.v0;if(o.q&&o.q.length)afServeGo(o,o.q.shift());}}else if(du<.0035||du>.995){o.hold=24;o.v0=o.v;}else o.u=(o.u+Math.max(Math.abs(o.v),20)*dt/L)%1;}else o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
       /* beri laluan: bila kapal kita taxi dekat, kenderaan keluar ke rumput sehingga hujung sayap lepas */
-      const nx=d.z*sd,nz=-d.x*sd;let tl=4;if((state==='takeoff'&&tkPh==='taxi')||(state==='landing'&&(landPh==='taxi'||landPh==='rollout'))){const ax=-airfield.position.x,az=-airfield.position.z,D=Math.hypot(p.x-ax,p.z-az);if(D<95){if(!o.ys)o.ys=afYield(p,nx,nz);tl=o.ys;}}
+      const nx=d.z*sd,nz=-d.x*sd;let tl=4;for(const s of SH)if(Math.hypot(p.x-s.x,p.z-s.z)<95){if(!o.ys)o.ys=afYield(p,nx,nz,s.c);tl=o.ys;break;}
       if(tl===4&&Math.abs((o.lat===undefined?4:o.lat)-4)<.1)o.ys=0;
       const l0=o.lat===undefined?4:o.lat,l1=o.lat=l0+clamp(tl-l0,-9*dt,9*dt),tn=clamp((l1-l0)/Math.max(dt,.001)/9,-1,1)*.9;
       Q.setFromAxisAngle(UP0,Math.atan2(d.x*sd+nx*tn,d.z*sd+nz*tn));M4.compose(V.set(p.x+nx*l1,0,p.z+nz*l1),Q,S);o.m.setMatrixAt(o.i,M4);}
@@ -4112,6 +4117,8 @@ function afStep(dt,time){
   if(AFX.wk){AFX.wk.forEach((w,i)=>{if(w.wait>0){w.wait-=dt;}else{const q=!w.cr&&w.wp&&w.wp.length?w.wp[0]:null,gx=q?q[0]:w.tx,gz=q?q[1]:w.tz,dx=gx-w.x,dz=gz-w.z,L=Math.hypot(dx,dz);w.tt=(w.tt||0)+dt;
       if(L<(q?2.2:1.2)||(!q&&w.tt>240)){if(q)w.wp.shift();else{w.wait=rnd(4,14);w.tt=0;wkNext(w);}}
       else{w.x+=dx/L*w.sp*dt;w.z+=dz/L*w.sp*dt;w.ry=Math.atan2(dx,dz);wkClear(w);}}
+      /* kru menepi dari laluan kapal yang datang (roda dan kipas) */
+      for(const s of SH){const dx=w.x-s.x,dz=w.z-s.z,al=dx*s.fx+dz*s.fz,la=dx*-s.fz+dz*s.fx;if(al>-14&&al<75&&Math.abs(la)<21){const g=(la<0?-1:1)*Math.min(21-Math.abs(la),3.6*dt);w.x+=-s.fz*g;w.z+=s.fx*g;}}
       const bob=w.wait>0?0:Math.abs(Math.sin(time*w.sp*5.5+w.ph))*.05;Q.setFromAxisAngle(UP0,w.ry||0);M4.compose(V.set(w.x,bob,w.z),Q,S);AFX.mvF.setMatrixAt(i,M4);});AFX.mvF.instanceMatrix.needsUpdate=true;}
   // windsock berkibar
   if(AFX.sock){const k=AFX.sockK||.4;AFX.sock.rotation.z=-(1-k)*1.2+Math.sin(time*2.3)*.06;AFX.sock.rotation.x=Math.sin(time*3.7)*.05*k;}
@@ -4163,25 +4170,48 @@ function castPut(w,x,y,z,yaw,att,bank){const m=w.m;if(m.parent!==airfield)airfie
 function castHome(){for(const w of wingmen){if(w.m.parent===airfield)scene.attach(w.m);w.m.rotation.set(0,0,0);castGear(w,false);w.cst=null;}CAST.on=false;CAST.L.length=0;}
 function castDust(w,v){if(state!=='takeoff'&&state!=='landing')return;if(tkPh==='park'||tkPh==='taxi')return;if(v<8||Math.random()>v/60)return;const p=w.m.getWorldPosition(_kv);
   spawnPart('smoke',p.x+rnd(-4,4),p.y-2.6,p.z+rnd(2,8),rnd(-1,1),rnd(.3,1.4),rnd(1,3),DE?5:3.2,DE?10:6,DE?2.6:1.4,state==='takeoff'?tkV:landV);}
-/* ---- takeoff ---- */
-function castTakeoff(){castHome();const W=wingmen.filter(w=>w.ok);if(!W.length)return;CAST.on=true;CAST.t=0;
-  const pos=mis&&mis.pos||'tail',nA=Math.min(W.length,pos==='lead'?(Math.random()<.7?0:1):pos==='second'?1+(Math.random()<.4?1:0):2+(Math.random()<.35?1:0));
-  const order=W.slice().sort(()=>Math.random()-.5);
-  order.forEach((w,i)=>{const z0=-airfield.position.z;   // kedudukan kita dalam bingkai airfield
-    if(i<nA){const k=nA-1-i;   // k=0 paling dekat (sedang roll), k=1 sudah naik
-      w.cst=k===0?{ph:'roll',x:rnd(-1,1),z:z0-rnd(480,620),v:rnd(34,44),y:0,yaw:0}:{ph:'air',x:rnd(-30,30),z:z0-rnd(1700,2300),v:66,y:rnd(35,70),yaw:rnd(-.05,.05)};}
-    else{const j=i-nA;w.cst={ph:'wait',x:-34-rnd(0,4),z:z0+52+j*rnd(34,42),v:0,y:0,yaw:-Math.PI/2+rnd(-.15,.15),go:rnd(3,6)+j*rnd(24,32),j};}
-    castGear(w,w.cst.ph!=='air');w.m.visible=true;});
-  CAST.L=order;}
-function castTakeStep(dt){if(!CAST.on)return;CAST.t+=dt;if(tkPh!=='runup')CAST.rt=(CAST.rt||0)+dt;
-  for(const w of CAST.L){const c=w.cst;if(!c)continue;
-    if(c.ph==='roll'){c.v=Math.min(72,c.v+2.6*dt);c.z-=c.v*dt;if(c.v>TK_ROT){c.y+=Math.min(9,(c.v-TK_ROT)*.55)*dt;if(c.y>8)castGear(w,false);}if(c.y>2)c.ph=c.y>40?'air':'roll';castDust(w,c.v);}
+/* ---- takeoff: iring-iringan. Setiap kapal keluar dari hardstand sendiri, ikut jalan perimeter, beratur dengan jarak,
+   berhenti di garisan tunggu, masuk landasan bila kapal depan sudah jauh, sedia sekejap, kemudian berlepas. Kita salah satu daripadanya. ---- */
+const TK0=40;   /* titik mula roll: 40 m dari ambang */
+const TQ={L:[],me:-1};
+function tkPlan(){   /* pilih hardstand berturutan pada sebelah yang sama; kedudukan kita ikut slot elemen */
+  TQ.L=[];TQ.me=-1;if(!AFX.slots||!AFX.slots.length||!AFX.crv)return null;
+  const W=wingmen.filter(w=>w.ok).sort(()=>Math.random()-.5),n=W.length,pos=mis&&mis.pos||'tail';
+  let nA=Math.min(n,pos==='lead'?(Math.random()<.7?0:1):pos==='second'?1+(Math.random()<.5?1:0):2+(Math.random()<.4?1:0));
+  const again=endless&&typeof endLeg==='number'&&endLeg>0&&AFX.slots[endSlotV],SD=again?(AFX.slots[endSlotV].x<0?-1:1):1;
+  const C=AFX.crv,Lc=C.getLength(),uT=(()=>{let b=0,bd=1e9;for(let i=0;i<1920;i++){const p=C.getPointAt(i/1920);if(p.z>-20&&Math.abs(p.x)<bd){bd=Math.abs(p.x);b=i/1920;}}return b;})(),cd=[];
+  AFX.slots.forEach((s,i)=>{if(s.x*SD<40)return;const u=s.u!==undefined?s.u:txRing(s.x,s.z);let d=uT-u;if(d>.5)d-=1;if(d<-.5)d+=1;if(Math.abs(d)*Lc<150)return;cd.push({i,u,d,r:Math.abs(d)*Lc});});
+  cd.sort((a,b)=>a.r-b.r);if(!cd.length)return null;
+  let st=0;if(again){const k=cd.findIndex(x=>x.i===endSlotV);if(k<0)return null;nA=Math.min(nA,k);st=k-nA;}
+  const Q=cd.slice(st,st+n+1);nA=Math.min(nA,Q.length-1);
+  TQ.L=Q.map((x,k)=>({si:x.i,w:k===nA?null:W.pop(),T:taxiOutPlan(x),s:0,v:0,st:'slot',t0:0,ht:rnd(3,6)}));TQ.me=nA;TQ.sp=W;
+  /* masa mula: yang di depan bergerak dahulu, yang belakang ikut selepas kapal depan lalu */
+  TQ.L.forEach((q,k)=>{q.t0=k<nA?1+k*rnd(3,6):k===nA?1e9:rnd(2,6);});
+  return new Set(TQ.L.map(q=>q.si));}
+function castTakeoff(){castHome();CAST.on=true;CAST.t=0;const L=[];
+  TQ.L.forEach(q=>{if(!q.w)return;q.w.cst={ph:'taxi',q};q.w.cut=true;q.w.m.visible=true;castGear(q.w,true);L.push(q.w);});
+  (TQ.L.length?TQ.sp:wingmen.filter(w=>w.ok)).forEach((w,k)=>{w.cst={ph:'air',x:rnd(-30,30),z:-1700-k*400,v:66,y:rnd(35,70),yaw:rnd(-.05,.05)};castGear(w,false);w.m.visible=true;L.push(w);});
+  CAST.L=L;tkQStep(0);castTakeStep(0);}
+/* jarak yang sudah digolek kapal q di landasan (untuk giliran seterusnya) */
+function tkRun(q){if(!q)return 1e9;if(!q.w)return tkPh==='roll'||tkPh==='climb'||tkPh==='fade'?airfield.position.z-TK0:-1;const c=q.w.cst;return !c?1e9:c.ph==='roll'||c.ph==='air'?-TK0-c.z:-1;}
+function tkQStep(dt){for(let k=0;k<TQ.L.length;k++){const q=TQ.L[k],pv=k?TQ.L[k-1]:null,T=q.T;if(q.st==='gone')continue;
+    if(q.st==='slot'){if(CAST.t<q.t0)continue;
+      if(q.w){if(q.w.cut){q.w.cut=false;q.te=CAST.t+rnd(6,9);}if(CAST.t<q.te)continue;}
+      if(pv&&pv.st!=='gone'&&pv.st!=='line'&&(pv.st==='slot'||T.L-(pv.T.L-pv.s)<55))continue;q.st='taxi';}
+    if(q.st==='taxi'){let D=T.L;const clr=tkRun(pv)>420;if(!clr)D=Math.min(D,T.hold);
+      if(pv&&(pv.st==='taxi'||pv.st==='slot'))D=Math.min(D,T.L-(pv.T.L-pv.s)-(DE?42:50));if(q.s>T.hold)D=T.L;
+      const lf=Math.max(0,D-q.s),a=T.curve.getTangentAt(Math.min(1,q.s/T.L)),b=T.curve.getTangentAt(Math.min(1,(q.s+13)/T.L)),bend=Math.acos(clamp(a.dot(b),-1,1));
+      const vt=Math.min(TX.v-6.4*Math.min(1,bend/.75),Math.sqrt(2*1.1*lf));q.v=q.v<vt?Math.min(vt,q.v+1.1*dt):Math.max(vt,q.v-2.6*dt);
+      q.s=Math.min(T.L,q.s+q.v*dt);if(lf<.25&&D===T.L){q.s=T.L;q.v=0;q.st='line';}}
+    else if(q.st==='line'&&q.w){q.ht-=dt;if(q.ht<=0){q.st='gone';q.w.cst={ph:'roll',x:0,z:-TK0,v:0,y:0,yaw:0};}}}}
+const tkMe=()=>TQ.L[TQ.me];
+function tkPose(q){const T=q.T,u=Math.min(1,q.s/T.L);T.curve.getPointAt(u,_tp);T.curve.getTangentAt(u,_tt);return{x:_tp.x,z:_tp.z-WPIV.z,psi:Math.atan2(-_tt.x,-_tt.z),v:q.v};}   /* laluan = kedudukan RODA utama; kapal dipusing pada WPIV, jadi titik bingkai ialah roda - WPIV.z (dulu tersasar sampai 11 m dari jalan bila menghadap belakang) */
+function castTakeStep(dt){if(!CAST.on)return;CAST.t+=dt;if(dt)tkQStep(dt);
+  for(const w of CAST.L){let c=w.cst;if(!c)continue;
+    if(c.ph==='taxi'){const p=tkPose(c.q);castPut(w,p.x,3.4,p.z,p.psi,tkAtt(p.v),0);continue;}
+    if(c.ph==='roll'){c.v=Math.min(72,c.v+2.9*dt);c.z-=c.v*dt;if(c.v>TK_ROT){c.y+=Math.min(9,(c.v-TK_ROT)*.55)*dt;if(c.y>8)castGear(w,false);}if(c.y>40)c.ph='air';castDust(w,c.v);}
     else if(c.ph==='air'){c.v=Math.min(78,c.v+1.2*dt);c.z-=c.v*dt;c.y+=4.2*dt;c.yaw+=(-.25-c.yaw)*dt*.05;}
-    else if(c.ph==='wait'){if(tkPh!=='runup'&&(CAST.rt||0)>c.go){c.ph='taxi';c.tt=0;c.sx=c.x;c.sz=c.z;}}
-    else if(c.ph==='taxi'){c.tt+=dt;const u=Math.min(1,c.tt/11),e=u*u*(3-2*u);c.x=c.sx+(0-c.sx)*e;c.z=c.sz-14*Math.sin(e*1.5708);c.yaw=-Math.PI/2*(1-e);c.v=3;
-      if(u>=1){c.ph='hold';c.ht=rnd(2,5);c.v=0;}}
-    else if(c.ph==='hold'){c.ht-=dt;if(c.ht<=0){c.ph='roll';c.v=0;}}
-    const att=c.ph==='air'?.07:tkAtt(c.v);castPut(w,c.x,3.4+c.y,c.z,c.yaw,att,c.ph==='air'?c.yaw*-.6:0);
+    castPut(w,c.x,3.4+c.y,c.z,c.yaw,c.ph==='air'?.07:tkAtt(c.v),c.ph==='air'?c.yaw*-.6:0);
     if(c.ph==='air'&&c.z<-airfield.position.z-4500)w.m.visible=false;}}
 /* ---- landing: litar. Kapal pecah (peel-off) atas padang -> downwind -> pusing final -> final ---- */
 const LC={R:450,v:66,vin:72,zb:-250,Yov:300,gb:6,tmin:4,Dp:0,peel:false,eMe:0};
@@ -4244,12 +4274,15 @@ function castLandStep(dt){if(!CAST.on)return;
      else if(c.rc===1&&u>-9&&u<-2){c.rc=2;radio(`${wn}: ${['Turning final.','Gear down, three greens.','Short final, runway in sight.'][(Math.random()*3)|0]}`);}}}}
 /* ---- taxi: dari tempat berhenti ke hardstand (laluan melengkung, fungsi masa sahaja) ---- */
 const TX={v:11,a:2.5,zs:-280-(67*(67/6)-3*(67/6)*(67/6)),tail:7};
-function txRing(x,z){const c=AFX.crv;let bu=0,bd=1e12;for(let i=0;i<480;i++){const u=i/480,p=c.getPointAt(u),d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;bu=u;}}return bu;}
+function txRing(x,z){const c=AFX.crv,f=u=>{const p=c.getPointAt(((u%1)+1)%1);return(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);};let bu=0,bd=1e12;for(let i=0;i<480;i++){const d=f(i/480);if(d<bd){bd=d;bu=i/480;}}
+  for(let h=1/960;h>2e-6;h/=2)for(const g of[-h,h]){const d=f(bu+g);if(d<bd){bd=d;bu+=g;}}return((bu%1)+1)%1;}
+/* titik perimeter yang betul-betul setentang jalan keluar landasan z=zt pada sebelah S */
+function txExit(S,zt){const c=AFX.crv;let bu=0,bd=1e12;for(let i=0;i<1920;i++){const p=c.getPointAt(i/1920);if(p.x*S<0)continue;const d=Math.abs(p.z-zt);if(d<bd){bd=d;bu=i/1920;}}return bu;}
 function taxiPlan(zs,si){
   const s=AFX.slots[si],S=s.x<0?-1:1,pts=[],V=(x,z)=>new THREE.Vector3(x,0,z);let zt=zs-32;if(DE&&AFX.xz)zt=AFX.xz.reduce((a,z)=>Math.abs(z-zt)<Math.abs(a-zt)?z:a,AFX.xz[0]);
-  new THREE.CubicBezierCurve3(V(0,zs),V(0,zs-18),V(S*16,zt),V(S*34,zt)).getPoints(7).forEach(p=>pts.push(p));
+  new THREE.CubicBezierCurve3(V(0,zs+WPIV.z),V(0,zs-18+WPIV.z),V(S*16,zt),V(S*34,zt)).getPoints(7).forEach(p=>pts.push(p));
   if(AFX.crv){
-    const uj=txRing(S*(DE?96:660),zt),us=txRing(s.x,s.z),jp=AFX.crv.getPointAt(uj);
+    const uj=txExit(S,zt),us=s.u!==undefined?s.u:txRing(s.x,s.z),jp=AFX.crv.getPointAt(uj);
     for(let x=S*94;Math.abs(x)<Math.abs(jp.x)-44;x+=S*60)pts.push(V(x,zt));
     let d=us-uj;if(d>.5)d-=1;if(d<-.5)d+=1;
     const n=Math.max(2,Math.ceil(Math.abs(d)*AFX.crv.getLength()/35));
@@ -4269,7 +4302,7 @@ function taxiPose(T,ts){ts=Math.max(0,ts);const a=TX.a,vm=TX.v;let s,v;
   const u=Math.min(1,s/T.L);T.curve.getPointAt(u,_tp);T.curve.getTangentAt(u,_tt);
   let psi=Math.atan2(-_tt.x,-_tt.z);
   if(ts>T.Tm){const k=sstep(0,TX.tail-1,ts-T.Tm);psi=T.psA+T.dp*k;}
-  return{x:_tp.x,z:_tp.z,psi,v,park:ts>=T.Ttot};}
+  return{x:_tp.x,z:_tp.z-WPIV.z,psi,v,park:ts>=T.Ttot};}
 /* hardstand kosong paling dekat tempat keluar landasan, ikut urutan mendarat */
 function txAssign(n){const used=AFX.used||new Set();let free=AFX.slots.map((s,i)=>i).filter(i=>!used.has(i));if(free.length<n)free=AFX.slots.map((s,i)=>i);
   free.sort((a,b)=>Math.hypot(AFX.slots[a].x,AFX.slots[a].z-TX.zs-30)-Math.hypot(AFX.slots[b].x,AFX.slots[b].z-TX.zs-30));return free.slice(0,n);}
@@ -4279,16 +4312,17 @@ function castFlare(w){const q=w.m.getWorldPosition(new THREE.Vector3());for(let 
 
 function afCrewTo(si){const s=AFX.slots&&AFX.slots[si];if(!s||!AFX.wk||!AFX.wk.length)return;let n=0;const o=AFX.wk.map((w,i)=>[Math.hypot(w.x-s.x,w.z-s.z),i]).sort((a,b)=>a[0]-b[0]);for(const [,i] of o){if(n>=4)break;const w=AFX.wk[i];if(w.cr)continue;w.cr=1;w.wait=0;const a=n*1.57+.6;w.tx=s.x+Math.cos(a)*13;w.tz=s.z+Math.sin(a)*13;n++;}}
 
-/* ---- taxi keluar: hardstand -> hujung landasan (arah takeoff -z), laluan terbalik daripada taxiPlan pendaratan ---- */
-function taxiOutPlan(si){
-  const s=AFX.slots[si],S=s.x<0?-1:1,zs=-78,zt=zs-32,V=(x,z)=>new THREE.Vector3(x,0,z);
-  const T0=taxiPlan(zs,si),sp=T0.curve.getSpacedPoints(Math.max(24,Math.ceil(T0.L/16)));
-  let k=0;while(k<sp.length&&Math.abs(sp[k].x)<33)k++;
-  const pts=sp.slice(k).reverse().map(p=>p.clone());
-  new THREE.CubicBezierCurve3(V(S*34,zt),V(S*12,zt),V(0,zt+1),V(0,zt-30)).getPoints(10).slice(1).forEach(p=>pts.push(p));
-  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),L=curve.getLength(),a=TX.a,vm=TX.v,ta=vm/a,sa=.5*a*ta*ta,Tc=Math.max(0,(L-2*sa)/vm),Tm=2*ta+Tc;
-  return{curve,L,ta,sa,Tc,Tm,psA:0,dp:0,Ttot:Tm,si,s0:s.ry};}
-function taxiOutPose(T,ts){const q=taxiPose(T,ts);let d=q.psi-T.s0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;q.psi=T.s0+d*sstep(0,4,ts);return q;}
+/* ---- taxi keluar: hardstand (hidung ke jalan) -> jalan perimeter -> hujung landasan -> garis tengah ---- */
+function taxiOutPlan(x){const s=AFX.slots[x.i],S=s.x<0?-1:1,C=AFX.crv,Lc=C.getLength(),V=(a,b)=>new THREE.Vector3(a,0,b),at=u=>C.getPointAt(((u%1)+1)%1).setY(0),pts=[];
+  const R=at(x.u),n=V(s.x-R.x,s.z-R.z),nl=n.length();n.normalize();const sg=x.d<0?-1:1,rc=24;
+  pts.push(V(s.x,s.z));if(nl>rc+10)pts.push(R.clone().addScaledVector(n,(nl+rc)/2));
+  const r1=at(x.u+sg*rc/Lc);new THREE.QuadraticBezierCurve3(R.clone().addScaledVector(n,rc),R,r1).getPoints(6).forEach(p=>pts.push(p));
+  let last=r1;for(let k=rc+9;k<x.r;k+=9){const p=at(x.u+sg*k/Lc);if(Math.abs(p.x)<31)break;pts.push(p);last=p;}
+  const zr=last.z;new THREE.CubicBezierCurve3(last,V(S*9,zr+(zr-pts[pts.length-3].z)*.6),V(0,zr-2),V(0,zr-36)).getPoints(9).slice(1).forEach(p=>pts.push(p));
+  for(let z=zr-50;z>-TK0+WPIV.z+6;z-=14)pts.push(V(0,z));pts.push(V(0,-TK0+WPIV.z));
+  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');curve.arcLengthDivisions=Math.max(200,pts.length*8);const L=curve.getLength();
+  let hold=L;for(let u=1;u>0;u-=2/L){if(Math.abs(curve.getPointAt(u).x)>=(DE?40:52)){hold=u*L;break;}}
+  return{curve,L,hold,si:x.i};}
 /* ---------- Flak bateri sebenar ----------
    Setiap kawasan pertahanan (GDA) dipecah kepada troop senapang (4 laras berat, 3 ringan) di kedudukan tetap
    sekitar bandar/pelabuhan/lapangan. Troop hanya menembak bila formasi dalam julat condong (slant) dan sentiasa
@@ -4946,7 +4980,7 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;vON=normal;');
     let f=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uKB;':'uniform float uFP;'));
     /* pandangan gunner He 111: struktur dekat (rangka kaca, dinding) dalam bayang kabin, bukan disinari matahari dari luar */
-    if(own&&!glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.62,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.7;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
+    if(own&&!glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(uFP>0.5&&uDk<0.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight*=lm>.42?(.42+(lm-.42)*.32)/lm:1.0;}if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.62,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.7;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
     if(own)f=f.replace('void main() {','void main() {\nif(uNear>0.0&&distance(vWP,cameraPosition)<uNear&&!(uKB>0.5&&vWP.y<cameraPosition.y-.3))discard;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=(gl_FrontFacing?1.0:-1.0);');
     if(od)f=f.replace('#include <map_fragment>',`#include <map_fragment>
       {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/max(mx,.001);
@@ -5432,13 +5466,13 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
     AFX.slots.length=0;for(let k=0;k<15;k++)for(const sx of[-1,1]){const x=sx*(138+rs()*34),z=-190-k*105-(sx>0?0:52)+rs()*14;AFX.slots.push({x,z,ry:sx*Math.PI/2+(rs()-.5)*.5});}
     AFX.slots.sort((a,b)=>b.z-a.z);
     AFX.crv=new THREE.CatmullRomCurve3([[-96,60],[-96,-900],[-100,-1860],[100,-1860],[96,-900],[96,60]].map(p=>new THREE.Vector3(p[0],0,p[1])),true,'catmullrom',.3);
-    const mkT=(lin)=>{const t=cv(64,64,(g,W,H)=>{for(let i=0;i<340;i++){g.fillStyle=['rgba(88,72,46,.55)','rgba(120,102,66,.45)','rgba(70,84,44,.4)'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*5,2+Math.random()*4);}
+    const mkT=(lin)=>{const t=cv(64,64,(g,W,H)=>{g.fillStyle='rgba(112,95,62,.62)';g.fillRect(0,0,W,H);if(lin){g.fillStyle='rgba(78,64,42,.5)';g.fillRect(W*.3,0,W*.13,H);g.fillRect(W*.57,0,W*.13,H);}for(let i=0;i<340;i++){g.fillStyle=['rgba(88,72,46,.55)','rgba(120,102,66,.45)','rgba(70,84,44,.4)'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*5,2+Math.random()*4);}
         g.globalCompositeOperation='destination-in';let gr;if(lin){gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.3,'rgba(0,0,0,.8)');gr.addColorStop(.7,'rgba(0,0,0,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');}
         else{gr=g.createRadialGradient(W/2,H/2,W*.1,W/2,H/2,W*.5);gr.addColorStop(0,'rgba(0,0,0,.85)');gr.addColorStop(.6,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');}
         g.fillStyle=gr;g.fillRect(0,0,W,H);});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
-    const dm=new THREE.MeshBasicMaterial(pm({map:mkT(false),transparent:true,opacity:.7,depthWrite:false})),dmL=new THREE.MeshBasicMaterial(pm({map:mkT(true),transparent:true,opacity:.55,depthWrite:false}));AFX.dirtMats=[dm,dmL];
+    const dm=new THREE.MeshBasicMaterial(pm({map:mkT(false),transparent:true,opacity:.7,depthWrite:false})),dmL=new THREE.MeshBasicMaterial(pm({side:THREE.DoubleSide,map:mkT(true),transparent:true,opacity:.55,depthWrite:false}));AFX.dirtMats=[dm,dmL];
     const dg=[];const add=(g,x,z,ry)=>{const m=new THREE.Mesh(g,dm);m.position.set(x,.115,z);m.rotation.y=ry||0;m.renderOrder=3;af.add(m);};
-    {const N=260,w=7,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,p=AFX.crv.getPointAt(t%1),q=AFX.crv.getTangentAt(t%1),nx=-q.z,nz=q.x;pos.push(p.x+nx*w/2,0,p.z+nz*w/2,p.x-nx*w/2,0,p.z-nz*w/2);uv.push(0,t*90,1,t*90);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
+    {const N=260,w=11,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,p=AFX.crv.getPointAt(t%1),q=AFX.crv.getTangentAt(t%1),nx=-q.z,nz=q.x;pos.push(p.x+nx*w/2,0,p.z+nz*w/2,p.x-nx*w/2,0,p.z-nz*w/2);uv.push(0,t*90,1,t*90);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new THREE.Mesh(g,dmL);m.position.y=.115;m.renderOrder=3;af.add(m);}
     const padG=new THREE.CircleGeometry(17,18).rotateX(-Math.PI/2);
     AFX.slots.forEach(s=>{add(padG,s.x,s.z);const sx=s.x<0?-1:1,len=Math.abs(s.x)-96;add(new THREE.PlaneGeometry(len,6).rotateX(-Math.PI/2),sx*(96+len/2),s.z);});

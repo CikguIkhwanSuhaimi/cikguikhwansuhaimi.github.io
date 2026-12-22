@@ -251,13 +251,13 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
     AFX.slots.length=0;for(let k=0;k<15;k++)for(const sx of[-1,1]){const x=sx*(138+rs()*34),z=-190-k*105-(sx>0?0:52)+rs()*14;AFX.slots.push({x,z,ry:sx*Math.PI/2+(rs()-.5)*.5});}
     AFX.slots.sort((a,b)=>b.z-a.z);
     AFX.crv=new THREE.CatmullRomCurve3([[-96,60],[-96,-900],[-100,-1860],[100,-1860],[96,-900],[96,60]].map(p=>new THREE.Vector3(p[0],0,p[1])),true,'catmullrom',.3);
-    const mkT=(lin)=>{const t=cv(64,64,(g,W,H)=>{for(let i=0;i<340;i++){g.fillStyle=['rgba(88,72,46,.55)','rgba(120,102,66,.45)','rgba(70,84,44,.4)'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*5,2+Math.random()*4);}
+    const mkT=(lin)=>{const t=cv(64,64,(g,W,H)=>{g.fillStyle='rgba(112,95,62,.62)';g.fillRect(0,0,W,H);if(lin){g.fillStyle='rgba(78,64,42,.5)';g.fillRect(W*.3,0,W*.13,H);g.fillRect(W*.57,0,W*.13,H);}for(let i=0;i<340;i++){g.fillStyle=['rgba(88,72,46,.55)','rgba(120,102,66,.45)','rgba(70,84,44,.4)'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*5,2+Math.random()*4);}
         g.globalCompositeOperation='destination-in';let gr;if(lin){gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.3,'rgba(0,0,0,.8)');gr.addColorStop(.7,'rgba(0,0,0,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');}
         else{gr=g.createRadialGradient(W/2,H/2,W*.1,W/2,H/2,W*.5);gr.addColorStop(0,'rgba(0,0,0,.85)');gr.addColorStop(.6,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');}
         g.fillStyle=gr;g.fillRect(0,0,W,H);});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
-    const dm=new THREE.MeshBasicMaterial(pm({map:mkT(false),transparent:true,opacity:.7,depthWrite:false})),dmL=new THREE.MeshBasicMaterial(pm({map:mkT(true),transparent:true,opacity:.55,depthWrite:false}));AFX.dirtMats=[dm,dmL];
+    const dm=new THREE.MeshBasicMaterial(pm({map:mkT(false),transparent:true,opacity:.7,depthWrite:false})),dmL=new THREE.MeshBasicMaterial(pm({side:THREE.DoubleSide,map:mkT(true),transparent:true,opacity:.55,depthWrite:false}));AFX.dirtMats=[dm,dmL];
     const dg=[];const add=(g,x,z,ry)=>{const m=new THREE.Mesh(g,dm);m.position.set(x,.115,z);m.rotation.y=ry||0;m.renderOrder=3;af.add(m);};
-    {const N=260,w=7,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,p=AFX.crv.getPointAt(t%1),q=AFX.crv.getTangentAt(t%1),nx=-q.z,nz=q.x;pos.push(p.x+nx*w/2,0,p.z+nz*w/2,p.x-nx*w/2,0,p.z-nz*w/2);uv.push(0,t*90,1,t*90);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
+    {const N=260,w=11,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,p=AFX.crv.getPointAt(t%1),q=AFX.crv.getTangentAt(t%1),nx=-q.z,nz=q.x;pos.push(p.x+nx*w/2,0,p.z+nz*w/2,p.x-nx*w/2,0,p.z-nz*w/2);uv.push(0,t*90,1,t*90);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new THREE.Mesh(g,dmL);m.position.y=.115;m.renderOrder=3;af.add(m);}
     const padG=new THREE.CircleGeometry(17,18).rotateX(-Math.PI/2);
     AFX.slots.forEach(s=>{add(padG,s.x,s.z);const sx=s.x<0?-1:1,len=Math.abs(s.x)-96;add(new THREE.PlaneGeometry(len,6).rotateX(-Math.PI/2),sx*(96+len/2),s.z);});
