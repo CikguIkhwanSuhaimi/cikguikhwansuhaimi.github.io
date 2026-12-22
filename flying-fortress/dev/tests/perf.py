@@ -1,21 +1,11 @@
-import asyncio, http.server, threading, functools
+import asyncio,http.server,threading,functools,sys
 from playwright.async_api import async_playwright
-h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='/home/claude/t')
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',8905),h);threading.Thread(target=srv.serve_forever,daemon=True).start()
-Q="""(()=>{const r=__t.renderer;r.info.autoReset=true;__t.renderer.render(__t.scene,__t.scene.children.find(c=>c.isCamera));const i=r.info;let n=0,v=0;__t.scene.traverse(o=>{if(o.visible)n++;});return {calls:i.render.calls,tris:i.render.triangles,geo:i.memory.geometries,tex:i.memory.textures,prog:i.programs.length,objs:n};})()"""
-T="""(()=>{const t0=performance.now();for(let i=0;i<120;i++)__t.update(1/30);return ((performance.now()-t0)/120).toFixed(2)})()"""
-async def main():
+http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
+d=sys.argv[1];h=functools.partial(http.server.SimpleHTTPRequestHandler,directory=d);s=http.server.ThreadingHTTPServer(('127.0.0.1',8979),h);threading.Thread(target=s.serve_forever,daemon=True).start()
+async def m():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
-        pg=await b.new_page(viewport={'width':390,'height':866});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto('http://127.0.0.1:8905/index.html');await pg.wait_for_timeout(1500)
-        print('menu',await pg.evaluate(Q))
-        await pg.wait_for_timeout(1200);await pg.click('#endl');await pg.wait_for_timeout(1500)
-        print('takeoff',await pg.evaluate(Q),'upd ms',await pg.evaluate(T))
-        await pg.evaluate("document.getElementById('tkskip').click()");await pg.wait_for_timeout(900)
-        await pg.evaluate("for(let i=0;i<5;i++)__t.spawnFighter('head')")
-        print('combat',await pg.evaluate(Q),'upd ms',await pg.evaluate(T))
-        await pg.evaluate("__t.beginBomb()");await pg.evaluate("(()=>{for(let i=0;i<30*42;i++)__t.update(1/30);})()")
-        print('bomb',await pg.evaluate(Q),'upd ms',await pg.evaluate(T))
-        print(errs[:2])
-asyncio.run(main())
+        b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);g=await b.new_page(viewport={'width':200,'height':300});await g.goto('http://127.0.0.1:8979/index.html');await g.wait_for_timeout(6000);ev=lambda x:g.evaluate("(x)=>window.__t.ev(x)",x)
+        await ev("window.requestAnimationFrame=()=>0;launch({t:3,wx:'clear',ty:'std'},0,0);0");await g.wait_for_timeout(900)
+        await ev("mis.rcl=0;mis.fr=[];beginForm(true);0")
+        print(d,await ev('''(()=>{const rr=renderer.render;renderer.render=()=>{};let A=[],B=0;for(let i=0;i<30*240&&state==='play';i++){const t=performance.now();update(1/30);const d=performance.now()-t;if(fighters.length>=4){A.push(d);}}A.sort((a,b)=>a-b);const n=A.length;const av=A.reduce((a,b)=>a+b,0)/n;renderer.render=rr;renderer.info.reset&&0;renderer.render(scene,camera);return JSON.stringify({n,av:av.toFixed(2),p50:A[n>>1],p95:A[n*.95|0],max:A[n-1],calls:renderer.info.render.calls,tri:renderer.info.render.triangles,parts:parts.length,bp:bpool.length})})()'''))
+asyncio.run(m())

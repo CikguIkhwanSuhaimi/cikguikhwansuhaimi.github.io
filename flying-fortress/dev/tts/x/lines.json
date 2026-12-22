@@ -371,6 +371,102 @@
 [
 "Hawk",
 "We cannot slow down. Good luck. Stay low."
+],
+[
+"Pilot",
+"There goes one from the lead squadron."
+],
+[
+"Pilot",
+"Half of the lead squadron is gone."
+],
+[
+"Pilot",
+"The lead squadron is closing up."
+],
+[
+"Hank",
+"Bomb load went up in the lead squadron. Nobody got out of that one."
+],
+[
+"Hank",
+"The lead squadron just lost a ship! I see chutes."
+],
+[
+"Hank",
+"The lead squadron just lost a ship! No chutes."
+],
+[
+"Hank",
+"Straggler! One from the lead squadron is dropping back."
+],
+[
+"Hank",
+"Fighters going after the lead squadron!"
+],
+[
+"Pilot",
+"There goes one from the high squadron."
+],
+[
+"Pilot",
+"Half of the high squadron is gone."
+],
+[
+"Pilot",
+"The high squadron is closing up."
+],
+[
+"Hank",
+"Bomb load went up in the high squadron. Nobody got out of that one."
+],
+[
+"Hank",
+"The high squadron just lost a ship! I see chutes."
+],
+[
+"Hank",
+"The high squadron just lost a ship! No chutes."
+],
+[
+"Hank",
+"Straggler! One from the high squadron is dropping back."
+],
+[
+"Hank",
+"Fighters going after the high squadron!"
+],
+[
+"Pilot",
+"There goes one from the low squadron."
+],
+[
+"Pilot",
+"Half of the low squadron is gone."
+],
+[
+"Pilot",
+"The low squadron is closing up."
+],
+[
+"Jack",
+"Bomb load went up in the low squadron. Nobody got out of that one."
+],
+[
+"Jack",
+"The low squadron just lost a ship! I see chutes."
+],
+[
+"Jack",
+"The low squadron just lost a ship! No chutes."
+],
+[
+"Jack",
+"Straggler! One from the low squadron is dropping back."
+],
+[
+"Jack",
+"Fighters going after the low squadron!"
 ]
 ],
 "de": [
@@ -853,6 +949,126 @@
 "Emil",
 "We cannot slow down. Good luck. Stay low.",
 "Wir können nicht langsamer werden. Viel Glück. Bleibt tief."
+],
+[
+"Pilot",
+"There goes one from the lead squadron.",
+"Da geht einer aus der Führungsstaffel."
+],
+[
+"Pilot",
+"Half of the lead squadron is gone.",
+"Die Hälfte der Führungsstaffel ist weg."
+],
+[
+"Pilot",
+"The lead squadron is closing up.",
+"Die Führungsstaffel schließt auf."
+],
+[
+"Willi",
+"Bomb load went up in the lead squadron. Nobody got out of that one.",
+"Bombenladung hochgegangen in der Führungsstaffel. Da ist keiner rausgekommen."
+],
+[
+"Willi",
+"The lead squadron just lost a ship! I see chutes.",
+"Die Führungsstaffel hat eine Maschine verloren! Ich sehe Fallschirme."
+],
+[
+"Willi",
+"The lead squadron just lost a ship! No chutes.",
+"Die Führungsstaffel hat eine Maschine verloren! Keine Fallschirme."
+],
+[
+"Willi",
+"Straggler! One from the lead squadron is dropping back.",
+"Nachzügler! Einer aus der Führungsstaffel fällt zurück."
+],
+[
+"Willi",
+"Fighters going after the lead squadron!",
+"Jäger greifen die Führungsstaffel an!"
+],
+[
+"Pilot",
+"There goes one from the high squadron.",
+"Da geht einer aus der oberen Staffel."
+],
+[
+"Pilot",
+"Half of the high squadron is gone.",
+"Die Hälfte der oberen Staffel ist weg."
+],
+[
+"Pilot",
+"The high squadron is closing up.",
+"Die obere Staffel schließt auf."
+],
+[
+"Willi",
+"Bomb load went up in the high squadron. Nobody got out of that one.",
+"Bombenladung hochgegangen in der oberen Staffel. Da ist keiner rausgekommen."
+],
+[
+"Willi",
+"The high squadron just lost a ship! I see chutes.",
+"Die obere Staffel hat eine Maschine verloren! Ich sehe Fallschirme."
+],
+[
+"Willi",
+"The high squadron just lost a ship! No chutes.",
+"Die obere Staffel hat eine Maschine verloren! Keine Fallschirme."
+],
+[
+"Willi",
+"Straggler! One from the high squadron is dropping back.",
+"Nachzügler! Einer aus der oberen Staffel fällt zurück."
+],
+[
+"Willi",
+"Fighters going after the high squadron!",
+"Jäger greifen die obere Staffel an!"
+],
+[
+"Pilot",
+"There goes one from the low squadron.",
+"Da geht einer aus der unteren Staffel."
+],
+[
+"Pilot",
+"Half of the low squadron is gone.",
+"Die Hälfte der unteren Staffel ist weg."
+],
+[
+"Pilot",
+"The low squadron is closing up.",
+"Die untere Staffel schließt auf."
+],
+[
+"Otto",
+"Bomb load went up in the low squadron. Nobody got out of that one.",
+"Bombenladung hochgegangen in der unteren Staffel. Da ist keiner rausgekommen."
+],
+[
+"Otto",
+"The low squadron just lost a ship! I see chutes.",
+"Die untere Staffel hat eine Maschine verloren! Ich sehe Fallschirme."
+],
+[
+"Otto",
+"The low squadron just lost a ship! No chutes.",
+"Die untere Staffel hat eine Maschine verloren! Keine Fallschirme."
+],
+[
+"Otto",
+"Straggler! One from the low squadron is dropping back.",
+"Nachzügler! Einer aus der unteren Staffel fällt zurück."
+],
+[
+"Otto",
+"Fighters going after the low squadron!",
+"Jäger greifen die untere Staffel an!"
 ]
 ]
 }

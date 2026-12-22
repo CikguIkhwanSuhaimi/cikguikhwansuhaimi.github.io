@@ -618,9 +618,9 @@ function updateRoute(dt){
       if(d>a.rad){a.on=false;continue;}
       if(!a.on){a.on=true;a.t=Math.max(a.t,rnd(5,12));if(!a.said){a.said=true;const n=a.nm,sp=pick(['Navigator','Ray','Dan','Pilot']);radio(`${sp}: `+pick([`Entering the ${n} zone. Enemy radar is active.`,`We are over the ${n} sector now. They know we are here.`,`${n} area ahead. Their fighter field is close.`,`Crossing into ${n}. Expect company.`,`Radar has us by now. ${n} fighters will be climbing.`,`${n} zone. That is a fighter base down there.`,`Coming up on ${n}. Keep your eyes open, they will scramble.`,`Over ${n}. Their controllers are counting us right now.`,`This is ${n} territory. Guns ready.`,`Passing ${n}. Last time they came up fast here.`,`${n} below us. Somebody down there is already on the phone.`,`Entering ${n} airspace. Watch high and low.`]));}}
       a.t-=dt;
-      if(a.t<=0&&a.n>0&&activeE()<capE&&flakRate<1.2){
+      if(a.t<=0&&a.n>0&&activeE()<Math.round(capE*sqMul())&&flakRate<1.2){
         const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0));a.n-=k;
-        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
+        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
         let type=ang<65?'head':ang>115?'rear':'side';const sg=r>=0?1:-1;if(DE&&type==='head'&&Math.random()<.75)type=Math.random()<.65?'rear':'side';   /* RAF 1940: kebanyakan serangan dari belakang atau sukuan, head-on jarang */
         const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0),0,.92):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
@@ -670,7 +670,7 @@ function resetFleet(){
   CLG=0;bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;f.jo=null;});asmEnd();
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
-  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
+  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.sk=0;stats.enhS=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
 }
 
 function launch(o,vi,vo){
@@ -840,6 +840,7 @@ function endMission(kind){
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
   <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
   <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
+  ${SQ.lost+SQ.strag?`<tr><td>Other squadrons</td><td><b>${12-SQ.lost-SQ.strag}/12</b></td></tr>`:''}
   <tr><td>Your hull</td><td><b>${lostP?0:Math.round(P.hp)}%</b></td></tr>
   <tr><td>Credit earned</td><td><b>+${earn}</b></td></tr></table>
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}

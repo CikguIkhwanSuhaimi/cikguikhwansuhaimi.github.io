@@ -707,7 +707,7 @@ for(let k=0;k<12;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;scene.a
 function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,tail:4}[mis&&mis.pos]??0,me=SQSLOT[pi],my=SQOFF[sl];
   const others=['lead','high','low'].filter(x=>x!==sl);let k=0;
   others.forEach(o=>{const so=SQOFF[o];SQSLOT.forEach(s=>{const f=sqShips[k++];const x=so[0]-my[0]+s[0]-me[0],y=so[1]-my[1]+s[1]-me[1],z=so[2]-my[2]+s[2]-me[2];
-    f.m.position.set(x,y,z);f.oy=y;f.bx=x;f.bz=z;f.m.rotation.set(0,0,0);f.placed=1;});});}
+    f.m.position.set(x,y,z);f.oy=y;f.bx=x;f.bz=z;f.m.rotation.set(0,0,0);f.placed=1;});});sqInit();}
 /* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan */
 {
   const pos=[],nor=[],idx=[];
@@ -1758,6 +1758,7 @@ function updateBullets(dt){
         const NS=DE?8:3;for(let k=1;k<=NS&&!dead;k++){
           tmp.lerpVectors(b.prev,b.pos,k/NS);
           for(const T of fleet){if(!T.ok)continue;if(inBox(tmp,T.m.position)){hitFleet(T,tmp,b.dmg);stats.enh=(stats.enh||0)+1;if(T===P)stats.enhP=(stats.enhP||0)+1;dead=true;break;}}
+          if(!dead&&tmp.lengthSq()<2.6e7)for(const T of sqShips){if(!T.ok||T.state!=='form')continue;const c=T.m.position;if(Math.abs(tmp.x-c.x)<17&&Math.abs(tmp.y-c.y)<7&&Math.abs(tmp.z-c.z)<15&&inBox(tmp,c)){hitFleet(T,tmp,b.dmg);stats.enhS=(stats.enhS||0)+1;dead=true;break;}}
         }
         if(!dead)for(const e of escorts){if(segDist2(b.prev,b.pos,e.m.position)<30){hitEscort(e,{dmg:b.dmg,pos:b.pos});dead=true;break;}}
       }else if(b.team!=='c'&&b.team!=='cp'&&b.team!=='ca'){
@@ -1889,7 +1890,7 @@ function escW(s){s=String(s);if(typeof escP47!=='function'||!escP47())return s;r
 const SUBPROP=/^(I|I’[a-z]+|I'[a-z]+|Berlin|Biggin|Bremen|Cologne|Dover|Emden|England|Filton|Gelsenkirchen|Hamburg|Hawkinge|Hornchurch|Kenley|Kiel|Leuna|London|Lorient|Manston|Normandy|North|Portland|Regensburg|Saint-Nazaire|Schweinfurt|Thames|Willi|Karl|Woolston|Wilhelmshaven|Control|Pilot|Navigator|Fortress|Mustang|Spitfire|Hurricane|Germany|American|British|English|God|Lord|Heinz)$/;
 function subFix(t){if(DE)return t;return t.replace(/\b(By my figures|Just so you know|So I was thinking|According to my map|Down here in the bathtub|For the record|If you ask me|In Spain we used to say|Get this|Hey, fellas|Gentlemen|Listen up|Alright, boys),\s+([A-Z][A-Za-z’']*)/g,(m,a,w)=>SUBPROP.test(w)?m:a+', '+w[0].toLowerCase()+w.slice(1));}
 function radio(msg){
-  if(state==='menu')return;
+  if(state==='menu'||SQ.mute)return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
@@ -1966,6 +1967,7 @@ function pickTarget(sk){sk=sk===undefined?.5:sk;
   const add=(T,w)=>{c.push([T,w]);tot+=w;};
   add(P,sgTargetW()*(.85+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.4,high:1.12,lead:.95}[mis&&mis.slot]||1)*({tail:1.3,second:1.05,lead:.9}[mis&&mis.pos]||1));
   for(const x of wingmen){if(!x.ok||x.sep)continue;add(x,1+sk*((x.hp<50?3:0)+(Math.abs(x.base.z)>180?3:0)+(x.e.filter(v=>v<=0).length?1.2:0)));}
+  if(state==='play')for(const f of sqShips){const w=sqWeight(f,sk);if(w>0)add(f,w);}
   let r=Math.random()*tot;
   for(const t of c){r-=t[1];if(r<=0)return t[0];}
   return P;
@@ -2003,9 +2005,9 @@ function callout(f){
   const h=p.y>20?'tinggi':p.y<-12?'rendah':'sama aras',hE=p.y>20?'high':p.y<-12?'low':'level';
   if(!tlFirst){tlFirst=1;tlAdd(`First fighters, ${hr} o'clock ${hE}`);}
   stats.clk=stats.clk||{};{const k=hr+' '+hE;stats.clk[k]=(stats.clk[k]||0)+1;}
-  show(f.ace?'ENEMY ACE! Red marks on the tail!':`Bandit at ${hr} o’clock, ${hE}!`+(T&&!T.isPlayer?` Attacking ${T.name}.`:''));
+  if(f.ace||!T||!T.sq)show(f.ace?'ENEMY ACE! Red marks on the tail!':`Bandit at ${hr} o’clock, ${hE}!`+(T&&!T.isPlayer?` Attacking ${T.name}.`:''));
   if(f.ace)radio(pick(['Hank: Ace! Red stripes! Careful, he knows what he is doing.','Hank: Red marks on the tail. That is an experten. Stay sharp.','Zeke: Look at the paint on that one. He is somebody.']));
-  for(let i=0;i<CREW.length;i++){if(i!==cur&&inArc(i,p)&&Math.random()<0.6){radio(`${CREW[i].full}: ${composeCall(hr,hE,f)}`);break;}}
+  if(!T||!T.sq||Math.random()<.35)for(let i=0;i<CREW.length;i++){if(i!==cur&&inArc(i,p)&&Math.random()<0.6){radio(`${CREW[i].full}: ${composeCall(hr,hE,f)}`);break;}}
 }
 function resolveClaims(f,killed,killer){
   if(!f.hitters||f.claimed)return;f.claimed=true;
@@ -2060,7 +2062,7 @@ function hitFighter(f,b){
 }
 function killFighter(f,owner,cause){
   cause=cause||'struct';if(f.af)f.af.L=(f.af.L||0)+1;
-  stats.kills++;hitstop=0.1;if(SET.killcam&&owner===YOU&&state==='play'&&!ext){kcT=2.8;kcF=f;kcA=rnd(0,6.28);}if(f.ace){stats.aceK=(stats.aceK||0)+1;show('ACE DOWN!');radio(pick(['Hank: That ace is down! We did it!','Hank: The red-tail is gone! I do not believe it.','Zeke: We got the ace! Somebody write that down!']));}stats.cs=stats.cs||{};stats.cs[cause]=(stats.cs[cause]||0)+1;
+  if(owner&&owner.kind==='sq')stats.sk=(stats.sk||0)+1;else{stats.kills++;hitstop=0.1;}if(SET.killcam&&owner===YOU&&state==='play'&&!ext){kcT=2.8;kcF=f;kcA=rnd(0,6.28);}if(f.ace){stats.aceK=(stats.aceK||0)+1;show('ACE DOWN!');radio(pick(['Hank: That ace is down! We did it!','Hank: The red-tail is gone! I do not believe it.','Zeke: We got the ace! Somebody write that down!']));}stats.cs=stats.cs||{};stats.cs[cause]=(stats.cs[cause]||0)+1;
   resolveClaims(f,true,owner);
   if(f.gid)for(const o of fighters)if(o!==f&&o.gid===f.gid&&o.state==='fly'&&o.mode!=='egress'&&Math.random()<(1-(o.sk||.5))*.55){o.mode='egress';o.t=0;o.burst=0;}
   const MSGE={pilot:['Pilot hit!','Cockpit hit, he is done!','Right in the canopy!'],wing:['Wing is off!','His wing folded!','Wing came right off!'],tail:['Tail is gone!','Took his tail clean off!','Tail shot away!'],struct:['Blown apart!','He is coming apart!','Splashed one!','Fighter down!'],fire:['He is burning!','Smoking! He is on fire!','Flames from the engine!'],bail:['He is bailing out!','Chute! I see a chute!','Pilot is out!'],explode:['He exploded!','Whoa, that one blew up!','Fireball! He is gone!']};
@@ -2150,7 +2152,7 @@ function updateFighter(f,dt){
     return;
   }
   if(!fighterStatus(f,dt))return;
-  if(!f.tgt.ok)f.tgt=P;
+  if(!f.tgt.ok)f.tgt=pickTarget(f.sk);
   if(!f.called&&p.length()<2700){f.called=true;callout(f);}
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
@@ -2208,7 +2210,7 @@ function updateFighter(f,dt){
 }
 /* satu "tembakan" = 0.07 s salvo. Luftwaffe: sebahagian ialah peluru meriam 20 mm (~20 kena dari belakang atau ~5 dari depan menjatuhkan B-17); RAF 1940: lapan .303, tiada meriam.
    Ditala dengan bal2.py ke kadar hilang sebenar (Eighth AF 1943 ~5% setiap sorti, 1944 ~2-3.5%; Black Thursday ~20%). */
-const TUN={cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,dq:DE?1.2:2.6,cr:DE?.09:.018};
+const TUN={cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,dq:DE?1.2:2.6,cr:DE?.09:.018};
 /* cr: jarang, tembakan kena tempat genting (tangki, kabel kawalan, tiang utama): boleh melumpuhkan dengan satu salvo, sebab itu sasaran mudah pun tak pernah 100% selamat */
 function shotDmg(f){if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
   if(DE)return .6*TUN.de*rnd(.6,1.4);const c=Math.random()<TUN.cn;return(c?TUN.dc*rnd(.7,1.3):TUN.mg)*(f.type==='head'?TUN.hd:1);}
@@ -2288,6 +2290,7 @@ function sndInside(hull){
   sndWh=Math.min(1,sndWh+.12);
 }
 function hitFleet(T,p,dmg){
+  if(T.sq){sqHit(T,p,dmg);return;}
   if(!T.isPlayer&&dmg>=2&&state!=='menu'&&Math.random()<.5&&(T.m.userData.flk||[]).length<16){const lp=T.m.worldToLocal(p.clone());lp.y=clamp(lp.y,-1.1,1.2);addFlak(T.m,lp,dmg>=2.4);}
   if(state==='menu'){sparks(p,3,0);return;}
   if(T.isPlayer&&NET.role==='host')netFx('h',p.x,p.y,p.z,dmg);
@@ -2317,6 +2320,7 @@ function ditchWingman(w){
   radio(txt);show(`${w.name} ${rd}.`);
 }
 function loseWingman(w,cause){
+  if(w.sq){sqLose(w,cause||'badan');return;}
   if(w.state!=='form')return;
   cause=cause||'badan';w.cause=cause;w.endk='shot';
   const p=w.m.position;stats.lost++;tlAdd(`${w.name} shot down`);
@@ -2534,7 +2538,7 @@ function updateEscort(e,dt,time){
     if(dl<320||(uw.dot(e.vel)<0&&dl<900)){e.wi=(e.wi+1)%4;e.wpv.set(RACE[e.wi][0],e.alt,RACE[e.wi][2]);}
     interceptDir(dd,p,e.wpv,e.vc);
   }
-  for(const T of fleet){
+  for(const T of flkFleet()){
     if(!T.ok)continue;
     wp.copy(p).sub(T.m.position);const db=wp.length();
     if(db<80){dd.copy(wp).multiplyScalar(1/db);dd.y+=0.25;dd.normalize();vT=e.vc;g=5;}
@@ -2576,7 +2580,7 @@ function flakBurst(x,y,z,real){
   if(near)shake=Math.max(shake,clamp(60/d,0,.5));
   let hitP=false;
   if(real){FLK.nb=(FLK.nb||0)+1;if(FLK.md){let m=1e9;for(const T of fleet)if(T.ok)m=Math.min(m,Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z));FLK.md.push(Math.round(m));}
-    for(const T of fleet){
+    for(const T of flkFleet()){
       if(!T.ok)continue;
       const dd=Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z);
       if(dd>=60)continue;
@@ -2720,7 +2724,7 @@ function effects(dt){
 function ambient(dt){
   if(state==='landing')return;
   flakStep(dt);if(FLKV&&FLKV.g.visible&&(state!=='play'||mt-FLK.vt>.5)){FLKV.g.visible=false;slL.intensity=0;const e=$('slglare');if(e)e.style.opacity=0;}   /* letupan flak kini dari bateri sebenar (flak.js), tiada letupan rawak ambien */
-  {const tt=performance.now()/1000;if(!sqShips[0].placed){try{placeSquadrons();}catch(e){}}for(const f of fars){if(f.sq){f.m.position.x=f.bx+Math.sin(tt*.21+f.ph)*3;f.m.position.z=f.bz+Math.sin(tt*.17+f.ph*1.3)*4;f.m.rotation.z=Math.sin(tt*.31+f.ph)*.03;f.m.rotation.x=Math.sin(tt*.27+f.ph)*.01;}else f.m.position.z+=f.vz*dt;}asmFx(dt);}
+  {const tt=performance.now()/1000;if(!sqShips[0].placed){try{placeSquadrons();}catch(e){}}for(const f of fars){if(f.sq){sqPose(f,tt);}else f.m.position.z+=f.vz*dt;}asmFx(dt);}
 }
 
 /* ---------- borak radio ---------- */
@@ -3548,9 +3552,9 @@ function updateRoute(dt){
       if(d>a.rad){a.on=false;continue;}
       if(!a.on){a.on=true;a.t=Math.max(a.t,rnd(5,12));if(!a.said){a.said=true;const n=a.nm,sp=pick(['Navigator','Ray','Dan','Pilot']);radio(`${sp}: `+pick([`Entering the ${n} zone. Enemy radar is active.`,`We are over the ${n} sector now. They know we are here.`,`${n} area ahead. Their fighter field is close.`,`Crossing into ${n}. Expect company.`,`Radar has us by now. ${n} fighters will be climbing.`,`${n} zone. That is a fighter base down there.`,`Coming up on ${n}. Keep your eyes open, they will scramble.`,`Over ${n}. Their controllers are counting us right now.`,`This is ${n} territory. Guns ready.`,`Passing ${n}. Last time they came up fast here.`,`${n} below us. Somebody down there is already on the phone.`,`Entering ${n} airspace. Watch high and low.`]));}}
       a.t-=dt;
-      if(a.t<=0&&a.n>0&&activeE()<capE&&flakRate<1.2){
+      if(a.t<=0&&a.n>0&&activeE()<Math.round(capE*sqMul())&&flakRate<1.2){
         const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0));a.n-=k;
-        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
+        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
         let type=ang<65?'head':ang>115?'rear':'side';const sg=r>=0?1:-1;if(DE&&type==='head'&&Math.random()<.75)type=Math.random()<.65?'rear':'side';   /* RAF 1940: kebanyakan serangan dari belakang atau sukuan, head-on jarang */
         const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0),0,.92):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
@@ -3600,7 +3604,7 @@ function resetFleet(){
   CLG=0;bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;f.jo=null;});asmEnd();
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
-  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
+  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.sk=0;stats.enhS=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
 }
 
 function launch(o,vi,vo){
@@ -3770,6 +3774,7 @@ function endMission(kind){
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
   <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
   <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
+  ${SQ.lost+SQ.strag?`<tr><td>Other squadrons</td><td><b>${12-SQ.lost-SQ.strag}/12</b></td></tr>`:''}
   <tr><td>Your hull</td><td><b>${lostP?0:Math.round(P.hp)}%</b></td></tr>
   <tr><td>Credit earned</td><td><b>+${earn}</b></td></tr></table>
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}
@@ -4091,7 +4096,7 @@ function afSetup(mode){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(1,1,1),V=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
   const sl=AFX.slots,seed=((camp&&camp.m)||0)*7+(mode==='land'?3:1);let r=seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
   const lost=wingmen.filter(w=>!w.ok&&!w.abt).length;
-  let nPark=mode==='take'?5:Math.max(4,15-lost*2);
+  let nPark=mode==='take'?5:Math.max(4,15-lost-SQ.lost);
   const used=new Set(AFX.rsv?[...AFX.rsv]:[]);AFX.used=used;const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
   const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);
@@ -4442,8 +4447,8 @@ function flakSys(dt,pos){
     const sl=Math.hypot(hz,AL);
     if(q.k==='H'){
       if(sl>10500||AL<300)continue;eng++;q.t-=dt;if(q.t>0)continue;q.t=rnd(3.6,5.6)/q.sk;
-      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,us=Math.random()<(DE?.3:.2);
-      const T=us?flkTarget():null;
+      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,L=flkFleet().filter(T=>T.ok&&T.m.visible),us=L.length&&Math.random()<Math.min(.96,(DE?.3:.2)*Math.max(1,L.length/5));   /* laras dibahagi ikut bilangan kapal dalam kumpulan kita */
+      const T=us?pick(L):null;
       if(T)FLK.rU=(FLK.rU||0)+q.n;FLK.rA=(FLK.rA||0)+q.n;
       for(let g=0;g<q.n;g++){
         if(T)FLK.sh.push({tb:mt+tof+rnd(-.25,.25),aS:FLK.S-T.m.position.z+v*tof,aL:FLK.L+T.m.position.x,aA:AL+T.m.position.y,e:[rnd(-1,1)*sg*1.2,(Math.random()+Math.random()+Math.random()-1.5)*sg*1.4,rnd(-1,1)*sg*1.2]});
@@ -4686,8 +4691,10 @@ function tgtImpact(x,z,big){if(!tgtG)return;const U=tgtG.userData;
 /* bom kumpulan: dipanggil bila bom pertama kita mendarat */
 function tgtGroupBombs(cx,cz){if(!tgtG)return;const U=tgtG.userData;if(U.grp)return;U.grp=true;
   const ships=[{x:0}].concat(wingmen.filter(w=>w.ok).map(w=>({x:w.base.x})));const spr=(100-bombPct)*5+40;
+  const near=sqLive().filter(f=>f.fd<300);
   const aimX=cx+rnd(-1,1)*(100-bombPct)*4,aimZ=cz+rnd(-1,1)*(100-bombPct)*4;
-  ships.forEach((s,si)=>{for(let k=0;k<8;k++){const tt=si*.25+k*.14+Math.random()*.1;U.imp.push({t:tt,x:aimX+s.x*.9+rnd(-spr,spr)*.3,z:aimZ-k*22+rnd(-spr,spr)*.4,big:k===3&&si===0});}});}
+  ships.forEach((s,si)=>{for(let k=0;k<8;k++){const tt=si*.25+k*.14+Math.random()*.1;U.imp.push({t:tt,x:aimX+s.x*.9+rnd(-spr,spr)*.3,z:aimZ-k*22+rnd(-spr,spr)*.4,big:k===3&&si===0});}});
+  near.forEach((f,si)=>{for(let k=0;k<4;k++)U.imp.push({t:.6+si*.22+k*.28+Math.random()*.1,x:aimX+f.bx*.8+rnd(-spr,spr)*.35,z:aimZ+f.bz*.5-k*44+rnd(-spr,spr)*.4,big:false});});}
 function targetStep(dt){
   if(!tgtG)return;const U=tgtG.userData;
   tgtG.position.z+=SPEED*dt;tgtG.position.y=ground.position.y+3;
@@ -4868,8 +4875,6 @@ function sgNeutral(){if(curTh!=='eur'||!rpts.length)return null;const q=routeAt(
 function sgHomeKm(){if(!rpts.length)return 0;const q=routeAt(rs);return Math.hypot(BASE.x-q.x,BASE.y-q.y)*KMU;}
 function sgStep(dt){
   if(state!=='play'||NET.role==='client'||!(rstate==='in'||rstate==='bomb'||rstate==='out'))return;
-  // skuadron lain juga tertinggal/mendahului ikut laju kita
-  const dv=(P.v-90*FRM.p)*dt;for(const f of sqShips){f.bz=clamp(f.bz+dv,-2600,2600);}
   const F=wingmen.filter(w=>w.ok&&w.state==='form'&&!w.jn&&!w.sep);
   const gz=F.length?F.reduce((a,w)=>a+w.base.z,0)/F.length:0,gy=F.length?F.reduce((a,w)=>a+w.base.y,0)/F.length:0;
   SG.lone=!F.length;
@@ -5004,6 +5009,97 @@ function frmStep(dt){
   if(FRM.s>0&&AL<4300)FRM.s=0;
   if(rstate==='in'||rstate==='out'){frmClose(dt);frmDecide(dt);}
   if(SG.on&&!SG.sep&&!SG.div&&!SG.bailSaid&&P.fd<60&&Math.abs(P.fy)<60){SG.on=false;SG.t=0;P.left=0;tlAdd('Back in formation');radio('Pilot: We are back in the box. Thank you, lead.');}}
+/* ---------- DUA SKUADRON LAIN (12 kapal): kapal betul, bukan hiasan ----------
+   Setiap kapal ada enjin, sayap, badan, ekor, api, kelajuan sendiri dan 3 gunner yang menembak peluru sebenar.
+   Pejuang dan flak memilih mereka sama seperti kapal kita; jatuh hanya bila rosak. Kerosakan guna damageAt yang sama.
+   f.q = skuadron (0/1), f.sl = slot SQSLOT, f.fd = meter tertinggal, f.v laju, f.sink turun. */
+const SQ={mute:false,nm:['high','low'],lost:0,strag:0,t:0,close:[0,0],leg:-1,dead:new Set(),ship:0,wT:0,say:{}};
+const SQG=DE?[0,1,2]:[0,1,4];
+const sqSkill=()=>({scatter:rnd(.05,.12),react:[rnd(1.8,3),rnd(3.4,5.4)],burst:[3,rnd(5,8)|0],range:rnd(300,420),nerve:rnd(0,1),lead:rnd(.3,.9)});
+function sqGeo(f){f.m.geometry=(DE?HE.on&&HE.lo&&HE.lo.g:GLB.on&&GLB.lo&&GLB.lo.g)||B17GEO;f.cutw=null;}
+function sqInit(){const sl=(mis&&mis.slot)||'lead';SQ.nm=['lead','high','low'].filter(x=>x!==sl);SQ.lost=SQ.strag=0;SQ.close=[0,0];SQ.say={};SQ.wT=0;
+  /* shuttle run: kapal yang hilang kekal hilang, separuh diganti */
+  const L=endless?endLeg|0:0;if(L!==SQ.leg){SQ.leg=L;const D=new Set();if(L>0)sqShips.forEach((f,i)=>{if((f.gone||SQ.dead.has(i))&&Math.random()<.5)D.add(i);});SQ.dead=D;}
+  sqShips.forEach((f,i)=>{initComp(f);f.st=f.st||[0,0,0,0];f.st.fill(0);f.q=i/6|0;f.sl=i%6;f.state='form';f.ok=true;f.gone=false;f.fd=0;f.mv=null;f.t=0;f.spin=0;f.vel=f.vel||new V3();f.vel.set(0,0,0);f.base=f.base||{x:0,z:0,y:0};f.said=0;f.brk=null;f.dy=0;
+    f.name=`the ${SQ.nm[f.q]} squadron`;f.gunners=SQG.map(()=>({name:'',full:'',kind:'sq',sk:sqSkill(),kills:0,wait:rnd(.5,3),burst:0,t:0,gugup:0}));sqGeo(f);if(!f.m.parent)scene.add(f.m);
+    if(SQ.dead.has(i)){f.ok=false;f.state='gone';f.gone=true;scene.remove(f.m);}});
+  for(let q=0;q<2;q++)sqCompact(q);}
+/* kapal yang tiada sejak awal (shuttle): rapatkan terus sebelum terbang */
+function sqCompact(q){const M=sqShips.filter(f=>f.q===q&&f.ok).sort((a,b)=>a.sl-b.sl);M.forEach((f,k)=>{if(f.sl!==k){const a=SQSLOT[f.sl],b=SQSLOT[k];f.bx+=b[0]-a[0];f.bz+=b[2]-a[2];f.m.position.x+=b[0]-a[0];f.m.position.y+=b[1]-a[1];f.m.position.z+=b[2]-a[2];f.oy+=b[1]-a[1];f.sl=k;}});}
+const sqLive=()=>sqShips.filter(f=>f.ok&&f.state==='form'&&f.fd<900);
+const sqNear=q=>sqShips.filter(f=>f.q===q&&f.ok&&f.state==='form'&&f.fd<520);
+/* berat sasaran pejuang: kapal skuadron rendah dan yang tercicir lebih menarik */
+function sqWeight(f,sk){if(!f.ok||f.state!=='form')return 0;return TUN.sq*(SG.on?.3:1)*({low:1.4,high:1.12,lead:.95}[SQ.nm[f.q]]||1)*(1+sk*((f.hp<50?3:0)+(f.fd>180?3:0)+(f.e.some(v=>v<=0)?1.2:0)));}
+const sqMul=()=>state==='play'&&!SG.sep?1+TUN.sqn*Math.sqrt(sqLive().length/12):1;
+const flkFleet=()=>fleet.concat(sqLive());
+const SQW=DE?{high:'Walt',lead:'Walt',low:'Hank'}:{high:'Hank',lead:'Hank',low:'Jack'};   /* DE: deTx tukar Walt->Willi, Hank->Otto */
+function sqSay(k,gap,msg){if(SG.sep||mt<(SQ.say[k]||0)||mt<(SQ.say.all||0))return;SQ.say[k]=mt+gap;SQ.say.all=mt+7;radio(msg);}
+function sqHit(f,p,dmg){sparks(p,2,0);const near=camera.position.distanceTo(p)<500;if(near&&(dmg>1.3||Math.random()<.2))spawnDebris(p,new V3(0,0,SPEED+rnd(8,20)),rnd(.25,.6),.03,rnd(.2,.5),2.8);
+  hq.copy(p).sub(f.m.position);hq.z/=BZ;f.gunners.forEach(g=>{g.gugup=Math.max(g.gugup,1.5*g.sk.nerve);});SQ.mute=true;damageAt(f,hq,dmg*6);SQ.mute=false;}
+function sqSplit(f,kind){const m=f.m,g0=m.geometry;if(!(GLB.on||HE.on)||!g0.index||!g0.groups.length||f.cutw)return;
+  const cut=DE?(kind==='tail'?5.6/BZ:3.9):kind==='tail'?6:4.8,[rest,piece]=glbPieces(g0,kind+':'+cut.toFixed(1));f.cutw=kind;m.geometry=rest;m.updateMatrixWorld(true);
+  const d=new THREE.Mesh(piece,m.material),sd=kind==='wl'?-1:kind==='wr'?1:0;m.matrixWorld.decompose(d.position,d.quaternion,d.scale);scene.add(d);
+  d.userData.v=new V3(sd*rnd(2,5),rnd(-1,2),rnd(4,10));d.userData.w=new V3(rnd(-1.5,1.5),rnd(-1,1),sd?sd*rnd(1.5,3):rnd(-1,1));d.userData.t=0;DEBR.push(d);}
+function sqLose(f,cause){if(f.state!=='form')return;const n=SQ.nm[f.q],p=f.m.position,W=SQW[n];f.ok=false;f.gone=true;f.t=0;SQ.lost++;SQ.mute=false;f.mv=null;
+  if(NET.role!=='client')tlAdd(`Ship lost in the ${n} squadron`);
+  if(!bombDropped&&(cause==='badan'||cause==='api')&&Math.random()<.3){f.state='gone';explode(p,3.2);for(let i=0;i<3;i++)spawnDebris(p,new V3(0,-2,10),rnd(4,9),.5,rnd(1.5,3),6);scene.remove(f.m);
+    sqSay('lost',9,`${W}: Bomb load went up in the ${n} squadron. Nobody got out of that one.`);return;}
+  f.state='lost';f.vel.set(rnd(-4,4),-3,10);const sg=Math.random()<.5?-1:1;f.spin=cause==='sayap'?rnd(.8,1.5)*(f.brk==='wl'?1:f.brk==='wr'?-1:sg):cause==='ekor'?rnd(.5,1)*sg:rnd(-.4,.4);
+  const ch=cause==='sayap'?rnd(0,3)|0:cause==='ekor'?2+(rnd(0,3)|0):3+(rnd(0,4)|0);if(p.length()<2200)spawnChutes(p,ch);
+  if(cause==='sayap'||cause==='ekor')sqSplit(f,f.brk||(cause==='ekor'?'tail':sg<0?'wl':'wr'));
+  if(NET.role==='client')return;
+  sqSay('lost',9,Math.random()<.45?`Pilot: There goes one from the ${n} squadron.`:ch?`${W}: The ${n} squadron just lost a ship! I see chutes.`:`${W}: The ${n} squadron just lost a ship! No chutes.`);
+  const left=sqNear(f.q).length;if(left<=3&&!SQ.say['h'+f.q]){SQ.say['h'+f.q]=1e9;setTimeout(()=>{if(state==='play'&&!SG.sep)radio(`Pilot: Half of the ${n} squadron is gone.`);},8200);}}
+/* kapal rosak: asap dan api ikut enjin yang kena */
+function sqSmoke(f,dt){const d=f.m.position.distanceTo(camera.position);if(d>3200)return;const r=d<900?16:7,b=d<900?1:1.5;
+  for(let i=0;i<4;i++){if(DE&&i%2)continue;const bad=f.fire[i]||(f.e[i]<65&&f.e[i]>0);if(!bad||Math.random()>dt*r)continue;tmp.set(ENGX[i],-.2,-2.5).applyQuaternion(f.m.quaternion).add(f.m.position);
+    spawnPart('smoke',tmp.x,tmp.y,tmp.z+1,0,rnd(.5,2),0,2.6*b,8*b,2.2,SPEED);if(f.fire[i])spawnPart('fire',tmp.x,tmp.y,tmp.z+.6,0,rnd(0,2),0,2.3*b,1.6,.32,SPEED);}
+  if((f.hull<45||f.tail<45)&&Math.random()<dt*r*.6){tmp.set(0,.8,f.tail<45?8:2).applyQuaternion(f.m.quaternion).add(f.m.position);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,1,0,2.4*b,6*b,2,SPEED);}}
+function sqFall(f,dt){f.vel.y-=14*dt;f.vel.z+=4*dt;f.m.position.addScaledVector(f.vel,dt);f.m.rotation.z+=f.spin*dt;f.m.rotation.x+=.12*dt;f.t+=dt;
+  if(f.t<22&&Math.random()<dt*34){const i=DE?(Math.random()<.5?0:2):(Math.random()*4)|0;tmp.set(ENGX[i],0,-2).applyQuaternion(f.m.quaternion).add(f.m.position);spawnPart('fire',tmp.x,tmp.y,tmp.z,0,rnd(0,2),0,3,2,.35,SPEED);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,rnd(1,3),0,3.6,10,2.6,SPEED);}
+  if(f.t>45||f.m.position.y<-Math.min(2600,AL)){scene.remove(f.m);f.state='gone';}}
+function sqMoveTo(f,to){const a=SQSLOT[f.sl],b=SQSLOT[to],d=new V3(b[0]-a[0],b[1]-a[1],b[2]-a[2]);f.sl=to;f.mv={d,t:0,T:clamp(d.length()/5,9,20)};}
+function sqSlide(f,dt){const m=f.mv;if(!m)return;const a=frmEase(m.t/m.T);m.t=Math.min(m.T,m.t+dt);const k=frmEase(m.t/m.T)-a;f.bx+=m.d.x*k;f.bz+=m.d.z*k;f.m.position.y+=m.d.y*k;f.oy+=m.d.y*k;if(m.t>=m.T)f.mv=null;}
+/* isi slot kosong dalam setiap skuadron, satu demi satu */
+function sqClose(q,dt){const M=sqNear(q);if(M.length<1||M.some(f=>f.mv))return;const occ=new Set(M.map(f=>f.sl));let e=-1;for(let i=0;i<M.length;i++)if(!occ.has(i)){e=i;break;}
+  if(e<0){SQ.close[q]=0;return;}if(!SQ.close[q]){SQ.close[q]=e===0?rnd(6,10):rnd(10,22);return;}
+  SQ.close[q]-=dt;if(SQ.close[q]>0)return;SQ.close[q]=0;
+  const c=e===0?[2,1,3,4,5].map(i=>M.find(f=>f.sl===i&&f.fd<150&&f.e.every(v=>v>0))).find(Boolean)||M.slice().sort((a,b)=>a.sl-b.sl)[0]:M.filter(f=>f.sl>e).sort((a,b)=>b.sl-a.sl)[0];
+  if(c){sqMoveTo(c,e);if(Math.random()<.5)sqSay('close',60,`Pilot: The ${SQ.nm[q]} squadron is closing up.`);}}
+function sqStep(dt){
+  if(state!=='play')return;const cl=NET.role==='client';
+  for(const f of sqShips){
+    if(f.state==='lost'){sqFall(f,dt);continue;}if(f.state!=='form')continue;
+    if(DE){f.e[1]=f.e[0];f.e[3]=f.e[2];f.fire[1]=f.fire[3]=false;f.spread[1]=f.spread[3]=false;}
+    sqSlide(f,dt);sqSmoke(f,dt);if(cl||!FRM.on)continue;
+    const work=f.e.filter(v=>v>0).length,cp=.62+.38*work/4;
+    if(SG.sep){f.bz-=46*dt;f.bx+=(f.q?-14:14)*dt;if(f.bz<-6000){f.state='gone';scene.remove(f.m);}continue;}   /* kita berpatah balik sendiri: mereka terus ke depan */
+    f.v+=(90*Math.min(cp+(work===4?.05:0),FRM.p+clamp(f.fd/250,-.03,.06))-f.v)*Math.min(1,dt*.25);f.fd+=(90*FRM.p-f.v)*dt;f.bz+=(P.v-f.v)*dt;
+    f.sink=work>=3?FRM.s:work===2?2.5:work===1?5:8;f.dy+=(f.sink-FRM.s)*dt;if(work>=3&&f.dy>3){f.sink-=1.6;f.dy-=1.6*dt;}
+    f.m.position.y+=((P.sink||0)-f.sink)*dt;
+    for(let i=0;i<4;i++){if(!f.fire[i])continue;f.fireT[i]-=dt;if(f.fireT[i]<=0&&!f.spread[i]){if(Math.random()<.65)f.fire[i]=false;else f.spread[i]=true;}
+      if(f.spread[i]){const k=i<2?'wl':'wr';f[k]=Math.max(0,f[k]-3*dt);recomputeHp(f);if(f[k]<=0){f.brk=k;sqLose(f,'api');break;}}}
+    if(f.state!=='form')continue;
+    if(!f.said&&f.fd>110){f.said=1;tlAdd(`Straggler from the ${SQ.nm[f.q]} squadron`);sqSay('strag',30,`${SQW[SQ.nm[f.q]]}: Straggler! One from the ${SQ.nm[f.q]} squadron is dropping back.`);}
+    if(f.bz>4200||f.m.position.y<-3400){f.ok=false;f.gone=true;f.state='gone';scene.remove(f.m);SQ.strag++;}}
+  if(cl||!FRM.on||SG.sep)return;
+  if(rstate==='in'||rstate==='out'){sqClose(0,dt);sqClose(1,dt);}
+  SQ.wT-=dt;if(SQ.wT<=0){SQ.wT=2;for(let q=0;q<2;q++){const n=fighters.filter(f=>f.state==='fly'&&f.mode==='approach'&&f.tgt&&f.tgt.sq&&f.tgt.q===q&&f.m.position.distanceTo(f.tgt.m.position)<1500).length;
+    if(n>=2)sqSay('att'+q,95,`${SQW[SQ.nm[q]]}: Fighters going after the ${SQ.nm[q]} squadron!`);}}}
+const sqO=new V3();
+function sqCrew(dt){if(state!=='play'||NET.role==='client'||bpool.length<170)return;let any=false;for(const f of fighters)if(f.state==='fly'&&f.m.position.lengthSq()<9e6){any=true;break;}if(!any)return;
+  for(const f of sqShips){if(!f.ok||f.state!=='form')continue;for(let k=0;k<3;k++){const s=GUNPOS[SQG[k]];sqO.set(s[0],s[1],s[2]).add(f.m.position);gunnerTick(f.gunners[k],sqO,dt,r=>nearestAround(f.m.position,r));}}}
+/* kedudukan setiap frame (dipanggil dari ambient): goyang, condong pindah slot, kerosakan */
+function sqPose(f,tt){if(f.state!=='form')return;const m=f.m,L=f.e?(f.e[0]>0)+(f.e[1]>0):2,R=f.e?(f.e[2]>0)+(f.e[3]>0):2,tw=(100-(f.tail||100))/100;
+  m.position.x=f.bx+Math.sin(tt*.21+f.ph)*3;m.position.z=f.bz+Math.sin(tt*.17+f.ph*1.3)*4;f.base.x=m.position.x;f.base.z=f.bz;
+  m.rotation.z=Math.sin(tt*.31+f.ph)*(.03+.05*tw)+(L-R)*.035+((f.wl||0)-(f.wr||0))*.0012+(f.mv?-Math.sign(f.mv.d.x)*Math.min(.2,Math.abs(f.mv.d.x)/260)*Math.sin(Math.PI*2*f.mv.t/f.mv.T):0);
+  m.rotation.x=Math.sin(tt*.27+f.ph)*.01;m.rotation.y=(L-R)*.02;}
+/* co-op: 4 aksara setiap kapal (keadaan, slot, tertinggal/40 m, enjin mati) */
+function sqPack(){return sqShips.map(f=>(f.state==='gone'?3:!f.ok?2:f.fire.some(Boolean)?4:f.hp<78?1:0)+''+f.sl+clamp(Math.round(f.fd/40),0,35).toString(36)+f.e.reduce((a,v,i)=>a|(v<=0?1<<i:0),0).toString(16)).join('');}
+function sqUnpack(s,dt){if(!s||s.length<48)return;sqShips.forEach((f,i)=>{const a=+s[i*4],sl=+s[i*4+1],fd=parseInt(s[i*4+2],36)*40,eb=parseInt(s[i*4+3],16);
+  if(f.state==='form'){if(a===2){sqLose(f,'badan');return;}if(a===3){f.ok=false;f.gone=true;f.state='gone';scene.remove(f.m);return;}
+    for(let k=0;k<4;k++){f.e[k]=eb&(1<<k)?0:a===1||a===4?(k===1?50:100):100;f.fire[k]=a===4&&k===1;}
+    if(sl!==f.sl&&!f.mv)sqMoveTo(f,sl);const nf=f.fd+(fd-f.fd)*Math.min(1,dt*1.5);f.bz+=nf-f.fd;f.fd=nf;}});}
 /* ---------- bunyi 3D: enjin pejuang/Mustang berdekatan, HRTF (kiri/kanan/atas/bawah) + Doppler ---------- */
 const S3={v:[],t:0,on:false};
 function s3Init(){if(S3.on||!AC||!master)return;S3.on=true;
@@ -6197,14 +6293,14 @@ function update(dt){
     if(climbV>0&&AL>=5500){AL=5500;climbV=0;alWarn=0;radio(pick(['Pilot: Level at eighteen thousand. Oxygen check, everyone.','Pilot: Bombing altitude. Leveling off. Check your oxygen.']));}
     if(cruiseGround)ground.position.y=-Math.max(300,AL);
   }
-  GALT.value=Math.max(0,AL*.8);evStep(dt);frmStep(dt);sgStep(dt);s3Step(dt);p51Lod();debrStep(dt);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
+  GALT.value=Math.max(0,AL*.8);evStep(dt);frmStep(dt);sgStep(dt);sqStep(dt);sqCrew(dt);s3Step(dt);p51Lod();debrStep(dt);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
   updateBullets(dt);
   updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
   if(state==='landing')SPEED=landV;
   if(state==='takeoff')SPEED=tkV;
   if(cruiseGround){seaMesh.position.y=ground.position.y-3;lightsMesh.position.y=ground.position.y+2;}
-  if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;if(P.sink>0)for(const f of fars)f.m.position.y+=P.sink*dt;}   /* masa memanjat, skuadron lain memanjat bersama (dulu mereka tenggelam ~780 m di bawah) */
+  if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;if(P.sink>0)for(const f of fars)if(!(f.sq&&(FRM.on||f.state!=='form')))f.m.position.y+=P.sink*dt;}   /* masa memanjat, skuadron lain memanjat bersama (dulu mereka tenggelam ~780 m di bawah) */
   ambient(dt);
   for(const c of clouds)cloudMove(c,(GROT.on?0:SPEED)*dt);cloudSync();
   groundStep(dt);ctStep(dt);targetStep(dt);
@@ -6268,7 +6364,7 @@ function photoView(){const now=performance.now(),dt=Math.min(.1,(now-PH.t)/1000)
   if(typeof p51Lod==='function')p51Lod();}
 /* ---------- CO-OP (hos berkuasa, rakan jadi gunner) ---------- */
 const r1=v=>Math.round(v*10)/10,q2=v=>Math.round(v*100)/100;
-const BUILD='2026.12.16-b';
+const BUILD='2026.12.22-a';
 const PEERMODE=()=>typeof Peer!=='undefined';
 
 /* --- PeerJS: bilik tanpa sign-in (versi laman sendiri). Hos = bintang; presence dipantulkan kepada semua --- */
@@ -6351,7 +6447,7 @@ function hostSnap(){
   const ga=[];CREW.forEach((c,k)=>{let d=null;if(k===cur&&firing&&state==='play'){d=camera.getWorldDirection(nDir2);}else if(NET.occ.has(k)){for(const pp in NET.rem){const r=NET.rem[pp];if(r.k===k&&r.f&&r.dir)d=r.dir;}}else if(c.burst>0&&c.aimV&&c.aimT>0){d=c.aimV;}if(d)ga.push([k,q2(d.x),q2(d.y),q2(d.z)]);});
   return {q:++NET.seq,rt:rstate,ga,st:state,w:weather,v:r1(SPEED),al:Math.round(AL),fu:+fuel.toFixed(3),fd:wxTr?+scene.fog.density.toFixed(5):0,rs:Math.round(rs),k:stats.kills,hc:cur,
     p:[Math.round(P.hp),Math.round(P.wl),Math.round(P.wr),Math.round(P.hull),Math.round(P.tail),P.e.map(Math.round),P.fire.map(x=>x?1:0),P.leak.map(x=>x?1:0)],
-    f,e,g,a:NET.asg,kn:CREW.map(c=>c.kills|0),rd:NET.rdq,fx:NET.fxq,wf:NET.wf.splice(0),b:BUILD,sb:state==='end'?netScore():undefined};
+    f,e,g,a:NET.asg,kn:CREW.map(c=>c.kills|0),sq:sqPack(),rd:NET.rdq,fx:NET.fxq,wf:NET.wf.splice(0),b:BUILD,sb:state==='end'?netScore():undefined};
 }
 function netHostTick(dt){
   NET.tH-=dt;
@@ -6469,6 +6565,7 @@ function netClientApply(dt){
   netMk(fighters,()=>makeFighter('enemy'),null,rt,'f');
   netMk(escorts,()=>makeFighter('escort'),null,rt,'e');
   const sn=NET.sn,L=sn[sn.length-1];
+  sqUnpack(L.h?L.h.sq:L.sq,dt);
   L.g.forEach((b,i)=>{const w=wingmen[i];if(!w)return;
     if(b[0]&1){if(!w.m.parent)scene.add(w.m);}w.m.visible=!!(b[0]&1);w.ok=!!(b[0]&2);
     {const fl=b[0];for(let k=0;k<4;k++){w.fire[k]=!!(fl&(4<<k));w.e[k]=(fl&(1024<<k))?0:((fl&(64<<k))?50:100);}

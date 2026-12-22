@@ -326,7 +326,7 @@ for(let k=0;k<12;k++){const m=new THREE.Mesh(B17GEO,B17MAT);m.scale.z=BZ;scene.a
 function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,tail:4}[mis&&mis.pos]??0,me=SQSLOT[pi],my=SQOFF[sl];
   const others=['lead','high','low'].filter(x=>x!==sl);let k=0;
   others.forEach(o=>{const so=SQOFF[o];SQSLOT.forEach(s=>{const f=sqShips[k++];const x=so[0]-my[0]+s[0]-me[0],y=so[1]-my[1]+s[1]-me[1],z=so[2]-my[2]+s[2]-me[2];
-    f.m.position.set(x,y,z);f.oy=y;f.bx=x;f.bz=z;f.m.rotation.set(0,0,0);f.placed=1;});});}
+    f.m.position.set(x,y,z);f.oy=y;f.bx=x;f.bz=z;f.m.rotation.set(0,0,0);f.placed=1;});});sqInit();}
 /* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan */
 {
   const pos=[],nor=[],idx=[];

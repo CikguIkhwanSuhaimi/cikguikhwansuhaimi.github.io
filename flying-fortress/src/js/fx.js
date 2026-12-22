@@ -127,6 +127,7 @@ function updateBullets(dt){
         const NS=DE?8:3;for(let k=1;k<=NS&&!dead;k++){
           tmp.lerpVectors(b.prev,b.pos,k/NS);
           for(const T of fleet){if(!T.ok)continue;if(inBox(tmp,T.m.position)){hitFleet(T,tmp,b.dmg);stats.enh=(stats.enh||0)+1;if(T===P)stats.enhP=(stats.enhP||0)+1;dead=true;break;}}
+          if(!dead&&tmp.lengthSq()<2.6e7)for(const T of sqShips){if(!T.ok||T.state!=='form')continue;const c=T.m.position;if(Math.abs(tmp.x-c.x)<17&&Math.abs(tmp.y-c.y)<7&&Math.abs(tmp.z-c.z)<15&&inBox(tmp,c)){hitFleet(T,tmp,b.dmg);stats.enhS=(stats.enhS||0)+1;dead=true;break;}}
         }
         if(!dead)for(const e of escorts){if(segDist2(b.prev,b.pos,e.m.position)<30){hitEscort(e,{dmg:b.dmg,pos:b.pos});dead=true;break;}}
       }else if(b.team!=='c'&&b.team!=='cp'&&b.team!=='ca'){

@@ -12,5 +12,5 @@ async def m():
         await g.wait_for_timeout(3000)
         T=await g.evaluate("(a)=>{window.__a=a;return window.__t.ev('window.__a.map(t=>deTx(t))')}",[x[1] for x in L['de']])
         print('ubah',[(a[1],t) for a,t in zip(L['de'],T) if a[1]!=t]);print('DE tiada',[(a[0],t) for a,t in zip(L['de'],T) if t not in ix.get(a[0]+'_x',{})])
-        print('US tiada',[x for x in L['us'] if x[1] not in iu.get(x[0]+'_x',{})])
+        print('peta',await g.evaluate("()=>window.__t.ev('JSON.stringify([\\'Hank: x\\',\\'Jack: x\\',\\'Walt: x\\'].map(deTx))')"));print('US tiada',[x for x in L['us'] if x[1] not in iu.get(x[0]+'_x',{})])
 asyncio.run(m())

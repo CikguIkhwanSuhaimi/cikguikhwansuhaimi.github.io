@@ -19,8 +19,6 @@ function sgNeutral(){if(curTh!=='eur'||!rpts.length)return null;const q=routeAt(
 function sgHomeKm(){if(!rpts.length)return 0;const q=routeAt(rs);return Math.hypot(BASE.x-q.x,BASE.y-q.y)*KMU;}
 function sgStep(dt){
   if(state!=='play'||NET.role==='client'||!(rstate==='in'||rstate==='bomb'||rstate==='out'))return;
-  // skuadron lain juga tertinggal/mendahului ikut laju kita
-  const dv=(P.v-90*FRM.p)*dt;for(const f of sqShips){f.bz=clamp(f.bz+dv,-2600,2600);}
   const F=wingmen.filter(w=>w.ok&&w.state==='form'&&!w.jn&&!w.sep);
   const gz=F.length?F.reduce((a,w)=>a+w.base.z,0)/F.length:0,gy=F.length?F.reduce((a,w)=>a+w.base.y,0)/F.length:0;
   SG.lone=!F.length;

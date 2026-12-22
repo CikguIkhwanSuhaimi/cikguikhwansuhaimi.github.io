@@ -64,6 +64,7 @@ function pickTarget(sk){sk=sk===undefined?.5:sk;
   const add=(T,w)=>{c.push([T,w]);tot+=w;};
   add(P,sgTargetW()*(.85+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.4,high:1.12,lead:.95}[mis&&mis.slot]||1)*({tail:1.3,second:1.05,lead:.9}[mis&&mis.pos]||1));
   for(const x of wingmen){if(!x.ok||x.sep)continue;add(x,1+sk*((x.hp<50?3:0)+(Math.abs(x.base.z)>180?3:0)+(x.e.filter(v=>v<=0).length?1.2:0)));}
+  if(state==='play')for(const f of sqShips){const w=sqWeight(f,sk);if(w>0)add(f,w);}
   let r=Math.random()*tot;
   for(const t of c){r-=t[1];if(r<=0)return t[0];}
   return P;
@@ -101,9 +102,9 @@ function callout(f){
   const h=p.y>20?'tinggi':p.y<-12?'rendah':'sama aras',hE=p.y>20?'high':p.y<-12?'low':'level';
   if(!tlFirst){tlFirst=1;tlAdd(`First fighters, ${hr} o'clock ${hE}`);}
   stats.clk=stats.clk||{};{const k=hr+' '+hE;stats.clk[k]=(stats.clk[k]||0)+1;}
-  show(f.ace?'ENEMY ACE! Red marks on the tail!':`Bandit at ${hr} o’clock, ${hE}!`+(T&&!T.isPlayer?` Attacking ${T.name}.`:''));
+  if(f.ace||!T||!T.sq)show(f.ace?'ENEMY ACE! Red marks on the tail!':`Bandit at ${hr} o’clock, ${hE}!`+(T&&!T.isPlayer?` Attacking ${T.name}.`:''));
   if(f.ace)radio(pick(['Hank: Ace! Red stripes! Careful, he knows what he is doing.','Hank: Red marks on the tail. That is an experten. Stay sharp.','Zeke: Look at the paint on that one. He is somebody.']));
-  for(let i=0;i<CREW.length;i++){if(i!==cur&&inArc(i,p)&&Math.random()<0.6){radio(`${CREW[i].full}: ${composeCall(hr,hE,f)}`);break;}}
+  if(!T||!T.sq||Math.random()<.35)for(let i=0;i<CREW.length;i++){if(i!==cur&&inArc(i,p)&&Math.random()<0.6){radio(`${CREW[i].full}: ${composeCall(hr,hE,f)}`);break;}}
 }
 function resolveClaims(f,killed,killer){
   if(!f.hitters||f.claimed)return;f.claimed=true;
@@ -158,7 +159,7 @@ function hitFighter(f,b){
 }
 function killFighter(f,owner,cause){
   cause=cause||'struct';if(f.af)f.af.L=(f.af.L||0)+1;
-  stats.kills++;hitstop=0.1;if(SET.killcam&&owner===YOU&&state==='play'&&!ext){kcT=2.8;kcF=f;kcA=rnd(0,6.28);}if(f.ace){stats.aceK=(stats.aceK||0)+1;show('ACE DOWN!');radio(pick(['Hank: That ace is down! We did it!','Hank: The red-tail is gone! I do not believe it.','Zeke: We got the ace! Somebody write that down!']));}stats.cs=stats.cs||{};stats.cs[cause]=(stats.cs[cause]||0)+1;
+  if(owner&&owner.kind==='sq')stats.sk=(stats.sk||0)+1;else{stats.kills++;hitstop=0.1;}if(SET.killcam&&owner===YOU&&state==='play'&&!ext){kcT=2.8;kcF=f;kcA=rnd(0,6.28);}if(f.ace){stats.aceK=(stats.aceK||0)+1;show('ACE DOWN!');radio(pick(['Hank: That ace is down! We did it!','Hank: The red-tail is gone! I do not believe it.','Zeke: We got the ace! Somebody write that down!']));}stats.cs=stats.cs||{};stats.cs[cause]=(stats.cs[cause]||0)+1;
   resolveClaims(f,true,owner);
   if(f.gid)for(const o of fighters)if(o!==f&&o.gid===f.gid&&o.state==='fly'&&o.mode!=='egress'&&Math.random()<(1-(o.sk||.5))*.55){o.mode='egress';o.t=0;o.burst=0;}
   const MSGE={pilot:['Pilot hit!','Cockpit hit, he is done!','Right in the canopy!'],wing:['Wing is off!','His wing folded!','Wing came right off!'],tail:['Tail is gone!','Took his tail clean off!','Tail shot away!'],struct:['Blown apart!','He is coming apart!','Splashed one!','Fighter down!'],fire:['He is burning!','Smoking! He is on fire!','Flames from the engine!'],bail:['He is bailing out!','Chute! I see a chute!','Pilot is out!'],explode:['He exploded!','Whoa, that one blew up!','Fireball! He is gone!']};
@@ -248,7 +249,7 @@ function updateFighter(f,dt){
     return;
   }
   if(!fighterStatus(f,dt))return;
-  if(!f.tgt.ok)f.tgt=P;
+  if(!f.tgt.ok)f.tgt=pickTarget(f.sk);
   if(!f.called&&p.length()<2700){f.called=true;callout(f);}
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
@@ -306,7 +307,7 @@ function updateFighter(f,dt){
 }
 /* satu "tembakan" = 0.07 s salvo. Luftwaffe: sebahagian ialah peluru meriam 20 mm (~20 kena dari belakang atau ~5 dari depan menjatuhkan B-17); RAF 1940: lapan .303, tiada meriam.
    Ditala dengan bal2.py ke kadar hilang sebenar (Eighth AF 1943 ~5% setiap sorti, 1944 ~2-3.5%; Black Thursday ~20%). */
-const TUN={cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,dq:DE?1.2:2.6,cr:DE?.09:.018};
+const TUN={cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,dq:DE?1.2:2.6,cr:DE?.09:.018};
 /* cr: jarang, tembakan kena tempat genting (tangki, kabel kawalan, tiang utama): boleh melumpuhkan dengan satu salvo, sebab itu sasaran mudah pun tak pernah 100% selamat */
 function shotDmg(f){if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
   if(DE)return .6*TUN.de*rnd(.6,1.4);const c=Math.random()<TUN.cn;return(c?TUN.dc*rnd(.7,1.3):TUN.mg)*(f.type==='head'?TUN.hd:1);}
@@ -386,6 +387,7 @@ function sndInside(hull){
   sndWh=Math.min(1,sndWh+.12);
 }
 function hitFleet(T,p,dmg){
+  if(T.sq){sqHit(T,p,dmg);return;}
   if(!T.isPlayer&&dmg>=2&&state!=='menu'&&Math.random()<.5&&(T.m.userData.flk||[]).length<16){const lp=T.m.worldToLocal(p.clone());lp.y=clamp(lp.y,-1.1,1.2);addFlak(T.m,lp,dmg>=2.4);}
   if(state==='menu'){sparks(p,3,0);return;}
   if(T.isPlayer&&NET.role==='host')netFx('h',p.x,p.y,p.z,dmg);
@@ -415,6 +417,7 @@ function ditchWingman(w){
   radio(txt);show(`${w.name} ${rd}.`);
 }
 function loseWingman(w,cause){
+  if(w.sq){sqLose(w,cause||'badan');return;}
   if(w.state!=='form')return;
   cause=cause||'badan';w.cause=cause;w.endk='shot';
   const p=w.m.position;stats.lost++;tlAdd(`${w.name} shot down`);
@@ -632,7 +635,7 @@ function updateEscort(e,dt,time){
     if(dl<320||(uw.dot(e.vel)<0&&dl<900)){e.wi=(e.wi+1)%4;e.wpv.set(RACE[e.wi][0],e.alt,RACE[e.wi][2]);}
     interceptDir(dd,p,e.wpv,e.vc);
   }
-  for(const T of fleet){
+  for(const T of flkFleet()){
     if(!T.ok)continue;
     wp.copy(p).sub(T.m.position);const db=wp.length();
     if(db<80){dd.copy(wp).multiplyScalar(1/db);dd.y+=0.25;dd.normalize();vT=e.vc;g=5;}
@@ -674,7 +677,7 @@ function flakBurst(x,y,z,real){
   if(near)shake=Math.max(shake,clamp(60/d,0,.5));
   let hitP=false;
   if(real){FLK.nb=(FLK.nb||0)+1;if(FLK.md){let m=1e9;for(const T of fleet)if(T.ok)m=Math.min(m,Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z));FLK.md.push(Math.round(m));}
-    for(const T of fleet){
+    for(const T of flkFleet()){
       if(!T.ok)continue;
       const dd=Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z);
       if(dd>=60)continue;

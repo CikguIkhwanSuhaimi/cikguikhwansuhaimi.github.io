@@ -145,8 +145,10 @@ function tgtImpact(x,z,big){if(!tgtG)return;const U=tgtG.userData;
 /* bom kumpulan: dipanggil bila bom pertama kita mendarat */
 function tgtGroupBombs(cx,cz){if(!tgtG)return;const U=tgtG.userData;if(U.grp)return;U.grp=true;
   const ships=[{x:0}].concat(wingmen.filter(w=>w.ok).map(w=>({x:w.base.x})));const spr=(100-bombPct)*5+40;
+  const near=sqLive().filter(f=>f.fd<300);
   const aimX=cx+rnd(-1,1)*(100-bombPct)*4,aimZ=cz+rnd(-1,1)*(100-bombPct)*4;
-  ships.forEach((s,si)=>{for(let k=0;k<8;k++){const tt=si*.25+k*.14+Math.random()*.1;U.imp.push({t:tt,x:aimX+s.x*.9+rnd(-spr,spr)*.3,z:aimZ-k*22+rnd(-spr,spr)*.4,big:k===3&&si===0});}});}
+  ships.forEach((s,si)=>{for(let k=0;k<8;k++){const tt=si*.25+k*.14+Math.random()*.1;U.imp.push({t:tt,x:aimX+s.x*.9+rnd(-spr,spr)*.3,z:aimZ-k*22+rnd(-spr,spr)*.4,big:k===3&&si===0});}});
+  near.forEach((f,si)=>{for(let k=0;k<4;k++)U.imp.push({t:.6+si*.22+k*.28+Math.random()*.1,x:aimX+f.bx*.8+rnd(-spr,spr)*.35,z:aimZ+f.bz*.5-k*44+rnd(-spr,spr)*.4,big:false});});}
 function targetStep(dt){
   if(!tgtG)return;const U=tgtG.userData;
   tgtG.position.z+=SPEED*dt;tgtG.position.y=ground.position.y+3;

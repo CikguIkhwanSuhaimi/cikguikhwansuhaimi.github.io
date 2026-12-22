@@ -74,8 +74,8 @@ function flakSys(dt,pos){
     const sl=Math.hypot(hz,AL);
     if(q.k==='H'){
       if(sl>10500||AL<300)continue;eng++;q.t-=dt;if(q.t>0)continue;q.t=rnd(3.6,5.6)/q.sk;
-      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,us=Math.random()<(DE?.3:.2);
-      const T=us?flkTarget():null;
+      const tof=sl/(560-sl*.014)+.6,sg=flkSig(sl)/q.sk,L=flkFleet().filter(T=>T.ok&&T.m.visible),us=L.length&&Math.random()<Math.min(.96,(DE?.3:.2)*Math.max(1,L.length/5));   /* laras dibahagi ikut bilangan kapal dalam kumpulan kita */
+      const T=us?pick(L):null;
       if(T)FLK.rU=(FLK.rU||0)+q.n;FLK.rA=(FLK.rA||0)+q.n;
       for(let g=0;g<q.n;g++){
         if(T)FLK.sh.push({tb:mt+tof+rnd(-.25,.25),aS:FLK.S-T.m.position.z+v*tof,aL:FLK.L+T.m.position.x,aA:AL+T.m.position.y,e:[rnd(-1,1)*sg*1.2,(Math.random()+Math.random()+Math.random()-1.5)*sg*1.4,rnd(-1,1)*sg*1.2]});

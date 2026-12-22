@@ -17,6 +17,7 @@ gcam
 k13
 strag
 formasi
+skuad
 snd3d
 b17glb
 p51
