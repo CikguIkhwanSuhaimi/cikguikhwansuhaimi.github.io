@@ -2,6 +2,11 @@ import json,sys,numpy as np,wave,subprocess,os,re
 from scipy.signal import butter,sosfilt,resample
 from piper import PiperVoice, SynthesisConfig
 M={k:PiperVoice.load(f'/home/claude/tts/de/de_DE-{k}.onnx') for k in ['thorsten_emotional-medium','karlsson-low','pavoque-low','thorsten-medium']}
+# espeak beri 'ç' terurai (c + sedila); model kenal 'ç' tunggal sahaja. Tanpa ini 'ich' disebut 'ick'
+def _nfc(V):
+    f=V.phonemize
+    V.phonemize=lambda t:[list(''.join(x).replace('c\u0327','ç')) for x in f(t)]
+for _v in M.values():_nfc(_v)
 TE='thorsten_emotional-medium'
 VO={'Pilot':(TE,1.0),'You':(TE,1.05),'Otto':(TE,.92),'Caesar':(TE,1.08),'Karl':('pavoque-low',1.0),'Heinz':('pavoque-low',1.08),'Berta':('pavoque-low',.94),
  'Willi':('karlsson-low',1.0),'Hans':('karlsson-low',1.1),'Dora':('karlsson-low',.95),'Messerschmitt':('karlsson-low',.93),'Control':('thorsten-medium',.96),'Emil':('thorsten-medium',1.06)}

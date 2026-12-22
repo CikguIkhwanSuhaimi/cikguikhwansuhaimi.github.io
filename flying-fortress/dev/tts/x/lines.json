@@ -23,6 +23,354 @@
 [
 "Pilot",
 "Peeling off. Keep your interval."
+],
+[
+"Pilot",
+"Brakes are weak! We need more runway."
+],
+[
+"Control",
+"Roger, crash crews are rolling. Stay on the centreline."
+],
+[
+"Eagle",
+"Turning final."
+],
+[
+"Eagle",
+"Gear down, three greens."
+],
+[
+"Eagle",
+"Short final, runway in sight."
+],
+[
+"Falcon",
+"Turning final."
+],
+[
+"Falcon",
+"Gear down, three greens."
+],
+[
+"Falcon",
+"Short final, runway in sight."
+],
+[
+"Swallow",
+"Turning final."
+],
+[
+"Swallow",
+"Gear down, three greens."
+],
+[
+"Swallow",
+"Short final, runway in sight."
+],
+[
+"Hawk",
+"Turning final."
+],
+[
+"Hawk",
+"Gear down, three greens."
+],
+[
+"Hawk",
+"Short final, runway in sight."
+],
+[
+"Control",
+"Eagle, cleared to land."
+],
+[
+"Control",
+"Falcon, cleared to land."
+],
+[
+"Control",
+"Swallow, cleared to land."
+],
+[
+"Control",
+"Hawk, cleared to land."
+],
+[
+"Pilot",
+"Low pass over the field. Let them see us."
+],
+[
+"Control",
+"Nice and low, Fortress group. Welcome home."
+],
+[
+"Control",
+"Sun is low, Fortress group. Runway lights are on."
+],
+[
+"Pilot",
+"No hydraulics! No brakes at all!"
+],
+[
+"Control",
+"Copy, no brakes. Crash crews, runway end, go!"
+],
+[
+"Pilot",
+"We're off the end! Hold on!"
+],
+[
+"Control",
+"Fortress 1, stay put. The crews are with you."
+],
+[
+"Pilot",
+"Everybody okay? Sound off."
+],
+[
+"Pilot",
+"Crew chief says the bombs are loaded and the pins are in."
+],
+[
+"Pilot",
+"Starting engines. One, two, three, four."
+],
+[
+"Control",
+"Fortress 1, Control. Taxi to the runway and hold."
+],
+[
+"Pilot",
+"Chocks away. Rolling."
+],
+[
+"Pilot",
+"There they are, ahead and above. Cutting inside the turn to catch them."
+],
+[
+"Pilot",
+"Our lead is already circling. Closing on him, nice and easy."
+],
+[
+"Pilot",
+"Sliding into our slot. Hold her steady."
+],
+[
+"Pilot",
+"We are the last ones up. Everyone is waiting on us."
+],
+[
+"Pilot",
+"First one up. We circle and wait for the others."
+],
+[
+"Pilot",
+"Still one missing. We give him one more turn."
+],
+[
+"Pilot",
+"We cannot wait any longer. He will have to catch up."
+],
+[
+"Pilot",
+"Nothing but soup down here. We join up on top."
+],
+[
+"Pilot",
+"Green flares. Form up on me."
+],
+[
+"Pilot",
+"Green flares ahead. That is our lead."
+],
+[
+"Eagle",
+"Got your flares in sight. Coming up."
+],
+[
+"Falcon",
+"Got your flares in sight. Coming up."
+],
+[
+"Swallow",
+"Got your flares in sight. Coming up."
+],
+[
+"Hawk",
+"Got your flares in sight. Coming up."
+],
+[
+"Eagle",
+"Climbing up to you now. Hold that turn."
+],
+[
+"Falcon",
+"Climbing up to you now. Hold that turn."
+],
+[
+"Swallow",
+"Climbing up to you now. Hold that turn."
+],
+[
+"Hawk",
+"Climbing up to you now. Hold that turn."
+],
+[
+"Eagle",
+"Sorry we are late. Closing up."
+],
+[
+"Falcon",
+"Sorry we are late. Closing up."
+],
+[
+"Swallow",
+"Sorry we are late. Closing up."
+],
+[
+"Hawk",
+"Sorry we are late. Closing up."
+],
+[
+"Pilot",
+"Our lead is gone. We have the lead now. Form up on me."
+],
+[
+"Pilot",
+"There is a gap in the box. Moving up to fill it."
+],
+[
+"Pilot",
+"Closing up. We take the empty slot."
+],
+[
+"Pilot",
+"We are the slow one. The others stay with us."
+],
+[
+"Pilot",
+"Throttling back for our cripple. We all go home together."
+],
+[
+"Pilot",
+"I cannot slow the whole group for one ship. Good luck to them."
+],
+[
+"Pilot",
+"We are back in the box. Thank you, lead."
+],
+[
+"Eagle",
+"I have the lead. Form up on me."
+],
+[
+"Falcon",
+"I have the lead. Form up on me."
+],
+[
+"Swallow",
+"I have the lead. Form up on me."
+],
+[
+"Hawk",
+"I have the lead. Form up on me."
+],
+[
+"Eagle",
+"Closing up. Taking the empty slot."
+],
+[
+"Falcon",
+"Closing up. Taking the empty slot."
+],
+[
+"Swallow",
+"Closing up. Taking the empty slot."
+],
+[
+"Hawk",
+"Closing up. Taking the empty slot."
+],
+[
+"Eagle",
+"I see the gap. Moving up."
+],
+[
+"Falcon",
+"I see the gap. Moving up."
+],
+[
+"Swallow",
+"I see the gap. Moving up."
+],
+[
+"Hawk",
+"I see the gap. Moving up."
+],
+[
+"Eagle",
+"I am losing power. Stay with me, all of you."
+],
+[
+"Falcon",
+"I am losing power. Stay with me, all of you."
+],
+[
+"Swallow",
+"I am losing power. Stay with me, all of you."
+],
+[
+"Hawk",
+"I am losing power. Stay with me, all of you."
+],
+[
+"Eagle",
+"Stay with us. We are slowing down for you."
+],
+[
+"Falcon",
+"Stay with us. We are slowing down for you."
+],
+[
+"Swallow",
+"Stay with us. We are slowing down for you."
+],
+[
+"Hawk",
+"Stay with us. We are slowing down for you."
+],
+[
+"Eagle",
+"Throttling back. We all go home together."
+],
+[
+"Falcon",
+"Throttling back. We all go home together."
+],
+[
+"Swallow",
+"Throttling back. We all go home together."
+],
+[
+"Hawk",
+"Throttling back. We all go home together."
+],
+[
+"Eagle",
+"We cannot slow down. Good luck. Stay low."
+],
+[
+"Falcon",
+"We cannot slow down. Good luck. Stay low."
+],
+[
+"Swallow",
+"We cannot slow down. Good luck. Stay low."
+],
+[
+"Hawk",
+"We cannot slow down. Good luck. Stay low."
 ]
 ],
 "de": [
@@ -70,6 +418,441 @@
 "Pilot",
 "Peeling off. Keep your interval.",
 "Abschwenken. Haltet euren Abstand."
+],
+[
+"Pilot",
+"Brakes are weak! We need more runway.",
+"Bremsen schwach! Wir brauchen mehr Bahn."
+],
+[
+"Control",
+"Roger, crash crews are rolling. Stay on the centreline.",
+"Verstanden, Feuerwehr rollt. Bleiben Sie auf der Mittellinie."
+],
+[
+"Berta",
+"Turning final.",
+"Anflug, Endanflug."
+],
+[
+"Berta",
+"Gear down, three greens.",
+"Fahrwerk draußen, drei grün."
+],
+[
+"Berta",
+"Short final, runway in sight.",
+"Kurzer Endanflug, Bahn in Sicht."
+],
+[
+"Caesar",
+"Turning final.",
+"Anflug, Endanflug."
+],
+[
+"Caesar",
+"Gear down, three greens.",
+"Fahrwerk draußen, drei grün."
+],
+[
+"Caesar",
+"Short final, runway in sight.",
+"Kurzer Endanflug, Bahn in Sicht."
+],
+[
+"Dora",
+"Turning final.",
+"Anflug, Endanflug."
+],
+[
+"Dora",
+"Gear down, three greens.",
+"Fahrwerk draußen, drei grün."
+],
+[
+"Dora",
+"Short final, runway in sight.",
+"Kurzer Endanflug, Bahn in Sicht."
+],
+[
+"Emil",
+"Turning final.",
+"Anflug, Endanflug."
+],
+[
+"Emil",
+"Gear down, three greens.",
+"Fahrwerk draußen, drei grün."
+],
+[
+"Emil",
+"Short final, runway in sight.",
+"Kurzer Endanflug, Bahn in Sicht."
+],
+[
+"Control",
+"Berta, cleared to land.",
+"Berta, Landung frei."
+],
+[
+"Control",
+"Caesar, cleared to land.",
+"Caesar, Landung frei."
+],
+[
+"Control",
+"Dora, cleared to land.",
+"Dora, Landung frei."
+],
+[
+"Control",
+"Emil, cleared to land.",
+"Emil, Landung frei."
+],
+[
+"Pilot",
+"Low pass over the field. Let them see us.",
+"Tiefflug über den Platz. Sollen sie uns sehen."
+],
+[
+"Control",
+"Nice and low, Fortress group. Welcome home.",
+"Schön tief, Gruppe. Willkommen zurück."
+],
+[
+"Control",
+"Sun is low, Fortress group. Runway lights are on.",
+"Die Sonne steht tief, Gruppe. Die Bahnbefeuerung ist an."
+],
+[
+"Pilot",
+"No hydraulics! No brakes at all!",
+"Keine Hydraulik! Überhaupt keine Bremsen!"
+],
+[
+"Control",
+"Copy, no brakes. Crash crews, runway end, go!",
+"Verstanden, keine Bremsen. Feuerwehr, Bahnende, los!"
+],
+[
+"Pilot",
+"We're off the end! Hold on!",
+"Wir sind über das Ende hinaus! Festhalten!"
+],
+[
+"Control",
+"Fortress 1, stay put. The crews are with you.",
+"Bleiben Sie sitzen. Die Rettungskräfte sind bei Ihnen."
+],
+[
+"Pilot",
+"Everybody okay? Sound off.",
+"Alles in Ordnung? Meldung machen."
+],
+[
+"Pilot",
+"Crew chief says the bombs are loaded and the pins are in.",
+"Der Wart meldet: Bomben geladen, Splinte stecken."
+],
+[
+"Pilot",
+"Starting engines. Left, right.",
+"Motoren anlassen. Links, rechts."
+],
+[
+"Control",
+"Anton, Control. Taxi to the runway and hold.",
+"Anton, Kontrolle. Rollen Sie zur Bahn und halten Sie."
+],
+[
+"Pilot",
+"Chocks away. Rolling.",
+"Bremsklötze weg. Wir rollen."
+],
+[
+"Pilot",
+"There they are, ahead and above. Cutting inside the turn to catch them.",
+"Da sind sie, vor uns und höher. Wir schneiden die Kurve und holen auf."
+],
+[
+"Pilot",
+"Our lead is already circling. Closing on him, nice and easy.",
+"Unser Führer kreist schon. Wir schließen auf, ganz ruhig."
+],
+[
+"Pilot",
+"Sliding into our slot. Hold her steady.",
+"Wir gehen auf unsere Position. Schön ruhig halten."
+],
+[
+"Pilot",
+"We are the last ones up. Everyone is waiting on us.",
+"Wir sind die Letzten hier oben. Alle warten auf uns."
+],
+[
+"Pilot",
+"First one up. We circle and wait for the others.",
+"Wir sind die Ersten. Wir kreisen und warten auf die anderen."
+],
+[
+"Pilot",
+"Still one missing. We give him one more turn.",
+"Einer fehlt noch. Wir geben ihm noch eine Runde."
+],
+[
+"Pilot",
+"We cannot wait any longer. He will have to catch up.",
+"Wir können nicht länger warten. Er muss nachkommen."
+],
+[
+"Pilot",
+"Nothing but soup down here. We join up on top.",
+"Hier unten ist nur Suppe. Wir sammeln über den Wolken."
+],
+[
+"Pilot",
+"Green flares. Form up on me.",
+"Grüne Leuchtkugeln. Sammeln bei mir."
+],
+[
+"Pilot",
+"Green flares ahead. That is our lead.",
+"Grüne Leuchtkugeln voraus. Das ist unser Führer."
+],
+[
+"Berta",
+"Got your flares in sight. Coming up.",
+"Habe eure Leuchtkugeln in Sicht. Komme hoch."
+],
+[
+"Caesar",
+"Got your flares in sight. Coming up.",
+"Habe eure Leuchtkugeln in Sicht. Komme hoch."
+],
+[
+"Dora",
+"Got your flares in sight. Coming up.",
+"Habe eure Leuchtkugeln in Sicht. Komme hoch."
+],
+[
+"Emil",
+"Got your flares in sight. Coming up.",
+"Habe eure Leuchtkugeln in Sicht. Komme hoch."
+],
+[
+"Berta",
+"Climbing up to you now. Hold that turn.",
+"Steige jetzt zu euch. Kurve halten."
+],
+[
+"Caesar",
+"Climbing up to you now. Hold that turn.",
+"Steige jetzt zu euch. Kurve halten."
+],
+[
+"Dora",
+"Climbing up to you now. Hold that turn.",
+"Steige jetzt zu euch. Kurve halten."
+],
+[
+"Emil",
+"Climbing up to you now. Hold that turn.",
+"Steige jetzt zu euch. Kurve halten."
+],
+[
+"Berta",
+"Sorry we are late. Closing up.",
+"Entschuldigt die Verspätung. Schließe auf."
+],
+[
+"Caesar",
+"Sorry we are late. Closing up.",
+"Entschuldigt die Verspätung. Schließe auf."
+],
+[
+"Dora",
+"Sorry we are late. Closing up.",
+"Entschuldigt die Verspätung. Schließe auf."
+],
+[
+"Emil",
+"Sorry we are late. Closing up.",
+"Entschuldigt die Verspätung. Schließe auf."
+],
+[
+"Pilot",
+"Our lead is gone. We have the lead now. Form up on me.",
+"Unser Führer ist weg. Wir führen jetzt. Sammeln bei mir."
+],
+[
+"Pilot",
+"There is a gap in the box. Moving up to fill it.",
+"Da ist eine Lücke im Verband. Wir rücken auf."
+],
+[
+"Pilot",
+"Closing up. We take the empty slot.",
+"Aufschließen. Wir nehmen den freien Platz."
+],
+[
+"Pilot",
+"We are the slow one. The others stay with us.",
+"Wir sind die Langsamen. Die anderen bleiben bei uns."
+],
+[
+"Pilot",
+"Throttling back for our cripple. We all go home together.",
+"Ich nehme Gas weg für den Angeschlagenen. Wir fliegen alle zusammen nach Hause."
+],
+[
+"Pilot",
+"I cannot slow the whole group for one ship. Good luck to them.",
+"Ich kann nicht den ganzen Verband für einen aufhalten. Viel Glück für sie."
+],
+[
+"Pilot",
+"We are back in the box. Thank you, lead.",
+"Wir sind wieder im Verband. Danke, Führer."
+],
+[
+"Berta",
+"I have the lead. Form up on me.",
+"Ich übernehme die Führung. Sammeln bei mir."
+],
+[
+"Caesar",
+"I have the lead. Form up on me.",
+"Ich übernehme die Führung. Sammeln bei mir."
+],
+[
+"Dora",
+"I have the lead. Form up on me.",
+"Ich übernehme die Führung. Sammeln bei mir."
+],
+[
+"Emil",
+"I have the lead. Form up on me.",
+"Ich übernehme die Führung. Sammeln bei mir."
+],
+[
+"Berta",
+"Closing up. Taking the empty slot.",
+"Schließe auf. Nehme den freien Platz."
+],
+[
+"Caesar",
+"Closing up. Taking the empty slot.",
+"Schließe auf. Nehme den freien Platz."
+],
+[
+"Dora",
+"Closing up. Taking the empty slot.",
+"Schließe auf. Nehme den freien Platz."
+],
+[
+"Emil",
+"Closing up. Taking the empty slot.",
+"Schließe auf. Nehme den freien Platz."
+],
+[
+"Berta",
+"I see the gap. Moving up.",
+"Ich sehe die Lücke. Rücke auf."
+],
+[
+"Caesar",
+"I see the gap. Moving up.",
+"Ich sehe die Lücke. Rücke auf."
+],
+[
+"Dora",
+"I see the gap. Moving up.",
+"Ich sehe die Lücke. Rücke auf."
+],
+[
+"Emil",
+"I see the gap. Moving up.",
+"Ich sehe die Lücke. Rücke auf."
+],
+[
+"Berta",
+"I am losing power. Stay with me, all of you.",
+"Ich verliere Leistung. Bleibt alle bei mir."
+],
+[
+"Caesar",
+"I am losing power. Stay with me, all of you.",
+"Ich verliere Leistung. Bleibt alle bei mir."
+],
+[
+"Dora",
+"I am losing power. Stay with me, all of you.",
+"Ich verliere Leistung. Bleibt alle bei mir."
+],
+[
+"Emil",
+"I am losing power. Stay with me, all of you.",
+"Ich verliere Leistung. Bleibt alle bei mir."
+],
+[
+"Berta",
+"Stay with us. We are slowing down for you.",
+"Bleiben Sie bei uns. Wir werden langsamer für Sie."
+],
+[
+"Caesar",
+"Stay with us. We are slowing down for you.",
+"Bleiben Sie bei uns. Wir werden langsamer für Sie."
+],
+[
+"Dora",
+"Stay with us. We are slowing down for you.",
+"Bleiben Sie bei uns. Wir werden langsamer für Sie."
+],
+[
+"Emil",
+"Stay with us. We are slowing down for you.",
+"Bleiben Sie bei uns. Wir werden langsamer für Sie."
+],
+[
+"Berta",
+"Throttling back. We all go home together.",
+"Ich nehme Gas weg. Wir fliegen alle zusammen nach Hause."
+],
+[
+"Caesar",
+"Throttling back. We all go home together.",
+"Ich nehme Gas weg. Wir fliegen alle zusammen nach Hause."
+],
+[
+"Dora",
+"Throttling back. We all go home together.",
+"Ich nehme Gas weg. Wir fliegen alle zusammen nach Hause."
+],
+[
+"Emil",
+"Throttling back. We all go home together.",
+"Ich nehme Gas weg. Wir fliegen alle zusammen nach Hause."
+],
+[
+"Berta",
+"We cannot slow down. Good luck. Stay low.",
+"Wir können nicht langsamer werden. Viel Glück. Bleibt tief."
+],
+[
+"Caesar",
+"We cannot slow down. Good luck. Stay low.",
+"Wir können nicht langsamer werden. Viel Glück. Bleibt tief."
+],
+[
+"Dora",
+"We cannot slow down. Good luck. Stay low.",
+"Wir können nicht langsamer werden. Viel Glück. Bleibt tief."
+],
+[
+"Emil",
+"We cannot slow down. Good luck. Stay low.",
+"Wir können nicht langsamer werden. Viel Glück. Bleibt tief."
 ]
 ]
 }
