@@ -92,7 +92,7 @@ function spawnFighter(type,sOv,af,q){
     aceOn=true;f.ace=true;f.sk=Math.max(f.sk,rnd(.88,.98));for(const k in f.c)f.c[k]*=1.5;f.c0=null;f.hp*=1.3;f.max=f.hp;
     [-3.3,-2.7].forEach(z=>{const t=new THREE.Mesh(aceGeo,aceMat);t.position.z=z;f.m.add(t);});
   }
-  f.called=false;
+  f.called=false;dfRole(f,G);
   stats.spawned=(stats.spawned||0)+1;
 }
 function callout(f){
@@ -217,7 +217,7 @@ function fighterStatus(f,dt){
   return true;
 }
 function hitEscort(e,b){
-  e.hp-=b.dmg*0.5;sparks(b.pos,3,SPEED);sndHitF();
+  e.hp-=Math.min(b.dmg,9)*.2;sparks(b.pos,3,SPEED);sndHitF();
   if(!e.leak&&Math.random()<0.3){e.leak=true;e.leakT=rnd(25,60);radio('Mustang: Glycol leak! I will not last long.');}
   if(e.hp<=0)downEscort(e,'struct');
 }
@@ -250,6 +250,7 @@ function updateFighter(f,dt){
   }
   if(!fighterStatus(f,dt))return;
   if(!f.tgt.ok)f.tgt=pickTarget(f.sk);
+  if(f.mode==='dog'&&dfFighter(f,dt))return;
   if(!f.called&&p.length()<2700){f.called=true;callout(f);}
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
@@ -258,7 +259,7 @@ function updateFighter(f,dt){
   if(f.mode!=='evade'&&f.mode!=='egress'){
     for(const e of escorts){
       wp.copy(p).sub(e.m.position);const de=wp.length();
-      if(de<380+220*(f.sk||.5)&&de>20){wp.multiplyScalar(1/de);if(e.fw.dot(wp)>0.93-.05*(f.sk||.5)){f.mode='evade';f.t=0;f.evS=Math.random()<.5?-1:1;f.burst=0;break;}}
+      if(de<380+220*(f.sk||.5)&&de>20){wp.multiplyScalar(1/de);if(e.fw.dot(wp)>0.93-.05*(f.sk||.5)){f.mode='evade';f.t=0;f.evS=Math.random()<.5?-1:1;f.burst=0;dfReact(f,e);break;}}
     }
   }
   let vT=f.vc,g=f.g;
@@ -597,8 +598,8 @@ function pickWp(e){
 function spawnEscorts(n,near){
   if(escorts.length)return;
   for(let i=0;i<(n||2);i++){
-    const e={m:makeFighter('escort'),state:'fly',kind:'escort',name:'Mustang',hp:14,leak:false,leakT:0,kills:0,claims:0,tgt:null,retarget:0,cool:0,engT:0,ft:0,wi:i?2:0,alt:i?175:120,vmin:95,vmax:285,vc:150,g:4,roll:1.8,wpv:new V3()};
-    e.m.position.set(i?(near?450:900):(near?-450:-900),e.alt,near?950:4800);scene.add(e.m);
+    const e={m:makeFighter('escort'),state:'fly',kind:'escort',name:'Mustang',hp:14,leak:false,leakT:0,kills:0,claims:0,tgt:null,retarget:0,cool:0,engT:0,ft:0,wi:[0,2,1,3][i%4],alt:[120,175,235,290][i%4],vmin:95,vmax:285,vc:150,g:4,roll:1.8,wpv:new V3()};
+    e.m.position.set((i%2?1:-1)*((near?450:900)+(i>1?130:0)),e.alt,(near?950:4800)+(i>1?160:0));scene.add(e.m);
     initFlyer(e,new V3(0,0,-1),near?150:260);
     escorts.push(e);
   }
@@ -609,23 +610,25 @@ function updateEscort(e,dt,time){
   if(e.state==='bye'){e.byeT+=dt;dd.set(p.x>=0?.5:-.5,.35,.8).normalize();flyStep(e,dt,dd,270,3,e.roll);if(e.byeT>28){scene.remove(e.m);const bi=escorts.indexOf(e);if(bi>=0)escorts.splice(bi,1);}return;}
   e.retarget-=dt;e.cool-=dt;
   if(e.leak){if(Math.random()<dt*14)spawnPart('trail',p.x,p.y,p.z-1,0,0,0,1.8,7,2.2,SPEED);e.leakT-=dt;if(e.leakT<=0){downEscort(e,'bail');return;}}
-  if(e.tgt){e.engT+=dt;const C=egC(e),far=p.distanceTo(C)>1000||e.tgt.m.position.distanceTo(C)>1150;if(e.tgt.state!=='fly'||e.engT>28||far){if(e.engT>28||far)e.cool=far?10:8;e.tgt=null;e.engT=0;pickWp(e);}}
+  if(e.tgt){e.engT+=dt;const C=egC(e),lim=e.tgt.duel&&!e.gd?2700:1450,far=p.distanceTo(C)>lim||e.tgt.m.position.distanceTo(C)>lim+100;if(e.tgt.state!=='fly'||e.engT>28||far){if(e.engT>28||far)e.cool=far?10:8;e.tgt=null;e.engT=0;pickWp(e);}}
   if(!e.tgt&&e.retarget<=0&&e.cool<=0){
     e.retarget=1;let bd=1e9;
-    for(const f of fighters){if(f.state!=='fly')continue;const dl=f.m.position.distanceTo(egC(e));if(dl>900)continue;const sc=p.distanceTo(f.m.position)+(f.mode==='approach'?0:500);if(sc<bd){bd=sc;e.tgt=f;}}
+    for(const f of fighters){if(f.state!=='fly')continue;const dl=f.m.position.distanceTo(egC(e));if(dl>(f.duel&&!e.gd?2500:1300))continue;const sc=p.distanceTo(f.m.position)+(f.mode==='approach'?0:f.duel?-250:500);if(sc<bd){bd=sc;e.tgt=f;}}
   }
+  if(dfEscort(e,dt))return;
+  if(e.state!=='fly')return;
   let vT=e.vc,g=e.g;const eC=egC(e),eS=e.gd?.55:1;if(p.distanceTo(eC)>1500)vT=270;
   if(e.tgt){
     const tp=e.tgt.m.position;
     wp.copy(tp).addScaledVector(e.tgt.vel,Math.min(1.2,p.distanceTo(tp)/300));
     uw.copy(wp).sub(p);const dw=uw.length()||1;uw.multiplyScalar(1/dw);
     rv.copy(e.vel).sub(e.tgt.vel);
-    if(dw>500)interceptDir(dd,p,wp,250);else gunDir(dd,rv,uw,600);
+    if(dw>500)interceptDir(dd,p,wp,250);else{uw.copy(tp).sub(p).normalize();gunDir(dd,rv,uw,600);}   /* gunDir sudah kira gerakan relatif: jangan tambah pendahulu dua kali (dulu escort hampir tak pernah kena) */
     vT=dw>600?260:clamp(e.tgt.v+(dw-120)*0.12,e.tgt.v-15,260);g=6.5;
     e.ft-=dt;
-    if(dw<350&&dw>40&&e.fw.dot(dd)>0.997&&e.ft<=0){
+    if(dw<380&&dw>35&&e.fw.dot(dd)>0.9965&&e.ft<=0){
       e.ft=0.09;
-      _a.copy(e.fw);_a.x+=rnd(-1,1)*0.007;_a.y+=rnd(-1,1)*0.007;_a.z+=rnd(-1,1)*0.007;_a.normalize();
+      _a.copy(e.fw);const jq=.009+.02*(1-(e.sk||.6));if(!(e.jt>0)){e.jt=.5;e.jx=rnd(-jq,jq);e.jy=rnd(-jq,jq);}e.jt-=.09;_a.x+=e.jx+rnd(-1,1)*.007;_a.y+=e.jy+rnd(-1,1)*.007;_a.z+=e.jx*.5+rnd(-1,1)*.007;_a.normalize();
       _b.copy(e.vel).addScaledVector(_a,600);
       fD.copy(p).addScaledVector(e.fw,3);
       e.firedAt=time;if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);spawnBulletV('a',fD,_b,1.4,1.7,e);e.fired=(e.fired||0)+1;stats.efired=(stats.efired||0)+1;

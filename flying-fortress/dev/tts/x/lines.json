@@ -519,6 +519,34 @@
 [
 "Control",
 "One of the missing ships is down in the sea. The rescue boat is on its way."
+],
+[
+"Mustang",
+"Bandits coming for us, not for you. We will keep them busy."
+],
+[
+"Mustang",
+"One on my tail! Somebody get him off me!"
+],
+[
+"Mustang",
+"I am on him. Break left!"
+],
+[
+"Mustang",
+"He is off you. You are clear."
+],
+[
+"Mustang",
+"I am shot up. Going home."
+],
+[
+"Walt",
+"Dogfight up there! Our fighters are all over them."
+],
+[
+"Walt",
+"Escort is busy. Eyes open, the next ones are ours."
 ]
 ],
 "de": [
@@ -1186,6 +1214,41 @@
 "Control",
 "One of the missing ships is down in the sea. The rescue boat is on its way.",
 "Eine der vermissten Maschinen liegt im Wasser. Das Rettungsboot ist unterwegs."
+],
+[
+"Messerschmitt",
+"Bandits coming for us, not for you. We will keep them busy.",
+"Die wollen zu uns, nicht zu euch. Wir beschäftigen sie."
+],
+[
+"Messerschmitt",
+"One on my tail! Somebody get him off me!",
+"Einer hinter mir! Holt ihn weg da!"
+],
+[
+"Messerschmitt",
+"I am on him. Break left!",
+"Ich habe ihn. Nach links abdrehen!"
+],
+[
+"Messerschmitt",
+"He is off you. You are clear.",
+"Er ist weg. Du bist frei."
+],
+[
+"Messerschmitt",
+"I am shot up. Going home.",
+"Ich bin zerschossen. Fliege nach Hause."
+],
+[
+"Willi",
+"Dogfight up there! Our fighters are all over them.",
+"Kurvenkampf da oben! Unsere Jäger sind überall an ihnen dran."
+],
+[
+"Willi",
+"Escort is busy. Eyes open, the next ones are ours.",
+"Der Begleitschutz ist beschäftigt. Augen auf, die nächsten gehören uns."
 ]
 ]
 }

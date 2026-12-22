@@ -508,7 +508,7 @@ const EVENTS=[{nm:'Blitz Week',d:D43(1943,7,24),tg:['Hamburg','Kiel','Wilhelmsha
 function dueEvent(){if(curTh==='fic'||!camp||endless)return null;camp.evDone=camp.evDone||{};
   for(const e of (curTh==='bob'?BEVENTS:EVENTS)){if(camp.evDone[e.nm])continue;if(camp.date>=e.d&&camp.date-e.d<30*864e5){const t=TGT.findIndex(x=>e.tg.some(n=>x.n.startsWith(n)));if(t>=0)return{e,t};}}return null;}
 const escRange=()=>(ESCB+ESCK*lvl('tank'))*eraK();
-function activeE(){let n=queue.length;for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode!=='egress')n++;return n;}
+function activeE(){let n=queue.length;for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode!=='egress'&&!f.duel)n++;return n;}
 const bombLine=()=>{};
 /* ---- bom (berskrip) ---- */
 const BOMB_DROP=22;
@@ -636,9 +636,9 @@ function updateRoute(dt){
   const dB=Math.hypot(pos.x-BASE.x,pos.y-BASE.y),want=dB<escRange()&&rstate!=='finish'&&rstate!=='form';
   if(want&&!escOn&&escPlan){const ph=rstate==='out'?escPlan.out:escPlan.in;
     if(ph.miss){if(!ph.said){ph.said=1;tlAdd('Escort missed the rendezvous');setTimeout(()=>radio(pick(['Pilot: Rendezvous point and no little friends. We are on our own.','Ray: Escort never showed. They must have lost us in the weather.'])),20000);}}
-    else{escWait+=dt;if(escWait>=ph.d){escOn=true;escWait=0;if(mt>5)tlAdd(ph.d>20?'Mustangs arrive late':'Mustangs join');const n=2-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
+    else{escWait+=dt;if(escWait>=ph.d){escOn=true;escWait=0;if(mt>5)tlAdd(ph.d>20?'Mustangs arrive late':'Mustangs join');const n=ESN-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
       else if(escWait>25&&!ph.w&&ph.d>25){ph.w=1;radio(pick(['Pilot: Where are our little friends? They should be here by now.','Ray: Rendezvous time. No escort in sight.']));}}}
-  else if(want&&!escOn&&!escPlan){escOn=true;const n=2-(stats.elost||0);if(n>0)spawnEscorts(n,mt<3);}
+  else if(want&&!escOn&&!escPlan){escOn=true;const n=ESN-(stats.elost||0);if(n>0)spawnEscorts(n,mt<3);}
   if(!want&&!escOn)escWait=0;
   else if(!want&&escOn){escOn=false;escorts.forEach(e=>{if(e.state==='fly'){e.state='bye';e.byeT=0;e.tgt=null;}});
     if(rstate!=='finish'&&escorts.length){tlAdd('Mustangs turned back');radio('Mustang: Fuel is low. We are heading home. Good luck!');show('Mustang escort turning back');}}
@@ -692,7 +692,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;
+  stats.elost=0;dfReset();
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';

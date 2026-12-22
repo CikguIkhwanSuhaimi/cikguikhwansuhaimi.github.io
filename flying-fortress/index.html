@@ -1995,7 +1995,7 @@ function spawnFighter(type,sOv,af,q){
     aceOn=true;f.ace=true;f.sk=Math.max(f.sk,rnd(.88,.98));for(const k in f.c)f.c[k]*=1.5;f.c0=null;f.hp*=1.3;f.max=f.hp;
     [-3.3,-2.7].forEach(z=>{const t=new THREE.Mesh(aceGeo,aceMat);t.position.z=z;f.m.add(t);});
   }
-  f.called=false;
+  f.called=false;dfRole(f,G);
   stats.spawned=(stats.spawned||0)+1;
 }
 function callout(f){
@@ -2120,7 +2120,7 @@ function fighterStatus(f,dt){
   return true;
 }
 function hitEscort(e,b){
-  e.hp-=b.dmg*0.5;sparks(b.pos,3,SPEED);sndHitF();
+  e.hp-=Math.min(b.dmg,9)*.2;sparks(b.pos,3,SPEED);sndHitF();
   if(!e.leak&&Math.random()<0.3){e.leak=true;e.leakT=rnd(25,60);radio('Mustang: Glycol leak! I will not last long.');}
   if(e.hp<=0)downEscort(e,'struct');
 }
@@ -2153,6 +2153,7 @@ function updateFighter(f,dt){
   }
   if(!fighterStatus(f,dt))return;
   if(!f.tgt.ok)f.tgt=pickTarget(f.sk);
+  if(f.mode==='dog'&&dfFighter(f,dt))return;
   if(!f.called&&p.length()<2700){f.called=true;callout(f);}
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
@@ -2161,7 +2162,7 @@ function updateFighter(f,dt){
   if(f.mode!=='evade'&&f.mode!=='egress'){
     for(const e of escorts){
       wp.copy(p).sub(e.m.position);const de=wp.length();
-      if(de<380+220*(f.sk||.5)&&de>20){wp.multiplyScalar(1/de);if(e.fw.dot(wp)>0.93-.05*(f.sk||.5)){f.mode='evade';f.t=0;f.evS=Math.random()<.5?-1:1;f.burst=0;break;}}
+      if(de<380+220*(f.sk||.5)&&de>20){wp.multiplyScalar(1/de);if(e.fw.dot(wp)>0.93-.05*(f.sk||.5)){f.mode='evade';f.t=0;f.evS=Math.random()<.5?-1:1;f.burst=0;dfReact(f,e);break;}}
     }
   }
   let vT=f.vc,g=f.g;
@@ -2500,8 +2501,8 @@ function pickWp(e){
 function spawnEscorts(n,near){
   if(escorts.length)return;
   for(let i=0;i<(n||2);i++){
-    const e={m:makeFighter('escort'),state:'fly',kind:'escort',name:'Mustang',hp:14,leak:false,leakT:0,kills:0,claims:0,tgt:null,retarget:0,cool:0,engT:0,ft:0,wi:i?2:0,alt:i?175:120,vmin:95,vmax:285,vc:150,g:4,roll:1.8,wpv:new V3()};
-    e.m.position.set(i?(near?450:900):(near?-450:-900),e.alt,near?950:4800);scene.add(e.m);
+    const e={m:makeFighter('escort'),state:'fly',kind:'escort',name:'Mustang',hp:14,leak:false,leakT:0,kills:0,claims:0,tgt:null,retarget:0,cool:0,engT:0,ft:0,wi:[0,2,1,3][i%4],alt:[120,175,235,290][i%4],vmin:95,vmax:285,vc:150,g:4,roll:1.8,wpv:new V3()};
+    e.m.position.set((i%2?1:-1)*((near?450:900)+(i>1?130:0)),e.alt,(near?950:4800)+(i>1?160:0));scene.add(e.m);
     initFlyer(e,new V3(0,0,-1),near?150:260);
     escorts.push(e);
   }
@@ -2512,23 +2513,25 @@ function updateEscort(e,dt,time){
   if(e.state==='bye'){e.byeT+=dt;dd.set(p.x>=0?.5:-.5,.35,.8).normalize();flyStep(e,dt,dd,270,3,e.roll);if(e.byeT>28){scene.remove(e.m);const bi=escorts.indexOf(e);if(bi>=0)escorts.splice(bi,1);}return;}
   e.retarget-=dt;e.cool-=dt;
   if(e.leak){if(Math.random()<dt*14)spawnPart('trail',p.x,p.y,p.z-1,0,0,0,1.8,7,2.2,SPEED);e.leakT-=dt;if(e.leakT<=0){downEscort(e,'bail');return;}}
-  if(e.tgt){e.engT+=dt;const C=egC(e),far=p.distanceTo(C)>1000||e.tgt.m.position.distanceTo(C)>1150;if(e.tgt.state!=='fly'||e.engT>28||far){if(e.engT>28||far)e.cool=far?10:8;e.tgt=null;e.engT=0;pickWp(e);}}
+  if(e.tgt){e.engT+=dt;const C=egC(e),lim=e.tgt.duel&&!e.gd?2700:1450,far=p.distanceTo(C)>lim||e.tgt.m.position.distanceTo(C)>lim+100;if(e.tgt.state!=='fly'||e.engT>28||far){if(e.engT>28||far)e.cool=far?10:8;e.tgt=null;e.engT=0;pickWp(e);}}
   if(!e.tgt&&e.retarget<=0&&e.cool<=0){
     e.retarget=1;let bd=1e9;
-    for(const f of fighters){if(f.state!=='fly')continue;const dl=f.m.position.distanceTo(egC(e));if(dl>900)continue;const sc=p.distanceTo(f.m.position)+(f.mode==='approach'?0:500);if(sc<bd){bd=sc;e.tgt=f;}}
+    for(const f of fighters){if(f.state!=='fly')continue;const dl=f.m.position.distanceTo(egC(e));if(dl>(f.duel&&!e.gd?2500:1300))continue;const sc=p.distanceTo(f.m.position)+(f.mode==='approach'?0:f.duel?-250:500);if(sc<bd){bd=sc;e.tgt=f;}}
   }
+  if(dfEscort(e,dt))return;
+  if(e.state!=='fly')return;
   let vT=e.vc,g=e.g;const eC=egC(e),eS=e.gd?.55:1;if(p.distanceTo(eC)>1500)vT=270;
   if(e.tgt){
     const tp=e.tgt.m.position;
     wp.copy(tp).addScaledVector(e.tgt.vel,Math.min(1.2,p.distanceTo(tp)/300));
     uw.copy(wp).sub(p);const dw=uw.length()||1;uw.multiplyScalar(1/dw);
     rv.copy(e.vel).sub(e.tgt.vel);
-    if(dw>500)interceptDir(dd,p,wp,250);else gunDir(dd,rv,uw,600);
+    if(dw>500)interceptDir(dd,p,wp,250);else{uw.copy(tp).sub(p).normalize();gunDir(dd,rv,uw,600);}   /* gunDir sudah kira gerakan relatif: jangan tambah pendahulu dua kali (dulu escort hampir tak pernah kena) */
     vT=dw>600?260:clamp(e.tgt.v+(dw-120)*0.12,e.tgt.v-15,260);g=6.5;
     e.ft-=dt;
-    if(dw<350&&dw>40&&e.fw.dot(dd)>0.997&&e.ft<=0){
+    if(dw<380&&dw>35&&e.fw.dot(dd)>0.9965&&e.ft<=0){
       e.ft=0.09;
-      _a.copy(e.fw);_a.x+=rnd(-1,1)*0.007;_a.y+=rnd(-1,1)*0.007;_a.z+=rnd(-1,1)*0.007;_a.normalize();
+      _a.copy(e.fw);const jq=.009+.02*(1-(e.sk||.6));if(!(e.jt>0)){e.jt=.5;e.jx=rnd(-jq,jq);e.jy=rnd(-jq,jq);}e.jt-=.09;_a.x+=e.jx+rnd(-1,1)*.007;_a.y+=e.jy+rnd(-1,1)*.007;_a.z+=e.jx*.5+rnd(-1,1)*.007;_a.normalize();
       _b.copy(e.vel).addScaledVector(_a,600);
       fD.copy(p).addScaledVector(e.fw,3);
       e.firedAt=time;if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);spawnBulletV('a',fD,_b,1.4,1.7,e);e.fired=(e.fired||0)+1;stats.efired=(stats.efired||0)+1;
@@ -3443,7 +3446,7 @@ const EVENTS=[{nm:'Blitz Week',d:D43(1943,7,24),tg:['Hamburg','Kiel','Wilhelmsha
 function dueEvent(){if(curTh==='fic'||!camp||endless)return null;camp.evDone=camp.evDone||{};
   for(const e of (curTh==='bob'?BEVENTS:EVENTS)){if(camp.evDone[e.nm])continue;if(camp.date>=e.d&&camp.date-e.d<30*864e5){const t=TGT.findIndex(x=>e.tg.some(n=>x.n.startsWith(n)));if(t>=0)return{e,t};}}return null;}
 const escRange=()=>(ESCB+ESCK*lvl('tank'))*eraK();
-function activeE(){let n=queue.length;for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode!=='egress')n++;return n;}
+function activeE(){let n=queue.length;for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode!=='egress'&&!f.duel)n++;return n;}
 const bombLine=()=>{};
 /* ---- bom (berskrip) ---- */
 const BOMB_DROP=22;
@@ -3571,9 +3574,9 @@ function updateRoute(dt){
   const dB=Math.hypot(pos.x-BASE.x,pos.y-BASE.y),want=dB<escRange()&&rstate!=='finish'&&rstate!=='form';
   if(want&&!escOn&&escPlan){const ph=rstate==='out'?escPlan.out:escPlan.in;
     if(ph.miss){if(!ph.said){ph.said=1;tlAdd('Escort missed the rendezvous');setTimeout(()=>radio(pick(['Pilot: Rendezvous point and no little friends. We are on our own.','Ray: Escort never showed. They must have lost us in the weather.'])),20000);}}
-    else{escWait+=dt;if(escWait>=ph.d){escOn=true;escWait=0;if(mt>5)tlAdd(ph.d>20?'Mustangs arrive late':'Mustangs join');const n=2-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
+    else{escWait+=dt;if(escWait>=ph.d){escOn=true;escWait=0;if(mt>5)tlAdd(ph.d>20?'Mustangs arrive late':'Mustangs join');const n=ESN-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
       else if(escWait>25&&!ph.w&&ph.d>25){ph.w=1;radio(pick(['Pilot: Where are our little friends? They should be here by now.','Ray: Rendezvous time. No escort in sight.']));}}}
-  else if(want&&!escOn&&!escPlan){escOn=true;const n=2-(stats.elost||0);if(n>0)spawnEscorts(n,mt<3);}
+  else if(want&&!escOn&&!escPlan){escOn=true;const n=ESN-(stats.elost||0);if(n>0)spawnEscorts(n,mt<3);}
   if(!want&&!escOn)escWait=0;
   else if(!want&&escOn){escOn=false;escorts.forEach(e=>{if(e.state==='fly'){e.state='bye';e.byeT=0;e.tgt=null;}});
     if(rstate!=='finish'&&escorts.length){tlAdd('Mustangs turned back');radio('Mustang: Fuel is low. We are heading home. Good luck!');show('Mustang escort turning back');}}
@@ -3627,7 +3630,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;
+  stats.elost=0;dfReset();
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -5194,6 +5197,64 @@ function sqSettle(){if(NET.role==='client')return;for(const f of sqShips)if(f.q<
 function sqNews(){const L=[];if(SQ.late)L.push(Math.random()<.65?'Control: A straggler from the other squadrons just landed. Shot up, but home.':'Control: One of the missing ships made an emergency landing near the coast. The crew is safe.');
   if(SQ.sea)L.push('Control: One of the missing ships is down in the sea. The rescue boat is on its way.');
   L.forEach((t,i)=>setTimeout(()=>{if(state==='landing'||state==='end'){radio(t);}},9000+i*9000));}
+/* ---------- DOGFIGHT: pejuang lawan pejuang, dua hala ----------
+   f.cap  = musuh yang ditugaskan mengikat escort (bukan menyerang bomber). BoB: kebanyakannya Spitfire; 1943-44: sebahagian kumpulan Bf 109.
+   f.duel = escort yang sedang dilawan. Musuh biasa yang dikejar pun boleh berpusing melawan ikut kemahiran.
+   e.df   = escort sedang mengelak (break turn); rakannya datang membantu. Peluru sebenar kedua-dua pihak. */
+const DF={sT:{},n:0,caps:0,ek:0,el:0};
+const ESN=4;   /* satu schwarm / satu flight */
+function dfReset(){DF.sT={};DF.n=DF.caps=0;}
+function dfSay(k,gap,m){if(mt<(DF.sT[k]||0)||mt<(DF.sT.all||0))return;DF.sT[k]=mt+gap;DF.sT.all=mt+5;radio(m);}
+const dfFree=()=>escorts.filter(e=>e.state==='fly');
+const dfOn=e=>fighters.reduce((n,f)=>n+(f.state==='fly'&&f.duel===e?1:0),0);
+function dfPick(p){let b=null,bs=1e9;for(const e of dfFree()){const s=p.distanceTo(e.m.position)+dfOn(e)*900+(e.gd?500:0);if(s<bs){bs=s;b=e;}}return b;}
+/* tugas semasa dilancar */
+function dfRole(f,G){f.duel=null;f.cap=false;if(state!=='play'||!dfFree().length)return;const n=fighters.filter(o=>o.cap&&o.state==='fly').length;if(n>=dfFree().length+1)return;
+  let c;if(DE)c=Math.random()<(f.m.userData.rk==='spit'?.65:.1);else{if(G&&G.cap===undefined)G.cap=Math.random()<.27;c=G?G.cap:Math.random()<.27;}
+  if(!c)return;f.cap=true;f.duel=dfPick(f.m.position);f.mode='dog';f.dt=0;DF.caps++;}
+const dfTail=(a,b,r,c)=>{_dv.copy(b.m.position).sub(a.m.position);const d=_dv.length();return d<r&&d>15&&a.fw.dot(_dv)>c*d&&b.fw.dot(_dv)>.2*d;};   /* a di ekor b */
+const _dv=new V3(),_dw=new V3();
+function dfEnd(f){f.duel=null;f.burst=0;f.t=0;const sk=f.sk||.5;
+  if(f.cap&&f.hp>f.max*.6&&f.age<100){const e=dfPick(f.m.position);if(e&&e.m.position.distanceTo(f.m.position)<2600&&Math.random()<.7){f.duel=e;f.mode='dog';f.dt=0;return;}}
+  f.cap=false;if(f.hp<f.max*.6||f.age>75||Math.random()<.45-.3*sk)f.mode='egress';else{f.mode='reposition';f.standOff.set(f.s*rnd(150,400),rnd(80,260),rnd(900,1300));}}
+/* musuh dalam dogfight. true = sudah digerakkan */
+function dfFighter(f,dt){const e=f.duel;if(!e){if(f.mode==='dog')dfEnd(f);if(f.mode!=='dog'||!f.duel)return false;return dfFighter(f,dt);}
+  const p=f.m.position,sk=f.sk===undefined?.5:f.sk;f.t+=dt;f.age+=dt;f.dt+=dt;
+  if(e.state!=='fly'||!escorts.includes(e)){dfEnd(f);return f.mode==='dog';}
+  const q=e.m.position,d=p.distanceTo(q),hunters=dfFree().filter(x=>x.tgt===f&&x.m.position.distanceTo(p)<700).length;
+  if(f.engOut||f.hp<f.max*(.4+.25*(1-sk))||f.age>115||(f.dt>rnd(26,40)&&!f.cap)||(hunters>1&&sk<.7&&Math.random()<dt*.35)||d>3600&&f.dt>12){f.duel=null;f.cap=false;f.mode='egress';f.t=0;f.burst=0;return false;}
+  let vT=250,g=6.2;const chased=dfFree().find(x=>dfTail(x,f,430,.86));
+  if(chased){   /* defensif: gunting (scissors) memaksa pengejar terlepas ke depan; yang mentah menyelam lurus */
+    if(!f.scT||f.scT<=0){f.scT=rnd(1.4,2.6);f.evS=-(f.evS||1);}f.scT-=dt;_dw.crossVectors(chased.fw,WUP).normalize().multiplyScalar(f.evS);
+    dd.copy(f.fw).multiplyScalar(.25).addScaledVector(_dw,1);dd.y+=sk>.45?.35*Math.sin(f.age*1.7):-.7;dd.normalize();vT=sk>.45?165:270;g=6.8;f.burst=0;
+  }else{f.scT=0;
+    wp.copy(q).addScaledVector(e.vel,Math.min(1.3,d/290));uw.copy(wp).sub(p);const dw=uw.length()||1;uw.multiplyScalar(1/dw);_dv.copy(f.vel).sub(e.vel);
+    if(dw>650)interceptDir(dd,p,wp,250);else{uw.copy(q).sub(p).normalize();gunDir(dd,_dv,uw,520);}
+    if(dw<55){dd.y+=.8;dd.normalize();}
+    vT=dw>600?255:clamp(e.v+(dw-130)*.14,e.v-20,262);f.dw=dw;
+    if(f.burst>0){f.burstT-=dt;if(f.burstT<=0){f.burstT=DE?.04:.07;f.burst--;enemyShot(f);}}
+    else if(dw<400&&dw>45&&f.fw.dot(dd)>.9955-.003*(1-sk)){f.fireT-=dt;if(f.fireT<=0){f.burst=(DE?rnd(10,18):rnd(5,10))|0;f.fireT=rnd(.35,.9);f.burstT=0;const bq=.009+.02*(1-sk);f.bx=rnd(-bq,bq);f.by=rnd(-bq,bq);}}}
+  flyStep(f,dt,dd,vT,g*(f.g/4.5),f.roll,.4,.97);passSnd(f);
+  if(f.hp<f.max*.55){f.smokeT-=dt;if(f.smokeT<=0){f.smokeT=.05;spawnPart('smoke',p.x,p.y,p.z,0,rnd(0,1.5),0,2.8,6,1.7,SPEED);}}
+  if(!DF.n&&d<900){DF.n=1;tlAdd('Dogfight: escort and enemy fighters tangle');dfSay('start',90,'Mustang: Bandits coming for us, not for you. We will keep them busy.');setTimeout(()=>{if(state==='play')radio(Math.random()<.5?'Walt: Dogfight up there! Our fighters are all over them.':'Walt: Escort is busy. Eyes open, the next ones are ours.');},7000);}
+  if(p.length()>7000)removeFighter(f);return true;}
+/* musuh yang sedang menyerang bomber dikejar escort: lari, atau pusing melawan */
+function dfReact(f,e){const sk=f.sk||.5;if(state!=='play'||f.engOut||f.hp<f.max*.6||Math.random()>.08+.6*sk)return;f.duel=e;f.dt=0;f.mode='dog';f.t=0;}
+/* escort mengelak dan dibantu. true = sudah digerakkan */
+function dfEscort(e,dt){if(state!=='play'||e.net)return false;if(e.sk===undefined)e.sk=DE?rnd(.5,.93):camp&&camp.date>=D43(1944,1,1)?rnd(.6,.96):rnd(.45,.92);const p=e.m.position;
+  if(e.hp<4.5&&!e.leak&&!e.hurt){e.hurt=1;radio('Mustang: I am shot up. Going home.');e.state='bye';e.byeT=0;e.tgt=null;e.gd=null;stats.elost=(stats.elost||0)+1;return false;}
+  if(!(e.df>0)){let t=null;for(const f of fighters)if(f.state==='fly'&&f.duel===e&&dfTail(f,e,400,.94)){t=f;break;}
+    if(t&&Math.random()<dt*(1.2+4*e.sk)){e.df=rnd(1.8,3.4);e.dfE=t;e.dfS=Math.random()<.5?-1:1;
+      const m=escorts.filter(x=>x!==e&&x.state==='fly'&&!(x.df>0)&&x.m.position.distanceTo(p)<2200).sort((a,b)=>a.m.position.distanceTo(p)-b.m.position.distanceTo(p))[0];
+      if(m){m.tgt=t;m.engT=0;m.cool=0;m.help=e;}
+      dfSay('tail',40,'Mustang: One on my tail! Somebody get him off me!');if(m&&Math.random()<.6)setTimeout(()=>{if(state==='play'&&m.state==='fly')dfSay('onhim',45,'Mustang: I am on him. Break left!');},5200);}}
+  if(e.help&&(!e.tgt||e.tgt.state!=='fly')){if(e.help.state==='fly')dfSay('clear',45,'Mustang: He is off you. You are clear.');e.help=null;}
+  if(!(e.df>0))return false;
+  e.df-=dt;const t=e.dfE;if(!t||t.state!=='fly'){e.df=0;return false;}
+  /* pusing masuk ke arah penyerang; juruterbang mahir turut tukar satah */
+  _dw.crossVectors(e.fw,WUP).normalize();_dv.copy(t.m.position).sub(p);const s=Math.abs(_dw.dot(_dv))>25?Math.sign(_dw.dot(_dv)):e.dfS;
+  dd.copy(e.fw).multiplyScalar(.2).addScaledVector(_dw,s);dd.y+=e.sk>.6?.4*Math.sin(e.df*2.4):-.25;dd.normalize();flyStep(e,dt,dd,e.sk>.6?185:260,6.6,e.roll*1.35,0,.96);passSnd(e);
+  if(e.df<=0){e.tgt=t;e.engT=0;}return true;}
 /* ---------- bunyi 3D: enjin pejuang/Mustang berdekatan, HRTF (kiri/kanan/atas/bawah) + Doppler ---------- */
 const S3={v:[],t:0,on:false};
 function s3Init(){if(S3.on||!AC||!master)return;S3.on=true;
