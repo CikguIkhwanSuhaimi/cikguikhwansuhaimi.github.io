@@ -201,6 +201,7 @@ $('pausebtn').addEventListener('click',()=>setPause(true));
 $('tlview').addEventListener('click',()=>{if(state==='play'){ckView=!ckView;if(ckView){ext=false;firing=false;$('fire').classList.remove('on');}else{setTurret(cur,false);}return;}SET.tlv=SET.tlv==='turret'?'cockpit':'turret';saveSet();});
 $('o2btn').addEventListener('pointerdown',e=>{e.preventDefault();if(hyp>0){hyp=Math.max(0,hyp-.34);if(hyp<.06){hyp=0;$('o2btn').style.display='none';$('view').style.filter='';radio(pick(['You: Ice in the mask. Got it out. Breathing again.','You: That is better. Oxygen flowing.']));}else if(AC&&!muted)noiseBurst(.15,'bandpass',1200,800,.06);}});
 $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='takeoff')beginForm(true);},400);}
+  else if(state==='play'&&rstate==='form'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='play'&&rstate==='form')beginForm(true);},400);}
   else if(state==='landing'&&landPh==='taxi'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='taxi'){landPh='done';$('tkskip').style.display='none';endMission();}},500);}
   else if(state==='landing'&&landPh==='peel'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='peel'){LCK=LC.Dp-.02;$('fade').style.opacity=0;}},400);}});
 $('presume').addEventListener('click',()=>setPause(false));

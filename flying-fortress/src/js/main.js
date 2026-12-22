@@ -98,9 +98,9 @@ function update(dt){
   if(state==='landing')SPEED=landV;
   if(state==='takeoff')SPEED=tkV;
   if(cruiseGround){seaMesh.position.y=ground.position.y-3;lightsMesh.position.y=ground.position.y+2;}
-  if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;for(const f of fars)f.m.position.y+=P.sink*dt;}
+  if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;if(P.sink>0)for(const f of fars)f.m.position.y+=P.sink*dt;}   /* masa memanjat, skuadron lain memanjat bersama (dulu mereka tenggelam ~780 m di bawah) */
   ambient(dt);
-  for(const c of clouds){c.position.z+=(GROT.on?0:SPEED)*dt;if(c.position.z>(c.userData.deck?1200:900))placeCloud(c,true);}cloudSync();
+  for(const c of clouds)cloudMove(c,(GROT.on?0:SPEED)*dt);cloudSync();
   groundStep(dt);ctStep(dt);targetStep(dt);
   updateHud();drawRadar();drawCompass();drawDmg(time);
 }

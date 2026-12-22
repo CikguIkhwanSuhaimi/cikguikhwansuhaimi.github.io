@@ -17,7 +17,7 @@ const TK0=40;   /* titik mula roll: 40 m dari ambang */
 const TQ={L:[],me:-1};
 function tkPlan(){   /* pilih hardstand berturutan pada sebelah yang sama; kedudukan kita ikut slot elemen */
   TQ.L=[];TQ.me=-1;if(!AFX.slots||!AFX.slots.length||!AFX.crv)return null;
-  const W=wingmen.filter(w=>w.ok).sort(()=>Math.random()-.5),n=W.length,pos=mis&&mis.pos||'tail';
+  const W=wingmen.filter(w=>w.ok).sort(()=>Math.random()-.5).sort((a,b)=>(a===wingmen[0]?1:0)-(b===wingmen[0]?1:0)),n=W.length,pos=mis&&mis.pos||'tail';
   let nA=Math.min(n,pos==='lead'?(Math.random()<.7?0:1):pos==='second'?1+(Math.random()<.5?1:0):2+(Math.random()<.4?1:0));
   const again=endless&&typeof endLeg==='number'&&endLeg>0&&AFX.slots[endSlotV],SD=again?(AFX.slots[endSlotV].x<0?-1:1):1;
   const C=AFX.crv,Lc=C.getLength(),uT=(()=>{let b=0,bd=1e9;for(let i=0;i<1920;i++){const p=C.getPointAt(i/1920);if(p.z>-20&&Math.abs(p.x)<bd){bd=Math.abs(p.x);b=i/1920;}}return b;})(),cd=[];

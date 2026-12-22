@@ -139,6 +139,31 @@ function updateTakeoff(dt){
   }else if(tkPh==='fade'){if(tkT>1.5)beginForm(false);}
   setTilt(tkPh==='climb'||tkPh==='fade'?.06*Math.max(.6,1-tkT/20):tkAtt(tkV));
 }
+/* ---- BERKUMPUL (assembly) ---- giliran takeoff menentukan siapa sudah berada di beacon dan siapa masih memanjat.
+   Formasi betul-betul berpusing (dunia dipusing, condong ~15 darjah) dan menghala ke laluan tepat bila semua sudah masuk.
+   Kapal depan kita: kita yang mengejar dan masuk slot. Kapal belakang: datang satu-satu dari bawah belakang ikut giliran. ---- */
+const ASM={on:false,psi:0,T:0,W:.03,msg:0,ord:[],ahead:0,late:null,fl:[],ft:0,me:0};
+function asmPlan(){const wx=weather==='over'||weather==='fog'||weather==='night'?1.25:1,ok=wingmen.filter(w=>w.ok);
+  let L=typeof TQ!=='undefined'&&TQ.L.length?TQ.L.map(q=>q.w||'ME'):[];if(L.length)L=[...TQ.sp,...L];
+  L=L.filter(w=>w==='ME'||w.ok);if(!L.includes('ME'))L=[...ok.slice().sort(()=>Math.random()-.5),'ME'];ok.forEach(w=>{if(!L.includes(w))L.push(w);});
+  const me=L.indexOf('ME'),sd=Math.random()<.75?-1:1;ASM.ord=L;ASM.ahead=me;ASM.late=null;ASM.msg=0;ASM.ft=rnd(3,6);
+  /* di depan: sudah dalam pusingan, lebih tinggi; mereka satu kumpulan dari pandangan kita */
+  const TA0=rnd(34,48)*wx,oA=new V3(sd*rnd(180,380),rnd(90,170),-rnd(480,720));let tm=me?TA0:0;
+  L.forEach((w,k)=>{if(w==='ME')return;const sick=w.e&&w.e.some(v=>v<70),pab=sick?.16:.045;
+    if(k<me){w.jn={o:oA.clone().add(new V3(rnd(-25,25),rnd(-12,12),rnd(-30,30)-(me-1-k)*18)),T:TA0+rnd(0,4),t:0,ah:1};}
+    else{const n=k-me;let T=(20+n*rnd(14,18))*wx*(sick?1.12:1),z=380+n*rnd(270,340);const lt=Math.random()<.1*wx*wx;if(lt){T+=rnd(18,34);z+=rnd(400,700);ASM.late=w;}
+      w.jn={o:new V3(-sd*rnd(120,420)*(Math.random()<.75?1:-1),-rnd(130,230)-n*28,z),T,t:0,lt};}
+    if(Math.random()<pab)w.jn.ab=w.jn.T*rnd(.3,.75);tm=Math.max(tm,w.jn.T);});
+  ASM.T=clamp(tm+rnd(5,9),42,104);ASM.psi=-ASM.W*(ASM.T-7);ASM.on=true;
+  /* skuadron lain dalam kumpulan pun masih berkumpul: masing-masing datang dari arah dan masa sendiri */
+  const ot=['lead','high','low'].filter(x=>x!==((mis&&mis.slot)||'lead'));
+  [0,1].forEach(q=>{const nm=ot[q],up=nm==='lead'?1:nm==='high'?.8:-.9,s2=nm==='low'?-1:nm==='high'?1:(Math.random()<.5?-1:1),a=rnd(-.9,.9),R=rnd(1300,2300),o=[s2*R*Math.cos(a),up*rnd(120,300),nm==='lead'?-Math.abs(R*Math.sin(a))-300:R*Math.sin(a)],T=ASM.T*rnd(.62,1.12);
+    for(let i=0;i<6;i++){const f=sqShips[q*6+i];if(!f)continue;const lg=i===5&&Math.random()<.4?rnd(12,30):rnd(0,5);f.jo={o,T:T+lg,t:0,y:0,k:i};}});
+}
+function asmFlare(o){if(!o)return;for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0x46ff6a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(6,6,1);o.getWorldPosition(s.position);s.position.y+=2.5;s.position.z-=4;scene.add(s);ASM.fl.push({s,v:new V3(rnd(-3,3)+(k?4:-4),rnd(17,22),rnd(16,24)),t:0});}}
+function asmFx(dt){for(let i=ASM.fl.length-1;i>=0;i--){const f=ASM.fl[i];f.t+=dt;f.v.y-=9.8*dt*.8;f.v.z+=(38-f.v.z)*dt*.5;f.s.position.addScaledVector(f.v,dt);f.s.material.opacity=Math.max(0,1-f.t/6);if(f.t>6||state!=='play'){scene.remove(f.s);f.s.material.dispose();ASM.fl.splice(i,1);}}
+  for(const f of sqShips){const j=f.jo;if(!j)continue;j.t+=dt;const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k),y=j.o[1]*r;f.m.position.x+=j.o[0]*r;f.m.position.z+=j.o[2]*r;f.m.position.y+=y-j.y;j.y=y;f.m.rotation.z+=-Math.sign(j.o[0])*.22*Math.sin(Math.PI*Math.min(1,k*1.05))*(k<1?1:0);if(k>=1)f.jo=null;}}
+function asmEnd(){ASM.on=false;ASM.psi=0;$('tkskip').style.display='none';}
 function beginForm(skip){
   castHome();fleet.forEach(T=>{T.cut=false;T.cutE=null;});setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});
@@ -146,24 +171,37 @@ function beginForm(skip){
   if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
   P.v=90;SPEED=90;state='play';formT=0;
   {const FS=formSlots();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);w.v=90;w.dtT=0;});placeSquadrons();}
+  sqShips.forEach(f=>{f.jo=null;});ASM.on=false;ASM.psi=0;
   if(skip){AL=5500;climbV=0;rstate='in';wingmen.forEach(w=>{w.jn=null;if(w.ok)w.m.visible=true;});}
-  else{AL=2400;climbV=6;rstate='form';alWarn=9;
-    wingmen.forEach(w=>{if(!w.ok)return;w.m.visible=true;w.jn={o:new V3(rnd(-650,650),rnd(-380,-160),rnd(600,1500)),T:rnd(25,65),t:0,ab:Math.random()<.06?rnd(12,35):0};});
-    radio(pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.']));
+  else{AL=2400;climbV=6;rstate='form';alWarn=9;asmPlan();wingmen.forEach(w=>{if(w.ok)w.m.visible=true;});
+    $('tkskip').textContent='SKIP ASSEMBLY';$('tkskip').style.display='';
+    const nb=ASM.ord.length-1-ASM.ahead;
+    radio(ASM.ahead===0?pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.','Pilot: First one up. We circle and wait for the others.']):nb===0&&Math.random()<.6?'Pilot: We are the last ones up. Everyone is waiting on us.':pick(['Pilot: There they are, ahead and above. Cutting inside the turn to catch them.','Pilot: Our lead is already circling. Closing on him, nice and easy.']));
     if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'&&mis.pos==='tail'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.pos==='tail'?'Pilot: Tail-end Charlie today. They always go for the last ship. Eyes open.':mis.slot==='lead'&&mis.pos==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
-  CLG=0;ground.position.y=-AL;clouds.forEach(c=>placeCloud(c,false));
+  CLG=0;ground.position.y=-AL;clouds.forEach(c=>{placeCloud(c,false);cloudTurn(c);});
   setTurret(0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
   CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play'&&!g.off)radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
 }
 function formStep(dt){
-  formT+=dt;tlMin+=dt*.7;
+  formT+=dt;tlMin+=dt*.7;const left0=ASM.T-formT;
+  /* pusingan: masuk dan keluar perlahan, tamat tepat pada haluan laluan */
+  {const e=Math.min(1,Math.max(0,formT/7),Math.max(0,left0/7));ASM.w=ASM.W*e;ASM.psi=Math.min(0,ASM.psi+ASM.w*dt);ASM.b=Math.atan(90*ASM.W/9.8)*e;}
+  const say=(n,t,c,s)=>{if(!(ASM.msg&n)&&formT>t&&c){ASM.msg|=n;if(s)radio(s);}};
+  /* ketua tembak flare hijau supaya yang lain nampak */
+  const ld=mis&&mis.pos==='lead'?P:(wingmen[0].ok&&!(wingmen[0].jn&&wingmen[0].jn.out)?wingmen[0]:null),here=ld===P||(ld&&(!ld.jn||ld.jn.ah));
+  ASM.ft-=dt;if(ASM.ft<=0&&here&&left0>8){ASM.ft=rnd(11,17);asmFlare(ld.m);say(1,0,true,Math.random()<.75?(ld===P?'Pilot: Green flares. Form up on me.':'Pilot: Green flares ahead. That is our lead.'):'');}
+  say(2,20,weather==='over'||weather==='fog','Pilot: Nothing but soup down here. We join up on top.');
+  const ah=wingmen.filter(w=>w.jn&&w.jn.ah&&!w.jn.out).length;if(ASM.ahead>0)say(4,8,ah===0,'Pilot: Sliding into our slot. Hold her steady.');
   for(const w of wingmen){if(!w.jn)continue;const j=w.jn;
-    if(j.ab&&j.t>j.ab&&!j.out){j.out=true;w.ok=false;w.abs=true;w.abt=true;const k=DE?(Math.random()<.5?0:2):(Math.random()*4)|0;radio(`${w.name}: Aborting. ${ENGN(k)} is running rough. Returning to base.`);j.o0=j.o.clone().multiplyScalar(Math.pow(1-Math.min(1,j.t/j.T),2));j.t0=j.t;}}
-  const left=wingmen.filter(w=>w.jn&&!w.jn.out).length;
-  if((left===0&&formT>6)||formT>85){rstate='in';wingmen.forEach(w=>{if(w.jn&&!w.jn.out)w.jn=null;});
+    if(!j.ah&&!j.hi&&!j.ab&&j.t>j.T*.3){j.hi=1;if(Math.random()<.7)radio(`${w.name}: ${j.lt?'Sorry we are late. Closing up.':pick(['Got your flares in sight. Coming up.','Climbing up to you now. Hold that turn.'])}`);}
+    if(j.ab&&j.t>j.ab&&!j.out){j.out=true;w.ok=false;w.abs=true;w.abt=true;let k=w.e.findIndex(v=>v<70);if(k<0)k=DE?(Math.random()<.5?0:2):(Math.random()*4)|0;radio(`${w.name}: Aborting. ${ENGN(k)} is running rough. Returning to base.`);j.o0=j.o.clone().multiplyScalar(Math.pow(1-Math.min(1,j.t/j.T),2));j.t0=j.t;}}
+  const left=wingmen.filter(w=>w.jn&&!w.jn.out),one=left.length===1&&!left[0].jn.ah&&left[0].jn.T-left[0].jn.t>9;
+  say(8,30,one,'Pilot: Still one missing. We give him one more turn.');
+  if(left.length===0&&left0>12){/* semua sudah masuk awal (ada yang berpatah balik): habiskan pusingan lebih cepat */const c=ASM.psi;ASM.T=formT+Math.max(8,-c/ASM.W+3.5);}
+  if(formT>=ASM.T){rstate='in';asmEnd();
     const n=wingmen.filter(w=>w.ok).length;
-    tlAdd(`Group assembled, ${n+1} ships`);
-    radio(n>=4?'Pilot: Group assembled. Departing on course for the coast.':n>0?`Pilot: ${n+1} ships in the box. That will have to do. Departing on course.`:'Pilot: Nobody made it up with us. We go alone.');}
+    tlAdd(`Group assembled, ${n+1-left.length} ships`);
+    radio(left.length?'Pilot: We cannot wait any longer. He will have to catch up.':n>=4?'Pilot: Group assembled. Departing on course for the coast.':n>0?`Pilot: ${n+1} ships in the box. That will have to do. Departing on course.`:'Pilot: Nobody made it up with us. We go alone.');}
 }
 function startLanding(){
   state='landing';landPh='fadeout';landT=0;landMsg=0;firing=false;
@@ -629,7 +667,7 @@ function resetFleet(){
   initComp(P);applyP();P.st.fill(0);SPEED=90;bombDropped=false;stats.ek=0;stats.ecl=0;$('bombinfo').textContent='';
   setTilt(0);debrClear();B17S.forEach(glbUnsplit);if(typeof tkLead!=='undefined'&&tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   landPh='';GROT.on=false;LB.b=0;tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
-  CLG=0;bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;});
+  CLG=0;bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;f.jo=null;});asmEnd();
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
   stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;

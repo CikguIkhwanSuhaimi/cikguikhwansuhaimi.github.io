@@ -149,7 +149,7 @@ function useCruiseGround(on){
 }
 function groundStep(dt){
   if(!cruiseGround){if(GROT.on)groundTex.offset.set(GROT.ox+(GROT.x-GROT.x0)/groundTile,GROT.oy-(GROT.z-GROT.z0)/groundTile);else groundTex.offset.y+=SPEED*dt/groundTile;return;}
-  const o=SPEED*dt/groundTile;landTexD.offset.y+=o;landLightsTex.offset.y+=o;seaTex.offset.y+=SPEED*dt/2500;
+  const cs=Math.cos(ASM.psi),sn=-Math.sin(ASM.psi),o=SPEED*dt/groundTile,q2=SPEED*dt/2500;for(const t of[landTexD,landLightsTex]){t.offset.y+=o*cs;t.offset.x+=o*sn;}seaTex.offset.y+=q2*cs;seaTex.offset.x+=q2*sn;   /* arah gerak ikut haluan semasa berpusing */
   let want=1;
   if(state==='play'&&mis&&LAND&&LAND.length&&(rstate==='in'||rstate==='out'||rstate==='bomb')){const q=routeAt(rs);want=LAND.some(pl=>pip(q.x,q.y,pl))?1:0;}
   landF+=(want-landF)*Math.min(1,dt*.35);
@@ -177,6 +177,9 @@ function placeCloud(c,far){
   while(n<20&&Math.abs(x)<150&&Math.abs(y)<100&&z>-320&&z<520);
   if(CLG)y=rnd(100,520);c.position.set(x,y,z);const s=rnd(160,520)*cloudMul;c.scale.set(s,s*0.55,1);
 }
+/* semasa berpusing di beacon (ASM.psi) dunia dipusing; awan disimpan dalam bingkai dunia */
+function cloudTurn(c){if(!ASM.psi)return;const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi),x=c.position.x,z=c.position.z;c.position.x=x*k+z*s;c.position.z=-x*s+z*k;}
+function cloudMove(c,d){const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi);c.position.x+=s*d;c.position.z+=k*d;if(c.position.x*s+c.position.z*k>(c.userData.deck?1200:900)){placeCloud(c,true);cloudTurn(c);}}
 /* awan: 3 InstancedMesh billboard (satu draw call setiap tekstur) dan proksi Object3D untuk kedudukan/skala */
 const CLM={opacity:.92,color:new THREE.Color(0xffffff)};
 const CLV=`varying vec2 vUv;

@@ -462,11 +462,11 @@ function updateFleet(dt,time,vis){
       if(T.state==='form'&&!T.dtch&&T.base.z>=860&&(work<=1||(bombDropped&&work<=2))){T.dtT+=dt;if(T.dtT>25){T.dtch=true;ditchWingman(T);}}
       T.base.y=clamp(T.base.y+((P.sink||0)-T.sink)*dt,-500,500);
       m.position.set(T.base.x+Math.sin(time*.5+T.ph)*1.5,T.base.y+Math.sin(time*.7+T.ph)*1.2,T.base.z+Math.sin(time*.3+T.ph)*2);
-      if(T.jn&&state==='play'){const j=T.jn;j.t+=dt;
-        if(j.out){const k=Math.min(1,(j.t-j.t0)/22);m.position.addScaledVector(j.o0,1).add(tmp.set(k*k*-260*Math.sign(T.base.x||1),-k*k*240,k*k*1300));m.rotation.z+=.25*k*Math.sign(T.base.x||1);if(k>=1){scene.remove(m);T.state='gone';T.jn=null;}}
-        else{const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k);m.position.addScaledVector(j.o,r);m.rotation.z+=r*.3*Math.sign(-j.o.x);if(k>=1){T.jn=null;if(Math.random()<.5)radio(`${T.name}: ${pick(['In position.','Tucked in on your wing.','Closed up. Good to see you.'])}`);}}}
+      T.jbk=0;if(T.jn&&state==='play'){const j=T.jn;j.t+=dt;
+        if(j.out){const k=Math.min(1,(j.t-j.t0)/34);m.position.addScaledVector(j.o0,1).add(tmp.set(k*k*-260*Math.sign(T.base.x||1),-k*k*240,k*k*1150));T.jbk=-.25*Math.sin(Math.PI*k)*Math.sign(T.base.x||1);if(k>=1){scene.remove(m);T.state='gone';T.jn=null;}}
+        else{const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k);m.position.addScaledVector(j.o,r);T.jbk=.26*Math.sign(-j.o.x)*Math.sin(Math.PI*k)*(Math.abs(j.o.x)>60?1:.3);if(k>=1){T.jn=null;if(!j.ah&&Math.random()<.6)radio(`${T.name}: ${pick(['In position.','Tucked in on your wing.','Closed up. Good to see you.'])}`);}}}
       {const L=(T.e[0]>0)+(T.e[1]>0),R=(T.e[2]>0)+(T.e[3]>0),bz=(L-R)*.035+(T.wl-T.wr)*.0012,tw=(100-T.tail)/100,hw=(100-T.hull)/100;
-       m.rotation.z=Math.sin(time*.45+T.ph)*(0.04+.05*tw)+bz;m.rotation.x=Math.sin(time*1.3+T.ph)*.03*tw;m.rotation.y=(L-R)*.02+Math.sin(time*.9+T.ph)*.02*tw;
+       m.rotation.z=Math.sin(time*.45+T.ph)*(0.04+.05*tw)+bz+(T.jbk||0);m.rotation.x=Math.sin(time*1.3+T.ph)*.03*tw;m.rotation.y=(L-R)*.02+Math.sin(time*.9+T.ph)*.02*tw;
        if(hw>.4)m.position.y+=Math.sin(time*6+T.ph)*hw*.4;}}
     }else{const L=(T.e[0]>0)+(T.e[1]>0),R=(T.e[2]>0)+(T.e[3]>0),tw=(100-T.tail)/100,hw=(100-T.hull)/100;
       m.rotation.z=Math.sin(time*.6)*(0.015+.02*tw)+clamp((L-R)*.01+(T.wl-T.wr)*.0003,-.03,.03);
@@ -650,11 +650,12 @@ function flakStep(dt){
     if(ch&&!flk.chaff&&flakRate>.8){flk.chaff=1;radio(pick(['Dan: Throwing chaff out the chute. Let their radar chew on that.','Dan: Chaff going out. Bundles of foil, every few seconds.']));}}
   else flk.lock=Math.max(0,flk.lock-dt*.15);
 }
+const _zAx=new V3(0,0,1),_yAx=new V3(0,1,0),_qY=new THREE.Quaternion();
 function evStep(dt){
   const on=state==='play'&&rstate!=='bomb'&&rstate!=='finish';EV.t+=dt;
   EV.bt=on&&EV.t<EV.dur?EV.dir*(EV.amp||0):0;
   const pb=EV.b;EV.b+=(EV.bt-EV.b)*Math.min(1,dt*.42);if(!on&&state!=='play')EV.b=0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);
-  if(state==='landing'){const pb2=EV.b;EV.b=LB.b;EV.rate=(EV.b-pb2)/Math.max(dt,1e-4);WORLD.rotation.set(0,0,0);}else WORLD.rotation.set(0,0,-EV.b);
+  if(state==='landing'){const pb2=EV.b;EV.b=LB.b;EV.rate=(EV.b-pb2)/Math.max(dt,1e-4);WORLD.rotation.set(0,0,0);}else if(ASM.on){const p2=EV.b;EV.b=ASM.b||0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);EV.t=1e3;WORLD.quaternion.setFromAxisAngle(_zAx,-EV.b).multiply(_qY.setFromAxisAngle(_yAx,-ASM.psi));}else WORLD.rotation.set(0,0,-EV.b);
   // kapal rosak: pusingan buat kapal tak stabil, bidikan bergoyang
   if(P.hp<60&&Math.abs(EV.rate)>.01)shake=Math.max(shake,Math.min(.18,Math.abs(EV.rate)*2.2));
 }
