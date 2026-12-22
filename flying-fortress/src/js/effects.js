@@ -50,6 +50,7 @@ function updWet(dt){
   wetAcc+=dt;if(wetAcc>.066){wetAcc=0;wetDraw(cur,L);}
 }
 function bigHit(dmg){
+  elHit(dmg);
   if(hitCd>0)return;hitCd=.5;shake=Math.max(shake,clamp(.35+dmg*.14,.45,.95));
   hfEl.style.transition='none';hfEl.style.opacity=clamp(.12+dmg*.07,.15,.4);requestAnimationFrame(()=>{hfEl.style.transition='opacity .5s';hfEl.style.opacity=0;});
   if(Math.random()<.3)addCrack();if(dmg>=2.2||Math.random()<.1)tinnitus();
@@ -117,7 +118,7 @@ function effects(dt){
     for(let i=single?1:0;i<2;i++){camera.localToWorld(tmp.set(i?(single?.07:.2):-.2,-.35,-1.25));spawnPart('gsm',tmp.x,tmp.y,tmp.z,rnd(-.12,.12),rnd(.25,.7),0,.13,.4,rnd(.7,1.3),SPEED);}}
     if(h>.8&&!hissed){hissed=1;if(AC&&!muted)noiseBurst(.45,'highpass',4000,2500,.05);}}
   if(h<.5)hissed=0;
-  if(state==='play'&&hv){const cold=weather==='night'?1.5:weather==='dawn'?1.3:weather==='fog'?1.2:1;frost=Math.min(1,frost+dt*.0042*cold*(AL>3000?1:.25));frost=Math.max(0,frost-h*dt*.025);}
+  if(state==='play'&&hv){const cold=weather==='night'?1.5:weather==='dawn'?1.3:weather==='fog'?1.2:1;frost=Math.min(1,frost+dt*.0042*cold*(1+Math.min(1.2,holeS.length*.02))*(AL>3000?1:.25));frost=Math.max(0,frost-h*dt*.025);}
   frEl.style.opacity=hv&&state==='play'&&!ckOn?Math.min(1,frost*1.15):0;wpEl.style.display=hv&&state==='play'&&!ckOn&&frost>.3?'block':'none';
   musicTick(dt);
 }

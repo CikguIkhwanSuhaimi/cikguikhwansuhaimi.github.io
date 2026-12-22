@@ -165,7 +165,7 @@ function asmFx(dt){for(let i=ASM.fl.length-1;i>=0;i--){const f=ASM.fl[i];f.t+=dt
   for(const f of sqShips){const j=f.jo;if(!j)continue;j.t+=dt;const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k),y=j.o[1]*r;f.m.position.x+=j.o[0]*r;f.m.position.z+=j.o[2]*r;f.m.position.y+=y-j.y;j.y=y;f.m.rotation.z+=-Math.sign(j.o[0])*.22*Math.sin(Math.PI*Math.min(1,k*1.05))*(k<1?1:0);if(k>=1)f.jo=null;}}
 function asmEnd(){ASM.on=false;ASM.psi=0;$('tkskip').style.display='none';}
 function beginForm(skip){
-  castHome();fleet.forEach(T=>{T.cut=false;T.cutE=null;});setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
+  GROT.on=false;castHome();fleet.forEach(T=>{T.cut=false;T.cutE=null;});setTilt(0);if(tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});
   $('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';$('tkskip').style.display='none';
   if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
@@ -622,7 +622,7 @@ function updateRoute(dt){
       a.t-=dt;
       if(a.t<=0&&a.n>0&&activeE()<Math.round(capE*sqMul()*bbK())&&flakRate<1.2){
         const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0));a.n-=k;
-        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()/bbK()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
+        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()/bbK()/cvK()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
         let type=ang<65?'head':ang>115?'rear':'side';const sg=r>=0?1:-1;if(DE&&type==='head'&&Math.random()<.75)type=Math.random()<.65?'rear':'side';   /* RAF 1940: kebanyakan serangan dari belakang atau sukuan, head-on jarang */
         const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0)+(bbK()>1?.2:0),0,.95):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
@@ -692,7 +692,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();
+  stats.elost=0;dfReset();nyReset();
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -848,6 +848,7 @@ function endMission(kind){
   ${notes.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">CREW:<br>${notes.map(n=>'· '+n).join('<br>')}</p>`:''}
   ${MD.length?`<p style="text-align:left;font-size:12px;margin:8px 0 0">${MD.map(m=>'★ '+m).join('<br>')}</p>`:''}
   ${gcHTML()}
+  ${NY.ff?`<p class="sub" style="margin:6px 0 0">${NY.ff} of your rounds hit friendly aircraft.</p>`:''}${chuteHTML()}
   ${stats.tl&&stats.tl.length?`<details open style="text-align:left;font-size:11.5px;margin-top:8px"><summary>${DE?'Ic DEBRIEFING · FLIGHT LOG (Flugbuch)':'S-2 INTERROGATION · MISSION TIMELINE'}</summary>${stats.tl.map(x=>`<div><span style="color:var(--amber)">${x[0]}</span> · ${x[1]}</div>`).join('')}</details>`:''}
   <button id="go2">BASE</button>`;
   $('screen').classList.remove('off');gcPlay();

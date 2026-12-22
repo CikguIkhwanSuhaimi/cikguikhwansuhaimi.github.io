@@ -65,8 +65,8 @@ function updateChutes(dt){
   for(let i=chutes.length-1;i>=0;i--){
     const c=chutes[i];c.age+=dt;if(c.age<0)continue;c.s.visible=true;
     c.s.position.x+=c.vx*dt;c.s.position.y-=5*dt;c.s.position.z+=SPEED*0.97*dt;
-    c.s.material.opacity=clamp(1-(c.age-10)/4,0,1);
-    if(c.age>14){scene.remove(c.s);c.s.material.dispose();chutes.splice(i,1);}
+    c.s.material.opacity=clamp(1-(c.age-34)/8,0,1);
+    if(c.age>42){scene.remove(c.s);c.s.material.dispose();chutes.splice(i,1);}
   }
 }
 
@@ -136,6 +136,7 @@ function updateBullets(dt){
           const r=f.r*(b.team==='p'||(b.owner&&b.owner.kind==='escort')?1:0.75);
           if(segDist2(b.prev,b.pos,f.m.position)<r*r){hitFighter(f,b);dead=true;break;}
         }
+        if(!dead&&b.team==='p')dead=ffCheck(b);
       }
     }
     if(dead){b.mesh.visible=false;bpool.push(b);bullets.splice(i,1);}

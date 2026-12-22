@@ -35,7 +35,7 @@ function dfFighter(f,dt){const e=f.duel;if(!e){if(f.mode==='dog')dfEnd(f);if(f.m
     vT=dw>600?255:clamp(e.v+(dw-130)*.14,e.v-20,262);f.dw=dw;
     if(f.burst>0){f.burstT-=dt;if(f.burstT<=0){f.burstT=DE?.04:.07;f.burst--;enemyShot(f);}}
     else if(dw<400&&dw>45&&f.fw.dot(dd)>.9955-.003*(1-sk)){f.fireT-=dt;if(f.fireT<=0){f.burst=(DE?rnd(10,18):rnd(5,10))|0;f.fireT=rnd(.35,.9);f.burstT=0;const bq=.009+.02*(1-sk);f.bx=rnd(-bq,bq);f.by=rnd(-bq,bq);}}}
-  flyStep(f,dt,dd,vT,g*(f.g/4.5),f.roll,.4,.97);passSnd(f);
+  colAvoid(f,dd);flyStep(f,dt,dd,vT,g*(f.g/4.5),f.roll,.4,.97);passSnd(f);
   if(f.hp<f.max*.55){f.smokeT-=dt;if(f.smokeT<=0){f.smokeT=.05;spawnPart('smoke',p.x,p.y,p.z,0,rnd(0,1.5),0,2.8,6,1.7,SPEED);}}
   if(!DF.n&&d<900){DF.n=1;tlAdd('Dogfight: escort and enemy fighters tangle');dfSay('start',90,'Mustang: Bandits coming for us, not for you. We will keep them busy.');setTimeout(()=>{if(state==='play')radio(Math.random()<.5?'Walt: Dogfight up there! Our fighters are all over them.':'Walt: Escort is busy. Eyes open, the next ones are ours.');},7000);}
   if(p.length()>7000)removeFighter(f);return true;}

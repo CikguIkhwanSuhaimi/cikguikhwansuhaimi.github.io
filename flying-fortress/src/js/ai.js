@@ -241,11 +241,11 @@ function updateFighter(f,dt){
     else{f.m.rotateZ(f.spin*dt);f.m.rotateX(0.7*dt);}
     f.smokeT-=dt;
     if(f.smokeT<=0&&c!=='pilot'){
-      f.smokeT=c==='fire'?0.03:0.06;
+      f.smokeT=(c==='fire'?0.03:0.06)*(p.y<-2200?9:p.y<-900?4:1);
       if(c==='fire'||c==='struct')spawnPart('fire',p.x,p.y,p.z,rnd(-2,2),rnd(-2,2),rnd(-2,2),3.2,2,.4,SPEED);
       spawnPart('smoke',p.x,p.y,p.z,rnd(-1,1),rnd(0,2),rnd(-1,1),3.6,9,1.9,SPEED);
     }
-    f.t-=dt;if(f.t<=-25||p.y<-2400||p.length()>6500){if(c==='fire'&&p.y<-2300&&Math.random()<0.35)explode(p,0.9);removeFighter(f);}
+    f.t-=dt;if(state==='play'&&p.y<-AL+12){wrkHit(p,.7,f.kind==='escort');removeFighter(f);}else if(state!=='play'?(f.t<=-25||p.y<-2400||p.length()>6500):(f.t<=-60||p.length()>11000))removeFighter(f);
     return;
   }
   if(!fighterStatus(f,dt))return;
@@ -300,7 +300,8 @@ function updateFighter(f,dt){
     if(tw>.25||pw>.3){const a=.05*tw+.04*pw;dd.x+=Math.sin(tt*2.3+f.s)*a;dd.y+=Math.sin(tt*3.1)*a*.7;}
     if(D.eng>.5&&Math.sin(tt*5.7)>.85)vT*=.8;
     dd.normalize();}}
-  flyStep(f,dt,dd,vT,g,f.roll,f.mode==='approach'?0.2:0);
+  if(f.mode!=='approach'||d<420)colAvoid(f,dd);
+  flyStep(f,dt,dd,vT,f.avd>0?Math.max(g,7):g,f.roll,f.mode==='approach'?0.2:0);if(f.avd>0)f.avd-=dt;
   {const D=f.dm;if(D){const asy=D.wr-D.wl;f.m.rotateZ(asy*.35+(f.jolt||0)*Math.sin(f.age*40)*.12);if(f.jolt)f.m.rotateX((f.jolt||0)*Math.sin(f.age*33)*.05);}}
   if(f.hp<f.max*0.55){f.smokeT-=dt;if(f.smokeT<=0){f.smokeT=0.05;spawnPart('smoke',p.x,p.y,p.z,0,rnd(0,1.5),0,2.8,6,1.7,SPEED);}}
   passSnd(f);
@@ -426,7 +427,7 @@ function loseWingman(w,cause){
   if(!bombDropped&&(cause==='badan'||cause==='api')&&Math.random()<0.3){
     w.ok=false;w.state='gone';
     radio(`${w.name}: Bomb hit! Aaa-`);show(`${w.name} exploded! No chutes.`);
-    explode(p,3.2);
+    explode(p,3.2);chuteLog(w,0);
     for(let i=0;i<4;i++)spawnDebris(p,w.vel,rnd(4,9),.5,rnd(1.5,3),6);
     scene.remove(w.m);return;
   }
@@ -437,7 +438,7 @@ function loseWingman(w,cause){
   const ch=cause==='sayap'?(rnd(0,3)|0):cause==='ekor'?2+(rnd(0,3)|0):cause==='badan'?3+(rnd(0,4)|0):3+(rnd(0,5)|0);
   radio(`${w.name}: ${pick(['We are hit bad!','We are going down!','Losing control!'])} ${ch?'Crew bailing out!':'Spinning! Cannot get out!'}`);setTimeout(()=>{if(state==='play')radio(pick(['Pilot: Close it up. Fill the hole in the formation.','Pilot: Another one gone. Keep the formation tight.','Pilot: We are a smaller formation now. Stay sharp, everyone.','Pilot: Eyes on the sky. They will come for the stragglers next.']));},5200);setTimeout(()=>{if(state==='play'){const gg=CREW[(Math.random()*CREW.length)|0];if(gg&&!gg.dead)radio(`${gg.name}: ${pick(['Anyone see chutes?','Poor devils...','Close up the formation.','Keep your eyes open, the fighters are not done.','Count the chutes. Somebody count the chutes.'])}`);}},2600);
   show(`${w.name} is going down! ${ch?'Chutes are out.':'No one got out.'}`);
-  spawnChutes(p,ch);
+  spawnChutes(p,ch);chuteLog(w,ch);
   if(cause==='sayap')spawnDebris(p,w.vel,9,.5,2.8,6);else if(cause==='ekor')spawnDebris(p,w.vel,5,.5,1.6,6);
   if(cause==='sayap'||cause==='ekor')glbSplit(w.m,w.brk||(cause==='ekor'?'tail':(Math.random()<.5?'wl':'wr')),w.vel);
 }
@@ -450,11 +451,11 @@ function updateFleet(dt,time,vis){
     if(!T.isPlayer&&T.state==='lost'){
       if(vis){if(!T.soft){m.updateMatrixWorld(true);for(let k=0;k<4;k++){const e=m.userData.eng[k];tmp.copy(e).applyMatrix4(m.matrixWorld);
         if(Math.random()<dt*30){spawnPart('fire',tmp.x,tmp.y,tmp.z,0,rnd(0,2),0,2.8,2,.35,SPEED);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,rnd(1,3),0,3.2,9,2.4,SPEED);}}}return;}
-      T.vel.y-=(T.soft?1.2:14)*dt;T.vel.z+=4*dt;m.position.addScaledVector(T.vel,dt);m.rotation.z+=T.spin*dt;m.rotation.x+=(T.soft?.02:0.12)*dt;T.t+=dt;
+      T.vel.y=Math.max(T.soft?-30:-125,T.vel.y-(T.soft?1.2:14)*dt);T.vel.z+=4*dt;m.position.addScaledVector(T.vel,dt);m.rotation.z+=T.spin*dt;m.rotation.x+=(T.soft?.02:0.12)*dt;T.t+=dt;
       if(T.soft){if(T.t>100||m.position.length()>5200){scene.remove(m);T.state='gone';}return;}
       for(let k=0;k<4;k++){const e=m.userData.eng[k];tmp.copy(e).applyMatrix4(m.matrixWorld);
-        if(Math.random()<dt*30){spawnPart('fire',tmp.x,tmp.y,tmp.z,0,rnd(0,2),0,2.8,2,.35,SPEED);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,rnd(1,3),0,3.2,9,2.4,SPEED);}}
-      if(T.t>45||m.position.y<-2600){scene.remove(m);T.state='gone';}
+        if(Math.random()<dt*(T.t<20?30:7)){spawnPart('fire',tmp.x,tmp.y,tmp.z,0,rnd(0,2),0,2.8,2,.35,SPEED);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,rnd(1,3),0,3.2,9,2.4,SPEED);}}
+      if(state==='play'&&m.position.y<-AL+12){wrkHit(m.position,1.5,true);scene.remove(m);T.state='gone';}else if(T.t>(state==='play'?80:45)){scene.remove(m);T.state='gone';}
       return;
     }
     const work=T.e.filter(v=>v>0).length;
@@ -556,7 +557,7 @@ function gunnerTick(g,o,dt,find){
     g.tk=(g.tk||0)-dt;if(g.tk<=0){g.tk=rnd(.25,.45);const tf=find(Math.min(1600,g.sk.range*2));
       if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm;}}else g.tgt=null;}
     if(g.tgt&&g.tgt.state==='fly'){if(g.tkd>0)g.tkd-=dt;else{const d=o.distanceTo(g.tgt.m.position),tf=d/650;gA.copy(g.tgt.m.position).addScaledVector(g.tgt.vel,tf*g.sk.lead);gD.copy(gA).sub(o).normalize();g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=Math.max(g.aimT||0,.3);}}
-    if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;if(find(g.sk.range*0.9))g.burst=rnd(g.sk.burst[0],g.sk.burst[1])|0;}
+    if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;const bt=find(g.sk.range*0.9);if(bt&&!ffLine(o,bt.m.position))g.burst=rnd(g.sk.burst[0],g.sk.burst[1])|0;}
   }
 }
 const GRDE=[[0,.25,1],[0,-.35,1],[-1,.05,.3],[1,.05,.3],[0,.05,1],[0,-.2,-1],[-1,-.1,-1],[0,.75,.65]];

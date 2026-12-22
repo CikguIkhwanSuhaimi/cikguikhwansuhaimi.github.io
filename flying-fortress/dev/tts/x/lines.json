@@ -547,6 +547,106 @@
 [
 "Walt",
 "Escort is busy. Eyes open, the next ones are ours."
+],
+[
+"Mustang",
+"Watch your fire, big friend! That was me!"
+],
+[
+"Pilot",
+"Check your fire! That was one of ours!"
+],
+[
+"Pilot",
+"Something flew into us! Check the damage!"
+],
+[
+"Walt",
+"Collision! He flew right into one of ours!"
+],
+[
+"Jack",
+"He went into the sea. Just a white ring left."
+],
+[
+"Jack",
+"One of ours just hit the ground. I can see the smoke."
+],
+[
+"Jack",
+"He hit the ground. Big fire down there."
+],
+[
+"Pilot",
+"Mark their position on the chart."
+],
+[
+"Pilot",
+"We are pulling heavy contrails. They can see us for miles."
+],
+[
+"Pilot",
+"Good cloud today. They will have trouble finding us."
+],
+[
+"Hank",
+"Turret power is out! I am cranking her by hand!"
+],
+[
+"Dan",
+"Power is back. Turrets are running."
+],
+[
+"Walt",
+"I count one chute."
+],
+[
+"Walt",
+"I count two chutes."
+],
+[
+"Walt",
+"I count three chutes."
+],
+[
+"Walt",
+"I count four chutes."
+],
+[
+"Walt",
+"I count five chutes."
+],
+[
+"Walt",
+"I count six chutes."
+],
+[
+"Walt",
+"I count seven chutes."
+],
+[
+"Walt",
+"I count eight chutes."
+],
+[
+"Walt",
+"I count nine chutes."
+],
+[
+"Eagle",
+"Hey! You are hitting us! Check your fire!"
+],
+[
+"Falcon",
+"Hey! You are hitting us! Check your fire!"
+],
+[
+"Swallow",
+"Hey! You are hitting us! Check your fire!"
+],
+[
+"Hawk",
+"Hey! You are hitting us! Check your fire!"
 ]
 ],
 "de": [
@@ -1249,6 +1349,126 @@
 "Willi",
 "Escort is busy. Eyes open, the next ones are ours.",
 "Der Begleitschutz ist beschäftigt. Augen auf, die nächsten gehören uns."
+],
+[
+"Messerschmitt",
+"Watch your fire, big friend! That was me!",
+"Pass auf, wohin du schießt, Dicker! Das war ich!"
+],
+[
+"Pilot",
+"Check your fire! That was one of ours!",
+"Feuer einstellen! Das war einer von uns!"
+],
+[
+"Pilot",
+"Something flew into us! Check the damage!",
+"Etwas ist in uns hineingeflogen! Schäden prüfen!"
+],
+[
+"Willi",
+"Collision! He flew right into one of ours!",
+"Zusammenstoß! Der ist direkt in einen von uns geflogen!"
+],
+[
+"Otto",
+"He went into the sea. Just a white ring left.",
+"Er ist ins Meer gestürzt. Nur ein weißer Ring ist übrig."
+],
+[
+"Otto",
+"One of ours just hit the ground. I can see the smoke.",
+"Einer von uns ist aufgeschlagen. Ich sehe den Rauch."
+],
+[
+"Otto",
+"He hit the ground. Big fire down there.",
+"Er ist aufgeschlagen. Großes Feuer da unten."
+],
+[
+"Pilot",
+"Mark their position on the chart.",
+"Trag die Position in die Karte ein."
+],
+[
+"Pilot",
+"We are pulling heavy contrails. They can see us for miles.",
+"Wir ziehen dicke Kondensstreifen. Man sieht uns meilenweit."
+],
+[
+"Pilot",
+"Good cloud today. They will have trouble finding us.",
+"Gute Wolken heute. Sie werden uns schwer finden."
+],
+[
+"Willi",
+"The intercom was dead. It is back now.",
+"Die Bordsprechanlage war tot. Sie geht wieder."
+],
+[
+"Willi",
+"I count one chute.",
+"Ich zähle einen Fallschirm."
+],
+[
+"Willi",
+"I count two chutes.",
+"Ich zähle zwei Fallschirme."
+],
+[
+"Willi",
+"I count three chutes.",
+"Ich zähle drei Fallschirme."
+],
+[
+"Willi",
+"I count four chutes.",
+"Ich zähle vier Fallschirme."
+],
+[
+"Willi",
+"I count five chutes.",
+"Ich zähle fünf Fallschirme."
+],
+[
+"Willi",
+"I count six chutes.",
+"Ich zähle sechs Fallschirme."
+],
+[
+"Willi",
+"I count seven chutes.",
+"Ich zähle sieben Fallschirme."
+],
+[
+"Willi",
+"I count eight chutes.",
+"Ich zähle acht Fallschirme."
+],
+[
+"Willi",
+"I count nine chutes.",
+"Ich zähle neun Fallschirme."
+],
+[
+"Berta",
+"Hey! You are hitting us! Check your fire!",
+"He! Ihr trefft uns! Feuer einstellen!"
+],
+[
+"Caesar",
+"Hey! You are hitting us! Check your fire!",
+"He! Ihr trefft uns! Feuer einstellen!"
+],
+[
+"Dora",
+"Hey! You are hitting us! Check your fire!",
+"He! Ihr trefft uns! Feuer einstellen!"
+],
+[
+"Emil",
+"Hey! You are hitting us! Check your fire!",
+"He! Ihr trefft uns! Feuer einstellen!"
 ]
 ]
 }

@@ -31,10 +31,10 @@ function sqSplit(f,kind){const m=f.m,g0=m.geometry;if(!(GLB.on||HE.on)||!g0.inde
   d.userData.v=new V3(sd*rnd(2,5),rnd(-1,2),rnd(4,10));d.userData.w=new V3(rnd(-1.5,1.5),rnd(-1,1),sd?sd*rnd(1.5,3):rnd(-1,1));d.userData.t=0;DEBR.push(d);}
 function sqLose(f,cause){if(f.state!=='form')return;const n=SQ.nm[f.q],p=f.m.position,W=SQW[n];f.ok=false;f.gone=true;f.t=0;if(f.q<2)SQ.lost++;SQ.mute=false;f.mv=null;
   if(NET.role!=='client'&&f.q<2)tlAdd(`Ship lost in the ${n} squadron`);
-  if(!bombDropped&&(cause==='badan'||cause==='api')&&Math.random()<.3){f.state='gone';explode(p,3.2);for(let i=0;i<3;i++)spawnDebris(p,new V3(0,-2,10),rnd(4,9),.5,rnd(1.5,3),6);scene.remove(f.m);
+  if(!bombDropped&&(cause==='badan'||cause==='api')&&Math.random()<.3){f.state='gone';chuteLog(f,0);explode(p,3.2);for(let i=0;i<3;i++)spawnDebris(p,new V3(0,-2,10),rnd(4,9),.5,rnd(1.5,3),6);scene.remove(f.m);
     if(f.q<2)sqSay('lost',9,`${W}: Bomb load went up in the ${n} squadron. Nobody got out of that one.`);return;}
   f.state='lost';f.vel.set(rnd(-4,4),-3,10);const sg=Math.random()<.5?-1:1;f.spin=cause==='sayap'?rnd(.8,1.5)*(f.brk==='wl'?1:f.brk==='wr'?-1:sg):cause==='ekor'?rnd(.5,1)*sg:rnd(-.4,.4);
-  const ch=cause==='sayap'?rnd(0,3)|0:cause==='ekor'?2+(rnd(0,3)|0):3+(rnd(0,4)|0);if(p.length()<2200)spawnChutes(p,ch);
+  const ch=cause==='sayap'?rnd(0,3)|0:cause==='ekor'?2+(rnd(0,3)|0):3+(rnd(0,4)|0);if(p.length()<2200)spawnChutes(p,ch);chuteLog(f,ch);
   if(cause==='sayap'||cause==='ekor')sqSplit(f,f.brk||(cause==='ekor'?'tail':sg<0?'wl':'wr'));
   if(NET.role==='client'||f.q>1)return;
   sqSay('lost',9,Math.random()<.45?`Pilot: There goes one from the ${n} squadron.`:ch?`${W}: The ${n} squadron just lost a ship! I see chutes.`:`${W}: The ${n} squadron just lost a ship! No chutes.`);
@@ -44,9 +44,9 @@ function sqSmoke(f,dt){const d=f.m.position.distanceTo(camera.position);if(d>320
   for(let i=0;i<4;i++){if(DE&&i%2)continue;const bad=f.fire[i]||(f.e[i]<65&&f.e[i]>0);if(!bad||Math.random()>dt*r)continue;tmp.set(ENGX[i],-.2,-2.5).applyQuaternion(f.m.quaternion).add(f.m.position);
     spawnPart('smoke',tmp.x,tmp.y,tmp.z+1,0,rnd(.5,2),0,2.6*b,8*b,2.2,SPEED);if(f.fire[i])spawnPart('fire',tmp.x,tmp.y,tmp.z+.6,0,rnd(0,2),0,2.3*b,1.6,.32,SPEED);}
   if((f.hull<45||f.tail<45)&&Math.random()<dt*r*.6){tmp.set(0,.8,f.tail<45?8:2).applyQuaternion(f.m.quaternion).add(f.m.position);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,1,0,2.4*b,6*b,2,SPEED);}}
-function sqFall(f,dt){f.vel.y-=14*dt;f.vel.z+=4*dt;f.m.position.addScaledVector(f.vel,dt);f.m.rotation.z+=f.spin*dt;f.m.rotation.x+=.12*dt;f.t+=dt;
-  if(f.t<22&&Math.random()<dt*34){const i=DE?(Math.random()<.5?0:2):(Math.random()*4)|0;tmp.set(ENGX[i],0,-2).applyQuaternion(f.m.quaternion).add(f.m.position);spawnPart('fire',tmp.x,tmp.y,tmp.z,0,rnd(0,2),0,3,2,.35,SPEED);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,rnd(1,3),0,3.6,10,2.6,SPEED);}
-  if(f.t>45||f.m.position.y<-Math.min(2600,AL)){scene.remove(f.m);f.state='gone';}}
+function sqFall(f,dt){f.vel.y=Math.max(-125,f.vel.y-14*dt);f.vel.z+=4*dt;f.m.position.addScaledVector(f.vel,dt);f.m.rotation.z+=f.spin*dt;f.m.rotation.x+=.12*dt;f.t+=dt;
+  if(Math.random()<dt*(f.t<20?34:6)){const i=DE?(Math.random()<.5?0:2):(Math.random()*4)|0;tmp.set(ENGX[i],0,-2).applyQuaternion(f.m.quaternion).add(f.m.position);spawnPart('fire',tmp.x,tmp.y,tmp.z,0,rnd(0,2),0,3,2,.35,SPEED);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,rnd(1,3),0,3.6,10,2.6,SPEED);}
+  const g=f.m.position.y<-AL+12;if(g)wrkHit(f.m.position,1.5,true);if(g||f.t>80){scene.remove(f.m);f.state='gone';}}
 function sqMoveTo(f,to){const a=SQSLOT[f.sl],b=SQSLOT[to],d=new V3(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const h=frmArc(f.sl,to,sqShips.filter(o=>o!==f&&o.q===f.q&&o.ok&&o.state==='form').map(o=>o.sl).concat(f.q===3?[P,...wingmen].filter(o=>o.isPlayer||o.ok).map(o=>o.sl):[]));f.sl=to;f.mv={d,h,t:0,T:clamp(d.length()/5,9,20)};}
 function sqSlide(f,dt){const m=f.mv;if(!m)return;const k0=m.t/m.T,a=frmEase(k0);m.t=Math.min(m.T,m.t+dt);const k=frmEase(m.t/m.T)-a;f.m.position.y+=(frmDip(m.t/m.T)-frmDip(k0))*m.h;f.bx+=m.d.x*k;f.bz+=m.d.z*k;f.m.position.y+=m.d.y*k;f.oy+=m.d.y*k;if(m.t>=m.T)f.mv=null;}
 /* isi slot kosong dalam setiap skuadron, satu demi satu */
