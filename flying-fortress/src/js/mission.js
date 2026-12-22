@@ -170,7 +170,7 @@ function beginForm(skip){
   $('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';$('tkskip').style.display='none';
   if(tkLead){tkLead.tk=null;}tkLead=null;tkPh='';
   P.v=90;SPEED=90;state='play';formT=0;
-  {const FS=formSlots();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);w.v=90;w.dtT=0;});placeSquadrons();}
+  frmInit();wingmen.forEach(w=>{w.v=90;w.dtT=0;});placeSquadrons();
   sqShips.forEach(f=>{f.jo=null;});ASM.on=false;ASM.psi=0;
   if(skip){AL=5500;climbV=0;rstate='in';wingmen.forEach(w=>{w.jn=null;if(w.ok)w.m.visible=true;});}
   else{AL=2400;climbV=6;rstate='form';alWarn=9;asmPlan();wingmen.forEach(w=>{if(w.ok)w.m.visible=true;});
@@ -188,7 +188,7 @@ function formStep(dt){
   {const e=Math.min(1,Math.max(0,formT/7),Math.max(0,left0/7));ASM.w=ASM.W*e;ASM.psi=Math.min(0,ASM.psi+ASM.w*dt);ASM.b=Math.atan(90*ASM.W/9.8)*e;}
   const say=(n,t,c,s)=>{if(!(ASM.msg&n)&&formT>t&&c){ASM.msg|=n;if(s)radio(s);}};
   /* ketua tembak flare hijau supaya yang lain nampak */
-  const ld=mis&&mis.pos==='lead'?P:(wingmen[0].ok&&!(wingmen[0].jn&&wingmen[0].jn.out)?wingmen[0]:null),here=ld===P||(ld&&(!ld.jn||ld.jn.ah));
+  const ld=P.sl===0?P:wingmen.find(w=>w.sl===0&&w.ok&&!(w.jn&&w.jn.out))||null,here=ld===P||(ld&&(!ld.jn||ld.jn.ah));
   ASM.ft-=dt;if(ASM.ft<=0&&here&&left0>8){ASM.ft=rnd(11,17);asmFlare(ld.m);say(1,0,true,Math.random()<.75?(ld===P?'Pilot: Green flares. Form up on me.':'Pilot: Green flares ahead. That is our lead.'):'');}
   say(2,20,weather==='over'||weather==='fog','Pilot: Nothing but soup down here. We join up on top.');
   const ah=wingmen.filter(w=>w.jn&&w.jn.ah&&!w.jn.out).length;if(ASM.ahead>0)say(4,8,ah===0,'Pilot: Sliding into our slot. Hold her steady.');

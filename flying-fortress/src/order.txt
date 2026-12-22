@@ -16,6 +16,7 @@ target
 gcam
 k13
 strag
+formasi
 snd3d
 b17glb
 p51

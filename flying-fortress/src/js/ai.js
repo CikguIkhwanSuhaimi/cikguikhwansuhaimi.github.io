@@ -438,7 +438,7 @@ function loseWingman(w,cause){
 }
 function updateFleet(dt,time,vis){
   fleet.forEach((T,idx)=>{
-    if(!vis&&!T.isPlayer&&T.ok&&T.state==='form'&&!T.sayT&&!T.jn&&T.m.position.z>230){T.sayT=1;radio(`${T.name}: Engines are failing, I am falling behind! Do not leave me!`);}
+    if(!vis&&!T.isPlayer&&T.ok&&T.state==='form'&&!T.sayT&&!T.jn&&T.fd>110){T.sayT=1;radio(`${T.name}: Engines are failing, I am falling behind! Do not leave me!`);}
     if(T.state==='gone')return;
     const m=T.m;
     if(vis&&!T.isPlayer&&(!m.visible||!m.parent))return;
@@ -453,16 +453,17 @@ function updateFleet(dt,time,vis){
       return;
     }
     const work=T.e.filter(v=>v>0).length;
-    if(!vis){T.v+=(90*(0.62+0.38*work/4)-T.v)*Math.min(1,dt*0.25);
+    if(!vis){const cp=.62+.38*work/4;T.v+=(90*(FRM.on?Math.min(cp+(work===4?.05:0),FRM.p+clamp((T.fd||0)/250,-.03,.06)):cp)-T.v)*Math.min(1,dt*0.25);if(FRM.on)T.fd=(T.fd||0)+(90*FRM.p-T.v)*dt;
     T.sink=work>=3?0:(work===2?2.5:work===1?5:8);
-    if(climbV>0)T.sink-=climbV*(work/4);}
+    if(climbV>0)T.sink-=climbV*(work/4);
+    else if(FRM.on){T.fy=(T.fy||0)+(T.sink-FRM.s)*dt;if(work>=3){T.sink+=FRM.s;if(T.fy>3&&(!T.isPlayer||AL<5490)){T.sink-=1.6;T.fy-=1.6*dt;}else if(T.fy<-3){T.sink+=1.2;T.fy+=1.2*dt;}}}}
     if(!T.isPlayer){if(!vis){
       if(state==='takeoff')T.v=P.v;
       T.base.z=clamp(T.base.z+(P.v-T.v)*dt,-900,900);
       if(T.state==='form'&&!T.dtch&&T.base.z>=860&&(work<=1||(bombDropped&&work<=2))){T.dtT+=dt;if(T.dtT>25){T.dtch=true;ditchWingman(T);}}
       T.base.y=clamp(T.base.y+((P.sink||0)-T.sink)*dt,-500,500);
       m.position.set(T.base.x+Math.sin(time*.5+T.ph)*1.5,T.base.y+Math.sin(time*.7+T.ph)*1.2,T.base.z+Math.sin(time*.3+T.ph)*2);
-      T.jbk=0;if(T.jn&&state==='play'){const j=T.jn;j.t+=dt;
+      T.jbk=T.mv?-Math.sign(T.mv.d.x)*Math.min(.2,Math.abs(T.mv.d.x)/260)*Math.sin(Math.PI*2*T.mv.t/T.mv.T):0;if(T.jn&&state==='play'){const j=T.jn;j.t+=dt;
         if(j.out){const k=Math.min(1,(j.t-j.t0)/34);m.position.addScaledVector(j.o0,1).add(tmp.set(k*k*-260*Math.sign(T.base.x||1),-k*k*240,k*k*1150));T.jbk=-.25*Math.sin(Math.PI*k)*Math.sign(T.base.x||1);if(k>=1){scene.remove(m);T.state='gone';T.jn=null;}}
         else{const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k);m.position.addScaledVector(j.o,r);T.jbk=.26*Math.sign(-j.o.x)*Math.sin(Math.PI*k)*(Math.abs(j.o.x)>60?1:.3);if(k>=1){T.jn=null;if(!j.ah&&Math.random()<.6)radio(`${T.name}: ${pick(['In position.','Tucked in on your wing.','Closed up. Good to see you.'])}`);}}}
       {const L=(T.e[0]>0)+(T.e[1]>0),R=(T.e[2]>0)+(T.e[3]>0),bz=(L-R)*.035+(T.wl-T.wr)*.0012,tw=(100-T.tail)/100,hw=(100-T.hull)/100;
