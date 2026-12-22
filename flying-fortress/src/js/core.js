@@ -57,12 +57,15 @@ sun.position.copy(sunDir).multiplyScalar(5000);sun.scale.set(1500,1500,1);scene.
 
 /* tanah jauh */
 const GROUND_REP=4;const groundTex=(function(){
-  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
-  const cols=['#5f7a47','#6d8450','#7d8c55','#8a8a5c','#566e41','#9a9264','#4f6a3d'];
-  for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=cols[(Math.random()*cols.length)|0];g.fillRect(x*32,y*32,32,32);}
-  g.strokeStyle='rgba(60,50,35,.35)';g.lineWidth=2;for(let i=0;i<10;i++){g.beginPath();g.moveTo(Math.random()*256,0);g.lineTo(Math.random()*256,256);g.stroke();}
-  g.strokeStyle='rgba(90,120,150,.5)';g.lineWidth=5;g.beginPath();g.moveTo(40,0);g.bezierCurveTo(120,80,60,150,170,256);g.stroke();
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);return t;
+  /* desa dari dekat (petak 960 m): ladang tak sekata dengan pagar semak; tiada garis bersilang rawak yang terputus di tepi petak */
+  const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),R=Math.random;
+  const cols=['#5f7a47','#668048','#74854f','#7f8557','#56703f','#8a8559','#4f6a3d','#6a7f4c'],F=[];
+  (function cut(x,y,w,h,d){const m=Math.max(w,h);if(d>6||m<150||(m<260&&R()<.35)){F.push([x,y,w,h]);return;}const k=.36+R()*.28;if(w>h){const a=Math.round(w*k);cut(x,y,a,h,d+1);cut(x+a,y,w-a,h,d+1);}else{const a=Math.round(h*k);cut(x,y,w,a,d+1);cut(x,y+a,w,h-a,d+1);}})(0,0,N,N,0);
+  for(const [x,y,w,h] of F){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=cols[(R()*cols.length)|0];g.fillRect(x,y,w,h);
+    if(R()<.45){g.fillStyle=R()<.5?'rgba(40,50,24,.10)':'rgba(230,220,160,.07)';if(w>h)for(let k=0;k<h;k+=9)g.fillRect(x,y+k,w,4);else for(let k=0;k<w;k+=9)g.fillRect(x+k,y,4,h);}   /* alur bajak */
+    for(let k=0;k<w*h/260;k++){g.fillStyle=R()<.5?'rgba(44,60,28,.16)':'rgba(190,190,120,.10)';g.beginPath();g.ellipse(x+R()*w,y+R()*h,2+R()*9,1.5+R()*6,R()*3,0,6.283);g.fill();}g.restore();}
+  for(const [x,y,w,h] of F)for(const [a,b,l,v] of[[x,y,w,0],[x,y,h,1]])for(let k=0;k<l;k+=5)if(R()<.88){const r=2.2+R()*2.2,px=(v?a:a+k)+(R()-.5)*2,py=(v?b+k:b)+(R()-.5)*2;g.fillStyle=R()<.5?'rgba(44,62,30,.75)':'rgba(54,74,36,.7)';for(const ox of px<6?[0,N]:[0])for(const oy of py<6?[0,N]:[0]){g.beginPath();g.arc(px+ox,py+oy,r,0,6.283);g.fill();}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);t.anisotropy=8;return t;
 })();
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:groundTex}));
 ground.position.y=-5500;scene.add(ground);let groundTile=3750;

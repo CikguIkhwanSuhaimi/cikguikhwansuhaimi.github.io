@@ -1,0 +1,44 @@
+# imbangan: python3 -u bal2.py <us|de> <ulang> <port> [tapis]  -> kadar hilang setiap kapal setiap misi
+import asyncio, http.server, threading, functools, sys, json, time
+from playwright.async_api import async_playwright
+fac=sys.argv[1];N=int(sys.argv[2]);port=int(sys.argv[3]);flt=sys.argv[4] if len(sys.argv)>4 else '';TUN=json.loads(sys.argv[5]) if len(sys.argv)>5 and sys.argv[5][0]=='{' else {}
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+h=functools.partial(H,directory='/home/claude/t')
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',port),h);threading.Thread(target=srv.serve_forever,daemon=True).start()
+US=[('St-Nazaire',1943,2,1,2),('Emden',1943,5,10,8),('Hamburg',1943,7,25,13),('Schweinfurt',1943,10,14,19,'Black Thursday'),('Bremen',1943,11,26,22),('Berlin',1944,3,20,24),('Leuna',1944,6,20,20),('Cologne',1944,8,15,26)]
+DE=[('Channel',1940,7,20,1),('Hawkinge',1940,8,12,5),('Biggin',1940,8,30,12),('London',1940,9,15,18,'Battle of Britain Day'),('Bristol',1940,9,28,22)]
+RUN="""(sc)=>{const t=window.__t;t.ev('window.__sc='+JSON.stringify(sc));return t.ev(`(()=>{const sc=window.__sc;
+ renderer.render=()=>{};surfPt=()=>null;wetDraw=drawRadar=updateHud=updWet=s3Step=updateParts=spawnPart=()=>{};paused=false;Object.assign(TUN,sc.tun||{});muted=true;SET.fate='easy';endless=false;applyTheatre(sc.th);camp=newCamp();ensureCamp();camp.m=sc.m;camp.date=Date.UTC(sc.y,sc.mo-1,sc.d);
+ const ti=TGT.findIndex(x=>x.n.startsWith(sc.t));const wx=pickWx();
+ stats.enf=stats.enh=stats.enhP=0;launch({t:ti,wx:wx==='night'?'clear':wx,ty:misType(ti),ev:sc.ev||null},(Math.random()*3)|0,(Math.random()*3)|0);mis.rcl=0;
+ state='takeoff';beginForm(true);let T=0,minH=100;const cap=30*2600;let i=0;
+ for(;i<cap;i++){update(1/30);if(state!=='play')break;}
+ paused=true;const dmg=T2=>Math.min(T2.hull,T2.tail,T2.wl,T2.wr,...T2.e)<99;
+ return {st:state,s:Math.round(i/30),sp:stats.spawned,k:stats.kills,ek:stats.ek,hit:stats.enh||0,ef:stats.enf||0,hP:stats.enhP||0,fk:stats.flkh||0,lost:stats.lost,P:(state==='down'||!P.ok)?1:0,c:dnCause,dm:fleet.filter(x=>x.ok&&dmg(x)).length,hp:Math.round(P.hull),w:wingmen.map(w=>w.ok?'ok':(w.endk+':'+w.cause)).join(',')};})()`)}"""
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
+        pg=await b.new_page(viewport={'width':200,'height':300});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+        await pg.goto(f'http://127.0.0.1:{port}/index.html');await pg.wait_for_timeout(2500)
+        if fac=='de':
+            for _ in range(2):
+                await pg.evaluate("document.querySelector('#facs .fc[data-f=de]').click()");await pg.wait_for_timeout(300)
+            await pg.wait_for_timeout(4000)
+        for r in (US if fac=='us' else DE):
+            if flt and flt!='all' and not any(x in r[0] for x in flt.split(',')):continue
+            sc=dict(th='bob' if fac=='de' else 'eur',t=r[0],y=r[1],mo=r[2],d=r[3],m=r[4],ev=r[5] if len(r)>5 else None)
+            sc['tun']=TUN;A=[]
+            if '-prof' in sys.argv:
+                c=await pg.context.new_cdp_session(pg);await c.send('Profiler.enable');await c.send('Profiler.start')
+            for i in range(N):
+                t0=time.time();o=await pg.evaluate(RUN,sc);o['rt']=round(time.time()-t0);A.append(o)
+                if '-v' in sys.argv or i==0:print('  ',r[0],json.dumps(o))
+            if '-prof' in sys.argv:
+                P=(await c.send('Profiler.stop'))['profile'];tm={};nd={x['id']:x['callFrame']['functionName']+':'+str(x['callFrame']['lineNumber']) for x in P['nodes']}
+                for a,d in zip(P['samples'],P['timeDeltas']):tm[nd[a]]=tm.get(nd[a],0)+d/1e6
+                print(sorted(((round(v,1),k) for k,v in tm.items()),reverse=True)[:16])
+            n=len(A);f=lambda k:sum(a[k] for a in A)/n
+            print(f"{r[0]:12s} n={n} hilang/kapal={(f('lost')+f('P'))/5*100:.1f}%  kita={f('P')*100:.0f}%  wing={f('lost')/4*100:.1f}%  musuh={f('sp'):.0f} jatuh={f('k'):.1f} kena={f('hit'):.0f}/{f('ef'):.0f} rosak={f('dm')/5*100:.0f}% saat={f('s'):.0f}",flush=True)
+        print(errs[:3] or 'NO PAGE ERRORS');await b.close()
+asyncio.run(main())

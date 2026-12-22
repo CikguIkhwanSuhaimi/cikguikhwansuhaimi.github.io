@@ -40,6 +40,10 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
   // taxiway penghubung landasan - perimeter (tempat keluar landasan ~ z -686)
   [-1,1].forEach(S=>{let bx=S*640,bd=1e9;for(let i=0;i<480;i++){const p=crv.getPointAt(i/480);if(p.x*S>0){const d=Math.abs(p.z+686)+Math.abs(p.x*S-640)*.01;if(d<bd){bd=d;bx=p.x;}}}
     strip([S*22,-686],[bx,-686],16,concM,.095);});
+  /* padang rumput di dalam perimeter: ladang tidak ditanam sampai ke tepi landasan */
+  {const sh=new THREE.Shape(crv.getSpacedPoints(120).map(p=>new THREE.Vector2(p.x,-p.z))),gg=new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2),pa=gg.attributes.position,uv=gg.attributes.uv;for(let i=0;i<pa.count;i++)uv.setXY(i,pa.getX(i)/90,pa.getZ(i)/90);
+    const t=cv(256,256,(g,W,H)=>{g.fillStyle='#5b7543';g.fillRect(0,0,W,H);for(let i=0;i<2600;i++){g.fillStyle=['rgba(70,92,50,.35)','rgba(112,128,72,.28)','rgba(84,100,58,.3)'][i%3];const x=Math.random()*W,y=Math.random()*H,r=1+Math.random()*4;for(const ox of[0,-W])for(const oy of[0,-H]){g.beginPath();g.arc(x+ox+4,y+oy+4,r,0,6.283);g.fill();}}});
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;const m=new THREE.Mesh(gg,new THREE.MeshBasicMaterial(pm({map:t})));m.position.y=.04;airfield.add(m);}
   pads.count=np;stubs.count=np;airfield.add(pads,stubs);usTag(_u);AFX.crv=crv;
   // B-17 parkir (instanced) + gear digabung
   AFX.park=new THREE.InstancedMesh(B17GEO,B17MAT,48);AFX.park.count=0;airfield.add(AFX.park);
@@ -178,7 +182,7 @@ function afSetup(mode){
   /* aktiviti bergerak */
   AFX.mv=[{m:AFX.mvJ,i:0,u:R(),v:9},{m:AFX.mvJ,i:1,u:R(),v:-8},{m:AFX.mvJ,i:2,u:R(),v:7.5},{m:AFX.mvB,i:0,u:R(),v:5},
     ...(mode==='take'?[0,1,2,3].map(k=>({m:AFX.mvT,i:k,u:.31-k*.0035,v:4.2})):[])];AFX.mvJ.count=3;AFX.mvB.count=1;AFX.mvT.count=mode==='take'?4:0;
-  AFX.wk=[];for(let k=0;k<18;k++){const a=sl[(R()*sl.length)|0],b=sl[(R()*sl.length)|0];if(!a||!b)continue;const o=k<9?{x:-260+R()*60,z:-300-R()*200}:a;AFX.wk.push({x:o.x+(R()-.5)*20,z:o.z+(R()-.5)*20,tx:b.x+(R()-.5)*18,tz:b.z+(R()-.5)*18,sp:1.1+R()*.5,ph:R()*6,wait:R()*8});}
+  AFX.wk=[];for(let k=0;k<18;k++){const a=sl[(R()*sl.length)|0],b=sl[(R()*sl.length)|0];if(!a||!b)continue;const o=k<9?{x:-260+R()*60,z:-300-R()*200}:a;const o2=DE?a:o;AFX.wk.push({x:o2.x+(R()-.5)*20,z:o2.z+(R()-.5)*20,tx:o2.x+(R()-.5)*18,tz:o2.z+(R()-.5)*18,sp:1.1+R()*.5,ph:R()*6,wait:R()*8});}
   AFX.mvF.count=AFX.wk.length;afBaseLook(mode);
   AFX.emerg=false;AFX.amb.visible=AFX.crash.visible=false;AFX.flares.forEach(f=>f.s.parent&&f.s.parent.remove(f.s));AFX.flares.length=0;AFX.fired=false;
 }
@@ -187,6 +191,9 @@ function afDamaged(){return P.hull<55||P.e.some(v=>v<=0)||(P.fire&&P.fire.some(B
 function afFlare(){for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff2a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(5,5,1);s.position.set(-1.2,1.6,-6.5);scene.add(s);
   AFX.flares.push({s,v:new THREE.Vector3(rnd(-3,-1)-k*2,rnd(20,26),rnd(2,6)),t:0});}noiseBurst(.25,'bandpass',800,300,.35);}
 const UP0=new THREE.Vector3(0,1,0);
+/* tempat menepi yang paling jauh dari laluan taxi kita (kiri/kanan jalan) */
+function afYield(p,nx,nz){const T=state==='takeoff'?(typeof tkTx!=='undefined'&&tkTx&&tkTx.T):LC.txMe,c=T&&T.curve;if(!c)return DE?27:32;const P=T.pp||(T.pp=c.getSpacedPoints(90));
+  let b=4,bd=-1;for(const l of[24,-24,32,-32,42,-42]){const x=p.x+nx*l,z=p.z+nz*l;let d=1e9;for(const q of P)d=Math.min(d,Math.hypot(q.x-x,q.z-z));d=Math.min(d,DE?19:24)-Math.abs(l)*.03;if(d>bd){bd=d;b=l;}}return b;}
 function afStep(dt,time){
   if(bomber.userData.wup)bomber.userData.wup.visible=!gearGroup.visible;
   if(!airfield.visible){if(AFX.tint&&AFX.tint!==0xffffff){AFX.tint=0xffffff;ground.material.color.setHex(0xffffff);}return;}
@@ -194,11 +201,17 @@ function afStep(dt,time){
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);
   AFX.arms.forEach((a,i)=>{E.set(0,0,Math.PI*.82+Math.sin(time*a.sp+a.ph)*.45);Q.setFromEuler(E);M4.compose(V.set(a.x,1.65,a.z),Q,S);AFX.armM.setMatrixAt(i,M4);});AFX.armM.instanceMatrix.needsUpdate=true;
   /* kenderaan beronda: ikut lengkung perimeter, menghadap arah gerak */
-  if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){if(o.tu!==undefined){const du=(((o.tu-o.u)%1)+1)%1;if(o.hold>0){o.hold-=dt;if(o.hold<=0){o.tu=undefined;o.v=o.v0;if(o.q&&o.q.length)afServeGo(o,o.q.shift());}}else if(du<.0035||du>.995){o.hold=24;o.v0=o.v;}else o.u=(o.u+Math.max(Math.abs(o.v),20)*dt/L)%1;}else o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
-      Q.setFromAxisAngle(UP0,Math.atan2(d.x*sd,d.z*sd));M4.compose(V.set(p.x+d.z*4*sd,0,p.z-d.x*4*sd),Q,S);o.m.setMatrixAt(o.i,M4);}
+  if(AFX.mv&&AFX.crv){const C=AFX.crv,L=C.getLength();for(const o of AFX.mv){if(o.ys){}else if(o.tu!==undefined){const du=(((o.tu-o.u)%1)+1)%1;if(o.hold>0){o.hold-=dt;if(o.hold<=0){o.tu=undefined;o.v=o.v0;if(o.q&&o.q.length)afServeGo(o,o.q.shift());}}else if(du<.0035||du>.995){o.hold=24;o.v0=o.v;}else o.u=(o.u+Math.max(Math.abs(o.v),20)*dt/L)%1;}else o.u=((o.u+o.v*dt/L)%1+1)%1;const p=C.getPointAt(o.u),d=C.getTangentAt(o.u);const sd=o.v<0?-1:1;
+      /* beri laluan: bila kapal kita taxi dekat, kenderaan keluar ke rumput sehingga hujung sayap lepas */
+      const nx=d.z*sd,nz=-d.x*sd;let tl=4;if((state==='takeoff'&&tkPh==='taxi')||(state==='landing'&&(landPh==='taxi'||landPh==='rollout'))){const ax=-airfield.position.x,az=-airfield.position.z,D=Math.hypot(p.x-ax,p.z-az);if(D<95){if(!o.ys)o.ys=afYield(p,nx,nz);tl=o.ys;}}
+      if(tl===4&&Math.abs((o.lat===undefined?4:o.lat)-4)<.1)o.ys=0;
+      const l0=o.lat===undefined?4:o.lat,l1=o.lat=l0+clamp(tl-l0,-9*dt,9*dt),tn=clamp((l1-l0)/Math.max(dt,.001)/9,-1,1)*.9;
+      Q.setFromAxisAngle(UP0,Math.atan2(d.x*sd+nx*tn,d.z*sd+nz*tn));M4.compose(V.set(p.x+nx*l1,0,p.z+nz*l1),Q,S);o.m.setMatrixAt(o.i,M4);}
     [AFX.mvJ,AFX.mvB,AFX.mvT].forEach(m=>m.instanceMatrix.needsUpdate=true);}
   /* kru berjalan: ke sasaran, berhenti sekejap (kerja), pilih tempat baru */
-  if(AFX.wk){AFX.wk.forEach((w,i)=>{if(w.wait>0){w.wait-=dt;}else{const dx=w.tx-w.x,dz=w.tz-w.z,L=Math.hypot(dx,dz);if(L<1.2){w.wait=rnd(4,14);const s=AFX.slots[(Math.random()*AFX.slots.length)|0];w.tx=s.x+rnd(-14,14);w.tz=s.z+rnd(-14,14);}else{w.x+=dx/L*w.sp*dt;w.z+=dz/L*w.sp*dt;w.ry=Math.atan2(dx,dz);}}
+  if(AFX.wk){AFX.wk.forEach((w,i)=>{if(w.wait>0){w.wait-=dt;}else{const q=!w.cr&&w.wp&&w.wp.length?w.wp[0]:null,gx=q?q[0]:w.tx,gz=q?q[1]:w.tz,dx=gx-w.x,dz=gz-w.z,L=Math.hypot(dx,dz);w.tt=(w.tt||0)+dt;
+      if(L<(q?2.2:1.2)||(!q&&w.tt>240)){if(q)w.wp.shift();else{w.wait=rnd(4,14);w.tt=0;wkNext(w);}}
+      else{w.x+=dx/L*w.sp*dt;w.z+=dz/L*w.sp*dt;w.ry=Math.atan2(dx,dz);wkClear(w);}}
       const bob=w.wait>0?0:Math.abs(Math.sin(time*w.sp*5.5+w.ph))*.05;Q.setFromAxisAngle(UP0,w.ry||0);M4.compose(V.set(w.x,bob,w.z),Q,S);AFX.mvF.setMatrixAt(i,M4);});AFX.mvF.instanceMatrix.needsUpdate=true;}
   // windsock berkibar
   if(AFX.sock){const k=AFX.sockK||.4;AFX.sock.rotation.z=-(1-k)*1.2+Math.sin(time*2.3)*.06;AFX.sock.rotation.x=Math.sin(time*3.7)*.05*k;}
@@ -226,5 +239,14 @@ function afBaseLook(mode){if(DE||!AFX.rwMat)return;const nm=afBaseName(mode),psp
 function afServeGo(o,tu){o.tu=tu;o.hold=0;}
 function afServe(si){if(!AFX.mv||!AFX.crv||!AFX.slots[si])return;const s=AFX.slots[si],tu=(typeof txRing==='function')?txRing(s.x,s.z):0;const o=AFX.mv.find(q=>q.m===AFX.mvB);if(!o)return;if(o.tu!==undefined){(o.q=o.q||[]).push(tu);}else afServeGo(o,tu);}
 
+/* kru darat berjalan: keluar dari hardstand, ikut tepi jalan, masuk ke hardstand jiran. Tak redah padang atau khemah. */
+function wkRing(x,z){const R=AFX.rg&&AFX.rgC===AFX.crv?AFX.rg:(AFX.rgC=AFX.crv,AFX.rg=Array.from({length:480},(_,i)=>{const p=AFX.crv.getPointAt(i/480);return[p.x,p.z];}));let bi=0,bd=1e12;for(let i=0;i<480;i++){const d=(R[i][0]-x)**2+(R[i][1]-z)**2;if(d<bd){bd=d;bi=i;}}return bi;}
+function wkNext(w){const near=AFX.slots.filter(s=>{const d=Math.hypot(s.x-w.x,s.z-w.z);return d<(DE?240:320);}),s=(near.length?near:AFX.slots)[(Math.random()*(near.length||AFX.slots.length))|0];
+  for(let k=0;k<8;k++){w.tx=s.x+rnd(-13,13);w.tz=s.z+rnd(-13,13);if(!(AFX.obs||[]).some(o=>Math.hypot(o[0]-w.tx,o[1]-w.tz)<5))break;}
+  w.wp=null;if(!AFX.crv||Math.hypot(w.tx-w.x,w.tz-w.z)<34)return;
+  const a=wkRing(w.x,w.z),b=wkRing(w.tx,w.tz);let d=b-a;if(d>240)d-=480;if(d<-240)d+=480;const n=Math.abs(d),sg=d<0?-1:1,W=[];
+  for(let k=0;k<=n;k+=2){const i=((a+sg*Math.min(k,n))%480+480)%480,p=AFX.rg[i],q=AFX.rg[(i+1)%480],h=Math.hypot(q[0]-p[0],q[1]-p[1])||1,sd=(((p[0]-w.x)*(q[1]-p[1])-(p[1]-w.z)*(q[0]-p[0]))>0?-1:1)*3.2;W.push([p[0]+(q[1]-p[1])/h*sd,p[1]-(q[0]-p[0])/h*sd]);}
+  w.wp=W;}
+function wkClear(w){for(const o of AFX.obs||[]){const dx=w.x-o[0],dz=w.z-o[1],d=Math.hypot(dx,dz);if(d<3.6&&d>.01){w.x=o[0]+dx/d*3.6;w.z=o[1]+dz/d*3.6;w.x-=dz/d*.03;w.z+=dx/d*.03;}}}
 function afRescue(){if(!AFX.wk||!AFX.wk.length)return;const px=0,pz=-airfield.position.z;let n=0;const o=AFX.wk.map((w,i)=>[Math.hypot(w.x-px,w.z-pz),i]).sort((a,b)=>a[0]-b[0]);for(const [,i] of o){if(n>=6)break;const w=AFX.wk[i];w.cr=1;w.wait=0;const a=n*1.05+.4;w.tx=px+Math.cos(a)*16;w.tz=pz+Math.sin(a)*16;n++;}}
 function afFoam(dt){if(!AFX.emerg||!AFX.crash||!(P.fire&&P.fire.some(Boolean)||LC.hyd))return;LC.fmT=(LC.fmT||0)+dt;if(LC.fmT>16)return;const c=AFX.crash.position,apz=airfield.position.z,wy=airfield.position.y+3.2,wz=c.z+apz;if(Math.random()<dt*45){const dx=-c.x,dz=-wz,L=Math.hypot(dx,dz)||1;spawnPart('smoke',c.x,wy,wz,dx/L*9+rnd(-1,1),rnd(1,4),dz/L*9+rnd(-1,1),1.4,4,1.2,0);}}

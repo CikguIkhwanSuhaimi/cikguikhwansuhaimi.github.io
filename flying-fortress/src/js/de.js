@@ -286,7 +286,7 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
   /* khemah kru (Mannschaftszelt) */
   {const tg=new THREE.ConeGeometry(2.9,2.6,4).rotateY(Math.PI/4).translate(0,1.3,0),T=[];
     for(let k=0;k<30;k++){const a=k*.7,r=20+(k%6)*7;T.push([-400+Math.cos(a)*r,0,-60+Math.sin(a)*r*.6,a]);}
-    AFX.slots.forEach((s,i)=>{if(i%3===0)T.push([s.x+16,0,s.z+14,i]);});inst(tg,L(0x5c6248),T);}
+    AFX.slots.forEach((s,i)=>{if(i%3===0)T.push([s.x+16,0,s.z+14,i]);});AFX.obs=T.map(t=>[t[0],t[2]]);inst(tg,L(0x5c6248),T);}
   /* jaring penyamaran pada 10 tempat sebaran pertama: tiang + jaring berlubang */
   {const nt=cv(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);for(let i=0;i<900;i++){g.fillStyle=['#3c4a2a','#4e4a30','#2e3a24','#5a5236'][i%4];g.globalAlpha=.85;g.fillRect(Math.random()*W,Math.random()*H,3+Math.random()*7,3+Math.random()*7);}
       g.globalAlpha=1;for(let i=0;i<260;i++){g.fillStyle=['#33402a','#4a462c','#56503a'][i%3];g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,4+Math.random()*9,3+Math.random()*6,Math.random()*3,0,6.283);g.fill();}});

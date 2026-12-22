@@ -62,7 +62,7 @@ const stats={shots:0,hits:0,kills:0,lost:0};
 function pickTarget(sk){sk=sk===undefined?.5:sk;
   let tot=0;const c=[];
   const add=(T,w)=>{c.push([T,w]);tot+=w;};
-  add(P,sgTargetW()*(1.6+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.4,high:1.12,lead:.95}[mis&&mis.slot]||1)*({tail:1.3,second:1.05,lead:.9}[mis&&mis.pos]||1));
+  add(P,sgTargetW()*(.85+sk*((P.hp<50?2.2:0)+(P.v<80?2.2:0)))*({low:1.4,high:1.12,lead:.95}[mis&&mis.slot]||1)*({tail:1.3,second:1.05,lead:.9}[mis&&mis.pos]||1));
   for(const x of wingmen){if(!x.ok||x.sep)continue;add(x,1+sk*((x.hp<50?3:0)+(Math.abs(x.base.z)>180?3:0)+(x.e.filter(v=>v<=0).length?1.2:0)));}
   let r=Math.random()*tot;
   for(const t of c){r-=t[1];if(r<=0)return t[0];}
@@ -262,16 +262,16 @@ function updateFighter(f,dt){
   }
   let vT=f.vc,g=f.g;
   if(f.mode==='approach'){
-    const sc=clamp((d-330)/250,0,1);
+    const sc=clamp((d-820)/350,0,1);   /* titik laluan di atas sasaran hanya masa menghampiri; dalam jarak tembak hidung mesti ke sasaran (dulu peluru lalu ~15-20 m di atas) */
     wp.copy(tc).addScaledVector(f.off,sc);
     uw.copy(wp).sub(p);const dw=uw.length()||1;uw.multiplyScalar(1/dw);
-    if(dw>650)interceptDir(dd,p,wp,dw>1700?235:f.vatk);else gunDir(dd,f.vel,uw,520);
+    if(dw>950)interceptDir(dd,p,wp,dw>1700?235:f.vatk);else gunDir(dd,f.vel,uw,520);
     vT=dw>1700?235:f.vatk;
     if(d<330)f.closeSeen=true;
     const away=-f.vel.dot(uu);
-    const rk=1-(f.sk===undefined?.5:f.sk),aligned=dw<(f.type==='head'?700:520)*(1+.7*rk+.35*rk*boxF)&&dw>60&&f.fw.dot(dd)>(f.type==='head'?0.9984:0.9992)-.004*rk;
-    if(f.burst>0){f.burstT-=dt;if(f.burstT<=0){f.burstT=0.07;f.burst--;enemyShot(f);}}
-    else if(aligned){f.fireT-=dt;if(f.fireT<=0){f.burst=rnd(6,12)|0;f.fireT=rnd(.5,1.1);f.burstT=0;f.bx=rnd(-.006,.006);f.by=rnd(-.006,.006);}}
+    const rk=1-(f.sk===undefined?.5:f.sk),aligned=dw<Math.min(930,(f.type==='head'?700:DE?400:520)*(1+.7*rk+.35*rk*boxF))&&dw>60&&f.fw.dot(dd)>(f.type==='head'?0.9984:0.9994)-(DE?.0008:.003)*rk;
+    f.dw=dw;if(f.burst>0){f.burstT-=dt;if(f.burstT<=0){f.burstT=DE?.04:.07;f.burst--;enemyShot(f);}}
+    else if(aligned){f.fireT-=dt;if(f.fireT<=0){f.burst=(DE?rnd(TUN.db,TUN.db*2):rnd(6,12))|0;f.fireT=rnd(.5,1.1);f.burstT=0;const bq=.006*TUN.dq;f.bx=rnd(-bq,bq);f.by=rnd(-bq,bq);}}
     if(d<(f.type==='head'?340:270)+260*rk+150*rk*boxF||(f.closeSeen&&away>0&&d<500)){f.mode='break';f.t=0;f.pass++;f.closeSeen=false;f.burst=0;}
   }else if(f.mode==='break'){
     const ox=Math.abs(p.x-tc.x)>4?Math.sign(p.x-tc.x):f.s;
@@ -304,13 +304,21 @@ function updateFighter(f,dt){
   passSnd(f);
   if(p.length()>(f.mode==='egress'?5600:7000))removeFighter(f);
 }
+/* satu "tembakan" = 0.07 s salvo. Luftwaffe: sebahagian ialah peluru meriam 20 mm (~20 kena dari belakang atau ~5 dari depan menjatuhkan B-17); RAF 1940: lapan .303, tiada meriam.
+   Ditala dengan bal2.py ke kadar hilang sebenar (Eighth AF 1943 ~5% setiap sorti, 1944 ~2-3.5%; Black Thursday ~20%). */
+const TUN={cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,dq:DE?1.2:2.6,cr:DE?.09:.018};
+/* cr: jarang, tembakan kena tempat genting (tangki, kabel kawalan, tiang utama): boleh melumpuhkan dengan satu salvo, sebab itu sasaran mudah pun tak pernah 100% selamat */
+function shotDmg(f){if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
+  if(DE)return .6*TUN.de*rnd(.6,1.4);const c=Math.random()<TUN.cn;return(c?TUN.dc*rnd(.7,1.3):TUN.mg)*(f.type==='head'?TUN.hd:1);}
 function enemyShot(f){
   const p=f.m.position;
-  const D=f.dm||{pilot:0,tail:0};const q=(f.ace?.006:.011)*(1+1.3*(1-(f.sk===undefined?.5:f.sk)))*(1+1.6*D.pilot+.8*D.tail+(f.jolt||0)*1.5);_a.copy(f.fw);_a.x+=rnd(-1,1)*q+f.bx;_a.y+=rnd(-1,1)*q+f.by;_a.z+=rnd(-1,1)*q;_a.normalize();
+  const D=f.dm||{pilot:0,tail:0};const q=(f.ace?.006:.011)*TUN.dq*(1+1.3*(1-(f.sk===undefined?.5:f.sk)))*(1+1.6*D.pilot+.8*D.tail+(f.jolt||0)*1.5);_a.copy(f.fw);_a.x+=rnd(-1,1)*q+f.bx;_a.y+=rnd(-1,1)*q+f.by;_a.z+=rnd(-1,1)*q;
+  /* sight diharmonikan: juruterbang angkat bidikan untuk jatuhan peluru (veteran lebih tepat) */
+  {const d=f.dw||0,t=d/480;_a.y+=d>1?4.9*t*t/d*(.6+.4*(f.sk===undefined?.5:f.sk)):0;}_a.normalize();
   _b.copy(f.vel).addScaledVector(_a,520);
   fD.copy(p).addScaledVector(f.fw,4);
   if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);
-  spawnBulletV('e',fD,_b,1.5,0.6,null);stats.enf=(stats.enf||0)+1;f.nf=(f.nf||0)+1;
+  spawnBulletV('e',fD,_b,1.5,shotDmg(f),null);stats.enf=(stats.enf||0)+1;f.nf=(f.nf||0)+1;
 }
 function initComp(T){T.e=[100,100,100,100];T.fire=[false,false,false,false];T.fireT=[0,0,0,0];T.spread=[false,false,false,false];T.wl=100;T.wr=100;T.hull=100;T.tail=100;T.leak=[false,false];T.v=90;T.sink=0;T.hp=100;}
 function recomputeHp(T){T.hp=0.30*T.hull+0.10*T.tail+0.12*T.wl+0.12*T.wr+0.09*(T.e[0]+T.e[1]+T.e[2]+T.e[3]);}

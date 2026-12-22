@@ -2,7 +2,7 @@
 const view=$('view');let aimId=null,lx=0,ly=0;
 const SENS=()=>(camera.fov*D/innerHeight)*2.4*({low:.6,normal:1,high:1.6}[SET.sens]||1);
 view.addEventListener('pointerdown',e=>{if(aimId!==null)return;aimId=e.pointerId;lx=e.clientX;ly=e.clientY;try{view.setPointerCapture(e.pointerId);}catch(_){}});
-view.addEventListener('pointermove',e=>{if(e.pointerId!==aimId)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(ext||garageOn){extYaw-=dx*.007;extPitch=clamp(extPitch+dy*.005,-1.3,1.3);}else{userYaw-=dx*SENS();userPitch-=dy*SENS();}});
+view.addEventListener('pointermove',e=>{if(e.pointerId!==aimId)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(photo&&PH.free)phLook(dx,dy);else if(ext||garageOn){extYaw-=dx*.007;extPitch=clamp(extPitch+dy*.005,-1.3,1.3);}else{userYaw-=dx*SENS();userPitch-=dy*SENS();}});
 ['pointerup','pointercancel'].forEach(ev=>view.addEventListener(ev,e=>{if(e.pointerId===aimId)aimId=null;}));
 view.addEventListener('contextmenu',e=>e.preventDefault());
 $('clr').addEventListener('pointerdown',e=>{e.preventDefault();const S=STN[cur];if(state==='play'&&S.jam>0){S.jam--;sndClick();if(S.jam<=0)radio('You: Gun is clear. Ready!');}});

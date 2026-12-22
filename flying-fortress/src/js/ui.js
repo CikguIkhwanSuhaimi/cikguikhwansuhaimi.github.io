@@ -204,19 +204,6 @@ $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.
   else if(state==='landing'&&landPh==='taxi'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='taxi'){landPh='done';$('tkskip').style.display='none';endMission();}},500);}
   else if(state==='landing'&&landPh==='peel'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='peel'){LCK=LC.Dp-.02;$('fade').style.opacity=0;}},400);}});
 $('presume').addEventListener('click',()=>setPause(false));
-let photo=false;
-$('pphoto').addEventListener('click',()=>{photo=true;ext=true;extI=0;$('pause').classList.remove('on');document.body.classList.add('photo');});
-$('phx').addEventListener('click',()=>{photo=false;ext=false;document.body.classList.remove('photo');$('pause').classList.add('on');});
-$('phn').addEventListener('click',()=>{extI++;});
-$('phs').addEventListener('click',()=>{try{photoView();renderer.render(scene,camera);const u=renderer.domElement.toDataURL('image/jpeg',.92);$('phimg').src=u;$('phout').style.display='flex';
-  const a=$('phdl');a.href=u;a.download='flying-fortress-'+Date.now()+'.jpg';}catch(e){show('Photo failed');}});
-$('phclose').addEventListener('click',()=>{$('phout').style.display='none';});
-function photoView(){barrels.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=0;const L=extList(),it=L[extI%L.length],o=it.o.position,R=it.k*extZ;
-  camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),o.y+R*Math.sin(extPitch),o.z+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o);camera.updateMatrixWorld(true);$('phn').textContent=it.n.toUpperCase()+' ›';
-  /* mod foto: semua yang wujud dalam permainan kelihatan (kru, housing turret, senapang, dalaman), ikut jarak kamera foto */
-  B17S.forEach(m=>{const near=m.visible&&m.position.distanceToSquared(camera.position)<260*260;['crew','crewT','crewB','navF','heInt'].forEach(k=>{if(m.userData[k])m.userData[k].visible=near;});
-    if(m.userData.gunPiv)m.userData.gunPiv.forEach(pv=>{pv.visible=!pv.userData.off;if(pv.userData.hs)pv.userData.hs.visible=true;});});
-  if(typeof p51Lod==='function')p51Lod();}
 $('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
   try{recAdd();}catch(e){}
   try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
@@ -272,7 +259,7 @@ function planMission(o){tlKm=0;tlMin=0;tlCi=0;tlCo=0;tlFirst=0;stats.tl=[];
   let fr=(o.fr||mkFronts(weather)).map(x=>({f:x.f,wx:x.wx}));
   if(o.fr&&Math.random()<.25){fr=mkFronts(weather);}  /* ramalan cuaca boleh salah */
   mis.fr=fr;mis.ty=o.ty||'std';mis.slot=o.slot||pickSlot();mis.pos=o.pos||pickPos();mis.ev=o.ev||null;
-  mis.rcl=!endless&&Math.random()<((weather==='fog'||weather==='over')?.1:.04)?rnd(.2,.55):0;
+  mis.rcl=Math.random()<recallP(o)?rnd(.2,.55):0;
   const ep=()=>{const bad=weather==='fog'||weather==='over'||weather==='night',r=Math.random();const miss=r<.05+(bad?.1:0);return{miss,d:miss?0:(r<.32?rnd(35,120):0)};};
   escPlan={in:ep(),out:ep()};
 }

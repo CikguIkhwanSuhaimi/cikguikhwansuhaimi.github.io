@@ -382,10 +382,15 @@ function menuCamera(dt){
   camera.position.set(o.x+R*Math.sin(ang)*Math.cos(pit),o.y+R*Math.sin(pit),o.z+R*Math.cos(ang)*Math.cos(pit));camera.lookAt(o.x,o.y+.6,o.z);
   const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,garageOn?0:-W*.17,garageOn?H*.2:0,W,H);
 }
-const _extV=new THREE.Vector3();let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
+const _extV=new THREE.Vector3(),_extL=new THREE.Vector3(),_gN=new THREE.Vector3(0,1,0),_gO=new THREE.Vector3(),_gQ=new THREE.Quaternion();
+/* satah tanah dalam bingkai kamera (TILT/WORLD boleh condong): _gN = normal, _gO = titik pada tanah */
+function gndQ(){TILT.updateMatrixWorld(true);ground.parent.getWorldQuaternion(_gQ);_gN.set(0,1,0).applyQuaternion(_gQ);ground.getWorldPosition(_gO);return _gQ;}
+const gndH=p=>(p.x-_gO.x)*_gN.x+(p.y-_gO.y)*_gN.y+(p.z-_gO.z)*_gN.z;
+function gndLift(p,h){const d=gndH(p);if(d<h)p.addScaledVector(_gN,h-d);}
+let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
 function extList(){
   const L=[{n:DE?'Anton':'Fortress 1',o:P.m,k:DE?34:44}];
-  wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent)L.push({n:w.name,o:w.m,k:DE?34:44});});
+  wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent&&w.m.visible)L.push({n:w.name,o:w.m,k:DE?34:44});});
   let bd=1e9,bf=null;fighters.forEach(f=>{if(f.state==='fly'){const d=f.m.position.length();if(d<bd){bd=d;bf=f;}}});if(bf)L.push({n:bf.ace?'Enemy ace':'Enemy fighter',o:bf.m,k:15});
   bd=1e9;let be=null;escorts.forEach(e=>{if(e.state!=='bye'){const d=e.m.position.length();if(d<bd){bd=d;be=e;}}});if(be)L.push({n:DE?(be.m.userData.rk==='zE'?'Bf 110':'Bf 109'):'Mustang',o:be.m,k:15});
   return L;
@@ -795,8 +800,9 @@ function applyView(dt,time,wash){
      if(DE)deCkAnim(dt,time);else ckAnim(dt,time);}}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)];const o=it.o.parent&&it.o.parent!==scene?it.o.getWorldPosition(_extV):it.o.position,R=it.k*extZ;
-    let cy=o.y+R*Math.sin(extPitch);if(state==='takeoff'||state==='landing')cy=Math.max(cy,ground.position.y+4);
-    camera.position.set(o.x+R*Math.sin(extYaw)*Math.cos(extPitch),cy,o.z+extOz+R*Math.cos(extYaw)*Math.cos(extPitch));camera.lookAt(o.x,o.y,o.z+extOz);}
+    camera.position.set(R*Math.sin(extYaw)*Math.cos(extPitch),R*Math.sin(extPitch),extOz+R*Math.cos(extYaw)*Math.cos(extPitch));
+    if(state==='takeoff'||state==='landing'){const q=gndQ();camera.up.copy(_gN);camera.position.applyQuaternion(q);}   /* ufuk rata: dunia dicondongkan ikut sikap pesawat, jadi kamera mesti ikut satah tanah, bukan paksi skrin */
+    camera.position.add(o);if(state==='takeoff'||state==='landing')gndLift(camera.position,2.5);_extL.set(o.x,o.y,o.z+extOz);camera.lookAt(_extL);camera.up.set(0,1,0);}
   if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;if(!kcF.kc2&&kcT<1.3){kcF.kc2=1;kcA+=2.3;}const o=kcF.m.position,R2=kcF.kc2?14:26;camera.position.set(o.x+R2*Math.sin(kcA),o.y+(kcF.kc2?-3:7),o.z+R2*Math.cos(kcA));camera.lookAt(o);}
   document.body.classList.toggle('ext',ext||(kcT>0&&state==='play'));
   if(state==='menu')menuCamera(dt);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
