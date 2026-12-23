@@ -19,13 +19,13 @@ html,body{margin:0;height:100%;background:#0b0d09;overflow:hidden;font-family:"C
 #hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #vig{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.62) 100%)}
 #glare{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen}
-#sight{position:fixed;left:50%;top:50%;width:min(34vmin,150px);transform:translate(-50%,-50%);opacity:.85}
+#sight{position:fixed;left:50%;top:50%;width:min(34vmin,150px);transform:translate(-50%,-50%);opacity:.95}
 #sight *{stroke:var(--amber);fill:none;stroke-width:1.6}
 #tl{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));font-size:13px;line-height:1.35;text-shadow:0 1px 2px #000}
 #tl b{font-size:16px}
 .bar{width:112px;height:7px;border:1px solid var(--amber);margin-top:5px;background:rgba(0,0,0,.4)}
 .bar i{display:block;height:100%;width:100%;background:var(--olive)}
-#tl small{font-size:10px;opacity:.8}
+#tl small{font-size:10px;opacity:.95}
 body.ext #iceglass,body.ext #wet,body.ext #cracks,body.ext #wipe,body.ext #hitflash{display:none!important}
 body.ext #frame,body.ext #sight,body.ext #fire,body.ext #turrets,body.ext #clr,body.ext #heatw,body.ext #vig{display:none!important}
 body.menu #hud{display:none}
@@ -95,7 +95,7 @@ body.photo>*:not(#view):not(#phui):not(#phout):not(script){display:none!importan
 #screen.menu .card:not(.mm){background:rgba(9,10,7,.88);border:1px solid rgba(255,194,74,.45);border-radius:6px;padding:16px 16px 18px;margin:5vh auto 4vh;max-width:min(370px,calc(100vw - 20px));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.55)}
 .card td{padding:2px 5px}.card table{max-width:100%}.card td small{font-size:9.5px;opacity:.7;letter-spacing:1px}
 .card h1{margin:0 0 4px;font-size:26px;letter-spacing:3px}
-.card .sub{margin:0 0 12px;font-size:12px;opacity:.8}
+.card .sub{margin:0 0 12px;font-size:12px;opacity:.95}
 .card p{font-size:13px;line-height:1.5;margin:8px 0}
 .card button{margin-top:12px;font:bold 15px "Courier New",monospace;color:#1a1a10;background:var(--amber);border:0;padding:12px 26px;border-radius:3px}
 .card table{margin:8px auto;border-collapse:collapse}
@@ -139,7 +139,7 @@ body.photo>*:not(#view):not(#phui):not(#phout):not(script){display:none!importan
   <path d="M2 0Q32 60 14 200M98 0Q68 60 86 200M52 -5V112" stroke="rgba(255,255,255,.16)" stroke-width=".8"/>
  </g>
 </svg>
-<svg id="sight" viewBox="-100 -100 200 200"><circle r="62"/><circle r="7"/><path d="M0-62V-44M0 62V44M-62 0H-44M62 0H44M0-4V4M-4 0H4"/><circle r="1" style="fill:#ffc24a"/></svg>
+<svg id="sight" viewBox="-100 -100 200 200"><circle r="62"/><path d="M0-62V-50M0 62V50M-62 0H-50M62 0H50"/><circle r="1.5" style="fill:#ffc24a;stroke:none"/></svg>
   <div id="tl">
     <div id="wave"></div>
     <div>KILLS <b id="kills">0</b> <small id="mine"></small></div>

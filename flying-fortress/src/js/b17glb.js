@@ -78,7 +78,7 @@ function crewGeo(items,bz){bz=bz||BZ; // items: [Object3D, x,y,z(m mentah), rotY
   const HDS=[];FG.forEach(([m,o],fi)=>{M.copy(m.matrixWorld);NM.getNormalMatrix(M);const F=m.userData.fig,dy=CGY[F.p]||0,hc=CGL==='h'&&CGH[(F.f==='de'?'de':'us')+(CGP[F.p]||F.p)],tn=CGT[(F.n||0)%CGT.length];
     let hd=null;if(hc){hd={P:[],N:[],C:[],m:M.clone(),n:F.n,p:F.p,dy,hc};HDS.push(hd);}
     for(let q=0;q<o.i.length;q++){const k=o.i[q]*3;
-      if(hc&&q%3===0){let a=0,b=0,c=0;for(let w=0;w<3;w++){const r=o.i[q+w]*3;a+=o.p[r]/24000;b+=o.p[r+1]/24000;c+=o.p[r+2]/24000;}hd.on=Math.hypot(a,b-hc[1],c-hc[2])<.175&&b>hc[1]-.125+Math.max(0,c-hc[2])*.5;if(b<hc[1]-.06&&Math.hypot(a,c-hc[2]-.02)>.072&&c>hc[2]-.07)hd.on=false;if(F.f==='de'&&c>hc[2]+.07&&b<hc[1]-.015)hd.on=false;hd.bt=hd.on&&b<hc[1]-.075&&c>hc[2]-.05;}
+      if(hc&&q%3===0){let a=0,b=0,c=0;for(let w=0;w<3;w++){const r=o.i[q+w]*3;a+=o.p[r]/24000;b+=o.p[r+1]/24000;c+=o.p[r+2]/24000;}hd.on=Math.hypot(a,b-hc[1],c-hc[2])<.175&&b>hc[1]-.125+Math.max(0,c-hc[2])*.5;{const w=o.i[q]*3,cr=o.c[w],cb=o.c[w+2],lt=cr>76&&cr<cb*1.62;if(lt&&b<hc[1]-.06&&Math.hypot(a,c-hc[2]-.02)>.072&&c>hc[2]-.07)hd.on=false;}if(F.f==='de'&&c>hc[2]+.07&&b<hc[1]-.015)hd.on=false;hd.bt=hd.on&&b<hc[1]-.075&&c>hc[2]-.05;}
       if(hc&&hd.on){v.set(o.p[k]/8000,o.p[k+1]/8000-hc[1]+.11,o.p[k+2]/8000-hc[2]);hd.P.push(v.x,v.y,v.z);hd.N.push(o.n[k]/127,o.n[k+1]/127,o.n[k+2]/127);hd.C.push(o.c[k]/255,o.c[k+1]/255,o.c[k+2]/255);if(!hd.bt)continue;}   /* jalur leher disimpan pada badan juga supaya tiada celah bila menoleh */
       v.set(o.p[k]/8000,o.p[k+1]/8000+dy,o.p[k+2]/8000).applyMatrix4(M);P.push(v.x,v.y,v.z);v.set(o.n[k],o.n[k+1],o.n[k+2]).applyMatrix3(NM).normalize();N.push(v.x,v.y,v.z);C.push(Math.min(1,o.c[k]/255*tn[0]),Math.min(1,o.c[k+1]/255*tn[1]),Math.min(1,o.c[k+2]/255*tn[2]));}m.parent.remove(m);});
   root.traverse(m=>{if(!m.isMesh)return;let G=m.geometry.index?m.geometry.toNonIndexed():m.geometry;M.copy(m.matrixWorld);NM.getNormalMatrix(M);const col=m.material.color||new THREE.Color(0x333333);
@@ -139,7 +139,7 @@ function glbBuild(gl){{try{
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
     const Z=x=>x/BZ;
-    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],[0,-.55,Z(-9.95)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
+    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],[0,-.50,Z(-10.62)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
     TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
     const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.80,.08,Z(2.36)],0,1.0],[[.80,.08,Z(2.36)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.86,-.25,Z(-9.18)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
     NP.forEach((q,k)=>{GPIV[k][0]=q[0];});

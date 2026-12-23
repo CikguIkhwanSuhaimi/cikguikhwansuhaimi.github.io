@@ -18,7 +18,7 @@ function cgPilot(P){if(!P||P.cg||!cgBuf('body'))return;P.cg=true;const keep=new 
   P.arms.forEach(A=>{A.u.geometry=cgBuf('up');A.f.geometry=cgBuf('lo');A.u.material=A.f.material=CGPM;A.f.children.slice().forEach(c=>A.f.remove(c));A.h.geometry=cgBuf('hand');A.h.material=CGPM;A.h.scale.set(A.s,1,1);if(A.s<0){A.h.material=CGPM2;}});
   const hd=P.hd,kp=new Set([P.cap,P.hs,P.fh,P.gg,P.hair]);(P.msk||[]).forEach(c=>kp.add(c));
   hd.children.slice().forEach(c=>{if(kp.has(c)||c.isGroup)return;hd.remove(c);});
-  hd.add(new THREE.Mesh(cgBuf('head'),CGPM));const hm=new THREE.Mesh(cgBuf('helm'),CGPM);hd.add(hm);
+  hd.add(new THREE.Mesh(cgBuf('head'),CGPM));const hm=new THREE.Mesh(cgBuf('helm'),CGPM);hm.scale.set(1.09,1.015,1.02);hd.add(hm);
   /* kepala sebenar lebih kecil daripada sfera lama: topi, rambut, fon telinga, goggle dan helmet dikecilkan supaya muat */
   if(P.cap){P.cap.scale.set(.80,.92,.86);P.cap.position.y=.022;}if(P.hair){P.hair.scale.set(.74,1.02,.90);P.hair.position.set(0,.160,.012);P.hair.rotation.x=.5;}hd.position.y=1.065;if(P.hs){P.hs.scale.set(.80,.86,.86);P.hs.position.y=.022;}
   if(P.fh){P.fh.scale.set(.86,.78,.94);P.fh.position.set(0,.185,.004);}if(P.gg){P.gg.scale.setScalar(.88);P.gg.position.set(0,.235,-.108);}if(P.msk&&P.msk.length){const m0=P.msk[0],rb=m0.material;m0.geometry=new THREE.CylinderGeometry(.043,.027,.075,14).rotateX(Math.PI);m0.scale.set(1,1,1.1);m0.position.set(0,.092,-.108);

@@ -198,7 +198,7 @@ function deCkBuild(){if(deCkB)return;deCkB={};const Z=z=>z/BZ;
    g.children.slice().forEach(c=>{if(Math.abs(Math.abs(c.position.x)-.27)<.002)g.remove(c);});
    const hd=new THREE.Group();hd.position.set(0,1.12,0);g.children.slice().forEach(c=>{if(c.position.y>=1.1&&Math.abs(c.position.x)<=.2){g.remove(c);c.position.y-=1.12;hd.add(c);}});g.add(hd);
    const jk=L(0x6e6650),gv=L(0x17140f),U=new THREE.CylinderGeometry(.058,.05,.3,10),F=new THREE.CylinderGeometry(.05,.045,.3,10),Gl=new THREE.SphereGeometry(.055,10,8);
-   const arms=[-1,1].map(s2=>{const u=new THREE.Mesh(U,jk),f=new THREE.Mesh(F,jk),h=new THREE.Mesh(Gl,gv);h.scale.set(1,.85,1.25);g.add(u,f,h);return{s:s2,u,f,h,S:new THREE.Vector3(s2*.27,.97,-.06),T:new THREE.Vector3(s2*.27,.7,-.4),C:new THREE.Vector3(s2*.27,.7,-.4)};});
+   const arms=[-1,1].map(s2=>{const u=new THREE.Mesh(U,jk),f=new THREE.Mesh(F,jk),h=new THREE.Mesh(Gl,gv);h.scale.set(1,.85,1.25);g.add(u,f,h);return{s:s2,u,f,h,S:new THREE.Vector3(s2*.232,.945,-.035),T:new THREE.Vector3(s2*.27,.7,-.4),C:new THREE.Vector3(s2*.27,.7,-.4)};});
    deCkB.pil={g,hd,arms,ly:0,lp:0,ty:0,tp:0,lt:1};cgPilot(deCkB.pil);}
   bomber.add(ckDE);deCkDraw(1);}
 function deCkShow(on){if(on)deCkBuild();ckDE.visible=!!on;if(bomber.userData.heP)bomber.userData.heP.visible=!on;}

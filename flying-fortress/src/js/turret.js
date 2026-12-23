@@ -229,7 +229,7 @@ const ringS=new THREE.Group();ringS.visible=false;camera.add(ringS);ringS.positi
  const rt2=new THREE.Mesh(new THREE.TorusGeometry(.03,.0045,6,24),fDark);rt2.position.z=0;ringS.add(rt2);
  [0,1,2,3].forEach(k=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.005,.07,.005),fDark);sp.position.z=0;sp.rotation.z=k*Math.PI/2;sp.position.x=Math.sin(k*Math.PI/2)*-.065;sp.position.y=Math.cos(k*Math.PI/2)*.065;ringS.add(sp);});
  const post=new THREE.Mesh(new THREE.BoxGeometry(.016,1,.016),fDark);ringS.add(post);ringS.userData.post=post;
- const bd=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),new THREE.MeshBasicMaterial({color:0xffc24a}));bd.position.set(0,0,0);ringS.add(bd);
+ const bd=new THREE.Mesh(new THREE.SphereGeometry(.0062,10,8),new THREE.MeshBasicMaterial({color:0x3a3a30}));bd.position.set(0,0,0);ringS.add(bd);
 }
 // tali peluru dan kotak peluru: tali naik dari kotak peluru di bawah, menyusur dulang suapan ke penerima
 const beltGrp=new THREE.Group();barrels.add(beltGrp);
@@ -552,7 +552,7 @@ let CKZ=0,CKY=0;const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;
  {const gm=new THREE.MeshBasicMaterial({color:0xa8bcc0,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
   for(const sx of [-1,1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.6,.62),gm);q.position.set(sx*.3,.62,-6.3);q.rotation.y=sx*.18;ckpt.add(q);
     const w=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.56),gm);w.position.set(sx*.73,.6,-5.4);w.rotation.y=Math.PI/2;ckpt.add(w);}}   /* glazing */
- bx(1.4,.04,2.2,0,-.66,-5.3,mt);                                                                                  /* floor */
+ bx(1.4,.04,2.2,0,-.66,-5.3,L(0x33382a));bx(1.55,.95,.05,0,-.42,-6.42,dk);                                                                                  /* floor */
  bx(.22,.28,.62,0,-.32,-5.6,dk);
  const thr=[-.07,-.025,.025,.07].map(x=>{const p=new THREE.Group();p.position.set(x,-.18,-5.6);const l=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.2,6).translate(0,.1,0),lt);const k=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),rd);k.position.y=.2;p.add(l,k);ckpt.add(p);return p;});
  bx(.05,.04,.05,.13,-.17,-5.92,dk);const gsw=new THREE.Group();gsw.position.set(.13,-.15,-5.92);gsw.add(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.06,6).translate(0,.03,0),lt));ckpt.add(gsw);
@@ -563,7 +563,7 @@ let CKZ=0,CKY=0;const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;
    g.children.slice().forEach(c=>{if(Math.abs(Math.abs(c.position.x)-.27)<.002)g.remove(c);});
    const hd=new THREE.Group();hd.position.set(0,1.12,0);g.children.slice().forEach(c=>{if(c.position.y>=1.1&&Math.abs(c.position.x)<=.2&&c!==hd){g.remove(c);c.position.y-=1.12;hd.add(c);}});g.add(hd);
    const jk=new THREE.MeshLambertMaterial({color:col}),gv=new THREE.MeshLambertMaterial({color:0x4a3a24}),U=new THREE.CylinderGeometry(.058,.05,.3,10),F=new THREE.CylinderGeometry(.05,.045,.3,10),Gl=new THREE.SphereGeometry(.055,10,8);
-   const arms=[-1,1].map(s=>{const u=new THREE.Mesh(U,jk),f=new THREE.Mesh(F,jk),h=new THREE.Mesh(Gl,gv);g.add(u,f,h);return{s,u,f,h,S:new THREE.Vector3(s*.27,.97,-.06),T:new THREE.Vector3(s*.27,.7,-.4),C:new THREE.Vector3(s*.27,.7,-.4)};});
+   const arms=[-1,1].map(s=>{const u=new THREE.Mesh(U,jk),f=new THREE.Mesh(F,jk),h=new THREE.Mesh(Gl,gv);g.add(u,f,h);return{s,u,f,h,S:new THREE.Vector3(s*.232,.945,-.035),T:new THREE.Vector3(s*.27,.7,-.4),C:new THREE.Vector3(s*.27,.7,-.4)};});
    const lth=[],msk=[];hd.children.forEach(c=>{const p=c.geometry&&c.geometry.parameters||{};if(c.geometry.type==='SphereGeometry'&&Math.abs(p.radius-.13)<.001)lth.push(c);else if(c.geometry.type==='BoxGeometry'&&(Math.abs(p.width-.025)<.001||Math.abs(p.width-.2)<.001))lth.push(c);
      else if(c.geometry.type==='CylinderGeometry'&&Math.abs(p.radiusTop-.035)<.001)lth.push(c);else if(c.geometry.type==='CylinderGeometry'&&Math.abs(p.radiusTop-.05)<.001)msk.push(c);});
    const om=new THREE.MeshLambertMaterial({color:0x4a4a30}),bm=new THREE.MeshLambertMaterial({color:0x3a2616}),hm=new THREE.MeshLambertMaterial({color:0x111111}),M=(gm,m,x,y,z,sx2,sy,sz)=>{const q=new THREE.Mesh(gm,m);q.position.set(x,y,z);if(sx2)q.scale.set(sx2,sy,sz);return q;};
@@ -573,7 +573,9 @@ let CKZ=0,CKY=0;const ckpt=new THREE.Group();ckpt.visible=false;ckpt.scale.z=BZ;
    hs.add(M(new THREE.TorusGeometry(.07,.006,5,14),hm,0,.03,-.01,1,1,1));
    const fh=M(new THREE.SphereGeometry(.15,14,10,0,6.283,0,Math.PI/2),om,0,.18,0,1,.8,1.1);fh.visible=false;
    hd.add(cap,hs,fh);
-   const fv=new THREE.Group();fv.add(M(new THREE.BoxGeometry(.42,.42,.06),new THREE.MeshLambertMaterial({color:0x56593e}),0,.8,-.2));for(let k=0;k<5;k++)fv.add(M(new THREE.BoxGeometry(.43,.01,.065),hm,0,.62+k*.09,-.2));fv.visible=false;g.add(fv);
+   const fv=new THREE.Group();{const cl=(r,h,y,c)=>{const q=M(new THREE.CylinderGeometry(r,r*1.03,h,18,1,true,Math.PI-.98,1.96),new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}),0,y,.012);q.scale.set(1.08,1,.86);fv.add(q);};
+     for(let k=0;k<5;k++)cl(.232-.002*k,.082,.955-k*.086,k%2?0x505338:0x585c40);cl(.226,.43,.785,0x2a2c1e);   /* vest flak M1: plat bertindih, melengkung ikut dada */
+     [-1,1].forEach(s=>{const q=M(new THREE.BoxGeometry(.055,.02,.24),new THREE.MeshLambertMaterial({color:0x505338}),s*.115,1.012,-.07);q.rotation.x=-.25;fv.add(q);});}fv.visible=false;g.add(fv);
    // goggle lama (kotak di mata) dibuang; ganti B-8 di dahi
    for(let i=lth.length-1;i>=0;i--){const p=lth[i].geometry.parameters;if(lth[i].geometry.type==='BoxGeometry'&&Math.abs(p.width-.2)<.001){lth[i].visible=false;lth.splice(i,1);}}
    const gg=new THREE.Group(),lens=new THREE.MeshPhongMaterial({color:0x6a5a2a,shininess:90,specular:0x777766}),rim=new THREE.MeshLambertMaterial({color:0x2a2a26});
@@ -744,19 +746,19 @@ function startWalk(i,auto){
   setTurret(i,auto);if(raw.length===2)raw.splice(1,0,raw[0].clone().lerp(raw[1],.5));
   const cv=new THREE.CatmullRomCurve3(raw,false,'centripetal'),tot=cv.getLength(),d0=cv.getTangentAt(0);
   const e=_wA.set(TV[i].x,TV[i].y,TV[i].z).sub(raw[raw.length-1]),B=TURRETS[i];
-  walk={t:0,dur:clamp(.55+tot/11,.75,1.9),cv,tot,yaw:Math.atan2(-d0.x,-d0.z),pit:0,ey:B.b,ep:i===1&&!DE?-.9:i===1?-.6:clamp(Math.atan2(e.y,.8),-.7,.8),uy:userYaw,up:userPitch,ph:0};
+  walk={t:0,dur:SET.walk==='fast'?clamp(.55+tot/11,.75,1.9):clamp(.7+tot/3.7,1.5,6.4),cv,tot,yaw:Math.atan2(-d0.x,-d0.z),pit:0,ey:B.b,ep:i===1&&!DE?-.9:i===1?-.6:clamp(Math.atan2(e.y,.8),-.7,.8),uy:userYaw,up:userPitch,ph:0};
   firing=false;$('fire').classList.remove('on');document.body.classList.add('walk');camera.near=.05;camera.updateProjectionMatrix();
 }
 function walkStep(dt){
-  const w=walk;w.t+=dt;const u=clamp(w.t/w.dur,0,1),e=u*u*(3-2*u);
-  w.cv.getPointAt(e,_wA);w.cv.getTangentAt(e,_wB);const bob=Math.sin(w.t*13)*.014*Math.min(1,u*6)*Math.min(1,(1-u)*6);
+  const w=walk;w.t+=dt;const u=clamp(w.t/w.dur,0,1),fs=SET.walk==='fast',ac=fs?.45:Math.min(.4,.55/w.dur),vm=1/(1-ac),e=u<ac?vm*u*u/(2*ac):u>1-ac?1-vm*(1-u)*(1-u)/(2*ac):vm*(u-ac/2);   /* mula dan berhenti macam orang, laju tetap di tengah */
+  w.cv.getPointAt(e,_wA);w.cv.getTangentAt(e,_wB);const en=Math.min(1,w.t*2.5)*Math.min(1,(w.dur-w.t)*2.5),sf=fs?6.5:2.15*Math.PI,bob=fs?Math.sin(w.t*13)*.014*en:(Math.abs(Math.sin(w.t*sf))-.6)*.034*en,sway=fs?0:Math.sin(w.t*sf)*.018*en;
   let ty=Math.hypot(_wB.x,_wB.z)>.25?Math.atan2(-_wB.x,-_wB.z):w.yaw,tp=clamp(Math.atan2(_wB.y,Math.max(.4,Math.hypot(_wB.x,_wB.z))),-.7,.7)*.45;
-  if(u>.72){const q=(u-.72)/.28,k=q*q*(3-2*q);ty+=angD(w.ey,ty)*k;tp+=(w.ep-tp)*k;}
-  w.yaw+=angD(ty,w.yaw)*Math.min(1,dt*11);w.pit+=(tp-w.pit)*Math.min(1,dt*10);
-  P.m.updateMatrixWorld(true);_wA.y+=bob;_wA.z/=BZ;camera.position.copy(P.m.localToWorld(_wA));
-  camera.quaternion.setFromEuler(_wE.set(w.pit,w.yaw,Math.sin(w.t*6.5)*.014)).premultiply(P.m.getWorldQuaternion(_wQ));
-  const f=$('tfade');if(f){f.style.transition='none';const o=Math.max(1-w.t/.14,(u-.9)/.1*.9,0);f.style.opacity=o.toFixed(2);}
-  const ph=Math.floor(w.t*5.2);if(ph!==w.ph){w.ph=ph;if(AC&&!muted)noiseBurst(.06,'lowpass',420,180,.1);}
+  const tn=Math.min(.28,1.15/w.dur);if(u>1-tn){const q=(u-1+tn)/tn,k=q*q*(3-2*q);ty+=angD(w.ey,ty)*k;tp+=(w.ep-tp)*k;}
+  w.yaw+=angD(ty,w.yaw)*Math.min(1,dt*(fs?11:6.5));w.pit+=(tp-w.pit)*Math.min(1,dt*10);
+  P.m.updateMatrixWorld(true);_wA.y+=bob;_wA.x+=sway;_wA.z/=BZ;camera.position.copy(P.m.localToWorld(_wA));
+  camera.quaternion.setFromEuler(_wE.set(w.pit,w.yaw,Math.sin(w.t*(fs?6.5:sf))*(fs?.014:.011)*en)).premultiply(P.m.getWorldQuaternion(_wQ));
+  const f=$('tfade');if(f){f.style.transition='none';const o=Math.max(1-w.t/.14,1-(w.dur-w.t)/.18,0);f.style.opacity=o.toFixed(2);}
+  const ph=Math.floor(w.t*(fs?5.2:2.15)+.5);if(ph!==w.ph){w.ph=ph;if(AC&&!muted)noiseBurst(.06,'lowpass',420,180,.1);}
   if(u>=1||(w.t>.25&&fighters.some(q=>q.state==='fly'&&q.m.position.lengthSq()<900*900)))endWalk();
 }
 $('view').addEventListener('pointerdown',()=>{if(walk&&walk.t>.12)endWalk();});

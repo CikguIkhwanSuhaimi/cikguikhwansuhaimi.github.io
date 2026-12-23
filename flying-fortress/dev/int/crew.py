@@ -46,7 +46,7 @@ def figure(J,suit=SH,trou=SHT,vest=True,mask=True,de=False,parts='all'):
     for s in(0,1):
         h,e=j['ha'][s],j['el'][s];u=(h-e)/np.linalg.norm(h-e);side=np.cross(u,[0,1,0]);side/=np.linalg.norm(side)+1e-6
         def hand(P):
-            d=cap(P,h-u*.09,h-u*.02,.056,.043);d=sm(d,ell(P,h+u*.025,(.045,.036,.048)),.02)
+            d=cap(P,h-u*.10,h-u*.02,.080,.046);d=sm(d,ell(P,h+u*.025,(.045,.036,.048)),.02)
             for q in(-1.4,-.45,.45,1.4):k=h+u*.062+side*q*.017;d=sm(d,cap(P,h+u*.03+side*q*.017+A_([0,.012,0]),k+A_([0,.004,0]),.0128,.0125),.006);d=sm(d,cap(P,k+A_([0,.004,0]),k+A_([0,-.032,0])-u*.012,.0125,.0118),.005);d=sm(d,cap(P,k+A_([0,-.032,0])-u*.012,k+A_([0,-.036,0])-u*.042,.0115,.0105),.005)
             return sm(d,cap(P,h+u*.02-side*.04,h+u*.055-side*.045+A_([0,-.012,0]),.014,.012),.012)
         out.append((*mesh(hand,h-.17,h+.17,.0075,.0010,.22),GL if not de else DGL))
@@ -105,7 +105,7 @@ def pilot_parts(de=False):   # bahagian juruterbang kokpit dalam bingkai mkFig: 
     pel,che,nek=j['pel'],j['che'],j['nek']
     def tor_(P):
         d=ell(P,che,(.200,.20,.135));d=sm(d,cap(P,pel+[0,.06,0],che,.142,.158),.07)
-        for s in(-1,1):d=sm(d,ell(P,(s*.205,.945,-.02),(.085,.075,.085)),.05)
+        for s in(-1,1):d=sm(d,ell(P,(s*.185,.925,-.015),(.075,.075,.080)),.05)
         return d+.0035*np.sin(P[...,1]*95+P[...,0]*14)*np.exp(-((P[...,1]-.62)/.10)**2)
     def leg(P):
         d=ell(P,pel,(.168,.12,.13))
