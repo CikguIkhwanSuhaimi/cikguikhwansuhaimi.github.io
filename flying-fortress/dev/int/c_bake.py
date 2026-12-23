@@ -35,5 +35,5 @@ REMI=globals().get('REMI',[])
 b=lambda a:base64.b64encode(a.tobytes()).decode()
 o=np.argsort(G,kind='stable');F=F[o];nb=int((G==0).sum());key=np.round(np.hstack([V*4000,U*8192,out*255,N*40])).astype(int);uq2,fi,iv=np.unique(key,axis=0,return_index=True,return_inverse=True);F=iv.ravel()[F];V,N,U,out=V[fi],N[fi],U[fi],out[fi]
 bad=(F[:,0]==F[:,1])|(F[:,1]==F[:,2])|(F[:,0]==F[:,2]);nb-=int(bad[:nb].sum());F=F[~bad]
-json.dump({'p':b(np.round(V*3000).astype('<i2')),'n':b(np.round(N*127).astype('i1')),'u':b(np.round(np.clip(U,0,1)*65535).astype('<u2')),'c':b(np.round(out*255).astype('u1')),'i':b(F.astype('<u4')),'nb':nb,'rem':b(np.nonzero(rem)[0].astype('<u4')),'remi':b(np.asarray(REMI,dtype='<u4'))},open(f'int{FAC}geo.json','w'),separators=(',',':'))
+json.dump({'ps':2650,'p':b(np.round(V*2650).astype('<i2')),'n':b(np.round(N*127).astype('i1')),'u':b(np.round(np.clip(U,0,1)*65535).astype('<u2')),'c':b(np.round(out*255).astype('u1')),'i':b(F.astype('<u4')),'nb':nb,'rem':b(np.nonzero(rem)[0].astype('<u4')),'remi':b(np.asarray(REMI,dtype='<u4'))},open(f'int{FAC}geo.json','w'),separators=(',',':'))
 print('akhir verts',len(V),'tris',len(F),'KB',os.path.getsize(f'int{FAC}geo.json')//1024)

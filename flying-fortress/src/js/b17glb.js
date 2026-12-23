@@ -75,10 +75,15 @@ function crewGeo(items,bz){bz=bz||BZ; // items: [Object3D, x,y,z(m mentah), rotY
   root.updateMatrixWorld(true);
   /* figura mkFig diganti dengan model kru sebenar bila sudah dimuat */
   const FG=[];root.traverse(m=>{if(m.userData.fig){const o=cgFind(m.userData.fig);if(o)FG.push([m,o]);}});
-  FG.forEach(([m,o])=>{M.copy(m.matrixWorld);NM.getNormalMatrix(M);const dy=CGY[m.userData.fig.p]||0;for(let q=0;q<o.i.length;q++){const k=o.i[q]*3;v.set(o.p[k]/8000,o.p[k+1]/8000+dy,o.p[k+2]/8000).applyMatrix4(M);P.push(v.x,v.y,v.z);v.set(o.n[k],o.n[k+1],o.n[k+2]).applyMatrix3(NM).normalize();N.push(v.x,v.y,v.z);C.push(o.c[k]/255,o.c[k+1]/255,o.c[k+2]/255);}m.parent.remove(m);});
+  const HDS=[];FG.forEach(([m,o],fi)=>{M.copy(m.matrixWorld);NM.getNormalMatrix(M);const F=m.userData.fig,dy=CGY[F.p]||0,hc=CGL==='h'&&CGH[(F.f==='de'?'de':'us')+(CGP[F.p]||F.p)],tn=CGT[(F.n||0)%CGT.length];
+    let hd=null;if(hc){hd={P:[],N:[],C:[],m:M.clone(),n:F.n,p:F.p,dy,hc};HDS.push(hd);}
+    for(let q=0;q<o.i.length;q++){const k=o.i[q]*3;
+      if(hc&&q%3===0){let a=0,b=0,c=0;for(let w=0;w<3;w++){const r=o.i[q+w]*3;a+=o.p[r]/24000;b+=o.p[r+1]/24000;c+=o.p[r+2]/24000;}hd.on=Math.hypot(a,b-hc[1],c-hc[2])<.175&&b>hc[1]-.125+Math.max(0,c-hc[2])*.5;if(b<hc[1]-.06&&Math.hypot(a,c-hc[2]-.02)>.072&&c>hc[2]-.07)hd.on=false;if(F.f==='de'&&c>hc[2]+.07&&b<hc[1]-.015)hd.on=false;hd.bt=hd.on&&b<hc[1]-.075&&c>hc[2]-.05;}
+      if(hc&&hd.on){v.set(o.p[k]/8000,o.p[k+1]/8000-hc[1]+.11,o.p[k+2]/8000-hc[2]);hd.P.push(v.x,v.y,v.z);hd.N.push(o.n[k]/127,o.n[k+1]/127,o.n[k+2]/127);hd.C.push(o.c[k]/255,o.c[k+1]/255,o.c[k+2]/255);if(!hd.bt)continue;}   /* jalur leher disimpan pada badan juga supaya tiada celah bila menoleh */
+      v.set(o.p[k]/8000,o.p[k+1]/8000+dy,o.p[k+2]/8000).applyMatrix4(M);P.push(v.x,v.y,v.z);v.set(o.n[k],o.n[k+1],o.n[k+2]).applyMatrix3(NM).normalize();N.push(v.x,v.y,v.z);C.push(Math.min(1,o.c[k]/255*tn[0]),Math.min(1,o.c[k+1]/255*tn[1]),Math.min(1,o.c[k+2]/255*tn[2]));}m.parent.remove(m);});
   root.traverse(m=>{if(!m.isMesh)return;let G=m.geometry.index?m.geometry.toNonIndexed():m.geometry;M.copy(m.matrixWorld);NM.getNormalMatrix(M);const col=m.material.color||new THREE.Color(0x333333);
     const pa=G.attributes.position,na=G.attributes.normal;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(M);P.push(v.x,v.y,v.z);v.fromBufferAttribute(na,i).applyMatrix3(NM).normalize();N.push(v.x,v.y,v.z);C.push(col.r,col.g,col.b);}});
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeBoundingSphere();return g;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeBoundingSphere();if(HDS.length)g.userData.heads=HDS;return g;}
 function crewProps(){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new THREE.Group(),bx=(w,h,d,x,y,z,c)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));q.position.set(x,y,z);grp.add(q);},
   cy=(r,h,x,y,z,c,rx)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),L(c));q.position.set(x,y,z);q.rotation.x=rx||0;grp.add(q);};
   // Norden bombsight di hidung
@@ -89,22 +94,21 @@ function crewProps(){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new
   bx(.5,.04,.6,-.72,-.05,-8.9,0x6b5a3c);bx(.25,.3,.2,-.8,.15,-8.55,0x3d4232);
   grp.children.forEach(q=>q.position.z=q.position.z);return grp;}
 function glbCrew(g){
-  if(g.userData.crew)return;CGL=g===bomber?'h':'l';const fig=(p,c,gn)=>mkFig(p,c,gn||0);
-  const S=[[fig('sit',0x5b4a32),0,-.78,-9.55,0,.82],          // pengebom
-    [fig('sit',0x5b4a32),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40),.4,-.3,-7.05,0,.92],   // juruterbang
-    CGEO.us_desk_l?[fig('desk',0x6a5a40),-.14,-.88,-1.3,Math.PI/2,.9]:[fig('sit',0x6a5a40),.32,-.32,-1.55,Math.PI/2,.85],            // operator radio di meja (nampak melalui tingkap bumbung)
-    [crewProps(),0,0,0,0,1]];
-  S[S.length-1][0].children.forEach(q=>{q.position.z/=1;});
+  if(g.userData.crew)return;CGL=g===bomber?'h':'l';const fig=(p,c,n)=>{const q=mkFig(p,c,0);q.userData.fig.n=n;return q;};
+  const S=[[fig('sit',0x5b4a32,5),0,-.78,-9.55,0,.82],          // pengebom
+    [fig('sit',0x5b4a32,8),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40,9),.4,-.3,-7.05,0,.92],   // juruterbang
+    CGEO.us_desk_l?[fig('desk',0x6a5a40,7),-.14,-.88,-1.3,Math.PI/2,.9]:[fig('sit',0x6a5a40),.32,-.32,-1.55,Math.PI/2,.85]];            // operator radio di meja (nampak melalui tingkap bumbung)
   const m=new THREE.Mesh(crewGeo(S),CREWM);m.userData.lod=1;g.userData.gunGrp.add(m);
+  {const pr=new THREE.Mesh(crewGeo([[crewProps(),0,0,0,0,1]]),CREWM);m.add(pr);g.userData.radO=pr;}   /* perabot hidung ringkas: diganti dalaman penuh bila dekat */
   {const sh=new THREE.Group(),q=new THREE.Mesh(new THREE.BoxGeometry(.62,.5,.04),new THREE.MeshLambertMaterial({color:0x34362e}));q.position.set(0,.28,10.55);sh.add(q);   /* penembak ekor + perisai: mesh sendiri supaya hilang bersama ekor yang patah */
-   const tz=new THREE.Mesh(crewGeo([[fig('kneel',0x5b4a32),0,-.4,10.2,Math.PI,.85],[sh,0,0,0,0,1]]),CREWM);m.add(tz);g.userData.crewZ=tz;}
+   const tz=new THREE.Mesh(crewGeo([[fig('kneel',0x5b4a32,4),0,-.4,10.2,Math.PI,.85],[sh,0,0,0,0,1]]),CREWM);m.add(tz);g.userData.crewZ=tz;}
   const pv=g.userData.gunPiv&&g.userData.gunPiv[0];
-  if(pv&&pv.userData.hs){const tg=new THREE.Mesh(crewGeo([[fig('up',0x5b4a32),0,-1.62,0,0,.95]]),CREWM);tg.position.set(0,0,0);pv.userData.hs.add(tg);tg.userData.lod=1;g.userData.crewT=tg;}
+  if(pv&&pv.userData.hs){const tg=new THREE.Mesh(crewGeo([[fig('up',0x5b4a32,0),0,-1.62,0,0,.95]]),CREWM);tg.position.set(0,0,0);pv.userData.hs.add(tg);tg.userData.lod=1;g.userData.crewT=tg;}
   const bp=g.userData.gunPiv&&g.userData.gunPiv[1];
   if(bp&&bp.userData.hs){const f=fig('sit',0x5b4a32);f.rotation.x=1.05;const gb=new THREE.Group();gb.add(f);const tb=new THREE.Mesh(crewGeo([[gb,0,-.3,-.2,0,.5]]),CREWM);tb.userData.lod=1;bp.userData.hs.add(tb);g.userData.crewB=tb;}
   g.userData.crew=m;
-  crewFollow(g,m,[[fig('stand',0x5b4a32),-.45,CGEO.us_gun_l?-.785:-.98,2.5,Math.PI/2,.88,2],[fig('stand',0x6a5a40),.45,CGEO.us_gun_l?-.785:-.98,2.5,-Math.PI/2,.88,3]]);   // waist: badan ikut pusing senapang
-  const nv=new THREE.Mesh(crewGeo([[fig('kneel',0x6a5a40),0,0,0,0,.84]]),CREWM);nv.userData.lod=1;g.userData.gunGrp.add(nv);g.userData.navF=nv;navSide(g,-1);}
+  crewFollow(g,m,[[fig('stand',0x5b4a32,2),-.45,CGEO.us_gun_l?-.785:-.98,2.5,Math.PI/2,.88,2],[fig('stand',0x6a5a40,3),.45,CGEO.us_gun_l?-.785:-.98,2.5,-Math.PI/2,.88,3]]);   // waist: badan ikut pusing senapang
+  const nv=new THREE.Mesh(crewGeo([[fig('kneel',0x6a5a40,6),0,0,0,0,.84]]),CREWM);nv.userData.lod=1;g.userData.gunGrp.add(nv);g.userData.navF=nv;navSide(g,-1);}
 function navSide(g,sd){const nv=g.userData.navF;if(!nv||nv.userData.sd===sd)return;nv.userData.sd=sd;   /* navigator melutut di senapang cheek yang sedang diguna */
   nv.position.set(sd*.42,-.8,-9.2/BZ);nv.rotation.y=sd<0?Math.PI*.3:-Math.PI*.3;}
 function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan baharu)
@@ -135,7 +139,7 @@ function glbBuild(gl){{try{
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
     const Z=x=>x/BZ;
-    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.06,Z(10.55)],[0,-.55,Z(-9.95)],[-.7,-.1,Z(-9.45)],[0,1.0,Z(-1.0)]];
+    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],[0,-.55,Z(-9.95)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
     TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
     const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.80,.08,Z(2.36)],0,1.0],[[.80,.08,Z(2.36)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.86,-.25,Z(-9.18)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
     NP.forEach((q,k)=>{GPIV[k][0]=q[0];});

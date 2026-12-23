@@ -7,7 +7,7 @@ def FIXR(zs,r,g):
     for k,z in enumerate(zs):
         for i in range(96):
             if 80<t[i]<=128 and r[k,i]>1.0 and z<-1.4:r[k,i]=.95+.0*z;g[k,i]=False      # pangkal sayap: panel sisi
-            if t[i]>128 and z>-2.75 and z<.62 and r[k,i]>1.07:g[k,i]=True                 # bukaan gondola
+            if t[i]>122 and z>-2.95 and z<.80:g[k,i]=True                 # bukaan gondola
             if t[i]<42 and -3.75<z<-2.2 and r[k,i]>1.2:g[k,i]=True                         # B-Stand
     return r,g
 exec(open('c_a.py').read())
@@ -52,9 +52,9 @@ for k in range(9):
     z=-2.35+k*.21;box((0,-1.235,z),(.50,.075,.195),np.array([.23,.15,.08]),CANV)
 box((0,-1.16,-.42),(.34,.09,.20),np.array([.23,.15,.08]),CANV)
 # kerusi gantung B-Stand
-for s in(-1,1):tube([(s*.23,.86,-2.72),(s*.20,.52,-2.72)],.008,CV,5)
-box((0,.47,-2.70),(.42,.05,.30),LTH*1.6,CANV);box((0,.435,-2.70),(.44,.02,.32),RLD);tube([(-.23,.86,-2.45),(-.20,.13,-2.22),(.20,.13,-2.22),(.23,.86,-2.45)],.008,CV,5);box((0,.12,-2.22),(.44,.03,.10),RLD)
-lathe((0,.88,-2.95),(0,1,0),[(0,.50),(.035,.50),(.035,.46),(0,.46)],RLD,PAINT,24)
+for s in(-1,1):tube([(s*.23,.86,-2.89),(s*.20,.52,-2.89)],.008,CV,5)
+box((0,.47,-2.87),(.42,.05,.30),LTH*1.6,CANV);box((0,.435,-2.87),(.44,.02,.32),RLD);tube([(-.23,.86,-2.45),(-.20,.13,-2.22),(.20,.13,-2.22),(.23,.86,-2.45)],.008,CV,5);box((0,.12,-2.22),(.44,.03,.10),RLD)
+lathe((0,.88,-2.97),(0,1,0),[(0,.50),(.035,.50),(.035,.46),(0,.46)],RLD,PAINT,24)
 # radio FuG 10 di sekatan depan, sebelah kanan dan kiri
 c8=[RL*.62,BK*2.4]
 for r_,y in enumerate((-.42,-.14,.14)):
@@ -96,6 +96,9 @@ for s,z in((-1,2.9),(1,2.75)):box((s*.50,-.36,z),(.20,.32,.30),CV*1.1,CANV)
 box((0,-.40,3.28),(.50,.30,.34),np.array([.42,.34,.10]),CANV);
 for x in(-.15,.15):box((x,-.40,3.28),(.035,.31,.35),CV*.6,CANV)
 for z in(-1.0,1.9):lathe((0,float(np.interp(z,[-2.1,3.5],[.93,.70])),z),(0,-1,0),[(0,.05),(.02,.05),(.05,.035),(.06,1e-3)],np.array([1.2,1.1,.9]),WHITE,12)
+BZ=22.66/24.06;_n0=len(V)
+exec(open('c_de2.py').read())
+for _q in range(_n0,len(V)):V[_q][:,2]/=BZ
 import crew;crew.Q[0]=.03
 OCC=[]
 def occ(parts,at,sc,yaw=0):

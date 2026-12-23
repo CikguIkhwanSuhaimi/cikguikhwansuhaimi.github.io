@@ -1,20 +1,42 @@
 # dalaman B-17G: python3 gen_b17.py [sinar]
 import numpy as np,sys
-FAC='us';Z0,Z1=-4.45,8.0
-def REM(C,n):return ((np.abs(n[:,1])>.95)&(np.abs(C[:,1]+.11)<.03)&(np.abs(C[:,0])<.95)&(C[:,2]>-4.6)&(C[:,2]<-.85))|((np.abs(n[:,2])>.95)&(np.abs(C[:,0])<1.2)&(np.abs(C[:,1])<1.6)&((np.abs(C[:,2]+4.5)<.06)|(np.abs(C[:,2]+.9)<.06)|(np.abs(C[:,2]-8.12)<.12)))
-FIXR=lambda zs,r,g:(r,g)
+FAC='us';Z0,Z1=-11.05,11.6
+INN=np.load('inn_us.npy')          # muka dalaman model (tak nampak dari luar): dijana oleh inn.py
+def REM(C,n):
+    a=((np.abs(n[:,1])>.95)&(np.abs(C[:,1]+.11)<.03)&(np.abs(C[:,0])<.95)&(C[:,2]>-4.6)&(C[:,2]<-.85))|((np.abs(n[:,2])>.95)&(np.abs(C[:,0])<1.2)&(np.abs(C[:,1])<1.6)&((np.abs(C[:,2]+4.5)<.06)|(np.abs(C[:,2]+.9)<.06)|(np.abs(C[:,2]-8.12)<.12)))
+    m=np.zeros(len(C),bool);m[INN]=True;z=C[:,2];y=C[:,1];x=np.abs(C[:,0])
+    flat=(np.abs(n[:,1])>.93)&(y>-1.12)&(y<.30)&(x<.95)            # lantai dan tangga dalam model
+    wall=(np.abs(n[:,2])>.93)&(x<1.02)&(np.hypot(C[:,0],y)<1.05)   # papan dail, sekatan
+    side=(np.abs(n[:,0])>.93)&(x<.55)&(y>-1.1)&(y<.2)
+    a=a|((np.abs(n[:,2])>.9)&(z>-9.2)&(z<-7.95)&(x<1.25)&(y>-1.4)&(y<1.0)&m)|((np.abs(n[:,2])>.9)&(np.abs(z+9.01)<.05)&(np.hypot(x,y)<1.3))
+    return a|(m&((z<-4.3)&(z>-11.3)|(z>7.5)&(z<11.8))&(flat|wall|side))
+def FIXR(zs,r,g):
+    t=np.arange(96)/96*360;t=np.minimum(t,360-t);r=r.copy();g=g.copy()
+    for k,z in enumerate(zs):
+        if z<-4.35:
+            lim=np.interp(t,[0,60,90,105,120,135,150,180],[9,1.02,1.12,1.18,1.27,1.35,1.40,1.42]);b=(t>80)&(r[k]>lim);r[k,b]=lim[b]
+            b=(t>132)&(r[k]<1.0)&(z<-7.3);r[k,b]=np.interp(z,[-10.5,-7.3],[1.12,1.42])
+        if z>7.3:
+            top=np.interp(z,[7.3,9.0,11.2],[.76,.95,1.0]);b=(t<14)&(r[k]>top);r[k,b]=top;b=(t>50)&(t<100)&(r[k]>.70);r[k,b]=.64
+        if -8.75<z<-6.3:g[k,t<72]=True
+        if z>9.55:g[k,t<64]=True
+    return r,g
 exec(open('c_a.py').read())
-SKINC=lambda z:GR*1.05 if z<-2.05 else AL
+SKINC=lambda z:GR*1.05 if z<-2.05 else (GR*.8 if z>7.7 else AL)
 exec(open('c_b.py').read())
 bulk(-4.42,.56,.62,-1.02,GR*1.1);bulk(-2.05,.5,.66,-1.02,AL*.9);bulk(-.62,.5,.66,-.86,AL*.9);bulk(7.75,.46,.42,-.6,AL*.9)
-# pintu dek penerbangan (tertutup) di sekatan depan ruang bom
-box((0,-.20,-4.43),(.55,1.62,.025),GR*1.25,PAINT)
-for x in(-.235,.235):box((x,-.20,-4.405),(.035,1.56,.03),GR*1.05)
-for y in(-.96,-.42,.12,.57):box((0,y,-4.405),(.50,.035,.03),GR*1.05)
-box((.17,-.15,-4.39),(.05,.12,.02),ST);cyl((.17,-.15,-4.38),(.17,-.15,-4.35),.012,ST);cyl((.17,-.15,-4.35),(.09,-.15,-4.35),.010,ST)
-for y in(-.75,.35):cyl((-.275,y-.05,-4.40),(-.275,y+.05,-4.40),.014,ST)
-box((0,.33,-4.413),(.20,.10,.004),np.array([.62,.60,.50]),WHITE)
+# pintu dek penerbangan: terbuka, dilipat ke dinding kiri ruang bom
+DL=rot('y',-.12);DC=np.array([-.30,0,-4.38])
+def dbox(c,s,col,t=PAINT):box(DC+DL@np.array(c),s,col,t,DL)
+dbox((.0,-.20,.27),(.025,1.62,.53),GR*1.25)
+for q in(.03,.51):dbox((.02,-.20,q),(.03,1.56,.035),GR*1.05)
+for y in(-.96,-.42,.12,.57):dbox((.02,y,.27),(.03,.035,.48),GR*1.05)
+dbox((.03,-.15,.45),(.02,.12,.05),ST)
 
+BZ=22.66/24.06;_n0=len(V)      # c_us2 dalam METER (sama dengan kedudukan kru); bingkai hull = z/BZ
+exec(open('c_us2.py').read())
+for _q in range(_n0,len(V)):V[_q][:,2]/=BZ
+floor(-4.74,-4.43,DKY,1.05,GR*.62,PAINT);quad((-.30,-.55,8.26),(.30,-.55,8.26),(.30,-.55,7.76),(-.30,-.55,7.76),WD*.9,WOOD,.12)
 # ---- bay bom -4.4..-2.05
 for x in(-.17,.17):box((x,-1.02,-3.25),(.03,.12,2.3),AL*.8)
 box((0,-.96,-3.25),(.30,.025,2.3),AL*.75,PAINT)
@@ -124,5 +146,6 @@ def occ(parts,at,sc,yaw=0):
     c,q=np.cos(yaw),np.sin(yaw);R=np.array([[c,0,q],[0,1,0],[-q,0,c]])
     for v,f,k in parts:OCC.append(trimesh.Trimesh(v@R.T*sc+np.array(at),f,process=False))
 occ(crew.gunner(-1),(-.21,-.78,2.5),.88);occ(crew.gunner(1),(.21,-.78,2.5),.88);occ(crew.radioop(),(-.14,FY,-1.3),.9,np.pi/2)
-LAMP=[((0,.66,.4),(1.0,.78,.5),.012),((0,.5,4.4),(1,.78,.5),.010),((0,.42,6.6),(1,.78,.5),.010),((-.45,.62,-1.3),(1,.80,.52),.030),((0,.85,-2.7),(1,.86,.66),.13),((0,.85,-3.8),(1,.86,.66),.13)]
+occ(crew.pose('sit'),(-.4,-.21,-7.05/BZ),.92);occ(crew.pose('sit'),(.4,-.21,-7.05/BZ),.92);occ(crew.pose('sit'),(0,-.70,-9.55/BZ),.82);occ(crew.pose('stand'),(0,-.20,-6.0/BZ),.95);occ(crew.pose('kneel'),(0,-.31,10.2/BZ),.85,np.pi)
+LAMP=[((0,.95,-5.1),(1,.84,.6),.03),((-.55,.35,-9.0),(1,.8,.5),.02),((0,.45,8.8),(1,.8,.5),.02),((0,.66,.4),(1.0,.78,.5),.012),((0,.5,4.4),(1,.78,.5),.010),((0,.42,6.6),(1,.78,.5),.010),((-.45,.62,-1.3),(1,.80,.52),.030),((0,.85,-2.7),(1,.86,.66),.13),((0,.85,-3.8),(1,.86,.66),.13)]
 exec(open('c_bake.py').read())

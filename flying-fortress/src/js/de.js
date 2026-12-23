@@ -126,7 +126,7 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
   CGL=own?'h':'l';if(!g.userData.heInt){const im=new THREE.Mesh(HE.int.g,glbMats(HE.int.src,'orig',own));g.userData.gunGrp.add(im);g.userData.heInt=im;
     const cm=new THREE.Mesh(heCrewGeo(own),CREWM);cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;
     if(own){const pm=new THREE.Mesh(hePilGeo(),CREWM);cm.add(pm);g.userData.heP=pm;}
-    g.userData.fol=null;crewFollow(g,cm,[[mkFig('stand',0x635c48,0,'de'),-.42,CGEO.de_gun_l?-.73:-.78,-.77,Math.PI/2,.85,2],[mkFig('stand',0x6e6650,0,'de'),.42,CGEO.de_gun_l?-.73:-.78,-.77,-Math.PI/2,.85,3]]);}   // dua Bordschütze di tingkap sisi, badan ikut senapang
+    g.userData.fol=null;crewFollow(g,cm,[[(q=>{q.userData.fig.n=2;return q;})(mkFig('stand',0x635c48,0,'de')),-.42,CGEO.de_gun_l?-.73:-.78,-.77,Math.PI/2,.85,2],[(q=>{q.userData.fig.n=3;return q;})(mkFig('stand',0x6e6650,0,'de')),.42,CGEO.de_gun_l?-.73:-.78,-.77,-Math.PI/2,.85,3]]);}   // dua Bordschütze di tingkap sisi, badan ikut senapang
   g.userData.liv=null;
 }
 /* langkah setiap frame: dua enjin dalam empat slot, peluru dram, LOD dalaman */
@@ -161,13 +161,13 @@ function deGunMode(G,F){if(!DE)return;
 function deFLoad(){fmLoad(BF110,'bf110geo.json');fmLoad(SPIT,'spitgeo.json');fmLoad(HURRI,'hurrigeo.json');fmLoad(BF109,'bfgeo.json');}
 deSetup();
 /* ---- kru He 111 guna figura kita (pakaian Luftwaffe), bukan figura FG ---- */
-function heCrewGeo(noPil){const F=(p,c)=>mkFig(p,c,0,'de'),lie=()=>{const g=new THREE.Group(),f=F('kneel',0x6e6650);f.rotation.x=-1.25;f.position.set(0,.08,.25);g.add(f);f.scale.x=.5;return g;};
-  const S=[[F('sit',0x6e6650),-.27,-.38,-5.70,0,.9],              // Flugzeugführer (kiri, dalam hidung berkaca)
-    [F('kneel',0x635c48),.12,-.70,-6.95,0,.84],                     // Beobachter di MG hidung
-    [F("sit",0x6e6650),0,.04,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)
-    [CGEO.de_lie_l?mkFig('lie',0x6e6650,0,'de'):lie(),0,CGEO.de_lie_l?-1.19:-1.12,-.55,Math.PI,.86]];                                // Bordmechaniker meniarap dalam gondola C-Stand
+function heCrewGeo(noPil){const F=(p,c,n)=>{const q=mkFig(p,c,0,'de');q.userData.fig.n=n;return q;},lie=()=>{const g=new THREE.Group(),f=F('kneel',0x6e6650);f.rotation.x=-1.25;f.position.set(0,.08,.25);g.add(f);f.scale.x=.5;return g;};
+  const S=[[F('sit',0x6e6650,8),-.27,-.38,-5.70,0,.9],              // Flugzeugführer (kiri, dalam hidung berkaca)
+    CGEO.de_lie_l?[F('lie',0x635c48,5),.174,-.475,-7.50,0,.84]:[F('kneel',0x635c48),.12,-.70,-6.95,0,.84],                     // Beobachter di MG hidung
+    [F("sit",0x6e6650,0),0,.04,-2.70,Math.PI,.88],                     // Bordfunker di B-Stand (hadap belakang)
+    [CGEO.de_lie_l?F('lie',0x6e6650,1):lie(),0,CGEO.de_lie_l?-1.19:-1.12,-.55,Math.PI,.86]];                                // Bordmechaniker meniarap dalam gondola C-Stand
   return crewGeo(noPil?S.slice(1):S);}
-const hePilGeo=()=>crewGeo([[mkFig('sit',0x6e6650,0,'de'),-.27,-.38,-5.70,0,.9]]);
+const hePilGeo=()=>crewGeo([[(q=>{q.userData.fig.n=8;return q;})(mkFig('sit',0x6e6650,0,'de')),-.27,-.38,-5.70,0,.9]]);
 /* ---- kokpit He 111H: hidung berkaca, panel instrumen tergantung dari bumbung, kolum kawalan berlengan ayun, dua tuil pendikit ---- */
 const ckDE=new THREE.Group();ckDE.visible=false;
 let deCkB=null;
