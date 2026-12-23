@@ -37,6 +37,11 @@ function gnAct(k){const S=STN[k];if(!S||state!=='play')return null;return S.jam>
 const GNL={jam:'Clearing a jam',drum:'Changing the drum',belt:'Loading a fresh belt'};
 function gnDrum(){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x1d1f1e});for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.085,16).rotateX(Math.PI/2),m);c.position.x=s*.054;g.add(c);const e=new THREE.Mesh(new THREE.CylinderGeometry(.030,.030,.092,12).rotateX(Math.PI/2),m);e.position.x=s*.054;g.add(e);}const b=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.070),m);b.position.y=.036;g.add(b);g.traverse(o=>{o.userData.dr=1;});return g;}
 function gnBelt(){const g=new THREE.Group(),b=new THREE.MeshPhongMaterial({color:0xb8822e,specular:0xffe0a0,shininess:50}),t=new THREE.MeshLambertMaterial({color:0x6a3a22});for(let i=0;i<9;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0095,.095,7).rotateX(Math.PI/2),b),p=new THREE.Mesh(new THREE.CylinderGeometry(.002,.0062,.030,7).rotateX(-Math.PI/2),t);const y=-.021*i,z=.010*Math.sin(i*.5);c.position.set(0,y,z);p.position.set(0,y,z-.062);g.add(c,p);}return g;}
+/* pemegang sebenar yang tiada pada model: .50 = dua pemegang sekop di plat belakang, MG 15 = pemegang pistol + pelindung picu */
+function gnGrip(){const g=new THREE.Group(),k=new THREE.MeshLambertMaterial({color:0x232524}),w=new THREE.MeshLambertMaterial({color:DE?0x17140f:0x3a2416}),M=(G,m,x,y,z,rx)=>{const q=new THREE.Mesh(G,m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;q.userData.dr=1;g.add(q);};
+  if(DE){M(new THREE.BoxGeometry(.026,.105,.040),w,0,-.082,.348,-.28);M(new THREE.BoxGeometry(.016,.006,.075),k,0,-.066,.292);M(new THREE.BoxGeometry(.014,.036,.006),k,0,-.049,.256);M(new THREE.BoxGeometry(.007,.028,.007),k,0,-.047,.300,.3);}
+  else{M(new THREE.BoxGeometry(.074,.078,.014),k,0,-.004,.074);for(const s of[-1,1]){for(const y of[-.050,.044])M(new THREE.BoxGeometry(.012,.012,.062),k,s*.046,y,.100);M(new THREE.CylinderGeometry(.0145,.0145,.090,12),w,s*.052,-.003,.126);}for(const y of[-.050,.044])M(new THREE.BoxGeometry(.112,.012,.012),k,0,y,.072);M(new THREE.BoxGeometry(.030,.022,.010),k,0,.012,.086);}
+  g.traverse(o=>{o.userData.dr=1;});return g;}
 const gnU=S=>{if(S.r0===undefined||S.r0<S.rl)S.r0=S.rl;return clamp(1-S.rl/S.r0,0,1);};
 /* sasaran tangan semasa kerja senapang; pv = senapang, R = kru. Pulangkan true bila tangan sedang bekerja */
 function gnHands(R,pv,k,gR,gL){const S=STN[k],a=gnAct(k),s=gnS(k);R.ga=a;if(!a){S.r0=undefined;R.gc=0;if(R.hd2)R.hd2.visible=false;return;}
@@ -52,6 +57,7 @@ function gnHands(R,pv,k,gR,gL){const S=STN[k],a=gnAct(k),s=gnS(k);R.ga=a;if(!a){
 function gnStep(dt){if(!KRON.v)return;const G=P.m.userData.gunPiv;if(!G)return;
   if(gnFl&&gnFl.visible&&(gnFl.t-=dt)<0)gnFl.visible=false;if(!DE&&state==='play'&&!ckOn&&!RUT.on)STN[cur].rl=0;   /* pemain ambil senapang: tali peluru sudah dipasang */
   for(let k=0;k<G.length;k++){const pv=G[k];if(!pv||pv.userData.off)continue;const s=gnS(k);s.h=Math.max(0,s.h-dt*.10);s.r=s.r>.01?s.r*Math.exp(-dt*26):0;const z=s.r*(DE?.012:.020);if(z!==s.z){s.z=z;for(const c of pv.children)c.position.z=(c.userData.z0||0)+z;}
+    if(!pv.userData.gp){const g=pv.userData.gp=gnGrip();if(DE||k===2||k===3||k===6||k===7)pv.add(g);}
     if(DE&&!pv.userData.dr){const d=gnDrum();d.position.set(0,.028,.02);d.userData.z0=.02;pv.add(d);pv.userData.dr=d;}
     if(pv.userData.dr){const S=STN[k],u=S.rl>0?gnU(S):0;pv.userData.dr.visible=!(S.rl>0&&u>.13&&u<.84);}
     /* asap halus dari penerima bila panas */

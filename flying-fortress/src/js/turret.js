@@ -741,8 +741,13 @@ const _wA=new THREE.Vector3(),_wB=new THREE.Vector3(),_wQ=new THREE.Quaternion()
 function walkOk(i){if(SET.walk===false||!INT.ok||state!=='play'||walk||ext||ckOn||i===cur||WST[i]===undefined||WST[cur]===WST[i]||(SG&&SG.jump))return false;
   for(const f of fighters)if(f.state==='fly'&&f.m.position.lengthSq()<1300*1300)return false;return true;}
 function endWalk(){if(!walk)return;const w=walk;walk=null;userYaw=w.uy;userPitch=w.up;document.body.classList.remove('walk');const f=$('tfade');if(f){f.style.transition='opacity .22s ease-out';f.style.opacity='0';}if(camera.near!==.3){camera.near=.3;camera.updateProjectionMatrix();}}
-function startWalk(i,auto){
-  const a=WST[cur],b=WST[i],raw=[];for(let k=a;;k+=b>a?1:-1){const q=WPT[k];raw.push(new V3(q[0],q[1],q[2]));if(k===b)break;}
+/* keluar dari pandangan kru: bangun dari tempat dia berada dan berjalan ke turret itu */
+function walkFrom(p,i,auto){if(SET.walk===false||!INT.ok||state!=='play'||WST[i]===undefined||(SG&&SG.jump)||fighters.some(f=>f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<1300*1300))return false;
+  let a=0,bd=9e9;WPT.forEach((q,k)=>{const d=Math.hypot(q[0]-p.x,q[2]-p.z);if(d<bd){bd=d;a=k;}});const b=WST[i];if(Math.hypot(WPT[b][0]-p.x,WPT[b][2]-p.z)<.45)return false;
+  if(a!==b){const n=a+(b>a?1:-1);if((WPT[a][2]-p.z)*(WPT[n][2]-p.z)<0)a=n;}   /* jangan berundur ke nod yang sudah dilepasi */
+  startWalk(i,auto,p.clone(),a);return true;}
+function startWalk(i,auto,p0,a0){
+  const a=p0?a0:WST[cur],b=WST[i],raw=p0?[p0]:[];for(let k=a;;k+=b>a?1:-1){const q=WPT[k];raw.push(new V3(q[0],q[1],q[2]));if(k===b)break;}
   setTurret(i,auto);if(raw.length===2)raw.splice(1,0,raw[0].clone().lerp(raw[1],.5));
   const cv=new THREE.CatmullRomCurve3(raw,false,'centripetal'),tot=cv.getLength(),d0=cv.getTangentAt(0);
   const e=_wA.set(TV[i].x,TV[i].y,TV[i].z).sub(raw[raw.length-1]),B=TURRETS[i];
@@ -767,7 +772,7 @@ function goTurret(i,auto){
   if(ckView&&state==='play'){ckView=false;}
   if(NET.role==='host'&&i!==cur&&NET.occ.has(i)){show('Turret taken by '+netTakenBy(i));return;}
   if(NET.role==='client'&&NET.started&&i!==cur){NET.want=i;NET.wantT=performance.now();}
-  if(RUT.on){rutEnd(i);return;}
+  if(RUT.on){rutEnd(i,auto);return;}
   if(walk)endWalk();
   if(walkOk(i)){startWalk(i,auto);return;}
   if(!walk){if(i!==cur&&state==='play'){const f=$('tfade');if(f){f.style.transition='none';f.style.opacity='.75';void f.offsetWidth;f.style.transition='opacity .22s ease-out';f.style.opacity='0';}}setTurret(i,auto);}

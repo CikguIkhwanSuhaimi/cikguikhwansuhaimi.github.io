@@ -12,7 +12,7 @@ function hdStart(v){if(!hdCan(v))return false;const w=HDW[v],L=[0,0,0],H=[0,0,0]
   return true;}
 function hdEnd(ok){const H=HELP;if(!H)return;HELP=null;if(H.w){const R=hdBrain(H.k);if(ok)lkDone(H);if(R)rutNext(R);return;}CREW[H.v].ox=0;const R=hdBrain(H.k);if(R)rutNext(R);if(ok&&state==='play'){radio(HDSP[H.k]+': His hose came loose. He is breathing again.');setTimeout(()=>{if(state==='play')radio(`${CREW[H.v].name}: ...what happened? I am back. I am back.`);},3600);}}
 const HD={gap:20,bt:0,bi:0,sp:[],n:0};
-function hdStep(dt){if(!KRON.v)return;hdProps();if(!DE)krCtl();if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[0].rotation.y=-A.val;}
+function hdStep(dt){if(!KRON.v)return;hdProps();if(!DE){krCtl();krYoke(dt);}if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[0].rotation.y=-A.val;}
   if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*.86;H.H[1]=q.y-.06;H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);}
     if(!H.go&&H.age>2.3&&state==='play'){H.go=1;radio(HDSP[H.k]+(H.w?': He is hit. I am going to help him.':': He is out cold. I am going to him.'));if(R)rutNext(R);}
     if(state!=='play'||(CREW[H.v].dead&&!H.w)||(H.w&&!CREW[H.v].hurt)||CREW[H.k].dead||CREW[H.k].ox>0||(cur===H.k&&!RUT.on)){hdEnd(false);}
@@ -45,6 +45,11 @@ function hdBreath(dt){const ins=RUT.on||!!walk||!!photo;for(const s of HD.sp){if
   HD.bt-=dt;if(HD.bt<=0){const p=3.9-2.2*HD.st;HD.bi^=1;if(HD.bi){HD.bt=p*.42;if(mask){hdAir(true,p*.40,.022+.030*HD.st);noiseBurst(.025,'highpass',2600,1900,.012);}}
     else{HD.bt=p*.58;if(mask)hdAir(false,p*.44,.016+.024*HD.st);if(cold){const d=new THREE.Vector3(0,-.75,-1).applyQuaternion(camera.quaternion);_hdV.copy(camera.position).addScaledVector(d,.19);P.m.worldToLocal(_hdV);d.applyQuaternion(P.m.getWorldQuaternion(_hdQ).invert());hdPuff(_hdV,d,.13);}}}}
 /* roda injap minyak di stesen jurutera B-17 */
+/* yoke chin turret: lengan berengsel di sebelah kanan, dihayun ke depan pengebom bila bertempur, dilipat bila tidak */
+let krYk=null;function krYoke(dt){if(!krYk){const g=krYk=new THREE.Group(),k=new THREE.MeshLambertMaterial({color:0x2a2c26}),b=new THREE.MeshLambertMaterial({color:0x111210}),M=(G,m,x,y,z,rx,rz)=>{const q=new THREE.Mesh(G,m);q.position.set(x,y,z);q.rotation.set(rx||0,0,rz||0);g.add(q);};
+    const o=-.46;M(new THREE.BoxGeometry(.13,.07,.09),k,o,-.215,-.04);M(new THREE.CylinderGeometry(.011,.011,.26,8),k,o,-.195,-.04,0,Math.PI/2);for(const x of[-1,1])M(new THREE.CylinderGeometry(.0165,.0185,.125,10),b,o+x*.13,-.19,-.04,-.2);M(new THREE.BoxGeometry(.42,.026,.034),k,-.21,-.245,-.02);M(new THREE.CylinderGeometry(.024,.024,.10,12),k,0,-.245,0);
+    g.position.set(.46,0,-9.95);ACT[0].W.add(g);const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.50,10),k);p.position.set(.46,-.52,-9.95);ACT[0].W.add(p);g.a=1.25;}
+  const A=krAct(5),w=A&&A.gun&&!CREW[5].dead?0:1.25;krYk.a+=clamp(w-krYk.a,-2.4*dt,1.4*dt);krYk.rotation.y=-krYk.a;}
 /* pemegang kawalan turret atas (Sperry): kotak kecil + dua pemegang, berpusing dengan kubah */
 let krCt=null;function krCtl(){const p=P.m.userData.gunPiv&&P.m.userData.gunPiv[0],hs=p&&p.userData.hs;if(!hs)return null;if(!krCt){const g=krCt=new THREE.Group(),k=new THREE.MeshLambertMaterial({color:0x23251f}),b=new THREE.MeshLambertMaterial({color:0x111210});
     const bx=new THREE.Mesh(new THREE.BoxGeometry(.13,.075,.085),k);g.add(bx);const st=new THREE.Mesh(new THREE.CylinderGeometry(.020,.028,.34,10),k);st.position.set(0,-.20,-.01);g.add(st);
