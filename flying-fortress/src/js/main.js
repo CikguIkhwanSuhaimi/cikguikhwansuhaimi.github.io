@@ -79,7 +79,7 @@ function update(dt){
   for(const f of fighters.slice())updateFighter(f,dt);
   for(const e of escorts.slice())updateEscort(e,dt,time);
   updateFleet(dt,time);}
-  intStep(dt);krStep(dt);   /* juga masa takeoff/landing: dulu dalaman tertinggal terpapar dalam kokpit */
+  intStep(dt);hdStep(dt);krStep(dt);   /* juga masa takeoff/landing: dulu dalaman tertinggal terpapar dalam kokpit */
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
   if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${DE?Math.max(0,Math.round(AL/10)*10).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')+' ft'} · ${DE?Math.round((state==='takeoff'?tkV:landV)*3.6)+' km/h':Math.round((state==='takeoff'?tkV:landV)*2.237)+' mph'}`;if(ae.textContent!==tx)ae.textContent=tx;}

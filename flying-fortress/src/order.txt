@@ -29,6 +29,7 @@ dalaman
 bay
 rutin
 kru
+hidup
 ui
 main
 photo

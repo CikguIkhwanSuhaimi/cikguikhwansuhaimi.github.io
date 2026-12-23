@@ -34,3 +34,16 @@ for fac in('us','de'):
     g,n=pack(p);w=np.vstack([W(q[0],k) for k,q in enumerate(p)]);o=np.argsort(-w,1)[:,:3];v=np.take_along_axis(w,o,1);v/=v.sum(1)[:,None]
     b=lambda a:base64.b64encode(a.tobytes()).decode();g['s']=b(np.hstack([o,np.round(v[:,1:]*255)]).astype('u1'));C[fac+'_walk_h']=g;print(fac,n)
 json.dump(C,open('crewgeo.json','w'),separators=(',',':'))
+# badan pandangan pertama (tanpa kepala, kolar, hos): lebih halus sebab dekat dengan mata
+C=json.load(open('crewgeo.json'))
+_tor=crew.tor
+for fac in('us','de'):
+    crew.Q[0]=.62;crew.rg=np.random.default_rng(3);_m=crew.mesh
+    crew.mesh=lambda fn,lo,hi,*r:_m((lambda P:np.maximum(fn(P),P[...,1]-1.365)) if abs(A(lo)[1]-(1.25-.33))<1e-6 else fn,lo,hi,*r)   # gelung leher baju pelampung dipotong rata
+    p=crew.figure(J,vest=True,mask=False,de=fac=='de');crew.mesh=_m
+    keep=[k for k in range(len(p)) if k<3 or 4<=k<=7 or k>=len(p)-2]
+    # hang = 16 baju pelampung, 17 abah (tiada topeng: indeks beralih 2)
+    q=[p[k] for k in keep]
+    g,n=pack(q);w=np.vstack([W(a[0],k if k<8 else 18) for k,a in zip(keep,q)]);o=np.argsort(-w,1)[:,:3];vv=np.take_along_axis(w,o,1);vv/=vv.sum(1)[:,None]
+    b=lambda a:base64.b64encode(a.tobytes()).decode();g['s']=b(np.hstack([o,np.round(vv[:,1:]*255)]).astype('u1'));C[fac+'_pov_h']=g;print('pov',fac,n,len(p),keep)
+json.dump(C,open('crewgeo.json','w'),separators=(',',':'))

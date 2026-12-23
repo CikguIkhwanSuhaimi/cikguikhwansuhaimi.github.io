@@ -14,10 +14,10 @@ function o2Step(dt){
   if(suitOff>0){suitOff-=dt;if(suitOff<=0){suitOff=0;radio(pick(['Dan: Found the bad plug on your suit. Try it now.','Dan: Swapped your suit lead. You should feel it warming up.']));}}
   {const v=$('view');const f=hyp>0?`brightness(${(1-hyp*.55).toFixed(2)}) saturate(${(1-hyp*.7).toFixed(2)}) blur(${(hyp*1.6).toFixed(1)}px)`:'';if(v.style.filter!==f)v.style.filter=f;}
 }
-function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;const miss=Math.random()<.06?((Math.random()*CREW.length)|0):-1;
+function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;let miss=Math.random()<.08?((Math.random()*CREW.length)|0):-1;if(miss>=0&&Math.random()<.75){const L=hdList();if(L.length)miss=pick(L);}if(miss===cur&&!RUT.on)miss=-1;
   CREW.forEach((g,i)=>{if(i===cur||g.sub&&Math.random()<.2){}const ok=i!==miss;setTimeout(()=>{if(state!=='play'||g.off)return;if(i===cur){radio(`You: ${TNE[i]}, oxygen okay.`);return;}
     if(ok)radio(`${g.name}: ${TNE[i]}, ${pick(['oxygen okay.','okay.','oxygen fine.','check.'])}`);
-    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
+    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;if(hdStart(i))return;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
   setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
   if(ext||walk||ckOn||RUT.on)return;

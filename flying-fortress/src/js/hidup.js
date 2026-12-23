@@ -1,0 +1,49 @@
+/* ---------- KRU HIDUP BERSAMA: sedar bila ada orang lalu, nafas dalam topeng, dan pergi tolong kawan yang pengsan ---------- */
+let HELP=null;   /* {v mangsa, k penolong, T tugas, t, age} */
+const HDW=DE?{2:[1,'mid'],3:[1,'mid'],0:[1,'near'],1:[0,'aft']}:{2:[7,'help'],3:[7,'help'],1:[7,'aft'],6:[5,'map']};
+const HDSP=DE?{0:'Dan',1:'Hank',5:'Frank'}:{7:'Dan',0:'Hank',5:'Frank'};
+const hdCan=v=>{const w=HDW[v];return !!w&&KRON.v&&NET.role!=='client'&&!HELP&&!CREW[w[0]].ox&&!(cur===w[0]&&!RUT.on)&&!(RUT.on&&RUT.k===v)&&!rutBomb();};
+const hdList=()=>Object.keys(HDW).map(Number).filter(v=>v!==cur&&hdCan(v));
+const hdBrain=k=>RUT.on&&RUT.k===k?RUT:krAct(k);
+const _hdV=new THREE.Vector3(),_hdQ=new THREE.Quaternion();
+/* kedudukan kepala seorang kru (meter, bingkai kapal) */
+function hdHead(n,o){const A=krAct(n);if(A&&A.eyeOk)return o.copy(A.eye);const h=CGHD.find(h=>h.n===n);if(h){h.m.getWorldPosition(o);P.m.worldToLocal(o);o.z*=BZ;o.y+=.09;return o;}return n===1&&!DE?o.set(0,-.55,-.17):null;}
+function hdStart(v){if(!hdCan(v))return false;const w=HDW[v],L=[0,0,0],H=[0,0,0];HELP={v,k:w[0],t:0,age:0,L,H,T:[w[1],'Helping '+CREW[v].name+' with his oxygen',[[L,99,'help',H]],'']};CREW[v].ox=60;
+  return true;}
+function hdEnd(ok){const H=HELP;if(!H)return;HELP=null;CREW[H.v].ox=0;const R=hdBrain(H.k);if(R)rutNext(R);if(ok&&state==='play'){radio(HDSP[H.k]+': His hose came loose. He is breathing again.');setTimeout(()=>{if(state==='play')radio(`${CREW[H.v].name}: ...what happened? I am back. I am back.`);},3600);}}
+const HD={gap:20,bt:0,bi:0,sp:[],n:0};
+function hdStep(dt){if(!KRON.v)return;hdProps();if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[0].rotation.y=-A.val;}
+  if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*.86;H.H[1]=q.y-.06;H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);}
+    if(!H.go&&H.age>2.3&&state==='play'){H.go=1;radio(HDSP[H.k]+': He is out cold. I am going to him.');if(R)rutNext(R);}
+    if(state!=='play'||CREW[H.v].dead||CREW[H.k].dead||CREW[H.k].ox>0||(cur===H.k&&!RUT.on)){hdEnd(false);}
+    else if(H.go&&R&&R.cur===H.T&&Math.abs(R.to-R.s)<.05){H.t+=dt;if(H.t>4.6)hdEnd(true);}else if(H.age>50)hdEnd(false);}
+  /* sesiapa yang pengsan terkulai di tempatnya */
+  for(const h of CGHD){const w=h.n!==undefined&&h.n<8&&CREW[h.n]&&CREW[h.n].ox>0?1:0;h.out=(h.out||0)+(w-(h.out||0))*Math.min(1,dt*1.6);}
+  for(const A of ACT){const w=CREW[A.k].ox>0?1:0;A.out+=(w-A.out)*Math.min(1,dt*1.6);}
+  /* sedar ada orang lalu: menoleh, beri laluan, kadang-kadang menegur */
+  HD.gap-=dt;const foe=state==='play'&&!!krFoe();
+  for(const h of CGHD){let hit=null,bd=1.25;if(!foe&&!(h.out>.2)&&!KRI.has(h.n)){h.m.getWorldPosition(_hdV);P.m.worldToLocal(_hdV);_hdV.z*=BZ;
+      for(const A of ACT){const pov=RUT.on&&RUT.k===A.k;if(!A.eyeOk||(!pov&&Math.abs(A.v)<.2))continue;const d=Math.hypot(A.eye.x-_hdV.x,A.eye.z-_hdV.z);if(d<bd){bd=d;hit=A;}}}
+    if(hit&&!h.near){h.see=rnd(1.4,2.8);hdGreet(h.n,hit);}h.near=!!hit;h.see=Math.max(0,(h.see||0)-dt);if(hit){h.sp=h.sp||new THREE.Vector3();h.sp.copy(hit.eye);h.sp.z/=BZ;P.m.localToWorld(h.sp);}else h.see=Math.min(h.see,.3);
+    const g=hit&&(h.n===2||h.n===3)&&bd<.95?1:0;h.gv=(h.gv||0)+(g-(h.gv||0))*Math.min(1,dt*3);}
+  hdBreath(dt);}
+function hdGreet(n,A){if(state!=='play'||NET.role==='client'||HD.gap>0||HELP||rutBomb())return;const pov=RUT.on&&RUT.k===A.k;if(Math.random()>(pov?.75:.25))return;
+  const M={2:['Zeke: Go ahead. I will squeeze over.','Zeke: Bring back some heat from up front.'],3:['Eddie: Watch your step back here.','Eddie: Good to see a friendly face.'],8:['Pilot: How are we doing back there?','Pilot: Everything steady up here.']}[n];if(!M)return;HD.gap=rnd(70,120);
+  radio(pickQ(M));const s=HDSP[A.k],r=n===8?(s==='Dan'?null:s+': Gauges look good from here.'):s==='Frank'?null:s+': Just checking on you.';if(r&&Math.random()<.8)setTimeout(()=>{if(state==='play')radio(r);},3000);}
+/* nafas dalam topeng oksigen (atas 10,000 kaki): laju dan berat bila takut. Wap nampak bila sejuk */
+function hdAir(inh,dur,g){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.Q.value=inh?1.6:.9;f.frequency.setValueAtTime(inh?750:620,t);f.frequency.linearRampToValueAtTime(inh?1350:380,t+dur);
+  a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+dur*(inh?.6:.22));a.gain.linearRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(master);s.start(t,Math.random()*.4);s.stop(t+dur+.05);}
+let hdTx=null;
+function hdPuff(pos,dir,op){if(!HD.sp.length){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),r=g.createRadialGradient(24,24,1,24,24,23);r.addColorStop(0,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,48,48);hdTx=new THREE.CanvasTexture(c);
+    for(let i=0;i<14;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:hdTx,color:0xdfe6ea,transparent:true,opacity:0,depthWrite:false,fog:false}));s.visible=false;s.userData={t:9,d:new THREE.Vector3(),o:0};P.m.add(s);HD.sp.push(s);}}
+  const s=HD.sp[HD.n++%HD.sp.length],u=s.userData;s.position.copy(pos);u.d.copy(dir);u.t=0;u.o=op;s.visible=true;}
+function hdBreath(dt){const ins=RUT.on||!!walk;for(const s of HD.sp){if(!s.visible)continue;const u=s.userData;u.t+=dt;const f=u.t/1.3;if(f>=1||!ins){s.visible=false;continue;}s.position.addScaledVector(u.d,dt*(1-f)*.32);const w=.05+.17*f;s.scale.set(w,w/BZ,1);s.material.opacity=u.o*Math.sin(Math.min(1,f*1.15)*3.1416)*clamp(hemi.intensity/.7,.35,1);}
+  if(!ins||paused)return;const cold=oat()<3,mask=AL>3050&&state==='play';
+  if(cold)for(const h of CGHD){h.bt=(h.bt===undefined?rnd(0,4):h.bt)-dt;if(h.bt<=0){h.bt=rnd(3,4.6);if(!h.G.visible||!P.m.userData.crew.visible)continue;h.m.getWorldPosition(_hdV);if(_hdV.distanceToSquared(camera.position)>30)continue;h.m.getWorldQuaternion(_hdQ);const d=new THREE.Vector3(0,-.55,-1).applyQuaternion(_hdQ);_hdV.addScaledVector(d,.13);P.m.worldToLocal(_hdV);d.applyQuaternion(P.m.getWorldQuaternion(_hdQ).invert());hdPuff(_hdV,d,.20);}}
+  if(cold)for(const A of ACT){if(RUT.on&&RUT.k===A.k)continue;A.bt=(A.bt===undefined?rnd(0,4):A.bt)-dt;if(A.bt<=0){A.bt=rnd(3,4.4);if(!A.eyeOk||!A.G.visible)continue;const d=new THREE.Vector3(-Math.sin(A.yaw||0),-.5,-Math.cos(A.yaw||0));_hdV.copy(A.eye).addScaledVector(d,.10);_hdV.y-=.06;_hdV.z/=BZ;hdPuff(_hdV,d,.20);}}
+  if(!RUT.on||!(mask||cold))return;const st=clamp((rutNear()?.6:0)+(rutBomb()?.35:0)+Math.min(.5,flakRate*.25)+(P.hull<50?.25:0)+RUT.dk*.5+(HELP&&HELP.k===RUT.k?.3:0)+Math.min(.3,Math.abs(RUT.v)*.2),0,1);HD.st=(HD.st||0)+(st-(HD.st||0))*Math.min(1,dt*.7);
+  HD.bt-=dt;if(HD.bt<=0){const p=3.9-2.2*HD.st;HD.bi^=1;if(HD.bi){HD.bt=p*.42;if(mask){hdAir(true,p*.40,.022+.030*HD.st);noiseBurst(.025,'highpass',2600,1900,.012);}}
+    else{HD.bt=p*.58;if(mask)hdAir(false,p*.44,.016+.024*HD.st);if(cold){const d=new THREE.Vector3(0,-.75,-1).applyQuaternion(camera.quaternion);_hdV.copy(camera.position).addScaledVector(d,.19);P.m.worldToLocal(_hdV);d.applyQuaternion(P.m.getWorldQuaternion(_hdQ).invert());hdPuff(_hdV,d,.13);}}}}
+/* roda injap minyak di stesen jurutera B-17 */
+let hdVal=null;function hdProps(){if(hdVal||DE||!KRON.v)return;hdVal=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0xa32018}),b=new THREE.MeshLambertMaterial({color:0x8a7a4a});for(const x of[0,.24]){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TorusGeometry(.048,.008,8,20).rotateX(Math.PI/2),m));for(const a of[0,1.571]){const s=new THREE.Mesh(new THREE.BoxGeometry(.092,.007,.012),m);s.rotation.y=a;g.add(s);}const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.011,.07,8),b);st.position.y=-.035;g.add(st);g.position.set(-.47,.215,-4.74-x);hdVal.add(g);}
+  ACT[0].W.add(hdVal);}
