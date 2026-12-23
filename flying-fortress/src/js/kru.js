@@ -46,7 +46,7 @@ function krPose(R,dt){const S=KRSC[R.k],st=R.w>0?R.st:null,e=R.w*R.w*(3-2*R.w),o
   /* membongkok supaya mata tepat pada tinggi laluan */
   const dr=clamp(1.60-(R.p.y-R.f)/S,0,.8),b=Math.min(.75,dr*1.6),rem=Math.max(0,dr-.54*(1-Math.cos(b))-.12*Math.sin(b)),c=Math.acos(clamp(1-rem/.80,.35,1));
   const sp=Math.abs(R.v),en=Math.min(1,sp/.8),sw=.40*en*Math.sin(R.h),lf=Math.cos(R.h);
-  const near=!R.mv&&e<.5&&R.L_<1.15&&R.ly>-.6?1:0;R.rch+=(near-R.rch)*Math.min(1,dt*2.4);const ru=R.rch*(1.15+clamp(R.pit,-.8,.6)*.8+Math.sin(mt*1.7+R.k)*.07);
+  const near=!R.mv&&e<.5&&R.L_<1.15&&R.ly>-.6?1:0;R.rch+=(near-R.rch)*Math.min(1,dt*2.4);const ru=R.rch*(1.15+clamp(R.pit,-.8,.6)*.8+Math.sin(KRON.t*1.7+R.k)*.07);
   o.ln=b+.05*en;o.hl=c+sw;o.hr=c-sw;o.kl=-(2*c+.12*en+.75*en*Math.max(0,lf));o.kr=-(2*c+.12*en+.75*en*Math.max(0,-lf));o.sl=.10-sw*.65+b*.5;o.sr=.10+sw*.65+b*.5;o.sz=-.17;o.el=.32+en*.18;o.er=.32+en*.18;o.pr=0;o.sr+=(ru-o.sr)*R.rch;o.er+=(.45-o.er)*R.rch;
   /* arah badan: ikut langkah, atau ikut benda yang dibuat */
   let ty=R.by;if(R.mv&&sp>.2){L.cv.getTangentAt(clamp(L.tot?R.s/L.tot:0,0,1),_krV).multiplyScalar(Math.sign(R.v));ty=Math.atan2(-_krV.x,-_krV.z);}else{const d=angD(R.yaw,R.by);if(Math.abs(d)>.45)ty=R.yaw-Math.sign(d)*.3;}
@@ -56,18 +56,18 @@ function krPose(R,dt){const S=KRSC[R.k],st=R.w>0?R.st:null,e=R.w*R.w*(3-2*R.w),o
     const zz=q.pr?.42*S:.02*S,tx=st.p[0]+Math.sin(sr)*zz-(q.pr?0:0),tz=st.p[2]+Math.cos(sr)*zz,ty2=st.p[1]+(q.y-.93)*S;gx+=(tx-gx)*e;gz+=(tz-gz)*e;gy+=(ty2-gy)*e;ry+=angD(sr,ry)*e;}
   /* tunduk / terhuyung */
   const x=R.rx;x.dT-=dt;const wk=x.dT>0?1:0;x.dk+=(wk-x.dk)*Math.min(1,dt*(wk?11:3.2));x.sv+=(-x.s*70-x.sv*7.5)*dt;x.s+=x.sv*dt;x.sxv+=(-x.sx*70-x.sxv*7.5)*dt;x.sx+=x.sxv*dt;
-  const id=mt*.55+R.k*1.9,up=1-o.pr;
+  const id=KRON.t*.55+R.k*1.9,up=1-o.pr;
   R.G.position.set(gx,gy-x.dk*.05*S*up,gz);R.G.scale.setScalar(S);R.G.rotation.set(0,ry,x.s*.35*up);
-  const B=R.B;B[0].rotation.set(-o.pr*1.571,0,Math.sin(R.h)*.03*en);B[1].rotation.set(-o.ln-x.dk*.28*up-x.sx*.25+Math.sin(mt*1.5+R.k)*.012,0,Math.sin(id)*.016*up);
+  const B=R.B;B[0].rotation.set(-o.pr*1.571,0,Math.sin(R.h)*.03*en);B[1].rotation.set(-o.ln-x.dk*.28*up-x.sx*.25+Math.sin(KRON.t*1.5+R.k)*.012,0,Math.sin(id)*.016*up);
   const hy=clamp(angD(R.yaw,ry),-1.15,1.15),hp=clamp(R.pit+(o.pr?1.2*o.pr:0)+o.ln-x.dk*.3,-.75,o.pr>.5?1.35:1.0);R.hy=(R.hy||0)+(hy-(R.hy||0))*Math.min(1,dt*8);R.hp=(R.hp||0)+(hp-(R.hp||0))*Math.min(1,dt*8);
   if(o.pr>.5){B[2].rotation.set(R.hp,0,-R.hy*.7);}else B[2].rotation.set(R.hp,R.hy,0);
   /* rotasi z (tangan rapat ke badan) selepas ayunan: urutan ZXY tidak perlu, sudut kecil */
   B[3].rotation.set(o.sl,0,-o.sz);B[5].rotation.set(o.sr,0,o.sz);B[4].rotation.set(o.el,0,0);B[6].rotation.set(o.er,0,0);
   B[7].rotation.set(o.hl,0,0);B[9].rotation.set(o.hr,0,0);B[8].rotation.set(o.kl,0,0);B[10].rotation.set(o.kr,0,0);
   const an=(h,k)=>o.pr>.5?-1.1:clamp(-(h+k),-.5,.6);B[11].rotation.x=an(o.hl,o.kl);B[12].rotation.x=an(o.hr,o.kr);}
-function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);const near=state==='play'&&!rutBomb()&&!!krFoe();
+function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);KRON.t+=dt;const near=state==='play'&&!rutBomb()&&!!krFoe();
   for(const R of ACT){const pov=RUT.on&&RUT.k===R.k;R.G.visible=!pov;if(pov){R.st=null;R.w=0;continue;}
-    const gun=near||(cur===R.k&&!RUT.on&&state==='play');if(gun!==R.gun){R.gun=gun;rutNext(R);}else if(rutBomb()!==R.bb){R.bb=rutBomb();rutNext(R);}else if(state!==R.sst){R.sst=state;rutNext(R);}
+    const gun=near||(cur===R.k&&!RUT.on&&state==='play');if(gun!==R.gun){R.gun=gun;rutNext(R);}else if(rutBomb()!==R.bb){R.bb=rutBomb();rutNext(R);}else{const z=state+rutBrace()+(ckOn&&DE&&R.k===5);if(z!==R.sst){R.sst=z;rutNext(R);}}
     const at=Math.abs(R.to-R.s)<.05,ST=KRST[R.k],st=at&&ST&&ST[R.cur[0]];
     if(st&&!(R.w>0&&R.st&&R.st!==st)){R.st=st;R.w=Math.min(1,R.w+dt/(R.gun?.6:1.3));}else R.w=Math.max(0,R.w-dt/(R.gun?.6:1.2));
     R.hold=R.w>.12&&!st;rutThink(R,dt);krPose(R,dt);

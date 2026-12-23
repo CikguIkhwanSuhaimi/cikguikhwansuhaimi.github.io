@@ -41,22 +41,31 @@ const RUTL={};function rutCv(a){if(RUTL[a.k])return RUTL[a.k];const v=a.p.map(q=
 function RUTSAY(t,m){if(NET.role==='client')return;setTimeout(()=>{if(state==='play')radio(m);},t*1000);}
 function rutSay(m,gap){if(!m||NET.role==='client'||mt-RUT.sayT<(gap||0))return;RUT.sayT=mt;radio(m);}
 const rutNear=()=>{for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<1500*1500)return true;return false;};
-const rutBomb=()=>rstate==='bomb'||bombDropped&&(BAY.close>0||!!BAY.hung);
-function rutStart(i){if(state!=='play'||!INT.ok||(SG&&SG.jump))return;if(rutNear()&&!rutBomb()){show('FIGHTERS CLOSE, CREW IS AT THE GUNS');return;}
+const rutBomb=()=>state==='play'&&(rstate==='bomb'||bombDropped&&(BAY.close>0||!!BAY.hung));
+/* boleh dibuka bila-bila dalam misi: parkir, taxi, takeoff, berkumpul, terbang, landing, taxi balik */
+const rutOk=()=>INT.ok&&!!KRON.v&&(state==='play'||state==='takeoff'||(state==='landing'&&landPh!=='done'));
+/* masa laju di landasan semua orang pegang tempat masing-masing */
+const rutBrace=()=>state==='takeoff'?(tkPh==='runup'||tkPh==='roll'||tkPh==='climb'):state==='landing'?(landPh==='approach'||landPh==='rollout'):false;
+const RUTBR=DE?{0:['seat',[[0,1.2,1],3],[[-2,1.4,1],2.4]],1:['aft',[[0,.05,2.8],3],[[.8,.1,.6],2.4],[[-.8,.1,.8],2.4]],5:['sight',[[.1,-.6,-10],4],[[-1.5,-.6,-10],2.4]]}
+ :{7:['desk',[[-1,.12,-1.35],3],[[.6,.2,-1.6],2.4]],0:['ck',[[.1,.55,-7.8],2.6],[[0,.75,-12],3.4],[[0,.05,-7.35],1.6]],5:['seat',[[0,-.3,-12],4],[[-2,-.6,-12],2.4]]};
+const rutBrT=k=>[RUTBR[k][0],k===0&&!DE?'Calling out speed with the pilots':state==='takeoff'?'Braced for takeoff':'Braced for landing',RUTBR[k].slice(1),''];
+function rutStart(i){if(!rutOk()||(SG&&SG.jump))return;if(rutNear()&&!rutBomb()){show('FIGHTERS CLOSE, CREW IS AT THE GUNS');return;}
   const a=RUTA[i];if(NET.occ.has(a.k)&&a.k!==cur){show('Turret taken by '+netTakenBy(a.k));return;}
   if(walk)endWalk();ckView=false;ext=false;firing=false;$('fire').classList.remove('on');rutFade();const L=rutCv(a);
   Object.assign(RUT,{on:true,k:a.k,i,a,s:krS(i,L.d[a.s.seat??a.s.desk??a.s.ck??a.s.gon??0]),v:0,gun:false,hold:false,q:[],cur:null,seq:'',al:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0});RUT.to=RUT.s;RUT.yaw=null;userYaw=userPitch=0;camera.near=.05;camera.fov=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;camera.updateProjectionMatrix();document.body.classList.add('walk','rut');rutUI();rutNext();}
 function rutEnd(k){if(!RUT.on)return;krBack();RUT.on=false;rutFade();document.body.classList.remove('rut','walk');camera.near=.3;ckView=false;setTurret(k===undefined?cur:k,false);camera.updateProjectionMatrix();rutUI();}
 function rutFade(){const f=$('tfade');if(!f)return;f.style.transition='none';f.style.opacity='1';void f.offsetWidth;f.style.transition='opacity .35s ease-out';f.style.opacity='0';}
 function rutUI(){const b=$('rutbar');b.style.display=RUT.on?'grid':'none';b.querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('act',RUT.on&&i===RUT.i);const t=RUTA[i].nm;if(x.firstChild.textContent!==t){x.firstChild.textContent=t;x.lastChild.textContent=RUTA[i].job;}});}
-function rutBtn(){const b=$('crewbtn'),v=state==='play'&&INT.ok?'':'none',t=RUT.on?'EXIT CREW':'CREW';if(b.style.display!==v)b.style.display=v;if(b.textContent!==t)b.textContent=t;}
-$('crewbtn').addEventListener('click',()=>{if(RUT.on)rutEnd();else rutStart(rstate==='bomb'||(rstate==='in'&&(sT-rs)*KMU<60)?0:RUT.li%RUTA.length);});
+function rutBtn(){const b=$('crewbtn'),v=rutOk()?'':'none',t=RUT.on?'EXIT CREW':'CREW';if(b.style.display!==v)b.style.display=v;if(b.textContent!==t)b.textContent=t;}
+$('crewbtn').addEventListener('click',()=>{if(RUT.on)rutEnd();else rutStart(state==='play'&&(rstate==='bomb'||(rstate==='in'&&(sT-rs)*KMU<60))?0:RUT.li%RUTA.length);});
 document.querySelectorAll('#rutbar button').forEach((x,i)=>x.addEventListener('click',()=>{if(RUT.on&&RUT.i===i)return;RUT.li=i;rutStart(i);}));
 function rutTask(T,R){R=R||RUT;R.cur=T;R.lk=0;R.lt=0;R.said=0;R.said2=0;R.to=rutCv(R.a).d[R.a.s[T[0]]];if(R===RUT)$('ruttask').textContent=T[1];}
 function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
-  if(R.gun||(!pov&&(state!=='play'||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(cur===a.k&&!RUT.on)))){rutTask(KRG[a.k],R);return;}   /* di senapang sendiri */
+  const gnd=state==='takeoff'||state==='landing';if(!R.gun&&rutBrace()){rutTask(rutBrT(a.k),R);return;}
+  if(R.gun||(!pov&&((state!=='play'&&!gnd)||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(state==='play'&&cur===a.k&&!RUT.on)))){rutTask(KRG[a.k],R);return;}   /* di senapang sendiri */
   if(B){const S=a.s.bay!==undefined?RUTB.bay:RUTB.sight,w=bombDropped?(BAY.close>5.6?2:3):bayOpen<.98?0:1;const T=S[w];if(R.cur!==T||w===1||w===3)rutTask(T,R);return;}
-  let L=a.T.filter(t=>t[1]!==R.last&&!(bombDropped&&t[0]==='bay'));if(!pov){L=L.filter(t=>krFree(R,t[0]));if(!L.length||Math.random()<.4||R.last===undefined){R.last='';rutTask(krRest(a.k),R);return;}}
+  if(!pov&&DE&&a.k===5&&ckOn){R.last='';rutTask(krRest(5),R);return;}   /* jangan halang pandangan kokpit */
+  let L=a.T.filter(t=>t[1]!==R.last&&!(gnd&&t[1].startsWith('Calling'))&&!(bombDropped&&t[0]==='bay'));if(!pov){L=L.filter(t=>krFree(R,t[0]));if(!L.length||Math.random()<.4||R.last===undefined){R.last='';rutTask(krRest(a.k),R);return;}}
   const T=pickQ(L);R.last=T[1];rutTask(T,R);}
 const pickQ=L=>L[Math.random()*L.length|0];
 function rutFlak(d){if(!RUT.on)return;const p=clamp(1-d/300,0,1);if(Math.random()<p+.25)RUT.dT=Math.max(RUT.dT,rnd(.4,.9)+p*.5);RUT.sv+=rnd(-1,1)*p*1.6;RUT.srv+=rnd(-1,1)*p*2;
@@ -78,7 +87,7 @@ function rutThink(R,dt){
     if(md==='drop'){const F=bombs.filter(x=>x.own&&x.rel),b=F.find(x=>x.t<1.7)||F[F.length-1];if(b&&b.pos.y>-1500){_rT.copy(b.pos);P.m.worldToLocal(_rT);_rT.z*=BZ;if(T[0]==='bay')_rT.z=Math.min(_rT.z,_rA.z-.58*Math.abs(_rT.y-_rA.y));}}   /* kekal tengok melalui bukaan, bukan ke lantai bawah kaki */
     if(R.gun&&T===KRG[a.k]){const f=krFoe();if(f){_rT.copy(f);P.m.worldToLocal(_rT);_rT.z*=BZ;}}
     if(pov&&q[2]&&!R.said2&&R.lt>.7){R.said2=1;if(q[2]==='key'){sfxKey();setTimeout(()=>RUT.on&&sfxKey(),1300);}else if(q[2]==='sw')sfxClunk(.25);else if(AC&&!muted)for(let i=0;i<5;i++)setTimeout(()=>noiseBurst(.07,'bandpass',3200,2600,.012),i*170);}
-    if(R.lk===(k.length>1?1:0)&&R.lt>.8&&!R.said){R.said=1;if(T[3]&&Math.random()<(pov?.75:.4))rutSay(T[3],pov?16:80);}
+    if(R.lk===(k.length>1?1:0)&&R.lt>.8&&!R.said){R.said=1;if(T[3]&&state==='play'&&Math.random()<(pov?.75:.4))rutSay(T[3],pov?16:80);}
     if(R.lt>q[1]){R.lt=0;R.said2=0;R.lk++;if(R.lk>=k.length)rutNext(R);}
     else if(B&&T!==KRG[a.k]&&(md===undefined||md==='open'&&bayOpen>.98&&R.lk>0||md!=='gone'&&md!=='drop'&&bombDropped||md==='drop'&&BAY.close<=5.6))rutNext(R);}
   R.p.copy(_rA);R.L_=_rT.distanceTo(_rA);R.ly=_rT.y;R.mv=mv;
@@ -89,6 +98,7 @@ const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rT=new THREE.Vector3(),_r
 function rutStep(dt){
   const R=RUT,a=R.a;dt=Math.min(dt,.05);
   const B=rutBomb();if(!B&&rutNear()){R.al+=dt;if(R.al===dt)show(`FIGHTERS! ${DE?CREW[a.k].name.toUpperCase():a.nm} TO THE GUN`);if(R.al>.9&&SET.crewg==='watch'){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;if(R.gun){R.gun=false;rutNext();}}
+  {const br=rutBrace();if(br!==R.br){R.br=br;rutNext();}const nf=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;if(camera.fov!==nf||camera.near!==.05){camera.fov=nf;camera.near=.05;camera.updateProjectionMatrix();}}   /* tukar fasa misi menetapkan semula kamera */
   rutThink(R,dt);
   const L=rutCv(a),tm=performance.now()/1000,sp=Math.abs(R.v);
   /* badan: tunduk, terhuyung, bernafas */
