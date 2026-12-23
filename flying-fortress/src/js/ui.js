@@ -459,7 +459,7 @@ function updateHud(){updGname();
   const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`${DE?'HEINKELS':'FORTRESS'} ${fl}/5`;}
   const hb=document.querySelector('#heat i');hb.style.width=(heat*100)+'%';hb.style.background=over?'#ff5a3c':heat>0.7?'#ff9a3a':'#ffc24a';
   const S=STN[cur],hl=$('heatl');hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':DE?(S.rl>0?'RELOADING':'MG 15 · '+S.ammo):'GUNS';hl.classList.toggle('warn',over||S.jam>0);
-  $('clr').style.display=(state==='play'&&S.jam>0)?'block':'none';
+  $('clr').style.display=(state==='play'&&S.jam>0&&!RUT.on&&!ckOn)?'block':'none';
   hurtFlash=Math.max(0,hurtFlash-0.016);$('hurt').style.opacity=(state==='play'||state==='down')?Math.max(hurtFlash,hurtY?0.3:0):0;
   document.querySelectorAll('#turrets button').forEach(b=>{
     const i=+b.dataset.i;let ping=false;

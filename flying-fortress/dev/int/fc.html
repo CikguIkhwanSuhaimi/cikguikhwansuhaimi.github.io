@@ -1,0 +1,8 @@
+<body style="margin:0"><script src="three.min.js"></script><script>
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(1650,760);document.body.appendChild(R.domElement);R.setClearColor(0x59605a);R.autoClear=false;R.setScissorTest(true);
+const d=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
+async function go(f,view){const J=await(await fetch('/face'+f+'.json?'+Math.random())).json(),K=Object.keys(J),W=1650/K.length,H=380;R.setScissor(0,0,1650,760);R.clear();
+ K.forEach((n,i)=>{for(const mk of[0,1]){const o=J[n],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(d(o.p,Int16Array),v=>v/20000),3));g.setAttribute('normal',new THREE.BufferAttribute(d(o.n,Int8Array),3,true));g.setAttribute('color',new THREE.BufferAttribute(d(o.c,Uint8Array),3,true));g.setIndex(new THREE.BufferAttribute(d(o.i,Uint16Array),1));if(!mk)g.setDrawRange(0,o.k);
+  const S=new THREE.Scene(),m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));S.add(m);S.add(new THREE.HemisphereLight(0xffffff,0x8a8678,.75));const l=new THREE.DirectionalLight(0xfff0d8,.55);l.position.set(-1,1.5,-2);S.add(l);
+  const c=new THREE.PerspectiveCamera(26,W/H,.01,5),a=mk^view?.75:.12;c.position.set(Math.sin(a)*-.72,.14,-Math.cos(a)*.72);c.lookAt(0,.105,0);R.setViewport(i*W,mk?0:H,W,H);R.setScissor(i*W,mk?0:H,W,H);R.render(S,c);}});return K.length}
+</script>

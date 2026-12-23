@@ -8,7 +8,7 @@ const RUTA=DE?[
      ['seat','Watching the sky aft',[[[.0,1.2,-1.2],2.2],[[-3,2.0,1],2.6],[[3,1.6,2],2.6],[[0,.4,.5],1.4]],'Dan: Nothing behind us. I keep looking.'],
      ['bay','Checking the bomb cells',[[[-.5,-.1,-4.2],2.2,'hold',[.27,.2,-3.52]],[[.5,-.1,-4.3],2.2,'hold',[.27,.2,-3.52]],[[0,-.8,-4.5],1.6,'hold',[.27,.2,-3.52]],[[0,.2,-6.5],1.6]],'Dan: Racks look good. All bombs secure.'],
      ['aft','Looking in on the beam gunners',[[[-.4,.25,-.6],1.8],[[.45,.25,-.6],1.8],[[0,-1.0,-.6],2.0]],'Dan: All quiet in the back. Hands are cold, guns are warm.']]},
- {k:1,nm:'OTTO',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.74,-.74,-.74,-.74,-.74,-.73,-.67],hs:[.27,.2,-3.52],p:[[0,.44,-3.42],[0,.46,-2.9],[0,.46,-1.9],[0,.42,-1.1],[0,.44,-.2],[0,.42,.7],[0,.38,1.7]],s:{bay:0,near:1,gon:3,mid:4,aft:5,tail:6},
+ {k:1,nm:'OTTO',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.74,-.74,-.74,-.74,-.74,-.73,-.67],hs:[.27,.2,-3.52],p:[[0,.44,-3.42],[0,.46,-2.9],[0,.46,-1.9],[0,.42,-1.1],[0,.44,-.2],[0,.42,.7],[0,.38,1.7]],s:{bay:0,near:1,gon:3,sub:3,mid:4,aft:5,tail:6},
   T:[['aft','Counting spare drums',[[[.68,.02,.62],2.8,'pat',[.62,.06,.62],1],[[-.62,.05,.85],2.8,'pat',[-.56,.10,.85]],[[0,.05,2.8],1.8]],'Hank: Plenty of ammunition left back here.'],
      ['gon','Looking down past the gondola',[[[0,-1.9,2.2],2.8],[[1.2,-1.5,1.6],2.4],[[-1.2,-1.5,1.6],2.4]],'Hank: Engines are running warm but steady.'],
      ['bay','Checking the bomb cells',[[[-.5,.4,-4.0],2.0],[[.5,-.4,-4.4],2.2],[[0,.2,-6.5],1.8]],'Dan: Racks look good. All bombs secure.'],
@@ -18,7 +18,7 @@ const RUTA=DE?[
      ['sight','Setting the Lotfe sight',[[[-.05,-.4,-8.2],3.0,'knob',[-.03,-.36,-8.12]],[[.1,-1.2,-9],2.4],[[0,.2,-10],1.6]],'Frank: Sight is level. Waiting for the target.'],
      ['up','Comparing the map with the pilot',[[[-.35,.45,-5.8],1.8],[[-.2,.5,-7.3],2.0],[[1.5,.2,-7.5],2.0]],'Frank: On course. Hold this heading.']]}
 ]:[
- {k:7,nm:'DAN',job:'RADIO',full:'RADIO OPERATOR',f:[-.95,-.88,-.88,-.88,-.88,-.80,-.79,-.79,-.79],hs:[.27,.18,-1.98],p:[[.02,.46,-2.02],[.06,.50,-1.80],[.02,.36,-1.42],[-.20,.17,-1.30],[.16,.44,-1.05],[0,.42,-.58],[.30,.42,-.05],[.08,.50,.65],[0,.56,1.95]],s:{bay:0,desk:3,win:1,aft:7,help:8},
+ {k:7,nm:'DAN',job:'RADIO',full:'RADIO OPERATOR',f:[-.62,-.62,-.88,-.88,-.88,-.80,-.79,-.79,-.79],hs:[.27,.18,-1.98],p:[[.02,.68,-2.04],[.04,.74,-1.86],[.02,.36,-1.42],[-.20,.17,-1.30],[.16,.44,-1.05],[0,.42,-.58],[.30,.42,-.05],[.08,.50,.65],[0,.56,1.95]],s:{bay:0,desk:3,win:1,aft:7,help:8,sub:8},
   T:[['desk','Working the liaison set',[[[-.60,.17,-1.34],2.8,'knob',[-.52,.17,-1.34]],[[-.50,-.20,-1.25],3.6,'key',[-.47,-.165,-1.26]],[[-.55,-.22,-1.47],3.2,'pen',[-.50,-.175,-1.45]],[[-.60,.10,-1.05],1.8]],'Dan: Log entry made. Nothing but static out here.'],
      ['win','Watching the sky through the hatch',[[[.31,1.22,-1.62],2.8],[[-.30,1.22,-1.60],2.6],[[.30,1.22,-1.45],1.6]],'Dan: Sky above us is clear.'],
      ['bay','Checking the bomb bay',[[[-.46,.0,-2.9],2.2,'hold',[.27,.18,-1.98]],[[.46,.0,-2.9],2.2,'hold',[.27,.18,-1.98]],[[0,-1,-2.9],1.6,'hold',[.27,.18,-1.98]],[[0,.2,-5],1.6]],'Dan: Racks look good. All bombs secure.'],
@@ -50,7 +50,7 @@ const RUTBR=DE?{0:['seat',[[0,1.2,1],3],[[-2,1.4,1],2.4]],1:['aft',[[0,.05,2.8],
  :{7:['desk',[[-1,.12,-1.35],3],[[.6,.2,-1.6],2.4]],0:['ck',[[.1,.55,-7.8],2.6],[[0,.75,-12],3.4],[[0,.05,-7.35],1.6]],5:['seat',[[0,-.3,-12],4],[[-2,-.6,-12],2.4]]};
 const rutBrT=k=>[RUTBR[k][0],k===0&&!DE?'Calling out speed with the pilots':state==='takeoff'?'Braced for takeoff':'Braced for landing',RUTBR[k].slice(1),''];
 function rutStart(i){if(!rutOk()||(SG&&SG.jump))return;if(rutNear()&&!rutBomb()){show('FIGHTERS CLOSE, CREW IS AT THE GUNS');return;}
-  const a=RUTA[i];if(NET.occ.has(a.k)&&a.k!==cur){show('Turret taken by '+netTakenBy(a.k));return;}
+  const a=RUTA[i];if(CREW[a.k].dead){show(CREW[a.k].name.toUpperCase()+' IS BADLY WOUNDED');return;}if(NET.occ.has(a.k)&&a.k!==cur){show('Turret taken by '+netTakenBy(a.k));return;}
   if(walk)endWalk();ckView=false;ext=false;firing=false;$('fire').classList.remove('on');rutFade();const L=rutCv(a);
   Object.assign(RUT,{on:true,k:a.k,i,a,s:krS(i,L.d[a.s.seat??a.s.desk??a.s.ck??a.s.gon??0]),v:0,gun:false,hold:false,q:[],cur:null,seq:'',al:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0});RUT.to=RUT.s;RUT.yaw=null;userYaw=userPitch=0;camera.near=.05;camera.fov=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;camera.updateProjectionMatrix();document.body.classList.add('walk','rut');rutUI();rutNext();}
 function rutEnd(k){if(!RUT.on)return;krBack();RUT.on=false;rutFade();document.body.classList.remove('rut','walk');camera.near=.3;ckView=false;setTurret(k===undefined?cur:k,false);camera.updateProjectionMatrix();rutUI();}
@@ -63,7 +63,7 @@ function rutTask(T,R){R=R||RUT;R.cur=T;R.lk=0;R.lt=0;R.said=0;R.said2=0;R.to=rut
 function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
   if(HELP&&HELP.go&&HELP.k===a.k){rutTask(HELP.T,R);return;}
   const gnd=state==='takeoff'||state==='landing';if(!R.gun&&rutBrace()){rutTask(rutBrT(a.k),R);return;}
-  if(R.gun||(!pov&&((state!=='play'&&!gnd)||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(state==='play'&&cur===a.k&&!RUT.on)))){rutTask(KRG[a.k],R);return;}   /* di senapang sendiri */
+  if(R.gun||(!pov&&((state!=='play'&&!gnd)||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(state==='play'&&cur===a.k&&!RUT.on)))){rutTask(krGt(a.k),R);return;}   /* di senapang sendiri */
   if(B){const S=a.s.bay!==undefined?RUTB.bay:RUTB.sight,w=bombDropped?(BAY.close>5.6?2:3):bayOpen<.98?0:1;const T=S[w];if(R.cur!==T||w===1||w===3)rutTask(T,R);return;}
   if(!pov&&DE&&a.k===5&&ckOn){R.last='';rutTask(krRest(5),R);return;}   /* jangan halang pandangan kokpit */
   const nvR=!DE&&P.m.userData.navF&&P.m.userData.navF.userData.sd>0;
@@ -87,11 +87,13 @@ function rutThink(R,dt){
   else if(mv&&Math.abs(dd)>.35){L.cv.getTangentAt(clamp(u,0,1),_rB).multiplyScalar(Math.sign(R.v));_rT.copy(_rA).addScaledVector(_rB,1.6);_rT.y-=.45;R.lt=0;}
   else{_rT.set(q[0][0],q[0][1],q[0][2]);
     if(md==='drop'){const F=bombs.filter(x=>x.own&&x.rel),b=F.find(x=>x.t<1.7)||F[F.length-1];if(b&&b.pos.y>-1500){_rT.copy(b.pos);P.m.worldToLocal(_rT);_rT.z*=BZ;if(T[0]==='bay')_rT.z=Math.min(_rT.z,_rA.z-.58*Math.abs(_rT.y-_rA.y));}}   /* kekal tengok melalui bukaan, bukan ke lantai bawah kaki */
-    if(R.gun&&T===KRG[a.k]){const f=krFoe();if(f){_rT.copy(f);P.m.worldToLocal(_rT);_rT.z*=BZ;}}
+    if(R.gun&&T===krGt(a.k)){const f=krFoe();if(f){_rT.copy(f);P.m.worldToLocal(_rT);_rT.z*=BZ;}
+      /* mata ikut laras: pandang ke arah senapang, kecuali pejuang berada dekat dengan arah itu */
+      const gp=P.m.userData.gunPiv&&P.m.userData.gunPiv[SUB&&SUB.k===a.k?SUB.v:a.k];if(gp&&!gp.userData.off&&R.eyeOk&&!mv){_rB.set(0,0,-1).applyQuaternion(gp.quaternion);_rB.z*=BZ;_rB.normalize();const e=R.eye,l=Math.hypot(_rT.x-e.x,_rT.y-e.y,_rT.z-e.z)||1,c=((_rT.x-e.x)*_rB.x+(_rT.y-e.y)*_rB.y+(_rT.z-e.z)*_rB.z)/l;if(!f||c<.85)_rT.copy(e).addScaledVector(_rB,30);}}
     if(pov&&q[2]&&!R.said2&&R.lt>.7){R.said2=1;if(q[2]==='key'){sfxKey();setTimeout(()=>RUT.on&&sfxKey(),1300);}else if(q[2]==='sw')sfxClunk(.25);else if(q[2]==='val')noiseBurst(1.6,'bandpass',900,600,.02);else if(q[2]==='pen'&&AC&&!muted)for(let i=0;i<5;i++)setTimeout(()=>noiseBurst(.07,'bandpass',3200,2600,.012),i*170);}
     if(R.lk===(k.length>1?1:0)&&R.lt>.8&&!R.said){R.said=1;if(T[3]&&state==='play'&&Math.random()<(pov?.75:.4))rutSay(T[3],pov?16:80);}
     if(R.lt>q[1]){R.lt=0;R.said2=0;R.lk++;if(R.lk>=k.length)rutNext(R);}
-    else if(B&&T!==KRG[a.k]&&(md===undefined||md==='open'&&bayOpen>.98&&R.lk>0||md!=='gone'&&md!=='drop'&&bombDropped||md==='drop'&&BAY.close<=5.6))rutNext(R);}
+    else if(B&&T!==krGt(a.k)&&(md===undefined||md==='open'&&bayOpen>.98&&R.lk>0||md!=='gone'&&md!=='drop'&&bombDropped||md==='drop'&&BAY.close<=5.6))rutNext(R);}
   R.p.copy(_rA);R.L_=_rT.distanceTo(_rA);R.ly=_rT.y;R.mv=mv;
   _rB.copy(_rT).sub(R.eye&&R.eyeOk?R.eye:_rA);let ty=Math.atan2(-_rB.x,-_rB.z),tp=Math.atan2(_rB.y,Math.hypot(_rB.x,_rB.z));if(Math.hypot(_rB.x,_rB.z)<.25&&R.yaw!==null)ty=R.yaw;const tm=performance.now()/1000+a.k;ty+=Math.sin(tm*.7)*.02+Math.sin(tm*1.9)*.008;tp+=Math.cos(tm*.9)*.014;tp=clamp(tp,-1.25,1.1);
   if(R.yaw===null){R.yaw=ty;R.pit=tp;}const kk=Math.min(1,dt*(R.gun?7:3.6));R.yaw+=clamp(angD(ty,R.yaw)*kk,-2.6*dt,2.6*dt);R.pit+=clamp((tp-R.pit)*kk,-2*dt,2*dt);
@@ -112,4 +114,4 @@ function rutStep(dt){
   if(userYaw!==R.uy||userPitch!==R.up)R.ut=2.5;else if((R.ut-=dt)<0){const c=Math.max(0,1-dt*2);userYaw*=c;userPitch*=c;}userYaw=clamp(userYaw,-1.7,1.7);userPitch=clamp(userPitch,-1.2,1.2);R.uy=userYaw;R.up=userPitch;
   P.m.updateMatrixWorld(true);_rA.y+=bob-R.dk*.16;_rA.x+=sway;const cs=Math.cos(R.yaw),sn=Math.sin(R.yaw);_rA.z/=BZ;camera.position.copy(P.m.localToWorld(_rA));
   const sh=shake*.016;camera.quaternion.setFromEuler(_rE.set(clamp(R.pit+userPitch-R.dk*.38+rnd(-1,1)*sh,-1.5,1.4),R.yaw+userYaw+rnd(-1,1)*sh,R.sr*.35+Math.sin(R.h)*.010*en)).premultiply(P.m.getWorldQuaternion(_rQ));
-  if(body)krEye(body);}   /* mata duduk di kepala badan bertulang, bukan kamera terapung */
+  if(body)krEye(body);gnKick();}   /* mata duduk di kepala badan bertulang, bukan kamera terapung */

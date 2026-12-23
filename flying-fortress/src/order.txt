@@ -30,6 +30,7 @@ bay
 rutin
 kru
 hidup
+muka
 ui
 main
 photo
