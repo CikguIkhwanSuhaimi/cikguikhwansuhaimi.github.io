@@ -31,22 +31,22 @@ fetch('int'+DALF+'geo.json').then(r=>{if(!r.ok)throw new Error('int '+r.status);
   const g=new THREE.BufferGeometry(),ix=dalDec(d.i,Uint32Array);g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dalDec(d.p,Int16Array),v=>v/(d.ps||3000)),3));g.setAttribute('normal',new THREE.BufferAttribute(dalDec(d.n,Int8Array),3,true));g.setAttribute('uv',new THREE.BufferAttribute(dalDec(d.u,Uint16Array),2,true));g.setAttribute('color',new THREE.BufferAttribute(dalDec(d.c,Uint8Array),3,true));g.setIndex(new THREE.BufferAttribute(ix,1));
   g.addGroup(0,d.nb*3,0);g.addGroup(d.nb*3,ix.length-d.nb*3,1);g.computeBoundingSphere();
   return fetch('int_'+DALF+'.png').then(r=>r.blob()).then(b=>createImageBitmap(b,{imageOrientation:'flipY'})).then(im=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.needsUpdate=true;
-    const mk=()=>{const m=new THREE.MeshBasicMaterial({map:t,vertexColors:true,side:THREE.DoubleSide,fog:false});return m;};
+    const mk=()=>{const m=new THREE.MeshBasicMaterial({map:t,vertexColors:true,side:THREE.DoubleSide,fog:false});m.onBeforeCompile=sh=>{sh.uniforms.uBay=BAYU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBay;varying vec3 vOP;').replace('void main() {','void main() {\nif(uBay>.5&&'+bayGLSL(1)+')discard;');};m.customProgramCacheKey=()=>'intbay';return m;};
     INT.m=[mk(),mk()];INT.rem=dalDec(d.rem,Uint32Array);INT.remi=dalDec(d.remi,Uint32Array);INT.g=g;});
 }).catch(e=>console.warn('interior',e));
 function intCut(m){const b=m.children[0],G=b.geometry;   /* ekor tercabut: dalaman dipotong di tempat yang sama */
   if(m.userData.split!=='tail')return INT.g;const c=(m.userData.cutZ||6).toFixed(1);return glbPieces(INT.g,'tail:'+c)[0];}
 /* stesen gunner sendiri yang memaparkan dalaman baharu */
 const INTFP=new Set(DE?[2,3,5]:[2,3,5,6,7]);
-function intStep(dt){dt=dt||0;if(!(GLB.on||HE.on))return;if(!INT.g){lifStep(dt,false);return;}
+function intStep(dt){dt=dt||0;cwStep(dt);if(!(GLB.on||HE.on))return;if(!INT.g){lifStep(dt,false);return;}
   if(!INT.ok){INT.ok=true;if(!DE)portals.forEach((g,k)=>{if(g){g.visible=false;rig.remove(g);portals[k]=null;}});   /* dinding buatan lama dibuang: bingkai model sebenar + dalaman dipakai */
    
     if(GLB.on&&INT.rem.length&&GLB.hull&&GLB.hull.g.index){const a=GLB.hull.g.index.array;INT.rem.forEach(k=>{a[k*3+1]=a[k*3+2]=a[k*3];});GLB.hull.g.index.needsUpdate=true;}
     if(HE.on&&HE.int){const G=HE.int.g,n=G.clone(),ix=Array.from(G.index.array);INT.remi.forEach(k=>{ix[k*3+1]=ix[k*3+2]=ix[k*3];});n.setIndex(ix);const Q=n.attributes.position;for(let q=0;q<Q.count;q++){const z=Q.getZ(q)*BZ,y=Q.getY(q),x=Q.getX(q);if(z>-2.8&&z<-.4&&y>-.72&&y<-.45&&Math.abs(x)>.56)Q.setX(q,Math.sign(x)*.55);}   /* bibir gondola jangan menembusi kulit luar */
     INT.hm=HE.int.src.map(m=>new THREE.MeshLambertMaterial({map:m.map||null,color:m.map?0x9a9a9a:m.color.clone().multiplyScalar(.6),transparent:m.transparent,opacity:m.opacity,side:THREE.DoubleSide}));INT.hm.forEach(m=>{if(!m.map)return;m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float g=smoothstep(1.12,1.35,c.g/max(c.r,.004));float l=dot(c,vec3(.3,.5,.2));diffuseColor.rgb=mix(c,l*vec3(1.02,1.06,.86),g);}');};m.customProgramCacheKey=()=>'heint02';});INT.he=n;   /* hijau lama -> RLM 02 supaya sepadan */INT.he0=G;}}
-  const k=(.2+.8*Math.min(1,hemi.intensity/.8))*(LIF.fl||1),h=hemi.color;for(const m of INT.m)m.color.setRGB(k*(.35+.65*h.r/.88),k*(.35+.65*h.g/.94),k*(.35+.65*h.b));INT.m[1].visible=!bombDropped;
+  const k=(.2+.8*Math.min(1,hemi.intensity/.8))*(LIF.fl||1),h=hemi.color;for(const m of INT.m)m.color.setRGB(k*(.35+.65*h.r/.88),k*(.35+.65*h.g/.94),k*(.35+.65*h.b));bayBombs();baySync();if(!BAY.tot)INT.m[1].visible=!bombDropped;
   for(const m of B17S){const u=m.userData;let o=u.intM;const own=m===bomber,fp=own&&FPV&&!photo&&!ext,far=own?0:m.getWorldPosition(_inV).distanceToSquared(camera.position);
-    const want=m.visible&&(fp?INTFP.has(cur)&&!ckOn:far<70*70);
+    const want=m.visible&&(fp?INTFP.has(cur)&&!ckOn&&!RUT.on:far<70*70);
     if(!o){if(!want)continue;o=u.intM=new THREE.Mesh(INT.g,INT.m);m.add(o);}
     if(o.visible!==want)o.visible=want;if(!want){if(u.heInt&&INT.he&&u.heInt.geometry!==INT.he0){u.heInt.geometry=INT.he0;u.heInt.material=u.heM;}if(u.radO)u.radO.visible=true;continue;}
     const g=intCut(m);if(o.geometry!==g)o.geometry=g;if(u.heInt&&u.heInt.geometry!==INT.he){u.heM=u.heInt.material;u.heInt.geometry=INT.he;u.heInt.material=INT.hm;}if(u.radO)u.radO.visible=false;}
@@ -68,17 +68,32 @@ function cgAttach(){if(cgAt||!P.m.userData.crew)return;const u=P.m.userData,L=[]
   CGN.cv=document.createElement('canvas');CGN.cv.width=256;CGN.cv.height=400;CGN.tx=new THREE.CanvasTexture(CGN.cv);CGN.tx.anisotropy=4;const nm=new THREE.MeshLambertMaterial({map:CGN.tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});
   for(const m of L){const hs=m.geometry.userData.heads;m.geometry.userData.heads=null;for(const h of hs){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(h.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(h.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(h.C,3));
-    const G=new THREE.Group();h.m.decompose(G.position,G.quaternion,G.scale);m.add(G);const hm=new THREE.Mesh(g,CREWM);hm.position.set(0,h.hc[1]-.11+h.dy,h.hc[2]);hm.rotation.order='YXZ';G.add(hm);
-    CGHD.push({m:hm,G,yw:0,pt:0,ty:0,tp:0,t:rnd(0,3),mx:h.p==='lie'?.45:h.p==='desk'?.7:1.05,n:h.n});
+    const G=new THREE.Group();h.m.decompose(G.position,G.quaternion,G.scale);m.add(G);const B=new THREE.Group();G.add(B);if(h.B&&h.B.P.length){const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(h.B.P,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(h.B.N,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(h.B.C,3));B.add(new THREE.Mesh(bg,CREWM));}const hm=new THREE.Mesh(g,CREWM);hm.position.set(0,h.hc[1]-.11+h.dy,h.hc[2]);hm.rotation.order='YXZ';B.add(hm);
+    CGHD.push({m:hm,G,B,p:h.p,dk:0,dT:0,s:0,sv:0,sx:0,sxv:0,yw:0,pt:0,ty:0,tp:0,t:rnd(0,3),mx:h.p==='lie'?.45:h.p==='desk'?.7:1.05,n:h.n});
     const b=CGB[h.p==='stand'?'gun':h.p];if(b&&h.n!==undefined){const pg=new THREE.PlaneGeometry(.20,.032,6,1),q=pg.attributes.position,uv=pg.attributes.uv;for(let i=0;i<q.count;i++){const x=q.getX(i);q.setZ(i,-x*x*1.6);uv.setY(i,1-(h.n+.5)/10+(uv.getY(i)-.5)*.092);uv.setX(i,uv.getX(i));}
-      const pl=new THREE.Mesh(pg,nm);pl.position.set(0,b[0]+h.dy-(DE?.02:0),b[1]+(DE?.012:.010));pl.rotation.x=-.12;G.add(pl);}}}
+      const pl=new THREE.Mesh(pg,nm);pl.position.set(0,b[0]+h.dy-(DE?.02:0),b[1]+(DE?.012:.010));pl.rotation.x=-.12;B.add(pl);}}}
   cgNames();}
 const _cgA=new THREE.Vector3(),_cgQ=new THREE.Quaternion();
 function cgHeads(dt){if(!CGHD.length||!P.m.userData.crew.visible)return;
   let tg=null,bd=1500*1500;for(const f of fighters){if(f.state!=='fly')continue;const d=f.m.position.lengthSq();if(d<bd){bd=d;tg=f.m.position;}}
   for(const h of CGHD){h.t-=dt;if(h.t<=0){h.t=rnd(1.2,4.5);h.ty=rnd(-.7,.7)*h.mx*(Math.random()<.4?.2:1);h.tp=rnd(-.22,.14);
       if(tg&&h.n!==7){h.G.getWorldPosition(_cgA);h.G.getWorldQuaternion(_cgQ);const d=_cgA.sub(tg).negate().applyQuaternion(_cgQ.invert()),y=Math.atan2(-d.x,-d.z);if(Math.abs(y)<1.9){h.ty=clamp(y,-h.mx,h.mx);h.tp=clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.4,.5);h.t=.25;}}}
-    const k=Math.min(1,dt*4.5);h.yw+=(h.ty-h.yw)*k;h.pt+=(h.tp-h.pt)*k;h.m.rotation.set(h.pt,h.yw,0);}}
+    const k=Math.min(1,dt*4.5);h.yw+=(h.ty-h.yw)*k;h.pt+=(h.tp-h.pt)*k;cgReact(h,dt);h.m.rotation.set(h.pt-h.dk*.42,h.yw,h.s*.25);}}
+/* reaksi badan: tunduk bila flak meletup dekat, terhuyung bila pesawat dihentam, terhentak bila menembak */
+function cgKick(d,hit){const p=clamp(1-d/300,0,1);for(const h of CGHD){if(!hit&&Math.random()<p*.9+.1)h.dT=Math.max(h.dT,rnd(.35,1.1)+p*.5);const k=(hit?rnd(.7,1.3):rnd(.2,.5)*p);h.sv+=k*(Math.random()<.5?-1:1)*2.4;h.sxv+=k*rnd(-1.6,1.6);if(hit&&Math.random()<.5)h.dT=Math.max(h.dT,rnd(.3,.9));}}
+function cgReact(h,dt){dt=Math.min(dt,.05);h.dT-=dt;const w=h.dT>0?1:0;h.dk+=(w-h.dk)*Math.min(1,dt*(w?11:3.2));h.sv+=(-h.s*70-h.sv*7.5)*dt;h.s+=h.sv*dt;h.sxv+=(-h.sx*70-h.sxv*7.5)*dt;h.sx+=h.sxv*dt;
+  const c=CREW[h.n],jl=c&&c.jl>0?(c.jl-=dt,1):0,low=h.p==='lie'?.25:h.p==='sit'||h.p==='desk'||h.p==='kneel'?.75:1;
+  h.B.rotation.set(-h.dk*.15*low+h.sx*.30*low,0,h.s*.42*low);h.B.position.set(h.s*.05,-h.dk*.045*low,jl?rnd(.002,.014):0);h.G.visible=!(RUT.on&&RUT.k===h.n);}
+/* kepala kru kapal kawan: satu mesh, kepala dipusing di shader ikut id (leher berpintal halus) */
+const cwBC=u=>sh=>{sh.uniforms.uYw=u;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aH;uniform vec2 uYw[12];\nmat3 hR(){int i=int(aH.w);vec2 a=vec2(0.0);if(i>0){for(int k=0;k<12;k++)if(k==i)a=uYw[k];a*=fract(aH.w);}float c=cos(a.x),s=sin(a.x),d=cos(a.y),e=sin(a.y);return mat3(c,0.0,-s,0.0,1.0,0.0,s,0.0,c)*mat3(1.0,0.0,0.0,0.0,d,e,0.0,-e,d);}').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nif(aH.w>0.5)objectNormal=hR()*objectNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\nif(aH.w>0.5)transformed=aH.xyz+hR()*(transformed-aH.xyz);');};
+function cwStep(dt){for(const m of B17S){if(m===bomber)continue;const u=m.userData,c=u.crew;if(!c||!c.visible||!m.visible)continue;
+  if(u.cwC!==c){u.cwC=c;const U={value:[]};for(let k=0;k<12;k++)U.value.push(new THREE.Vector2());const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.onBeforeCompile=cwBC(U);mt.customProgramCacheKey=()=>'cwhead';
+    [c,u.crewT,u.crewB,u.navF].forEach(o=>o&&o.traverse(q=>{if(q.isMesh&&q.material===CREWM&&q.geometry.attributes.aH)q.material=mt;}));u.cwU=U;u.cwH=U.value.map((v,k)=>({v,t:rnd(0,3),y:0,p:0,k}));}
+  m.getWorldPosition(_cgA);const far=_cgA.distanceToSquared(camera.position);if(far>90*90)continue;let tg=null,bd=1400*1400;for(const f of fighters){if(f.state!=='fly')continue;const d=f.m.position.distanceToSquared(_cgA);if(d<bd){bd=d;tg=f.m.position;}}
+  const L=u.cwH;for(const h of L){h.t-=dt;if(h.t<=0){const n=h.k-1;h.t=tg?rnd(.4,1.1):rnd(1.4,5);h.y=rnd(-.8,.8)*(Math.random()<.4?.15:1);h.p=rnd(-.2,.12);
+      if(tg){const b=(n===2?1.571:n===3?-1.571:n===4?3.142:DE&&(n===0||n===1)?3.142:0),y=angD(Math.atan2(_cgA.x-tg.x,_cgA.z-tg.z),b);if(Math.abs(y)<1.9){h.y=clamp(y,-1,1);h.p=clamp((tg.y-_cgA.y)/Math.sqrt(bd),-.4,.45);}}
+      else if(Math.random()<.22&&!FPV){}else if(Math.random()<.18){const b=n===2?1.571:n===3?-1.571:n===4?3.142:0,y=angD(Math.atan2(_cgA.x-camera.position.x,_cgA.z-camera.position.z),b);if(Math.abs(y)<1.3){h.y=clamp(y,-1,1);h.t=rnd(2,4);}}}   /* sekali-sekala pandang ke arah kita */
+    const k=Math.min(1,dt*4);h.v.x+=(h.y-h.v.x)*k;h.v.y+=(h.p-h.v.y)*k;}}}
 /* ---- dalaman hidup: cahaya melalui lubang peluru, asap bila terbakar, lampu berkelip bila elektrik rosak ---- */
 const LIF={n:-1,m:null,sm:[],t:0,fl:1};
 const lifM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});

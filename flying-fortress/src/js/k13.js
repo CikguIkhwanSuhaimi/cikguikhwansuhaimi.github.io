@@ -5,8 +5,8 @@ function k13Step(dt){
   if(!K13.el){const d=document.createElement('div');d.id='k13';d.style.cssText='position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:6;display:none';
     d.innerHTML='<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="22" fill="none" stroke="#ff7a3a" stroke-width="1.6" opacity=".9"/><circle cx="32" cy="32" r="1.8" fill="#ff7a3a"/>'+[0,90,180,270].map(a=>`<line x1="32" y1="6" x2="32" y2="12" stroke="#ff7a3a" stroke-width="1.6" transform="rotate(${a} 32 32)"/>`).join('')+'</svg><div id="k13r" style="position:absolute;left:50%;top:60px;transform:translateX(-50%);font:10px monospace;color:#ff9a5a;white-space:nowrap;text-shadow:0 0 3px #000"></div>';
     document.body.appendChild(d);K13.el=d;}
-  const act=!DE&&state==='play'&&!ext&&!ckOn&&(cur===2||cur===3||cur===4)&&k13Avail();
-  if(act!==K13.on){K13.on=act;K13.el.style.display=act?'':'none';$('sight').style.visibility=act?'hidden':'';if(!act)ringS.visible=RINGS.includes(cur)&&state==='play'&&!ext&&!ckOn;
+  const act=!DE&&state==='play'&&!ext&&!ckOn&&!RUT.on&&(cur===2||cur===3||cur===4)&&k13Avail();
+  if(act!==K13.on){K13.on=act;K13.el.style.display=act?'':'none';$('sight').style.visibility=act?'hidden':'';if(!act)ringS.visible=RINGS.includes(cur)&&state==='play'&&!ext&&!ckOn&&!RUT.on;
     if(act&&!K13.said&&state==='play'){K13.said=1;radio(pick(['Zeke: New K-13 sights on the waist guns. Put the ring on him and it figures the lead.','Walt: The K-13 does the lead for you. Just keep the ring on him and smooth.']));}}
   if(!act)return;
   ringS.visible=false;

@@ -723,7 +723,7 @@ function ckAnim(dt,time){
     A.TURN=ckS.roll*1.6+EV.b*2.2;A.bank=ckS.roll+EV.b;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}
 }
 let ckOn=false,ckView=false;
-function ckWant(){return (state==='play'&&ckView)||(SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done')));}
+function ckWant(){return !RUT.on&&(state==='play'&&ckView)||(SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done')));}
 const pilotsF=[-.6,.6].map(x=>{const g=mkFig('sit',0x6a5a40,0);g.scale.setScalar(.92);g.position.set(x*.62,-.46,-4.9);interior.add(g);return g;});
 {const bb=new THREE.Box3(),v=new THREE.Vector3();
   interior.children.slice().forEach(m=>{if(!m.isMesh||!m.geometry||m.userData.shell)return;const gt=m.geometry.type;if(gt==='LatheGeometry'||gt==='PlaneGeometry'||gt==='CircleGeometry'||(gt==='TorusGeometry'&&m.material.color&&m.material.color.getHexString()==='56603e'))return;
@@ -767,6 +767,7 @@ function goTurret(i,auto){
   if(ckView&&state==='play'){ckView=false;}
   if(NET.role==='host'&&i!==cur&&NET.occ.has(i)){show('Turret taken by '+netTakenBy(i));return;}
   if(NET.role==='client'&&NET.started&&i!==cur){NET.want=i;NET.wantT=performance.now();}
+  if(RUT.on){rutEnd(i);return;}
   if(walk)endWalk();
   if(walkOk(i)){startWalk(i,auto);return;}
   if(!walk){if(i!==cur&&state==='play'){const f=$('tfade');if(f){f.style.transition='none';f.style.opacity='.75';void f.offsetWidth;f.style.transition='opacity .22s ease-out';f.style.opacity='0';}}setTurret(i,auto);}
@@ -774,14 +775,15 @@ function goTurret(i,auto){
 function applyView(dt,time,wash){
   if(SG.jump&&sgCam(time))return;
   const T=TURRETS[cur];
-  if(T.yl<Math.PI)userYaw=clamp(userYaw,-T.yl,T.yl);else{while(userYaw>Math.PI)userYaw-=2*Math.PI;while(userYaw<-Math.PI)userYaw+=2*Math.PI;}
-  if(state==='play'&&(hyp>0||suitOff>0)){const k=hyp*.006+(suitOff>0?.0018:0);userYaw+=Math.sin(time*1.7)*k+Math.sin(time*4.3)*k*.4;userPitch+=Math.cos(time*1.3)*k*.8;}
-  userPitch=clamp(userPitch,T.pl[0]*D,T.pl[1]*D);
-  if(cur===0&&GLB.on){const a=Math.abs(Math.atan2(Math.sin(userYaw),Math.cos(userYaw)));const mn=a<.7?-1.5+(a/.7)*-6:a<2.2?-7.5-Math.sin((a-.7)/1.5*Math.PI)*12:-7.5+((a-2.2)/.94)*1.5;if(userPitch<mn*D)userPitch=mn*D;}
+  if(RUT.on){if(ext||state!=='play'){rutEnd();}}
+  if(RUT.on){}else if(T.yl<Math.PI)userYaw=clamp(userYaw,-T.yl,T.yl);else{while(userYaw>Math.PI)userYaw-=2*Math.PI;while(userYaw<-Math.PI)userYaw+=2*Math.PI;}
+  if(state==='play'&&!RUT.on&&(hyp>0||suitOff>0)){const k=hyp*.006+(suitOff>0?.0018:0);userYaw+=Math.sin(time*1.7)*k+Math.sin(time*4.3)*k*.4;userPitch+=Math.cos(time*1.3)*k*.8;}
+  if(!RUT.on)userPitch=clamp(userPitch,T.pl[0]*D,T.pl[1]*D);
+  if(cur===0&&GLB.on&&!RUT.on){const a=Math.abs(Math.atan2(Math.sin(userYaw),Math.cos(userYaw)));const mn=a<.7?-1.5+(a/.7)*-6:a<2.2?-7.5-Math.sin((a-.7)/1.5*Math.PI)*12:-7.5+((a-2.2)/.94)*1.5;if(userPitch<mn*D)userPitch=mn*D;}
   camera.position.set(T.p[0],T.p[1],T.p[2]);
   if(AC&&wGain){const t=AC.currentTime,nh=holeS.length+(P.leak&&(P.leak[0]||P.leak[1])?6:0);sndWh=Math.max(0,sndWh-dt*.25);
     {const sp=state==='play'?1:state==='takeoff'||state==='landing'?Math.min(1.1,(P.v||0)/75):state==='menu'?.5:0;
-     wGain.gain.setTargetAtTime(sp*(ckOn?.06:(cur===2||cur===3||cur===7)?.16:(cur===4||cur===6)?.11:.08),t,.25);}
+     wGain.gain.setTargetAtTime(sp*(RUT.on?.07+.12*bayOpen:ckOn?.06:(cur===2||cur===3||cur===7)?.16:(cur===4||cur===6)?.11:.08),t,.25);}
     {const lv=muted?0:Math.min(.07,nh*.0016+sndWh*.03),gust=0.62+0.2*Math.sin(time*2.3)+0.12*Math.sin(time*5.9+2)+0.06*Math.sin(time*13.1),fb=(1500+Math.min(1400,nh*25)+sndWh*400)*(1+.05*Math.sin(time*3.1)+.035*Math.sin(time*8.3+1));
       whGain.gain.setTargetAtTime(lv*gust,t,.15);whF.frequency.setTargetAtTime(fb,t,.2);
       if(wh3Gain){wh3Gain.gain.setTargetAtTime(lv*.55*(0.6+0.4*Math.sin(time*3.7+1.3)),t,.18);wh3F.frequency.setTargetAtTime(fb*1.6*(1+.04*Math.sin(time*6.1)),t,.2);}}}
@@ -790,11 +792,11 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARB.value=hv&&DE&&cur===0?1:0;NEARU.value=hv?(DE?([.35,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&(INT.ok||cur!==4&&cur!==7)?(cur===5?(INT.ok?.3:1.0):cur===4?.02:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk||RUT.on);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARB.value=hv&&DE&&cur===0?1:0;NEARU.value=hv?(DE?([.35,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&(INT.ok||cur!==4&&cur!==7)?(cur===5?(INT.ok?.3:1.0):cur===4?.02:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
   if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=!DE&&hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
   {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx=state==='play'?(ckView?'GUNNER VIEW':'COCKPIT'):'VIEW: '+(SET.tlv==='turret'?'TURRET':'COCKPIT');if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
-   {const tn=$('tname'),tt=ckOn?(state==='play'?'COCKPIT · AI '+TURRETS[cur].n:'COCKPIT'):'TURRET '+TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
-   const fb2=$('fire');if(state==='play'){const fd=ckOn?'none':'';if(fb2.style.display!==fd)fb2.style.display=fd;}}
+   {const tn=$('tname'),tt=RUT.on?RUT.a.nm+' · '+RUT.a.job:ckOn?(state==='play'?'COCKPIT · AI '+TURRETS[cur].n:'COCKPIT'):'TURRET '+TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
+   const fb2=$('fire');if(state==='play'){const fd=ckOn||RUT.on?'none':'';if(fb2.style.display!==fd)fb2.style.display=fd;}}
   {const want=ckWant()&&!ext;if(want!==ckOn){ckOn=want;ckpt.visible=want&&!DE;if(DE)deCkShow(want);if(want){userYaw=0;userPitch=-9*D;const ps=ckpt.userData.pers;if(ps){ps.tally.redraw();ps.mem.redraw();}(ckpt.userData.pf||[]).forEach(q=>q.bk&&q.bk.redraw());}else{$('frame').style.visibility='';if(state==='takeoff'||state==='landing')$('sight').style.display='none';}}
    if(ckOn){userYaw=clamp(userYaw,-100*D,100*D);userPitch=clamp(userPitch,-35*D,25*D);const sh=shake*.012;
      if(DE)camera.position.set(.16+Math.sin(time*1.3)*.004+rnd(-1,1)*sh,.66+Math.sin(time*2.1)*.003+rnd(-1,1)*sh,-5.2);
@@ -802,6 +804,7 @@ function applyView(dt,time,wash){
      barrels.visible=false;ringS.visible=false;portals.forEach(g=>{if(g)g.visible=false;});NEARU.value=DE?.05:3.6;$('frame').style.visibility='hidden';$('glare').style.opacity=0;crEl.style.visibility='hidden';
      if(DE)deCkAnim(dt,time);else ckAnim(dt,time);}}
   if(walk){if(ext||state!=='play')endWalk();else walkStep(dt);}
+  rutBtn();if(RUT.on)rutStep(dt);
   if(ext){const L=extList(),it=L[Math.min(extI,L.length-1)];const o=it.o.parent&&it.o.parent!==scene?it.o.getWorldPosition(_extV):it.o.position,R=it.k*extZ;
     camera.position.set(R*Math.sin(extYaw)*Math.cos(extPitch),R*Math.sin(extPitch),extOz+R*Math.cos(extYaw)*Math.cos(extPitch));
     if(state==='takeoff'||state==='landing'){const q=gndQ();camera.up.copy(_gN);camera.position.applyQuaternion(q);}   /* ufuk rata: dunia dicondongkan ikut sikap pesawat, jadi kamera mesti ikut satah tanah, bukan paksi skrin */

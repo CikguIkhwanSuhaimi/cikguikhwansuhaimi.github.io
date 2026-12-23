@@ -399,7 +399,7 @@ function hitFleet(T,p,dmg){
   hq.copy(p).sub(T.m.position);hq.z/=BZ;
   if(T.isPlayer){
     vib(dmg>=1.3?[70,30,50]:30);
-    sndHitMe(1);shake=Math.max(shake,0.35);if(dmg>=1.3)bigHit(dmg);
+    sndHitMe(1);shake=Math.max(shake,0.35);cgKick(0,1);rutHit(dmg);if(dmg>=1.3)bigHit(dmg);
     CREW.forEach(g=>{g.gugup=Math.max(g.gugup,2.5*g.sk.nerve);});
     if(Math.random()<0.12){const g=CREW[(Math.random()*CREW.length)|0];if(g.sk.nerve>.5)radio(`${g.full}: ${pick(['I am hit! I am hit!','They got me!','Ugh, I am hit!','Took one in the arm... still shooting!','Hit! Not bad, not good either!'])}`);}
     crewHit(hq,dmg);
@@ -548,7 +548,7 @@ function gunnerTick(g,o,dt,find){
       gD.copy(gA).sub(o).normalize();
       const sc=g.sk.scatter*2.1*hm*(1+1.3*Math.min(1.5,g.gugup));
       gD.x+=rnd(-1,1)*sc;gD.y+=rnd(-1,1)*sc;gD.z+=rnd(-1,1)*sc;gD.normalize();
-      spawnBullet('a',o,gD,650,0.95,0.6,g);{const dd=o.length();if(dd<2600&&(!DE||(g.mz=(g.mz||0)+1)%2)){spawnPart('flash',o.x+gD.x*1.5,o.y+gD.y*1.5,o.z+gD.z*1.5,0,0,0,dd<500?2.2:dd<1200?4:7,-.5,.065,SPEED);if(dd<700)spawnPart('fire',o.x+gD.x*2.2,o.y+gD.y*2.2,o.z+gD.z*2.2,gD.x*6,gD.y*6,gD.z*6,.7,.5,.09,SPEED);}}if(NET.role==='host'&&g.kind==='wing'&&NET.wf.length<12)NET.wf.push([g.wi,g.gk,q2(gD.x),q2(gD.y),q2(gD.z)]);g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=.5;g.fired=(g.fired||0)+1;S.ammo--;
+      spawnBullet('a',o,gD,650,0.95,0.6,g);{const dd=o.length();if(dd<2600&&(!DE||(g.mz=(g.mz||0)+1)%2)){spawnPart('flash',o.x+gD.x*1.5,o.y+gD.y*1.5,o.z+gD.z*1.5,0,0,0,dd<500?2.2:dd<1200?4:7,-.5,.065,SPEED);if(dd<700)spawnPart('fire',o.x+gD.x*2.2,o.y+gD.y*2.2,o.z+gD.z*2.2,gD.x*6,gD.y*6,gD.z*6,.7,.5,.09,SPEED);}}if(NET.role==='host'&&g.kind==='wing'&&NET.wf.length<12)NET.wf.push([g.wi,g.gk,q2(gD.x),q2(gD.y),q2(gD.z)]);g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=.5;g.jl=.09;g.fired=(g.fired||0)+1;S.ammo--;
       if(Math.random()<0.0007*jamMul()){S.jam=1;S.jamT=rnd(4,9);g.burst=0;if(g.kind==='crew'&&Math.random()<.6)radio(`${g.name}: ${pick(['Gun jammed! Clearing it!','Jam! Give me a second!','Stoppage on my gun!','My fifties just quit on me!','Gun is stuck! Cover my sector!'])}`);}
     }
   }else{
@@ -578,7 +578,7 @@ function aimGuns(m,gunners,dt){
 const oTmp=new V3();
 function updateCrew(dt){
   aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));crewFollowStep(P.m,dt);wingmen.forEach(w=>crewFollowStep(w.m,dt));intStep(dt);
-  CREW.forEach((g,i)=>{if((i===cur&&!ckOn)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
+  CREW.forEach((g,i)=>{if((i===cur&&!ckOn&&!RUT.on)||(RUT.on&&i===RUT.k)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
   for(const w of wingmen){
     if(!w.ok)continue;
     w.gunners.forEach((g,k)=>{
@@ -679,7 +679,7 @@ function flakBurst(x,y,z,real){
   if(d<1400){spawnPart('fire',x,y,z,0,0,0,near?10:14,9,.32,SPEED);spawnPart('fire',x+rnd(-2,2),y+rnd(-2,2),z,0,1,0,near?6:9,7,.5,SPEED);
     for(let k=0;k<(near?14:5);k++)spawnPart('spark',x,y,z,rnd(-70,70),rnd(-70,70),rnd(-70,70),1.1,0,rnd(.25,.5),SPEED);}
   if(near)spawnPart('flak',x+rnd(-4,4),y+rnd(-3,3),z+rnd(-4,4),0,1,0,rnd(7,11),9,rnd(3.5,5),SPEED);
-  if(near)shake=Math.max(shake,clamp(60/d,0,.5));
+  if(near){shake=Math.max(shake,clamp(60/d,0,.5));cgKick(d,0);rutFlak(d);}
   let hitP=false;
   if(real){FLK.nb=(FLK.nb||0)+1;if(FLK.md){let m=1e9;for(const T of fleet)if(T.ok)m=Math.min(m,Math.hypot(x-T.m.position.x,y-T.m.position.y,z-T.m.position.z));FLK.md.push(Math.round(m));}
     for(const T of flkFleet()){

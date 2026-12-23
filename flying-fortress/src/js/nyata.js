@@ -63,7 +63,7 @@ function elHit(dmg){if(NY.el>0||mt<NY.elT||state!=='play')return;const gen=DE?0:
 function elOut(){NY.el=NY.elD=DE?rnd(6,10):rnd(10,18);NY.elT=mt+rnd(80,140);NY.elY=userYaw;NY.elP=userPitch;tlAdd(DE?'Intercom cable cut':'Electrical failure, turrets on hand crank');
   if(DE){show('INTERCOM OUT');NY.mute=NY.el;}else{show('TURRET POWER OUT');radio('Hank: Turret power is out! I am cranking her by hand!');}}
 function elStep(dt){const s=$('sight');if(!(NY.el>0))return;NY.el-=dt;const t=NY.elD-NY.el;
-  if(!DE&&ELP.has(cur)&&!ckOn&&!ext){const r=.42*dt;let dy=userYaw-NY.elY;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;if(NY.elC===cur){userYaw=NY.elY+clamp(dy,-r,r);userPitch=NY.elP+clamp(userPitch-NY.elP,-r,r);}
+  if(!DE&&ELP.has(cur)&&!ckOn&&!ext&&!RUT.on){const r=.42*dt;let dy=userYaw-NY.elY;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;if(NY.elC===cur){userYaw=NY.elY+clamp(dy,-r,r);userPitch=NY.elP+clamp(userPitch-NY.elP,-r,r);}
     s.style.opacity=t<1.6||NY.el<1?(Math.random()<.5?.1:.8):.16;}else s.style.opacity='';
   NY.elC=cur;NY.elY=userYaw;NY.elP=userPitch;NY.mute=DE?NY.el:0;
   if(NY.el<=0||state!=='play'){NY.el=0;NY.mute=0;s.style.opacity='';if(state==='play')radio(DE?'Dan: The intercom was dead. It is back now.':'Dan: Power is back. Turrets are running.');}}

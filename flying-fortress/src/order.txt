@@ -26,6 +26,8 @@ b17glb
 p51
 de
 dalaman
+bay
+rutin
 ui
 main
 photo

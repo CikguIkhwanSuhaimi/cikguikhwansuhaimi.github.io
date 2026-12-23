@@ -5,7 +5,7 @@ const GC={W:220,H:0,ring:[],ri:0,acc:0,rec:null,clips:[]};
 const GCMSG={pilot:'pilot hit',wing:'wing off',tail:'tail gone',struct:'destroyed',fire:'burning',bail:'he bailed out',explode:'exploded'};
 function gcReset(){GC.clips.length=0;GC.rec=null;GC.ri=0;GC.ring.forEach(r=>r.ok=0);}
 function gcTick(dt){
-  if(state!=='play'||ext||ckOn||paused||(typeof photo!=='undefined'&&photo))return;
+  if(state!=='play'||ext||ckOn||RUT.on||paused||(typeof photo!=='undefined'&&photo))return;
   GC.acc+=dt;if(GC.acc<.1)return;GC.acc=0;
   const src=renderer.domElement;if(!src.width)return;
   if(!GC.H){GC.H=Math.round(GC.W*src.height/src.width/2)*2;for(let i=0;i<30;i++){const c=document.createElement('canvas');c.width=GC.W;c.height=GC.H;GC.ring.push({c,g:c.getContext('2d'),ok:0});}}

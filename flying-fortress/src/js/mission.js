@@ -20,13 +20,13 @@ function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;co
     else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
   setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
-  if(ext||walk||ckOn)return;
+  if(ext||walk||ckOn||RUT.on)return;
   {const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}
   const side=single?1:((gunSide^=1)?1:-1);
   tmp.set(single?MZ.x1:side*MZ.xd,MZ.y,MZ.z-.1);camera.localToWorld(tmp);
   tmp2.set(0,0,-1).applyQuaternion(camera.quaternion);
   tmp2.x+=rnd(-1,1)*0.004*(1+2*hurtY);tmp2.y+=rnd(-1,1)*0.004*(1+2*hurtY);tmp2.normalize();
-  spawnBullet(NET.role==='client'?'cp':'p',tmp,tmp2,720,1.25,1,YOU);{const pg=CREW[cur];if(pg){pg.aimV=pg.aimV||new V3();pg.aimV.copy(tmp2);pg.aimT=.5;}}
+  spawnBullet(NET.role==='client'?'cp':'p',tmp,tmp2,720,1.25,1,YOU);{const pg=CREW[cur];if(pg){pg.jl=.09;pg.aimV=pg.aimV||new V3();pg.aimV.copy(tmp2);pg.aimT=.5;}}
   flashes[side>0?1:0].visible=true;flashT=0.045;
   rec[side>0?1:0]=1;
   tmp3.set(single?.08:side*.3*fovK,MZ.y-.05,-0.95);camera.localToWorld(tmp3);spawnPart('spark',tmp3.x,tmp3.y,tmp3.z,side*1.4+rnd(-.4,.4),rnd(-1.6,-.6),rnd(-.4,.4),0.07,0,0.5,0);
@@ -517,30 +517,34 @@ const bombGeo=new THREE.CylinderGeometry(0.22,0.22,1.3,8).rotateX(Math.PI/2),bom
 function dropBombs(){
   const _h=NET.role==='host';
   const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead'&&mis.pos==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);if(tgtG&&tgtG.userData.smk)bombPct=Math.round(bombPct*.82);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
-  for(let i=0;i<8;i++){
-    const m=new THREE.Mesh(bombGeo,bombMat);m.visible=false;scene.add(m);
-    bombs.push({m,pos:new V3(i%2?.3:-.3,-1.9,-1.4+i*.65),vel:new V3(windX*.3+(100-bombPct)*rnd(-.12,.12),-4,0),delay:i*0.14});
-  }
+  const wx=windX*.3,sc=(100-bombPct)*.10,nb=BAY.tot||8,hang=mis&&state==='play'&&!NET.role&&Math.random()<.05;BAY.left=nb;BAY.close=9;
+  for(let i=0;i<nb-(hang?1:0);i++)bayBomb(P.m,i,i*(DE?.20:.17),true,wx+rnd(-1,1)*sc);
+  /* kawan melepaskan bom bila nampak bom ketua jatuh: lewat sedikit, tak serentak */
+  for(const w of wingmen)if(w.ok&&w.state==='form'&&w.m.visible){const d0=rnd(.25,1.1);for(let i=0;i<nb;i++)bayBomb(w.m,i,d0+i*(DE?.20:.17),false,wx+rnd(-2,2));}
+  if(NET.role!=='client'&&state==='play'){const say=(t,f)=>setTimeout(()=>{if(state==='play'&&bombDropped)f();},t*1000);
+    if(hang){BAY.hung={t:rnd(20,32)};say(4.2,()=>radio('Dan: We have a hung bomb in the bay! I am going to kick it loose.'));tlAdd('One bomb hung in the rack');}
+    else{say(4.0,()=>radio('Dan: Bomb bay clear. All of them are gone.'));say(6.8,()=>radio('Pilot: Roger, bay clear. Closing the doors.'));}}
   if(_h)netFx('b',0,0,0,bombPct);
 }
 let bayOpen=0;
 function updBay(dt){
-  const tg=(rstate==='bomb')?1:0;bayOpen+=(tg-bayOpen)*Math.min(1,dt*1.5);
-  fleet.forEach(x=>{const d=x.m&&x.m.userData.doors;if(d)d.forEach((m,k)=>{m.position.x=(k?1:-1)*(.26+.52*bayOpen);m.scale.x=1-.82*bayOpen;});});
+  bayStep(dt);
 }
 function updateBombs(dt){
   for(let i=bombs.length-1;i>=0;i--){
     const b=bombs[i];
-    if(b.delay>0){b.delay-=dt;if(b.delay>0)continue;b.m.visible=true;}
-    b.vel.y-=28*dt;b.vel.z+=2.5*dt;b.pos.addScaledVector(b.vel,dt);b.m.position.copy(b.pos);
-    tmp.copy(b.pos).add(b.vel);b.m.lookAt(tmp);
+    if(!b.rel){b.delay-=dt;if(b.delay>0)continue;b.rel=1;b.m.visible=true;bayRel(b);}
+    b.t+=dt;b.vel.y-=(9.8+18.2*clamp((b.t-1.2)/1.6,0,1))*dt;{const o=clamp((b.t-.6)/1.4,0,1);if(b.t>.6)b.vel.z+=2.5*dt;b.pos.y+=b.vel.y*dt;b.pos.z+=b.vel.z*dt;b.pos.x+=b.vel.x*o*dt;}   /* dalam ruang bom udara tenang: hanyut bermula selepas keluar dari badan */
+    b.m.position.copy(b.pos);
+    {const th=Math.atan2(-b.vel.y,75);b.m.rotation.x=DE?-(1.571+th)*(t=>1-Math.exp(-1.5*t)*Math.cos(3.1*t))(Math.max(0,b.t-.55)):-th;}   /* sirip menegakkan bom ke arah angin; SC 250 keluar ekor dulu lalu berpusing */
     if(b.pos.y<ground.position.y+120){
+      if(b.own===false||b.junk){spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,420,300,.5,SPEED);if(b.k%2===0)spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,560,420,5,SPEED);scene.remove(b.m);bombs.splice(i,1);continue;}
       if(tgtG)tgtGroupBombs(b.pos.x-tgtG.position.x,b.pos.z-tgtG.position.z);
       spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,520,380,.5,SPEED);
       spawnPart('fire',b.pos.x,ground.position.y+60,b.pos.z,0,8,0,380,260,1.6,SPEED);
       spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,700,520,6,SPEED);
       scene.remove(b.m);bombs.splice(i,1);
-      if(!bombs.length&&bombDropped){radio(`Bombardier: Good hits on the target! ${bombPct}% on the mark.`);show(`Target bombed! ${bombPct}% accurate`);}
+      if(!bombs.some(q=>q.own&&!q.junk)&&bombDropped){radio(`Bombardier: Good hits on the target! ${bombPct}% on the mark.`);show(`Target bombed! ${bombPct}% accurate`);}
     }
   }
 }
@@ -569,7 +573,7 @@ function beginBomb(){
       else{mis.home=1;rstate='out';wstate='fight';tlAdd('Target covered, bombs brought home');radio('Pilot: Cannot see a thing down there. Lead says bring the bombs home.');return;}}}
   if(NET.role==='host')netFx('t',0,0,0,0);
   bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;placeTarget();if(FLK.tgH>0)flakCloud(Math.min(70,Math.round(FLK.tgH*.35)));
-  show('BOMB RUN! Hold it straight and level!');radio('Bombardier: Target in sight! Bomb bay doors open!');radio(pick(['Hank: Heaviest flak yet! Hold her steady!','Hank: You could walk on this flak! Straight and level!','Zeke: Whole sky is exploding! Keep her steady!']));
+  show('BOMB RUN! Hold it straight and level!');radio('Bombardier: Target in sight! Bomb bay doors open!');RUTSAY(6.5,'Dan: Doors are open. I have eyes on the racks.');radio(pick(['Hank: Heaviest flak yet! Hold her steady!','Hank: You could walk on this flak! Straight and level!','Zeke: Whole sky is exploding! Keep her steady!']));
 }
 function updateRoute(dt){
   if(state!=='play')return;

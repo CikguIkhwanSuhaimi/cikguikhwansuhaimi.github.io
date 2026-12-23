@@ -34,7 +34,7 @@ function wetDraw(i,L){
 }
 function updWet(dt){
   wetLv+=(wetTarget()-wetLv)*Math.min(1,dt*.15);
-  if(state!=='play'||ext||ckOn){wetEl.style.visibility='hidden';crEl.style.visibility=ckOn?'hidden':'';return;}
+  if(state!=='play'||ext||ckOn||RUT.on){wetEl.style.visibility='hidden';crEl.style.visibility=ckOn?'hidden':'';return;}
   crEl.style.visibility='';
   wetEl.style.visibility=cur<2?'visible':'hidden';
   const L=WET[cur]||(WET[cur]=[]);

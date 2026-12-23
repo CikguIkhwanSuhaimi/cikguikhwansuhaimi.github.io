@@ -37,7 +37,7 @@ function updateDrone(dt){
   if(state==='takeoff')pw=tkPh==='park'?(tkT<2.6?0:.25):tkPh==='taxi'?.34:tkPh==='runup'?.3:tkPh==='roll'?Math.min(1.1,.5+tkT*.25):tkPh==='climb'?1.05:.95;
   else if(state==='play')pw=rstate==='form'?.95:.82;
   if(state==='landing')pw=landPh==='approach'||landPh==='peel'?.75:landPh==='rollout'?.5:landPh==='taxi'?(LC.pk?.05:.22):landPh==='stop'||landPh==='done'||landPh==='fadeout'?.15:.6;
-  const ins=ckOn?1.15:(cur===4)?.85:1;  /* ekor jauh dari enjin */
+  const ins=RUT.on?1.05:ckOn?1.15:(cur===4)?.85:1;  /* ekor jauh dari enjin */
   ENG.g.gain.setTargetAtTime(muted?0:(.1+.24*pw)*ins*(pw>0?1:0),t,.35);if(droneG)droneG.gain.setTargetAtTime(.11*(fly?.35+.5*pw:state==='menu'?.5:.2),t,.5);
   ENG.lp.frequency.setTargetAtTime(200+120*pw,t,.5);
   ENG.e.forEach((E,i)=>{const al=(DE&&(i===1||i===3))?false:(fly?P.e[i]>0:true)&&!(state==='takeoff'&&tkPh==='park'&&tkT<2.6+i*1.4);let pe=pw;
