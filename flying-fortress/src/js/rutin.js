@@ -1,34 +1,34 @@
 /* ---------- PANDANGAN KRU: tengok melalui mata seorang kru semasa dia buat rutin ----------
    Setiap kru ada laluan (m) dengan hentian bernama, tugas rawak bila tenang, dan susunan khas semasa bomb run. Bila pejuang datang dia lari ke senapang dan pemain ambil alih turret itu. */
-const RUT={on:false,k:-1,a:null,s:0,to:0,v:0,yaw:0,pit:0,q:[],cur:null,t:0,lt:0,li:0,ph:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0,seq:'',last:'',uy:0,up:0,ut:0,sayT:-99,fl:-99,al:0,h:0};
+const RUT={p:new THREE.Vector3(),gun:false,on:false,k:-1,a:null,s:0,to:0,v:0,yaw:0,pit:0,q:[],cur:null,t:0,lt:0,li:0,ph:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0,seq:'',last:'',uy:0,up:0,ut:0,sayT:-99,fl:-99,al:0,h:0};
 /* p = laluan [x,y,z] (z dalam meter); s = indeks hentian; b = arah asal bila duduk */
 const RUTA=DE?[
- {k:0,nm:'WILLI',job:'RADIO',full:'RADIO OPERATOR',p:[[0,.44,-3.42],[0,.46,-3.12],[0,.50,-2.86],[0,.48,-2.05],[0,.46,-1.45],[0,.44,-.35]],s:{bay:0,set:1,seat:2,aft:4},
+ {k:0,nm:'WILLI',job:'RADIO',full:'RADIO OPERATOR',f:[-.74,-.74,-.74,-.74,-.74,-.74],p:[[0,.44,-3.42],[0,.46,-3.12],[0,.50,-2.86],[0,.48,-2.05],[0,.46,-1.45],[0,.44,-.35]],s:{bay:0,set:1,seat:2,aft:4},
   T:[['set','At the FuG 10 set',[[[-.52,.1,-3.54],2.6],[[-.60,-.26,-3.0],3.4,'key'],[[-.62,-.28,-3.18],2.2,'pen'],[[.52,-.1,-3.54],2.4]],'Dan: Log entry made. Nothing but static out here.'],
      ['seat','Watching the sky aft',[[[.0,1.2,-1.2],2.2],[[-3,2.0,1],2.6],[[3,1.6,2],2.6],[[0,.4,.5],1.4]],'Dan: Nothing behind us. I keep looking.'],
      ['bay','Checking the bomb cells',[[[-.5,-.1,-4.2],2.2],[[.5,-.1,-4.3],2.2],[[0,-.8,-4.5],1.6],[[0,.2,-6.5],1.6]],'Dan: Racks look good. All bombs secure.'],
      ['aft','Looking in on the beam gunners',[[[-.4,.25,-.6],1.8],[[.45,.25,-.6],1.8],[[0,-1.0,-.6],2.0]],'Dan: All quiet in the back. Hands are cold, guns are warm.']]},
- {k:1,nm:'OTTO',job:'ENGINEER',full:'FLIGHT ENGINEER',p:[[0,.44,-3.42],[0,.46,-2.9],[0,.46,-1.9],[0,.42,-1.1],[0,.44,-.2],[0,.42,.7],[0,.38,1.7]],s:{bay:0,gon:3,aft:5,tail:6},
+ {k:1,nm:'OTTO',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.74,-.74,-.74,-.74,-.74,-.73,-.67],p:[[0,.44,-3.42],[0,.46,-2.9],[0,.46,-1.9],[0,.42,-1.1],[0,.44,-.2],[0,.42,.7],[0,.38,1.7]],s:{bay:0,gon:3,aft:5,tail:6},
   T:[['aft','Counting spare drums',[[[.8,-.05,.6],2.2],[[-.8,-.05,.9],2.2],[[0,.05,2.8],1.8]],'Hank: Plenty of ammunition left back here.'],
      ['gon','Looking down past the gondola',[[[0,-1.1,-1.5],2.4],[[0,-1.0,-.3],2.0],[[.8,.2,-1.0],1.8]],'Hank: Engines are running warm but steady.'],
      ['bay','Checking the bomb cells',[[[-.5,.4,-4.0],2.0],[[.5,-.4,-4.4],2.2],[[0,.2,-6.5],1.8]],'Dan: Racks look good. All bombs secure.'],
      ['tail','Checking the control cables',[[[0,.5,3.2],2],[[-.6,.1,2.6],2],[[0,.2,-.6],1.6]],'Hank: Control cables look fine back here.']]},
- {k:5,nm:'KARL',job:'OBSERVER',full:'OBSERVER · BOMBARDIER',p:[[.17,.02,-7.62],[.17,.20,-7.25],[.15,.46,-6.6],[.14,.52,-6.2]],s:{sight:0,seat:1,up:3},
+ {k:5,nm:'KARL',job:'OBSERVER',full:'OBSERVER · BOMBARDIER',f:[-.62,-.56,-.47,-.47],p:[[.17,.02,-7.62],[.17,.20,-7.25],[.15,.46,-6.6],[.14,.52,-6.2]],s:{sight:0,seat:1,up:3},
   T:[['seat','Studying the ground',[[[.1,-.6,-9],2.6],[[-2,-1.2,-9],2.2],[[2,-1.4,-9],2.2],[[-.1,-.25,-8.1],1.8]],'Frank: Visibility is good. I can follow the river.'],
      ['sight','Setting the Lotfe sight',[[[-.05,-.4,-8.2],3.0],[[.1,-1.2,-9],2.4],[[0,.2,-10],1.6]],'Frank: Sight is level. Waiting for the target.'],
      ['up','Comparing the map with the pilot',[[[-.35,.45,-5.8],1.8],[[-.2,.5,-7.3],2.0],[[1.5,.2,-7.5],2.0]],'Frank: On course. Hold this heading.']]}
 ]:[
- {k:7,nm:'DAN',job:'RADIO',full:'RADIO OPERATOR',p:[[.02,.46,-2.02],[.06,.50,-1.72],[.02,.36,-1.42],[-.20,.17,-1.30],[.16,.44,-1.05],[0,.42,-.58],[.30,.42,-.05],[.08,.50,.65]],s:{bay:0,desk:3,win:4,aft:7},
+ {k:7,nm:'DAN',job:'RADIO',full:'RADIO OPERATOR',f:[-.95,-.88,-.88,-.88,-.88,-.80,-.79,-.79],p:[[.02,.46,-2.02],[.06,.50,-1.72],[.02,.36,-1.42],[-.20,.17,-1.30],[.16,.44,-1.05],[0,.42,-.58],[.30,.42,-.05],[.08,.50,.65]],s:{bay:0,desk:3,win:4,aft:7},
   T:[['desk','Working the liaison set',[[[-1,.12,-1.35],2.6],[[-.55,-.32,-1.24],3.4,'key'],[[-.60,-.32,-1.52],2.4,'pen'],[[-1,-.2,-1.0],1.8]],'Dan: Log entry made. Nothing but static out here.'],
-     ['win','Watching the sky through the hatch',[[[.0,1.4,-.75],2.6],[[-.6,1.4,-.2],2.0],[[.6,1.4,-.3],2.2]],'Dan: Sky above us is clear.'],
+     ['win','Watching the sky through the hatch',[[[.31,1.22,-1.62],2.8],[[-.30,1.22,-1.60],2.6],[[.30,1.22,-1.45],1.6]],'Dan: Sky above us is clear.'],
      ['bay','Checking the bomb bay',[[[-.46,.0,-2.9],2.2],[[.46,.0,-2.9],2.2],[[0,-1,-2.9],1.6],[[0,.2,-5],1.6]],'Dan: Racks look good. All bombs secure.'],
      ['aft','Looking in on the waist gunners',[[[-.3,.2,2.6],2.0],[[.3,.2,2.6],1.8],[[0,-.6,1.6],1.8]],'Dan: All quiet in the back. Hands are cold, guns are warm.']]},
- {k:0,nm:'HANK',job:'ENGINEER',full:'FLIGHT ENGINEER',p:[[0,.86,-6.78],[.10,.76,-6.50],[.26,.56,-6.10],[.24,.46,-5.45],[.02,.44,-4.72],[.04,.42,-4.24]],s:{ck:0,aux:3,bay:5},
+ {k:0,nm:'HANK',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.2,-.2,-.2,-.2,-.2,-.2],p:[[0,.86,-6.78],[.12,.82,-6.50],[.27,.76,-6.10],[.25,.78,-5.45],[.03,.74,-4.72],[.04,.66,-4.24]],s:{ck:0,aux:3,bay:5},
   T:[['ck','Reading the engine gauges',[[[0,.32,-7.75],2.8],[[-4,.6,-6.6],2.2],[[4,.6,-6.6],2.2],[[0,.05,-7.35],2.0]],'Hank: Engines are running warm but steady.'],
      ['ck','Calling out speed with the pilots',[[[.1,.55,-7.8],2.0],[[0,.75,-9],2.6],[[0,.05,-7.35],1.6]],'Hank: Oxygen is good up front. Everybody stay on your masks.'],
      ['aux','Moving the fuel transfer valves',[[[-.5,-.1,-4.75],3.0],[[.6,.1,-5.2],2.2],[[-.6,.3,-5.6],1.8]],'Hank: Fuel looks even on all four. Moving the transfer valves.'],
      ['bay','Checking the bomb bay',[[[.46,.1,-3.1],2.2],[[-.46,-.2,-3.1],2.2],[[0,-1,-3],1.6]],'Dan: Racks look good. All bombs secure.']]},
- {k:5,nm:'FRANK',job:'BOMBARDIER',full:'BOMBARDIER',p:[[0,.08,-9.92],[0,.17,-9.62],[.05,.20,-9.25]],s:{sight:0,seat:1,map:2},
+ {k:5,nm:'FRANK',job:'BOMBARDIER',full:'BOMBARDIER',f:[-.72,-.72,-.72],p:[[0,.08,-9.92],[0,.17,-9.62],[.05,.20,-9.25]],s:{sight:0,seat:1,map:2},
   T:[['seat','Studying the ground',[[[0,-.5,-12],2.6],[[-2,-1.4,-12],2.2],[[2,-1.4,-12],2.2]],'Frank: Visibility is good. I can follow the river.'],
      ['sight','Setting the Norden sight',[[[0,-.16,-10.32],3.2],[[0,-1.6,-12],2.2],[[-.8,-.2,-9.9],2.0,'sw']],'Frank: Sight is level. Waiting for the target.'],
      ['map','Checking the map with the navigator',[[[-.72,-.05,-8.9],2.6],[[.8,.1,-9.3],1.8],[[0,.1,-12],1.6]],'Frank: On course. Hold this heading.']]}
@@ -45,45 +45,56 @@ const rutBomb=()=>rstate==='bomb'||bombDropped&&(BAY.close>0||!!BAY.hung);
 function rutStart(i){if(state!=='play'||!INT.ok||(SG&&SG.jump))return;if(rutNear()&&!rutBomb()){show('FIGHTERS CLOSE, CREW IS AT THE GUNS');return;}
   const a=RUTA[i];if(NET.occ.has(a.k)&&a.k!==cur){show('Turret taken by '+netTakenBy(a.k));return;}
   if(walk)endWalk();ckView=false;ext=false;firing=false;$('fire').classList.remove('on');rutFade();const L=rutCv(a);
-  Object.assign(RUT,{on:true,k:a.k,i,a,s:L.d[a.s.seat??a.s.desk??a.s.ck??a.s.gon??0],v:0,q:[],cur:null,seq:'',al:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0});RUT.to=RUT.s;RUT.yaw=null;userYaw=userPitch=0;camera.near=.05;camera.fov=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;camera.updateProjectionMatrix();document.body.classList.add('walk','rut');rutUI();rutNext();}
-function rutEnd(k){if(!RUT.on)return;RUT.on=false;rutFade();document.body.classList.remove('rut','walk');camera.near=.3;ckView=false;setTurret(k===undefined?cur:k,false);camera.updateProjectionMatrix();rutUI();}
+  Object.assign(RUT,{on:true,k:a.k,i,a,s:krS(i,L.d[a.s.seat??a.s.desk??a.s.ck??a.s.gon??0]),v:0,gun:false,hold:false,q:[],cur:null,seq:'',al:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0});RUT.to=RUT.s;RUT.yaw=null;userYaw=userPitch=0;camera.near=.05;camera.fov=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;camera.updateProjectionMatrix();document.body.classList.add('walk','rut');rutUI();rutNext();}
+function rutEnd(k){if(!RUT.on)return;krBack();RUT.on=false;rutFade();document.body.classList.remove('rut','walk');camera.near=.3;ckView=false;setTurret(k===undefined?cur:k,false);camera.updateProjectionMatrix();rutUI();}
 function rutFade(){const f=$('tfade');if(!f)return;f.style.transition='none';f.style.opacity='1';void f.offsetWidth;f.style.transition='opacity .35s ease-out';f.style.opacity='0';}
 function rutUI(){const b=$('rutbar');b.style.display=RUT.on?'grid':'none';b.querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('act',RUT.on&&i===RUT.i);const t=RUTA[i].nm;if(x.firstChild.textContent!==t){x.firstChild.textContent=t;x.lastChild.textContent=RUTA[i].job;}});}
 function rutBtn(){const b=$('crewbtn'),v=state==='play'&&INT.ok?'':'none',t=RUT.on?'EXIT CREW':'CREW';if(b.style.display!==v)b.style.display=v;if(b.textContent!==t)b.textContent=t;}
 $('crewbtn').addEventListener('click',()=>{if(RUT.on)rutEnd();else rutStart(rstate==='bomb'||(rstate==='in'&&(sT-rs)*KMU<60)?0:RUT.li%RUTA.length);});
 document.querySelectorAll('#rutbar button').forEach((x,i)=>x.addEventListener('click',()=>{if(RUT.on&&RUT.i===i)return;RUT.li=i;rutStart(i);}));
-function rutTask(T){RUT.cur=T;RUT.lk=0;RUT.lt=0;RUT.said=0;RUT.to=rutCv(RUT.a).d[RUT.a.s[T[0]]];$('ruttask').textContent=T[1];}
-function rutNext(){const a=RUT.a,B=rutBomb();
-  if(B){const S=a.s.bay!==undefined?RUTB.bay:RUTB.sight,w=bombDropped?(BAY.close>5.6?2:3):bayOpen<.98?0:1;const T=S[w];if(RUT.cur!==T||w===1||w===3)rutTask(T);return;}
-  const L=a.T.filter(t=>t[1]!==RUT.last&&!(bombDropped&&t[0]==='bay'));const T=pickQ(L);RUT.last=T[1];rutTask(T);}
+function rutTask(T,R){R=R||RUT;R.cur=T;R.lk=0;R.lt=0;R.said=0;R.said2=0;R.to=rutCv(R.a).d[R.a.s[T[0]]];if(R===RUT)$('ruttask').textContent=T[1];}
+function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
+  if(R.gun||(!pov&&(state!=='play'||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(cur===a.k&&!RUT.on)))){rutTask(KRG[a.k],R);return;}   /* di senapang sendiri */
+  if(B){const S=a.s.bay!==undefined?RUTB.bay:RUTB.sight,w=bombDropped?(BAY.close>5.6?2:3):bayOpen<.98?0:1;const T=S[w];if(R.cur!==T||w===1||w===3)rutTask(T,R);return;}
+  let L=a.T.filter(t=>t[1]!==R.last&&!(bombDropped&&t[0]==='bay'));if(!pov){L=L.filter(t=>krFree(R,t[0]));if(!L.length||Math.random()<.4||R.last===undefined){R.last='';rutTask(krRest(a.k),R);return;}}
+  const T=pickQ(L);R.last=T[1];rutTask(T,R);}
 const pickQ=L=>L[Math.random()*L.length|0];
 function rutFlak(d){if(!RUT.on)return;const p=clamp(1-d/300,0,1);if(Math.random()<p+.25)RUT.dT=Math.max(RUT.dT,rnd(.4,.9)+p*.5);RUT.sv+=rnd(-1,1)*p*1.6;RUT.srv+=rnd(-1,1)*p*2;
   if(d<110&&mt-RUT.fl>38&&Math.random()<.5){RUT.fl=mt;rutSay(pickQ(['Dan: Close one! I felt that through the floor.','Hank: Flak under us! Keep your heads down!']),3);}}
 function rutHit(dm){if(!RUT.on)return;RUT.sv+=rnd(-1,1)*3;RUT.srv+=rnd(-1,1)*3.6;if(Math.random()<.6)RUT.dT=Math.max(RUT.dT,rnd(.4,1));}
 function sfxKey(){if(!AC||muted)return;let t=AC.currentTime+.02;const g=AC.createGain(),o=AC.createOscillator();o.frequency.value=780;g.gain.value=0;o.connect(g);g.connect(master||AC.destination);for(const c of pickQ(['.-..','-.-','--.','...-','-..','.--.'])+pickQ(['.-','-.','..','--.'])){const L=c==='.'?.06:.18;g.gain.setValueAtTime(.022,t);g.gain.setValueAtTime(0,t+L);t+=L+.06;}o.start();o.stop(t+.05);}
-const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rT=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rE=new THREE.Euler(0,0,0,'YXZ');
-function rutStep(dt){
-  const R=RUT,a=R.a,L=rutCv(a);dt=Math.min(dt,.05);
-  const B=rutBomb();if(!B&&rutNear()){R.al+=dt;if(R.al===dt)show(`FIGHTERS! ${DE?CREW[a.k].name.toUpperCase():a.nm} TO THE GUN`);if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else R.al=0;
-  const T=R.cur,md=T[4];
+/* bersama: pemain (POV) dan kru ambien guna otak yang sama */
+function rutThink(R,dt){
+  const a=R.a,L=rutCv(a),pov=R===RUT,B=rutBomb();let T=R.cur,md=T[4];
   /* berjalan: mula dan berhenti lembut, laju orang berhati-hati dalam lorong sempit */
-  const dd=R.to-R.s,vm=R.al>0?2.2:1.05,vt=Math.sign(dd)*Math.min(vm,Math.sqrt(2*1.5*Math.abs(dd)));R.v+=clamp(vt-R.v,-2.4*dt,2.4*dt);if(Math.abs(dd)<.012&&Math.abs(R.v)<.12){R.s=R.to;R.v=0;}else R.s=clamp(R.s+R.v*dt,0,L.tot);
+  const dd=R.to-R.s,vm=R.gun?2.3:R.vm||1.05,vt=R.hold?0:Math.sign(dd)*Math.min(vm,Math.sqrt(2*1.5*Math.abs(dd)));R.v+=clamp(vt-R.v,-2.4*dt,2.4*dt);if(Math.abs(dd)<.012&&Math.abs(R.v)<.12){R.s=R.to;R.v=0;}else R.s=clamp(R.s+R.v*dt,0,L.tot);
   const u=L.tot?R.s/L.tot:0,sp=Math.abs(R.v),mv=sp>.25;L.cv.getPointAt(clamp(u,0,1),_rA);
-  if(mv){R.h+=dt*sp/.62*Math.PI;const p=Math.floor(R.h/Math.PI);if(p!==R.ph){R.ph=p;if(AC&&!muted)noiseBurst(.06,'lowpass',400,170,.09);}}
+  if(mv){R.h+=dt*sp/.62*Math.PI;const p=Math.floor(R.h/Math.PI);if(p!==R.ph){R.ph=p;if(pov&&AC&&!muted)noiseBurst(.06,'lowpass',400,170,.09);}}
   /* sasaran pandangan */
   const k=T[2],q=k[Math.min(R.lk,k.length-1)];R.lt+=dt;
-  if(mv&&Math.abs(dd)>.35){L.cv.getTangentAt(clamp(u,0,1),_rB).multiplyScalar(Math.sign(R.v));_rT.copy(_rA).addScaledVector(_rB,1.6);_rT.y-=.45;R.lt=0;}
+  if(R.hold)_rT.set(q[0][0],q[0][1],q[0][2]);
+  else if(mv&&Math.abs(dd)>.35){L.cv.getTangentAt(clamp(u,0,1),_rB).multiplyScalar(Math.sign(R.v));_rT.copy(_rA).addScaledVector(_rB,1.6);_rT.y-=.45;R.lt=0;}
   else{_rT.set(q[0][0],q[0][1],q[0][2]);
-    if(md==='drop'){const F=bombs.filter(x=>x.own&&x.rel),b=F.find(x=>x.t<1.7)||F[F.length-1];if(b&&b.pos.y>-1500){_rT.copy(b.pos);P.m.worldToLocal(_rT);_rT.z*=BZ;}}
-    if(q[2]&&!R.said2&&R.lt>.7){R.said2=1;if(q[2]==='key'){sfxKey();setTimeout(()=>RUT.on&&sfxKey(),1300);}else if(q[2]==='sw')sfxClunk(.25);else if(AC&&!muted)for(let i=0;i<5;i++)setTimeout(()=>noiseBurst(.07,'bandpass',3200,2600,.012),i*170);}
-    if(R.lk===(k.length>1?1:0)&&R.lt>.8&&!R.said){R.said=1;if(T[3]&&Math.random()<.75)rutSay(T[3],16);}
-    if(R.lt>q[1]){R.lt=0;R.said2=0;R.lk++;if(R.lk>=k.length)rutNext();}
-    else if(B&&(md===undefined||md==='open'&&bayOpen>.98&&R.lk>0||md!=='gone'&&md!=='drop'&&bombDropped||md==='drop'&&BAY.close<=5.6))rutNext();}
+    if(md==='drop'){const F=bombs.filter(x=>x.own&&x.rel),b=F.find(x=>x.t<1.7)||F[F.length-1];if(b&&b.pos.y>-1500){_rT.copy(b.pos);P.m.worldToLocal(_rT);_rT.z*=BZ;if(T[0]==='bay')_rT.z=Math.min(_rT.z,_rA.z-.58*Math.abs(_rT.y-_rA.y));}}   /* kekal tengok melalui bukaan, bukan ke lantai bawah kaki */
+    if(R.gun&&T===KRG[a.k]){const f=krFoe();if(f){_rT.copy(f);P.m.worldToLocal(_rT);_rT.z*=BZ;}}
+    if(pov&&q[2]&&!R.said2&&R.lt>.7){R.said2=1;if(q[2]==='key'){sfxKey();setTimeout(()=>RUT.on&&sfxKey(),1300);}else if(q[2]==='sw')sfxClunk(.25);else if(AC&&!muted)for(let i=0;i<5;i++)setTimeout(()=>noiseBurst(.07,'bandpass',3200,2600,.012),i*170);}
+    if(R.lk===(k.length>1?1:0)&&R.lt>.8&&!R.said){R.said=1;if(T[3]&&Math.random()<(pov?.75:.4))rutSay(T[3],pov?16:80);}
+    if(R.lt>q[1]){R.lt=0;R.said2=0;R.lk++;if(R.lk>=k.length)rutNext(R);}
+    else if(B&&T!==KRG[a.k]&&(md===undefined||md==='open'&&bayOpen>.98&&R.lk>0||md!=='gone'&&md!=='drop'&&bombDropped||md==='drop'&&BAY.close<=5.6))rutNext(R);}
+  R.p.copy(_rA);R.L_=_rT.distanceTo(_rA);R.ly=_rT.y;R.mv=mv;
+  _rB.copy(_rT).sub(_rA);let ty=Math.atan2(-_rB.x,-_rB.z),tp=Math.atan2(_rB.y,Math.hypot(_rB.x,_rB.z));if(Math.hypot(_rB.x,_rB.z)<.25&&R.yaw!==null)ty=R.yaw;const tm=performance.now()/1000+a.k;ty+=Math.sin(tm*.7)*.02+Math.sin(tm*1.9)*.008;tp+=Math.cos(tm*.9)*.014;tp=clamp(tp,-1.25,1.1);
+  if(R.yaw===null){R.yaw=ty;R.pit=tp;}const kk=Math.min(1,dt*(R.gun?7:3.6));R.yaw+=clamp(angD(ty,R.yaw)*kk,-2.6*dt,2.6*dt);R.pit+=clamp((tp-R.pit)*kk,-2*dt,2*dt);
+}
+const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rT=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rE=new THREE.Euler(0,0,0,'YXZ');
+function rutStep(dt){
+  const R=RUT,a=R.a;dt=Math.min(dt,.05);
+  const B=rutBomb();if(!B&&rutNear()){R.al+=dt;if(R.al===dt)show(`FIGHTERS! ${DE?CREW[a.k].name.toUpperCase():a.nm} TO THE GUN`);if(R.al>.9&&SET.crewg==='watch'){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;if(R.gun){R.gun=false;rutNext();}}
+  rutThink(R,dt);
+  const L=rutCv(a),tm=performance.now()/1000,sp=Math.abs(R.v);
   /* badan: tunduk, terhuyung, bernafas */
   R.dT-=dt;const w=R.dT>0?1:0;R.dk+=(w-R.dk)*Math.min(1,dt*(w?9:2.6));R.sv+=(-R.sx*60-R.sv*6.5)*dt;R.sx+=R.sv*dt;R.srv+=(-R.sr*55-R.srv*6)*dt;R.sr+=R.srv*dt;
-  const tm=performance.now()/1000,en=Math.min(1,sp/.9),bob=(Math.abs(Math.sin(R.h))-.6)*.032*en+Math.sin(tm*1.5)*.004,sway=Math.sin(R.h)*.016*en+R.sx*.35;
-  _rB.copy(_rT).sub(_rA);let ty=Math.atan2(-_rB.x,-_rB.z),tp=Math.atan2(_rB.y,Math.hypot(_rB.x,_rB.z));if(Math.hypot(_rB.x,_rB.z)<.25&&R.yaw!==null)ty=R.yaw;ty+=Math.sin(tm*.7)*.02+Math.sin(tm*1.9)*.008;tp+=Math.cos(tm*.9)*.014;tp=clamp(tp,-1.25,1.1);
-  if(R.yaw===null){R.yaw=ty;R.pit=tp;}const kk=Math.min(1,dt*(R.al>0?7:3.6));R.yaw+=clamp(angD(ty,R.yaw)*kk,-2.6*dt,2.6*dt);R.pit+=clamp((tp-R.pit)*kk,-2*dt,2*dt);
+  const en=Math.min(1,sp/.9),bob=(Math.abs(Math.sin(R.h))-.6)*.032*en+Math.sin(tm*1.5)*.004,sway=Math.sin(R.h)*.016*en+R.sx*.35;
+  _rA.copy(R.p);
   /* pemain boleh toleh sendiri; lepas 2.5 s kepala kembali kepada kerja */
   if(userYaw!==R.uy||userPitch!==R.up)R.ut=2.5;else if((R.ut-=dt)<0){const c=Math.max(0,1-dt*2);userYaw*=c;userPitch*=c;}userYaw=clamp(userYaw,-1.7,1.7);userPitch=clamp(userPitch,-1.2,1.2);R.uy=userYaw;R.up=userPitch;
   P.m.updateMatrixWorld(true);_rA.y+=bob-R.dk*.16;_rA.x+=sway;const cs=Math.cos(R.yaw),sn=Math.sin(R.yaw);_rA.z/=BZ;camera.position.copy(P.m.localToWorld(_rA));

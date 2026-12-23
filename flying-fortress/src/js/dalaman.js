@@ -4,7 +4,7 @@
 const CGEO={};let CGL='l';
 const dalDec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer);};
 const DALF=DE?'de':'us';
-const CREWP=fetch('crew'+DALF+'.json').then(r=>{if(!r.ok)throw new Error('crew '+r.status);return r.json();}).then(J=>{for(const k in J){const o=J[k];CGEO[k]={p:dalDec(o.p,Int16Array),n:dalDec(o.n,Int8Array),c:dalDec(o.c,Uint8Array),i:dalDec(o.i,Uint16Array)};}}).catch(e=>console.warn('crew model',e));
+const CREWP=fetch('crew'+DALF+'.json').then(r=>{if(!r.ok)throw new Error('crew '+r.status);return r.json();}).then(J=>{for(const k in J){const o=J[k];CGEO[k]={s:o.s&&dalDec(o.s,Uint8Array),p:dalDec(o.p,Int16Array),n:dalDec(o.n,Int8Array),c:dalDec(o.c,Uint8Array),i:dalDec(o.i,Uint16Array)};}}).catch(e=>console.warn('crew model',e));
 /* mkFig('sit'..) -> kunci CGEO; pose yang tiada untuk pihak itu guna yang paling hampir */
 const CGP={stand:'gun',sit:'sit',kneel:'kneel',desk:'desk',gun:'gun',lie:'lie',up:'stand'},CGY={sit:.10,kneel:.10};
 function cgFind(f){if(!f)return null;const F=f.f==='de'?'de':'us',p=CGP[f.p]||f.p;return CGEO[F+'_'+p+'_'+CGL]||CGEO[F+'_'+p+'_l']||null;}
@@ -59,7 +59,7 @@ const INSPOT=DE?[['Inside: cockpit',[.30,.56,-5.75],[-.05,.05,-8]],['Inside: aft
 const CGH={usgun:[0,1.40,-.035],degun:[0,1.425,-.035],usstand:[0,1.565,-.04],ussit:[0,1.135,-.045],desit:[0,1.135,-.045],usdesk:[0,1.075,-.075],uskneel:[0,1.085,-.065],dekneel:[0,1.085,-.065],delie:[0,.36,-.21]};
 const CGT=[[1,1,1],[.93,.95,.98],[1.07,1.02,.95],[.88,.90,.92],[1.0,.96,.88],[.96,1,.93],[1.05,1.05,1.05],[.9,.88,.84],[.97,.98,1],[1.04,.99,.92]];
 const CGB={gun:[1.215,.150],stand:[1.365,.150],up:[1.365,.150],sit:[.935,.150],kneel:[.895,.148],desk:[.905,.150]};
-const CGHD=[];let cgAt=false,cgNm='';const CGN={cv:null,tx:null};
+const CGHD=[],KRX=[],KRON={v:false},KRI=new Set(DE?[0,1,5]:[0,5,7]);let cgAt=false,cgNm='';const CGN={cv:null,tx:null};
 function cgName(n){if(n===8)return DE?'Pilot':'PILOT';if(n===9)return 'CO-PILOT';const c=CREW[n];return c?((c.full||c.name)+'').replace(/\b(Sgt|Cpl|Pvt|Lt|Uffz|Fw|Gefr|Ofw|Ogefr)\./,(a,b)=>b.toUpperCase()+'.'):'';}
 function cgNames(){const k=[0,1,2,3,4,5,6,7,8,9].map(cgName),s=k.join('|');if(s===cgNm)return;cgNm=s;const c=CGN.cv,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.textAlign='center';g.textBaseline='middle';
   k.forEach((t,i)=>{if(!t)return;const y=(i+.5)*c.height/10;g.font=(DE?'bold 30px ':'bold 32px ')+'"Courier New",monospace';g.fillStyle=DE?'rgba(28,28,24,.85)':'rgba(238,226,196,.88)';g.fillText(t.toUpperCase(),c.width/2,y);});CGN.tx.needsUpdate=true;}
@@ -80,10 +80,10 @@ function cgHeads(dt){if(!CGHD.length||!P.m.userData.crew.visible)return;
       if(tg&&h.n!==7){h.G.getWorldPosition(_cgA);h.G.getWorldQuaternion(_cgQ);const d=_cgA.sub(tg).negate().applyQuaternion(_cgQ.invert()),y=Math.atan2(-d.x,-d.z);if(Math.abs(y)<1.9){h.ty=clamp(y,-h.mx,h.mx);h.tp=clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.4,.5);h.t=.25;}}}
     const k=Math.min(1,dt*4.5);h.yw+=(h.ty-h.yw)*k;h.pt+=(h.tp-h.pt)*k;cgReact(h,dt);h.m.rotation.set(h.pt-h.dk*.42,h.yw,h.s*.25);}}
 /* reaksi badan: tunduk bila flak meletup dekat, terhuyung bila pesawat dihentam, terhentak bila menembak */
-function cgKick(d,hit){const p=clamp(1-d/300,0,1);for(const h of CGHD){if(!hit&&Math.random()<p*.9+.1)h.dT=Math.max(h.dT,rnd(.35,1.1)+p*.5);const k=(hit?rnd(.7,1.3):rnd(.2,.5)*p);h.sv+=k*(Math.random()<.5?-1:1)*2.4;h.sxv+=k*rnd(-1.6,1.6);if(hit&&Math.random()<.5)h.dT=Math.max(h.dT,rnd(.3,.9));}}
+function cgKick(d,hit){const p=clamp(1-d/300,0,1);for(const h of CGHD.concat(KRX)){if(!hit&&Math.random()<p*.9+.1)h.dT=Math.max(h.dT,rnd(.35,1.1)+p*.5);const k=(hit?rnd(.7,1.3):rnd(.2,.5)*p);h.sv+=k*(Math.random()<.5?-1:1)*2.4;h.sxv+=k*rnd(-1.6,1.6);if(hit&&Math.random()<.5)h.dT=Math.max(h.dT,rnd(.3,.9));}}
 function cgReact(h,dt){dt=Math.min(dt,.05);h.dT-=dt;const w=h.dT>0?1:0;h.dk+=(w-h.dk)*Math.min(1,dt*(w?11:3.2));h.sv+=(-h.s*70-h.sv*7.5)*dt;h.s+=h.sv*dt;h.sxv+=(-h.sx*70-h.sxv*7.5)*dt;h.sx+=h.sxv*dt;
   const c=CREW[h.n],jl=c&&c.jl>0?(c.jl-=dt,1):0,low=h.p==='lie'?.25:h.p==='sit'||h.p==='desk'||h.p==='kneel'?.75:1;
-  h.B.rotation.set(-h.dk*.15*low+h.sx*.30*low,0,h.s*.42*low);h.B.position.set(h.s*.05,-h.dk*.045*low,jl?rnd(.002,.014):0);h.G.visible=!(RUT.on&&RUT.k===h.n);}
+  h.B.rotation.set(-h.dk*.15*low+h.sx*.30*low,0,h.s*.42*low);h.B.position.set(h.s*.05,-h.dk*.045*low,jl?rnd(.002,.014):0);{const id=mt*.55+h.n*1.9;h.B.rotation.z+=Math.sin(id)*.014*low;h.B.rotation.x+=Math.sin(id*.61+1)*.010*low;}h.G.visible=!(KRON.v&&KRI.has(h.n))&&!(RUT.on&&RUT.k===h.n);}
 /* kepala kru kapal kawan: satu mesh, kepala dipusing di shader ikut id (leher berpintal halus) */
 const cwBC=u=>sh=>{sh.uniforms.uYw=u;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aH;uniform vec2 uYw[12];\nmat3 hR(){int i=int(aH.w);vec2 a=vec2(0.0);if(i>0){for(int k=0;k<12;k++)if(k==i)a=uYw[k];a*=fract(aH.w);}float c=cos(a.x),s=sin(a.x),d=cos(a.y),e=sin(a.y);return mat3(c,0.0,-s,0.0,1.0,0.0,s,0.0,c)*mat3(1.0,0.0,0.0,0.0,d,e,0.0,-e,d);}').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nif(aH.w>0.5)objectNormal=hR()*objectNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\nif(aH.w>0.5)transformed=aH.xyz+hR()*(transformed-aH.xyz);');};
 function cwStep(dt){for(const m of B17S){if(m===bomber)continue;const u=m.userData,c=u.crew;if(!c||!c.visible||!m.visible)continue;

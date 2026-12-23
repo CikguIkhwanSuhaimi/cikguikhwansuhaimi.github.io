@@ -28,6 +28,7 @@ de
 dalaman
 bay
 rutin
+kru
 ui
 main
 photo
