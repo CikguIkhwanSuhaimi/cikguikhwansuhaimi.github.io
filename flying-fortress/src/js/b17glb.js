@@ -39,7 +39,7 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
        vec3 od=mix(vec3(.47,.49,.46),vec3(.29,.30,.19),up)*(.78+.3*mx);diffuseColor.rgb=mix(c,od,metal);}`);
     if(glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`{float fr=pow(1.0-clamp(abs(dot(normalize(-vViewPosition),normal)),0.0,1.0),2.2);
       vec3 rv=reflect(normalize(vViewPosition),normal);float sk=smoothstep(-.25,.55,rv.y);vec3 env=mix(vec3(.36,.38,.33),vec3(.80,.87,.93),sk)+vec3(.25)*smoothstep(.55,.7,rv.y)*(1.0-smoothstep(.7,.85,rv.y));
-      float kf=1.0-uFP*.85;outgoingLight=mix(outgoingLight,env,(.22+fr*.55)*kf);diffuseColor.a=clamp((diffuseColor.a+.1+fr*.62)*kf,0.0,.88)*mix(1.0,smoothstep(1.8,3.2,distance(vWP,cameraPosition)),uFP);}
+      float kf=1.0-max(uFP,${own?'uIN':'0.0'})*.92;outgoingLight=mix(outgoingLight,env,(.22+fr*.55)*kf);diffuseColor.a=clamp((diffuseColor.a+.1+fr*.62)*kf,0.0,.88)*mix(1.0,smoothstep(1.8,3.2,distance(vWP,cameraPosition)),max(uFP,${own?'uIN':'0.0'}));}
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
     sh.fragmentShader=f;};
   m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'')+(glass?'gl':'');

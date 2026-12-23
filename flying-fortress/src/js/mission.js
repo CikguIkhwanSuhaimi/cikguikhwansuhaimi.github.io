@@ -21,6 +21,7 @@ function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;le
   setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
   if(RUT.on&&RUT.tk&&!ext){hfShoot();return;}
+  if(REAL.on&&!RUT.on&&!ext&&!walk&&!ckOn){realShoot();return;}
   if(ext||walk||ckOn||RUT.on)return;
   {const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}
   const side=single?1:((gunSide^=1)?1:-1);

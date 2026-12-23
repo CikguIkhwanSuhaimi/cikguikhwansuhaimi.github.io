@@ -1,6 +1,6 @@
 /* ---------- KRU HIDUP BERSAMA: sedar bila ada orang lalu, nafas dalam topeng, dan pergi tolong kawan yang pengsan ---------- */
 let HELP=null;   /* {v mangsa, k penolong, T tugas, t, age} */
-const HDW=DE?{2:[1,'mid'],3:[1,'mid'],0:[1,'near'],1:[0,'aft']}:{2:[7,'help'],3:[7,'help'],1:[7,'aft'],6:[5,'map']};
+const HDW=DE?{2:[1,'mid'],3:[1,'mid'],0:[1,'near'],1:[0,'help']}:{2:[7,'help'],3:[7,'help'],1:[7,'aft'],6:[5,'map']};
 const HDSP=DE?{0:'Dan',1:'Hank',5:'Frank',2:'Zeke',3:'Eddie',8:'Pilot'}:{7:'Dan',0:'Hank',5:'Frank',2:'Zeke',3:'Eddie',8:'Pilot',6:'Ray',1:'Jack',4:'Walt'};
 const hdCan=v=>{const w=HDW[v];return !!w&&KRON.v&&NET.role!=='client'&&!HELP&&!CREW[w[0]].ox&&!(cur===w[0]&&!RUT.on)&&!(RUT.on&&RUT.k===v)&&!rutBomb();};
 const hdList=()=>Object.keys(HDW).map(Number).filter(v=>v!==cur&&hdCan(v));
@@ -13,7 +13,7 @@ function hdStart(v){if(!hdCan(v))return false;const w=HDW[v],L=[0,0,0],H=[0,0,0]
 function hdEnd(ok){const H=HELP;if(!H)return;HELP=null;if(H.w){const R=hdBrain(H.k);if(ok)lkDone(H);if(R)rutNext(R);return;}CREW[H.v].ox=0;const R=hdBrain(H.k);if(R)rutNext(R);if(ok&&state==='play'){radio(HDSP[H.k]+': His hose came loose. He is breathing again.');setTimeout(()=>{if(state==='play')radio(`${CREW[H.v].name}: ...what happened? I am back. I am back.`);},3600);}}
 const HD={gap:20,bt:0,bi:0,sp:[],n:0};
 function hdStep(dt){if(!KRON.v)return;hdProps();if(!DE){krCtl();krYoke(dt);}if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[0].rotation.y=-A.val;}
-  if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*.86;H.H[1]=q.y-.06;H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);}
+  if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*.86;H.H[1]=q.y-.06;H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);if(DE&&H.v===0&&!H.w){H.H[0]=.13;H.H[1]=.62;H.H[2]=-2.42;}if(DE&&H.v===1){H.H[0]=.10;H.H[1]=-.92;H.H[2]=-.95;}}
     if(!H.go&&H.age>2.3&&state==='play'){H.go=1;radio(HDSP[H.k]+(H.w?': He is hit. I am going to help him.':': He is out cold. I am going to him.'));if(R)rutNext(R);}
     if(state!=='play'||(CREW[H.v].dead&&!H.w)||(H.w&&!CREW[H.v].hurt)||CREW[H.k].dead||CREW[H.k].ox>0||(cur===H.k&&!RUT.on)){hdEnd(false);}
     else if(H.go&&R&&R.cur===H.T&&Math.abs(R.to-R.s)<.05){H.t+=dt;if(H.t>(H.w?8:4.6))hdEnd(true);}else if(H.age>50)hdEnd(false);}
@@ -26,7 +26,7 @@ function hdStep(dt){if(!KRON.v)return;hdProps();if(!DE){krCtl();krYoke(dt);}if(h
       for(const A of ACT){const pov=RUT.on&&RUT.k===A.k;if(A.a.fx||!A.eyeOk||(!pov&&Math.abs(A.v)<.2))continue;const d=Math.hypot(A.eye.x-_hdV.x,A.eye.z-_hdV.z);if(d<bd){bd=d;hit=A;}}}
     if(hit&&!h.near){h.see=rnd(1.4,2.8);hdGreet(h.n,hit);}h.near=!!hit;h.see=Math.max(0,(h.see||0)-dt);if(hit){h.sp=h.sp||new THREE.Vector3();h.sp.copy(hit.eye);h.sp.z/=BZ;P.m.localToWorld(h.sp);}else h.see=Math.min(h.see,.3);
     const g=hit&&(h.n===2||h.n===3)&&bd<.95?1:0;h.gv=(h.gv||0)+(g-(h.gv||0))*Math.min(1,dt*3);}
-  hdBreath(dt);lukaStep(dt);kbStep(dt);fcStep(dt);gnStep(dt);jarumStep(dt);ykStep(dt);sunIn();}
+  hdBreath(dt);lukaStep(dt);kbStep(dt);fcStep(dt);gnStep(dt);jarumStep(dt);ykStep(dt);stStep(dt);sunIn();}
 function hdGreet(n,A){if(state!=='play'||NET.role==='client'||HD.gap>0||HELP||rutBomb())return;const pov=RUT.on&&RUT.k===A.k;if(Math.random()>(pov?.75:.25))return;
   const M={2:['Zeke: Go ahead. I will squeeze over.','Zeke: Bring back some heat from up front.'],3:['Eddie: Watch your step back here.','Eddie: Good to see a friendly face.'],8:['Pilot: How are we doing back there?','Pilot: Everything steady up here.']}[n];if(!M)return;HD.gap=rnd(70,120);
   radio(pickQ(M));const s=HDSP[A.k],r=n===8?(s==='Dan'?null:s+': Gauges look good from here.'):s==='Frank'?null:s+': Just checking on you.';if(r&&Math.random()<.8)setTimeout(()=>{if(state==='play')radio(r);},3000);}

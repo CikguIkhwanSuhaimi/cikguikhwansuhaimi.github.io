@@ -21,7 +21,7 @@ function jarumStep(dt){if(!KRON.v||!INT.g)return;const vis=RUT.on||!!walk||photo
 /* ---- api kecil dan lubang di kabin ---- */
 let CAB=null,SH=null;const KB={gap:0,pt:[],fx:[],ex:null,sg:75,cool:0};
 /* [k kru, hentian, arah dinding x, y, z, tangan kiri?] */
-const KBS=DE?[[1,'mid',1,.12,.35],[1,'aft',-1,.40,1.45],[1,'aft',1,.42,1.30],[0,'aft',1,.42,-1.35]]:[[7,'aft',1,.32,.75],[7,'aft',-1,.30,.55],[7,'help',-1,.36,1.35],[0,'bay',-1,.55,-4.35]];
+const KBS=DE?[[1,'mid',1,.12,.35],[1,'aft',-1,.40,1.45],[1,'aft',1,.42,1.30],[0,'aft',1,.42,-2.72]]:[[7,'aft',1,.32,.75],[7,'aft',-1,.30,.55],[7,'help',-1,.36,1.35],[0,'bay',-1,.55,-4.35]];
 const KBF=DE?[[1,'aft',.26,-.71,1.22],[1,'tail',-.24,-.66,2.35]]:[[7,'aft',-.42,-.76,1.10],[7,'help',.30,-.78,2.75],[0,'aux',.36,-.17,-5.05]];
 const kbTask=k=>CAB&&CAB.go&&CAB.k===k&&(CAB.fire||!rutNear())?CAB.T:SH&&SH.k===k?SH.T1:SH&&SH.v===k?SH.T2:null;
 const kbFire=k=>!!(CAB&&CAB.go&&CAB.fire&&CAB.k===k);

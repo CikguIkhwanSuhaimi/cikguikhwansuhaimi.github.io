@@ -3,7 +3,7 @@ s=open('/home/claude/t/sqv.py').read().replace('spawnFighter=()=>{}','window._sf
 s=s[:i]+'''        for _ in range(60):
             await g.wait_for_timeout(500)
             if await ev("!!INT.g&&(GLB.on||HE.on)"):break
-        await adv(2);await g.set_viewport_size({'width':int(sys.argv[2]) if len(sys.argv)>2 else 412,'height':860});await ev("resize();document.getElementById('tfade').style.display='none';flakRate=0;0")
+        await adv(2);await g.set_viewport_size({'width':int(sys.argv[2]) if len(sys.argv)>2 else 412,'height':860});await ev("resize();document.getElementById('tfade').style.display='none';flakRate=0;const _u=update;update=d=>{hyp=0;o2T=99;return _u(d);};0")
         n=0;im=[]
         async def sh():
             nonlocal n

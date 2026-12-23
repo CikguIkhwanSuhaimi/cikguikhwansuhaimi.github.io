@@ -529,7 +529,7 @@ function nearestAround(pos,range,k){
   for(const f of fighters){if(f.state!=='fly')continue;const q=f.m.position,d=q.distanceTo(pos);if(d<bd&&(k===undefined||wArc(k,q.x-pos.x,q.y-pos.y,q.z-pos.z))){bd=d;best=f;}}
   return best;
 }
-const gA=new V3(),gD=new V3();
+const gA=new V3(),gD=new V3(),gM=new V3();
 function gunnerTick(g,o,dt,find){
   if(g.dead)return;if(g.ox>0){g.ox-=dt;g.burst=0;return;}
   const S=g.stn||(g.stn={ammo:DE?DRUM:700,jam:0,jamT:0,rl:0});
@@ -542,7 +542,8 @@ function gunnerTick(g,o,dt,find){
     g.t-=dt;
     if(g.t<=0){
       g.t=DE?.061:0.115;g.burst--;
-      const f=find(g.sk.range);if(!f||g.aimE>.24){g.burst=0;return;}
+      const f=find(g.sk.range);if(!f||g.aimE>.14){g.burst=0;return;}
+      if(g.kind==='crew'&&P.m.userData.gunPiv){const k=CREW.indexOf(g),pv=P.m.userData.gunPiv[k];if(pv&&!pv.userData.off){g.sd=-(g.sd||1);const tw=pv.userData.mx||0;gM.set(g.sd*tw,0,pv.userData.mz||-1);pv.updateWorldMatrix(true,false);o=pv.localToWorld(gM);}}   /* peluru keluar dari muncung sebenar */
       const d=o.distanceTo(f.m.position);
       {const tf=d/650;gA.copy(f.m.position).addScaledVector(f.vel,tf*g.sk.lead*(1+rnd(-.3,.3)));gA.z-=SPEED*BDRAG*tf*tf*.5*g.sk.lead;gA.y+=4.9*tf*tf*g.sk.lead;}
       gD.copy(gA).sub(o).normalize();
@@ -557,7 +558,7 @@ function gunnerTick(g,o,dt,find){
     g.tk=(g.tk||0)-dt;if(g.tk<=0){g.tk=rnd(.25,.45);const tf=find(Math.min(1600,g.sk.range*2));
       if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm;}}else g.tgt=null;}
     if(g.tgt&&g.tgt.state==='fly'){if(g.tkd>0)g.tkd-=dt;else{const d=o.distanceTo(g.tgt.m.position),tf=d/650;gA.copy(g.tgt.m.position).addScaledVector(g.tgt.vel,tf*g.sk.lead);gD.copy(gA).sub(o).normalize();g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=Math.max(g.aimT||0,.3);}}
-    if(g.wait<=0&&g.aimE>.13)g.wait=.12;   /* tunggu laras sampai ke sasaran dahulu */
+    if(g.wait<=0&&g.aimE>.07)g.wait=.12;   /* tunggu laras sampai ke sasaran dahulu */
     if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;const bt=find(g.sk.range*0.9);if(bt&&!ffLine(o,bt.m.position))g.burst=rnd(g.sk.burst[0],g.sk.burst[1])|0;}
   }
 }
@@ -574,7 +575,7 @@ function aimGuns(m,gunners,dt){
   const piv=m.userData.gunPiv;if(!piv||!m.visible){for(const g of gunners)if(g)g.aimE=undefined;return;}
   giq.copy(m.quaternion).invert();
   for(let k=0;k<piv.length;k++){
-    const g=gunners[k],pv=piv[k];if(!g)continue;
+    const g=gunners[k],pv=piv[k];if(!g)continue;if(REAL.on&&k===cur&&m===P.m){g.aimE=0;continue;}   /* pemain memegang senapang ini */
     if(k===6&&!GLB.on){const sd=GUNPOS[6][0]<0?-1:1;pv.position.x=sd*.9;}
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
     else{const GR=DE?GRDE:GREST;gdv.set(GR[k][0],GR[k][1],GR[k][2]);if(state==='play'&&(k===0||k===1||k===4||k===5)){const w=mt*.23+k*1.7+(m.id%7);gdv.x+=Math.sin(w)*.55;gdv.y+=Math.sin(w*.61)*.12;}if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
@@ -585,7 +586,7 @@ function aimGuns(m,gunners,dt){
     if(!DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(ty),Math.cos(ty)));tp=clamp(tp,a<1.57?-.02-.28*a/1.57:-.30+.22*(a-1.57)/1.57,L[3]);}else tp=clamp(tp,L[2],L[3]);
     if(u.yw===undefined){u.yw=ty;u.pt=tp;}
     let ey=ty-u.yw;if(L[1]>=3)ey=Math.atan2(Math.sin(ey),Math.cos(ey));const mr=L[4]*dt;
-    u.yw+=clamp(ey*Math.min(1,dt*7),-mr,mr);u.pt+=clamp((tp-u.pt)*Math.min(1,dt*7),-mr,mr);
+    u.yw+=clamp(ey*Math.min(1,dt*12),-mr,mr);u.pt+=clamp((tp-u.pt)*Math.min(1,dt*12),-mr,mr);
     g.aimE=Math.hypot(Math.atan2(Math.sin(ry-u.yw),Math.cos(ry-u.yw))*Math.cos(u.pt),rp-u.pt);
     pv.quaternion.setFromEuler(gE.set(u.pt,u.yw,0,'YXZ'));
     const hs=pv.userData.hs;if(hs&&!(m===bomber&&FPV&&k===cur)){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}

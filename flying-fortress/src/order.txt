@@ -34,6 +34,7 @@ hidup
 muka
 kabin
 cahaya
+satu
 bidik
 ui
 hudui
