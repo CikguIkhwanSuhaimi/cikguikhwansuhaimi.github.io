@@ -3,7 +3,7 @@
 const ACT=[];
 /* stesen badan ikut hentian: p = tapak kerusi/lantai (m), ry, pose, s = skala */
 const KRST=DE?{0:{seat:{p:[0,.17,-2.82],ry:Math.PI,po:'sit',s:.88,gk:0,mx:.95}},1:{gon:{p:[0,-1.16,-.53],ry:Math.PI,po:'lieu',s:.86,gk:1,mx:.14}},5:{sight:{p:[.174,-.475,-7.47],ry:0,po:'lie',s:.84,gk:5,mx:.35}},8:{seat:{p:[-.27,-.38,-5.70],ry:0,po:'sit',s:.90}}}
- :{7:{desk:{p:[-.14,-.88,-1.3],ry:Math.PI/2,po:'desk',s:.9},win:{p:[0,-.62,-1.96],ry:Math.PI,po:'gun',s:.9,g:1,gk:7,mx:.8}},0:{tur:{p:[0,-.05,-6.02],ry:0,po:'gun',s:.95,hs:1}},5:{seat:{p:[0,-.78,-9.55],ry:0,po:'sit',s:.82},sight:{p:[0,-.78,-9.55],ry:0,po:'sight',s:.82}},8:{seat:{p:[-.40,-.30,-7.05],ry:0,po:'sit',s:.92}},9:{seat:{p:[.40,-.30,-7.05],ry:0,po:'sit',s:.92}},6:{gun:{p:[-.40,-.80,-9.16],ry:1.05,po:'heel',s:.81,gk:6,mx:.22,nb:1},table:{p:[-.13,-.78,-8.80],ry:1.35,po:'kneel',s:.81}},1:{gun:{p:[0,-1.58,-.16],ry:0,po:'ball',s:.60,ball:1,gk:1,mx:9},rest:{p:[.50,-.80,.98],ry:Math.PI/2,po:'floor',s:.83}},4:{gun:{p:[0,-.40,10.16],ry:Math.PI,po:'kneel',s:.85,gk:4,mx:.18,nb:1}}};
+ :{7:{desk:{p:[-.14,-.88,-1.3],ry:Math.PI/2,po:'desk',s:.9},win:{p:[0,-.62,-1.96],ry:Math.PI,po:'gun',s:.9,g:1,gk:7,mx:.8}},0:{tur:{p:[0,-.05,-6.02],ry:0,po:'gun',s:.95,hs:1}},5:{seat:{p:[0,-.78,-9.55],ry:0,po:'sit',s:.82},sight:{p:[0,-.78,-9.55],ry:0,po:'sight',s:.82}},8:{seat:{p:[-.40,-.30,-7.05],ry:0,po:'sit',s:.92}},9:{seat:{p:[.40,-.30,-7.05],ry:0,po:'sit',s:.92}},6:{gun:{p:[-.40,-.80,-9.16],ry:1.05,po:'heel',s:.81,gk:6,mx:.22,nb:1},table:{p:[-.13,-.78,-8.80],ry:1.35,po:'kneel',s:.81}},1:{gun:{p:[0,-1.58,-.16],ry:0,po:'ball',s:.60,ball:1,gk:1,mx:9},rest:{p:[.50,-.80,.98],ry:Math.PI/2,po:'floor',s:.83}},4:{gun:{p:[0,-.19,10.16],ry:Math.PI,po:'kneel',s:.85,gk:4,mx:.18,nb:1}}};
 const KRSC=DE?{0:.88,1:.86,5:.84,2:.80,3:.80,8:.90}:{7:.9,0:.92,5:.82,2:.83,3:.83,8:.92,9:.92,6:.81,1:.60,4:.85};
 if(!DE)RUTA[1].s.tur=2;
 /* tugas di senapang sendiri, dan tugas rehat di tempat biasa */
@@ -110,7 +110,7 @@ function krGrip(R){const gk=R.st&&R.st.gk!==undefined?R.st.gk:R.k,rc=gnS(gk).r*.
   /* B-17 atas: tangan pada pemegang kawalan di hadapan dada, ikut kubah */
   if(!DE&&gk===0){const c=krCtl();if(!c)return false;c.updateWorldMatrix(true,false);R.W.worldToLocal(c.localToWorld(_gpR.set(.105,.012,.035)));R.W.worldToLocal(c.localToWorld(_gpL.set(-.105,.012,.035)));{const g0=P.m.userData.gunPiv[0];g0.updateWorldMatrix(true,false);gnHands(R,g0,0,_gpR,_gpL);}return true;}
   const pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[gk];if(!pv||pv.userData.off)return false;pv.updateWorldMatrix(true,true);
-  if(!DE&&gk===4){_gpR.set(-.10,.045,10.465);_gpL.set(.10,.045,10.465);gnHands(R,pv,4,_gpR,_gpL);return true;}   /* pemegang ekor yang ada pada dalaman */
+  if(!DE&&gk===4){_gpR.set(-.10,.255,10.465);_gpL.set(.10,.255,10.465);gnHands(R,pv,4,_gpR,_gpL);return true;}   /* pemegang ekor yang ada pada dalaman */
   if(!DE&&gk===1){krBall(pv);R.W.worldToLocal(pv.localToWorld(_gpR.set(.105,-.005,-.105)));R.W.worldToLocal(pv.localToWorld(_gpL.set(-.105,-.005,-.105)));gnHands(R,pv,1,_gpR,_gpL);return true;}
   /* .50 tangan: dua pemegang sekop di belakang; MG 15: kanan pada pemegang pistol, kiri menahan penerima dari bawah */
   if(DE){{_gpR.set(.0,-.080,.345+rc);_gpL.set(-.030,-.050,(gk===5?.275:.23)+rc);if(gk===1)_gpL.set(-.30,-.10,.30);}   /* gondola sempit: tangan kiri berpaut pada bingkai */}else{_gpR.set(.052,.0,.125+rc);_gpL.set(-.052,.0,.125+rc);}
@@ -136,7 +136,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   R.iR+=clamp(wR-R.iR,-dt*2.2,dt*2.2);R.iL+=clamp(wL-R.iL,-dt*2.2,dt*2.2);const ss=x=>x*x*(3-2*x);
   R.G.updateMatrixWorld(true);let far=0;if(R.iR>.001)far=krArm(R,1,R.tR,ss(R.iR));if(R.iL>.001)far=Math.max(far,krArm(R,0,R.tL,ss(R.iL)));
   /* tangan belum sampai: badan condong ke depan sehingga menyentuh */
-  {const sh=(ac||gg)?Math.max(R.iR>.6&&wR?R.far[1]:0,R.iL>.6&&wL?R.far[0]:0):0;R.lean=clamp((R.lean||0)+(sh>.004?Math.min(.9,sh*9):(ac||gg)?0:-1.1)*dt,0,.62);}
+  {const sh=(ac||gg)?Math.max(R.iR>.6&&wR?R.far[1]:0,R.iL>.6&&wL?R.far[0]:0):0;R.lean=clamp((R.lean||0)+(sh>.004?Math.min(.9,sh*9):(ac||gg)?0:-1.1)*dt,0,.86);}
   /* jauh sedikit: badan beralih ke arah benda */
   const tg=wR?R.tR:R.tL,ov=ac?clamp((far-.60)*S+R.off.length(),0,R.w>.5?(R.st&&R.st.po[0]==='l'?.12:.14):.34):0;_hP.set(0,0,0);if(ov>.001){_hP.set(tg.x-R.p.x,0,tg.z-R.p.z);const l=_hP.length()||1;_hP.multiplyScalar(Math.min(ov,l*.6)/l);}R.off.lerp(_hP,Math.min(1,dt*3));
   R.pc.visible=R.pl2.visible=false;navPen(R,ac==='plot'&&R.iR>.5);krPenShow(R,ac==='pen',L?R.iL:R.iR,L?0:1);

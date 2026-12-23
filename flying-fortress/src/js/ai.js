@@ -524,9 +524,9 @@ function nearestFor(i,range){
   for(const f of fighters){if(f.state!=='fly'||!inArc(i,f.m.position))continue;const d=f.m.position.distanceTo(TV[i]);if(d<bd){bd=d;best=f;}}
   return best;
 }
-function nearestAround(pos,range){
+function nearestAround(pos,range,k){
   let best=null,bd=range;
-  for(const f of fighters){if(f.state!=='fly')continue;const d=f.m.position.distanceTo(pos);if(d<bd){bd=d;best=f;}}
+  for(const f of fighters){if(f.state!=='fly')continue;const q=f.m.position,d=q.distanceTo(pos);if(d<bd&&(k===undefined||wArc(k,q.x-pos.x,q.y-pos.y,q.z-pos.z))){bd=d;best=f;}}
   return best;
 }
 const gA=new V3(),gD=new V3();
@@ -542,7 +542,7 @@ function gunnerTick(g,o,dt,find){
     g.t-=dt;
     if(g.t<=0){
       g.t=DE?.061:0.115;g.burst--;
-      const f=find(g.sk.range);if(!f){g.burst=0;return;}
+      const f=find(g.sk.range);if(!f||g.aimE>.24){g.burst=0;return;}
       const d=o.distanceTo(f.m.position);
       {const tf=d/650;gA.copy(f.m.position).addScaledVector(f.vel,tf*g.sk.lead*(1+rnd(-.3,.3)));gA.z-=SPEED*BDRAG*tf*tf*.5*g.sk.lead;gA.y+=4.9*tf*tf*g.sk.lead;}
       gD.copy(gA).sub(o).normalize();
@@ -557,14 +557,21 @@ function gunnerTick(g,o,dt,find){
     g.tk=(g.tk||0)-dt;if(g.tk<=0){g.tk=rnd(.25,.45);const tf=find(Math.min(1600,g.sk.range*2));
       if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm;}}else g.tgt=null;}
     if(g.tgt&&g.tgt.state==='fly'){if(g.tkd>0)g.tkd-=dt;else{const d=o.distanceTo(g.tgt.m.position),tf=d/650;gA.copy(g.tgt.m.position).addScaledVector(g.tgt.vel,tf*g.sk.lead);gD.copy(gA).sub(o).normalize();g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=Math.max(g.aimT||0,.3);}}
+    if(g.wait<=0&&g.aimE>.13)g.wait=.12;   /* tunggu laras sampai ke sasaran dahulu */
     if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;const bt=find(g.sk.range*0.9);if(bt&&!ffLine(o,bt.m.position))g.burst=rnd(g.sk.burst[0],g.sk.burst[1])|0;}
   }
 }
 const GRDE=[[0,.25,1],[0,-.35,1],[-1,.05,.3],[1,.05,.3],[0,.05,1],[0,-.2,-1],[-1,-.1,-1],[0,.75,.65]];
 const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1],[-1,-.1,-1],[0,.75,.65]];
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
+/* [yaw asas, had yaw +-, dongak min, maks, laju rad/s] ikut pelekap sebenar: atas dan bola 360 darjah, ekor +-30, dagu +-86 */
+const GLIM=DE?[[Math.PI,1.08,-.17,1.01,1.9],[Math.PI,.70,-.84,.07,1.9],[Math.PI/2,.63,-.49,.42,2.2],[-Math.PI/2,.63,-.49,.42,2.2],[Math.PI,.5,-.5,.5,2],[0,.59,-.66,.31,2],[Math.PI/4,.6,-.4,.4,2],[Math.PI,.6,-.1,1,2]]
+ :[[0,9,-.3,1.48,1.15],[0,9,-1.5,.0,1.15],[Math.PI/2,.87,-.61,.52,2.2],[-Math.PI/2,.87,-.61,.52,2.2],[Math.PI,.53,-.52,.52,1.5],[0,1.5,-.80,.45,1.15],[Math.PI/4,.6,-.45,.42,2.0],[Math.PI,.66,.52,.96,1.8]];
+const gE=new THREE.Euler();
+/* sasaran dalam sektor senapang itu sahaja (kapal lain) */
+function wArc(k,dx,dy,dz){const L=GLIM[k],h=Math.hypot(dx,dz),b=k===6?Math.PI/4:L[0],y=Math.atan2(-dx,-dz)-b,p=Math.atan2(dy,h);if(L[1]<3&&Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))>L[1]+.03)return false;return p>=L[2]-.03&&p<=L[3]+.03;}
 function aimGuns(m,gunners,dt){
-  const piv=m.userData.gunPiv;if(!piv||!m.visible)return;
+  const piv=m.userData.gunPiv;if(!piv||!m.visible){for(const g of gunners)if(g)g.aimE=undefined;return;}
   giq.copy(m.quaternion).invert();
   for(let k=0;k<piv.length;k++){
     const g=gunners[k],pv=piv[k];if(!g)continue;
@@ -572,7 +579,15 @@ function aimGuns(m,gunners,dt){
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
     else{const GR=DE?GRDE:GREST;gdv.set(GR[k][0],GR[k][1],GR[k][2]);if(state==='play'&&(k===0||k===1||k===4||k===5)){const w=mt*.23+k*1.7+(m.id%7);gdv.x+=Math.sin(w)*.55;gdv.y+=Math.sin(w*.61)*.12;}if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();if(k===7&&GLB.on){let el=Math.asin(clamp(gdv.y,-1,1)),yw=Math.atan2(gdv.x,gdv.z);el=clamp(el,.52,.96);yw=clamp(yw,-.66,.66);gdv.set(Math.sin(yw)*Math.cos(el),Math.sin(el),Math.cos(yw)*Math.cos(el));}   /* laras kekal dalam bukaan hatch */
-    gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
+    /* pelekap sebenar: pusing (yaw) + dongak (pitch) sahaja, tiada guling; ada penyekat dan had laju pusing */
+    const L=GLIM[k],u=pv.userData,h=Math.hypot(gdv.x,gdv.z);let ty=h<.08&&u.yw!==undefined?u.yw:Math.atan2(-gdv.x,-gdv.z),tp=Math.asin(clamp(gdv.y,-1,1));const ry=ty,rp=tp;
+    const base=k===6?(pv.position.x<0?1:-1)*Math.PI/4:L[0];if(L[1]<3)ty=base+clamp(Math.atan2(Math.sin(ty-base),Math.cos(ty-base)),-L[1],L[1]);
+    if(!DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(ty),Math.cos(ty)));tp=clamp(tp,a<1.57?-.02-.28*a/1.57:-.30+.22*(a-1.57)/1.57,L[3]);}else tp=clamp(tp,L[2],L[3]);
+    if(u.yw===undefined){u.yw=ty;u.pt=tp;}
+    let ey=ty-u.yw;if(L[1]>=3)ey=Math.atan2(Math.sin(ey),Math.cos(ey));const mr=L[4]*dt;
+    u.yw+=clamp(ey*Math.min(1,dt*7),-mr,mr);u.pt+=clamp((tp-u.pt)*Math.min(1,dt*7),-mr,mr);
+    g.aimE=Math.hypot(Math.atan2(Math.sin(ry-u.yw),Math.cos(ry-u.yw))*Math.cos(u.pt),rp-u.pt);
+    pv.quaternion.setFromEuler(gE.set(u.pt,u.yw,0,'YXZ'));
     const hs=pv.userData.hs;if(hs&&!(m===bomber&&FPV&&k===cur)){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
   }
 }
@@ -587,7 +602,7 @@ function updateCrew(dt){
     w.gunners.forEach((g,k)=>{
       if(GOFF.has(k))return;const s=GUNPOS[k];oTmp.set(s[0],s[1],s[2]).add(w.m.position);
       g.wi=wingmen.indexOf(w);g.gk=k;
-      gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r));
+      gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r,k));
     });
   }
 }

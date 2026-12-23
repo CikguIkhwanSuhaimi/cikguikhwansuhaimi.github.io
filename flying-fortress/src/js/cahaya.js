@@ -13,7 +13,8 @@ function ykInit(){if(YK.ok||!INT.g||!KRON.v)return;YK.ok=true;const g=INT.g,P0=g
   const R=YK.root=new THREE.Group(),kill=[];
   for(const d of YKD){const cg=new THREE.Group();cg.position.set(...d.b);const w=take([d.wh],d.c),c=take(d.col,d.b);const wg=new THREE.Group();wg.position.set(d.c[0]-d.b[0],d.c[1]-d.b[1],d.c[2]-d.b[2]);wg.add(w.m);cg.add(c.m,wg);R.add(cg);kill.push(...w.L,...c.L);YK.w.push({cg,wg,n:w.L.length,nc:c.L.length});}
   for(const q of YTH){const b=[(q[0]+q[1])/2,DE?0:.17,DE?-5.84:-7.68],t=take([q],b),tg=new THREE.Group();tg.position.set(...b);tg.add(t.m);R.add(tg);kill.push(...t.L);YK.t.push({g:tg,n:t.L.length});}
-  for(const i of kill)I[i+1]=I[i+2]=I[i];g.index.needsUpdate=true;ACT[0].W.add(R);}
+  for(const i of kill)I[i+1]=I[i+2]=I[i];g.index.needsUpdate=true;ACT[0].W.add(R);
+  if(!DE&&P.m.userData.intM){const k=new THREE.MeshLambertMaterial({color:0x7c7f74}),f=(h,d,y,z,r)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(.034,h,d),k);q.position.set(0,y,z/BZ);q.rotation.x=r;P.m.userData.intM.add(q);};f(.040,.056,1.100,-1.466,.42);f(.040,.030,.964,-1.100,.5);}}   /* tampal takuk rusuk hatch selepas palang dibuang */
 /* tangan ikut yoke / tuas. o = sasaran asal (m) */
 const _yV=new THREE.Vector3(),_yW=new THREE.Vector3();
 function ykHand(R,ac,o,left){if(!YK.ok)return;const cp=!DE&&R.k===9;if(ac==='yoke'){const w=YK.w[cp?1:0],d=YKD[cp?1:0],H=R.cur[2][Math.min(R.lk,R.cur[2].length-1)][3],s=left?-1:1;_yV.set(s*Math.abs(H[0]-d.c[0]),H[1]-d.c[1],H[2]-d.c[2]);w.wg.updateWorldMatrix(true,false);w.wg.localToWorld(_yV);R.W.worldToLocal(_yV);o.copy(_yV);return;}

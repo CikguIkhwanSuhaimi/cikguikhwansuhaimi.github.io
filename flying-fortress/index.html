@@ -1528,7 +1528,7 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk||RUT.on);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARB.value=hv&&DE&&cur===0?1:0;NEARU.value=hv?(DE?([.35,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&(INT.ok||cur!==4&&cur!==7)?(cur===5?(INT.ok?.3:1.0):cur===4?.02:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
+  {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk||RUT.on);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLIN.value=(RUT.on||walk)&&!DE?1:0;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARB.value=hv&&DE&&cur===0?1:0;NEARU.value=hv?(DE?([.35,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&(INT.ok||cur!==4&&cur!==7)?(cur===5?(INT.ok?.3:1.0):cur===4?.02:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
   if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=!DE&&hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
   {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx=state==='play'?(ckView?'GUNNER VIEW':'COCKPIT'):'VIEW: '+(SET.tlv==='turret'?'TURRET':'COCKPIT');if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
    {const tn=$('tname'),tt=RUT.on?RUT.a.nm+' · '+RUT.a.job:ckOn?(state==='play'?'COCKPIT · AI '+TURRETS[cur].n:'COCKPIT'):'TURRET '+TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
@@ -2443,9 +2443,9 @@ function nearestFor(i,range){
   for(const f of fighters){if(f.state!=='fly'||!inArc(i,f.m.position))continue;const d=f.m.position.distanceTo(TV[i]);if(d<bd){bd=d;best=f;}}
   return best;
 }
-function nearestAround(pos,range){
+function nearestAround(pos,range,k){
   let best=null,bd=range;
-  for(const f of fighters){if(f.state!=='fly')continue;const d=f.m.position.distanceTo(pos);if(d<bd){bd=d;best=f;}}
+  for(const f of fighters){if(f.state!=='fly')continue;const q=f.m.position,d=q.distanceTo(pos);if(d<bd&&(k===undefined||wArc(k,q.x-pos.x,q.y-pos.y,q.z-pos.z))){bd=d;best=f;}}
   return best;
 }
 const gA=new V3(),gD=new V3();
@@ -2461,7 +2461,7 @@ function gunnerTick(g,o,dt,find){
     g.t-=dt;
     if(g.t<=0){
       g.t=DE?.061:0.115;g.burst--;
-      const f=find(g.sk.range);if(!f){g.burst=0;return;}
+      const f=find(g.sk.range);if(!f||g.aimE>.24){g.burst=0;return;}
       const d=o.distanceTo(f.m.position);
       {const tf=d/650;gA.copy(f.m.position).addScaledVector(f.vel,tf*g.sk.lead*(1+rnd(-.3,.3)));gA.z-=SPEED*BDRAG*tf*tf*.5*g.sk.lead;gA.y+=4.9*tf*tf*g.sk.lead;}
       gD.copy(gA).sub(o).normalize();
@@ -2476,14 +2476,21 @@ function gunnerTick(g,o,dt,find){
     g.tk=(g.tk||0)-dt;if(g.tk<=0){g.tk=rnd(.25,.45);const tf=find(Math.min(1600,g.sk.range*2));
       if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm;}}else g.tgt=null;}
     if(g.tgt&&g.tgt.state==='fly'){if(g.tkd>0)g.tkd-=dt;else{const d=o.distanceTo(g.tgt.m.position),tf=d/650;gA.copy(g.tgt.m.position).addScaledVector(g.tgt.vel,tf*g.sk.lead);gD.copy(gA).sub(o).normalize();g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=Math.max(g.aimT||0,.3);}}
+    if(g.wait<=0&&g.aimE>.13)g.wait=.12;   /* tunggu laras sampai ke sasaran dahulu */
     if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;const bt=find(g.sk.range*0.9);if(bt&&!ffLine(o,bt.m.position))g.burst=rnd(g.sk.burst[0],g.sk.burst[1])|0;}
   }
 }
 const GRDE=[[0,.25,1],[0,-.35,1],[-1,.05,.3],[1,.05,.3],[0,.05,1],[0,-.2,-1],[-1,-.1,-1],[0,.75,.65]];
 const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1],[-1,-.1,-1],[0,.75,.65]];
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
+/* [yaw asas, had yaw +-, dongak min, maks, laju rad/s] ikut pelekap sebenar: atas dan bola 360 darjah, ekor +-30, dagu +-86 */
+const GLIM=DE?[[Math.PI,1.08,-.17,1.01,1.9],[Math.PI,.70,-.84,.07,1.9],[Math.PI/2,.63,-.49,.42,2.2],[-Math.PI/2,.63,-.49,.42,2.2],[Math.PI,.5,-.5,.5,2],[0,.59,-.66,.31,2],[Math.PI/4,.6,-.4,.4,2],[Math.PI,.6,-.1,1,2]]
+ :[[0,9,-.3,1.48,1.15],[0,9,-1.5,.0,1.15],[Math.PI/2,.87,-.61,.52,2.2],[-Math.PI/2,.87,-.61,.52,2.2],[Math.PI,.53,-.52,.52,1.5],[0,1.5,-.80,.45,1.15],[Math.PI/4,.6,-.45,.42,2.0],[Math.PI,.66,.52,.96,1.8]];
+const gE=new THREE.Euler();
+/* sasaran dalam sektor senapang itu sahaja (kapal lain) */
+function wArc(k,dx,dy,dz){const L=GLIM[k],h=Math.hypot(dx,dz),b=k===6?Math.PI/4:L[0],y=Math.atan2(-dx,-dz)-b,p=Math.atan2(dy,h);if(L[1]<3&&Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))>L[1]+.03)return false;return p>=L[2]-.03&&p<=L[3]+.03;}
 function aimGuns(m,gunners,dt){
-  const piv=m.userData.gunPiv;if(!piv||!m.visible)return;
+  const piv=m.userData.gunPiv;if(!piv||!m.visible){for(const g of gunners)if(g)g.aimE=undefined;return;}
   giq.copy(m.quaternion).invert();
   for(let k=0;k<piv.length;k++){
     const g=gunners[k],pv=piv[k];if(!g)continue;
@@ -2491,7 +2498,15 @@ function aimGuns(m,gunners,dt){
     if(g.aimT>0&&g.aimV){g.aimT-=dt;gdv.copy(g.aimV).applyQuaternion(giq);if(k===6&&GLB.on&&gdv.x>0)gdv.set(GREST[6][0],GREST[6][1],GREST[6][2]);}
     else{const GR=DE?GRDE:GREST;gdv.set(GR[k][0],GR[k][1],GR[k][2]);if(state==='play'&&(k===0||k===1||k===4||k===5)){const w=mt*.23+k*1.7+(m.id%7);gdv.x+=Math.sin(w)*.55;gdv.y+=Math.sin(w*.61)*.12;}if(k===6)gdv.x=pv.position.x<0?-1:1;if((k<2)&&(state==='takeoff'||state==='landing'))gdv.set(0,.02,1);}
     gdv.normalize();if(k===7&&GLB.on){let el=Math.asin(clamp(gdv.y,-1,1)),yw=Math.atan2(gdv.x,gdv.z);el=clamp(el,.52,.96);yw=clamp(yw,-.66,.66);gdv.set(Math.sin(yw)*Math.cos(el),Math.sin(el),Math.cos(yw)*Math.cos(el));}   /* laras kekal dalam bukaan hatch */
-    gq.setFromUnitVectors(gzv,gdv);pv.quaternion.slerp(gq,Math.min(1,dt*8));
+    /* pelekap sebenar: pusing (yaw) + dongak (pitch) sahaja, tiada guling; ada penyekat dan had laju pusing */
+    const L=GLIM[k],u=pv.userData,h=Math.hypot(gdv.x,gdv.z);let ty=h<.08&&u.yw!==undefined?u.yw:Math.atan2(-gdv.x,-gdv.z),tp=Math.asin(clamp(gdv.y,-1,1));const ry=ty,rp=tp;
+    const base=k===6?(pv.position.x<0?1:-1)*Math.PI/4:L[0];if(L[1]<3)ty=base+clamp(Math.atan2(Math.sin(ty-base),Math.cos(ty-base)),-L[1],L[1]);
+    if(!DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(ty),Math.cos(ty)));tp=clamp(tp,a<1.57?-.02-.28*a/1.57:-.30+.22*(a-1.57)/1.57,L[3]);}else tp=clamp(tp,L[2],L[3]);
+    if(u.yw===undefined){u.yw=ty;u.pt=tp;}
+    let ey=ty-u.yw;if(L[1]>=3)ey=Math.atan2(Math.sin(ey),Math.cos(ey));const mr=L[4]*dt;
+    u.yw+=clamp(ey*Math.min(1,dt*7),-mr,mr);u.pt+=clamp((tp-u.pt)*Math.min(1,dt*7),-mr,mr);
+    g.aimE=Math.hypot(Math.atan2(Math.sin(ry-u.yw),Math.cos(ry-u.yw))*Math.cos(u.pt),rp-u.pt);
+    pv.quaternion.setFromEuler(gE.set(u.pt,u.yw,0,'YXZ'));
     const hs=pv.userData.hs;if(hs&&!(m===bomber&&FPV&&k===cur)){if(pv.userData.hsY){gdv.set(0,0,-1).applyQuaternion(pv.quaternion);hs.rotation.set(0,Math.atan2(-gdv.x,-gdv.z),0);}else hs.quaternion.copy(pv.quaternion);}
   }
 }
@@ -2506,7 +2521,7 @@ function updateCrew(dt){
     w.gunners.forEach((g,k)=>{
       if(GOFF.has(k))return;const s=GUNPOS[k];oTmp.set(s[0],s[1],s[2]).add(w.m.position);
       g.wi=wingmen.indexOf(w);g.gk=k;
-      gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r));
+      gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r,k));
     });
   }
 }
@@ -3120,8 +3135,8 @@ function asmPlan(){const wx=weather==='over'||weather==='fog'||weather==='night'
   [0,1].forEach(q=>{const nm=ot[q],up=nm==='lead'?1:nm==='high'?.8:-.9,s2=nm==='low'?-1:nm==='high'?1:(Math.random()<.5?-1:1),a=rnd(-.9,.9),R=rnd(1300,2300),o=[s2*R*Math.cos(a),up*rnd(120,300),nm==='lead'?-Math.abs(R*Math.sin(a))-300:R*Math.sin(a)],T=ASM.T*rnd(.62,1.12);
     for(let i=0;i<6;i++){const f=sqShips[q*6+i];if(!f)continue;const lg=i===5&&Math.random()<.4?rnd(12,30):rnd(0,5);f.jo={o,T:T+lg,t:0,y:0,k:i};}});
 }
-function asmFlare(o){if(!o)return;for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0x46ff6a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(6,6,1);o.getWorldPosition(s.position);s.position.y+=2.5;s.position.z-=4;scene.add(s);ASM.fl.push({s,v:new V3(rnd(-3,3)+(k?4:-4),rnd(17,22),rnd(16,24)),t:0});}}
-function asmFx(dt){for(let i=ASM.fl.length-1;i>=0;i--){const f=ASM.fl[i];f.t+=dt;f.v.y-=9.8*dt*.8;f.v.z+=(38-f.v.z)*dt*.5;f.s.position.addScaledVector(f.v,dt);f.s.material.opacity=Math.max(0,1-f.t/6);if(f.t>6||state!=='play'){scene.remove(f.s);f.s.material.dispose();ASM.fl.splice(i,1);}}
+function asmFlare(o){if(!o)return;for(let k=0;k<2;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0x46ff6a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(2.4,2.4,1);o.getWorldPosition(s.position);s.position.y+=2.5;s.position.z-=4;scene.add(s);ASM.fl.push({s,v:new V3(rnd(-3,3)+(k?4:-4),rnd(17,22),rnd(16,24)),t:0});}}
+function asmFx(dt){for(let i=ASM.fl.length-1;i>=0;i--){const f=ASM.fl[i];f.t+=dt;f.v.y-=9.8*dt*.8;f.v.z+=(38-f.v.z)*dt*.5;f.s.position.addScaledVector(f.v,dt);{const q=2.2+Math.sin(f.t*31)*.35+Math.sin(f.t*47)*.25;f.s.scale.set(q,q,1);}f.s.material.opacity=Math.max(0,1-f.t/6);if(f.t>6||state!=='play'){scene.remove(f.s);f.s.material.dispose();ASM.fl.splice(i,1);}}
   for(const f of sqShips){const j=f.jo;if(!j)continue;j.t+=dt;const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k),y=j.o[1]*r;f.m.position.x+=j.o[0]*r;f.m.position.z+=j.o[2]*r;f.m.position.y+=y-j.y;j.y=y;f.m.rotation.z+=-Math.sign(j.o[0])*.22*Math.sin(Math.PI*Math.min(1,k*1.05))*(k<1?1:0);if(k>=1)f.jo=null;}}
 function asmEnd(){ASM.on=false;ASM.psi=0;$('tkskip').style.display='none';}
 function beginForm(skip){
@@ -5136,7 +5151,7 @@ function sqStep(dt){
     if(n>=2)sqSay('att'+q,95,`${SQW[SQ.nm[q]]}: Fighters going after the ${SQ.nm[q]} squadron!`);}}}
 const sqO=new V3();
 function sqCrew(dt){if(state!=='play'||NET.role==='client'||bpool.length<170)return;let any=false;for(const f of fighters)if(f.state==='fly'&&f.m.position.lengthSq()<9e6){any=true;break;}if(!any)return;
-  for(const f of sqShips){if(!f.ok||f.state!=='form')continue;for(let k=0;k<3;k++){const s=GUNPOS[SQG[k]];sqO.set(s[0],s[1],s[2]).add(f.m.position);gunnerTick(f.gunners[k],sqO,dt,r=>nearestAround(f.m.position,r));}}}
+  for(const f of sqShips){if(!f.ok||f.state!=='form')continue;for(let k=0;k<3;k++){const s=GUNPOS[SQG[k]];sqO.set(s[0],s[1],s[2]).add(f.m.position);gunnerTick(f.gunners[k],sqO,dt,r=>nearestAround(f.m.position,r,SQG[k]));}}}
 /* kedudukan setiap frame (dipanggil dari ambient): goyang, condong pindah slot, kerosakan */
 function sqPose(f,tt){if(f.state!=='form')return;const m=f.m,L=f.e?(f.e[0]>0)+(f.e[1]>0):2,R=f.e?(f.e[2]>0)+(f.e[3]>0):2,tw=(100-(f.tail||100))/100;
   m.position.x=f.bx+Math.sin(tt*.21+f.ph)*3;m.position.z=f.bz+Math.sin(tt*.17+f.ph*1.3)*4;f.base.x=m.position.x;f.base.z=f.bz;
@@ -5415,6 +5430,7 @@ function glbMerge(obj){ // gabung mesh anak jadi satu geometri berkumpulan + sen
     let mi=mats.indexOf(m.material);if(mi<0){mi=mats.length;mats.push(m.material);}g.addGroup(st,oi-st,mi);ov+=c;});
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));
   g.computeBoundingSphere();g.computeBoundingBox();return{g,src:mats};}
+const GLIN={value:0};
 const GLDK={value:DE?1:0};
 /* bahan: cat olive (OD) diwarna semula dari logam kosong, ikut arah permukaan; versi kapal sendiri ada potongan NEARU */
 const GLFP={value:0},BAYU={value:0};   /* 1 = pandangan gunner sendiri: kaca kapal sendiri hampir jernih (tak kabur) */
@@ -5426,11 +5442,11 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
   if(m.map)m.map.encoding=renderer.outputEncoding;
   const od=scheme==='od'&&!glass&&srcM.name==='tex';
   m.onBeforeCompile=sh=>{
-    sh.uniforms.uBay=BAYU;sh.uniforms.uFP=own?GLFP:{value:0};if(own){sh.uniforms.uNear=NEARU;sh.uniforms.uDk=GLDK;sh.uniforms.uKB=NEARB;}
+    sh.uniforms.uBay=BAYU;sh.uniforms.uFP=own?GLFP:{value:0};if(own){sh.uniforms.uNear=NEARU;sh.uniforms.uDk=GLDK;sh.uniforms.uIN=GLIN;sh.uniforms.uKB=NEARB;}
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;varying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vWP=(modelMatrix*vec4(position,1.0)).xyz;vON=normal;');
-    let f=sh.fragmentShader.replace('void main() {','void main() {\nif(uBay>.5&&distance(vWP,cameraPosition)<330.0&&'+bayGLSL(0)+')discard;').replace('#include <common>','#include <common>\nuniform float uBay;varying vec3 vOP;varying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uKB;':'uniform float uFP;'));
+    let f=sh.fragmentShader.replace('void main() {','void main() {\nif(uBay>.5&&distance(vWP,cameraPosition)<330.0&&'+bayGLSL(0)+')discard;').replace('#include <common>','#include <common>\nuniform float uBay;varying vec3 vOP;varying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uIN;uniform float uKB;':'uniform float uFP;'));
     /* pandangan gunner He 111: struktur dekat (rangka kaca, dinding) dalam bayang kabin, bukan disinari matahari dari luar */
-    if(own&&!glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(uFP>0.5&&uDk<0.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight*=lm>.42?(.42+(lm-.42)*.32)/lm:1.0;}if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.62,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.7;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
+    if(own&&!glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(uIN>.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight=mix(outgoingLight,vec3(lm)*vec3(1.0,1.0,.97),.65);outgoingLight*=lm>.34?(.34+(lm-.34)*.35)/lm:1.0;}if(uFP>0.5&&uDk<0.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight*=lm>.42?(.42+(lm-.42)*.32)/lm:1.0;}if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.62,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.7;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
     if(own)f=f.replace('void main() {','void main() {\nif(uNear>0.0&&distance(vWP,cameraPosition)<uNear&&!(uKB>0.5&&vWP.y<cameraPosition.y-.3))discard;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=(gl_FrontFacing?1.0:-1.0);');
     if(od)f=f.replace('#include <map_fragment>',`#include <map_fragment>
       {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/max(mx,.001);
@@ -6053,7 +6069,7 @@ fetch('int'+DALF+'geo.json').then(r=>{if(!r.ok)throw new Error('int '+r.status);
     INT.m=[mk(),mk()];INT.rem=dalDec(d.rem,Uint32Array);INT.remi=dalDec(d.remi,Uint32Array);INT.g=g;});
 }).catch(e=>console.warn('interior',e));
 /* hatch radio B-17: separuh belakang dibuka (kaca dan palang tengahnya ditanggalkan) supaya senapang keluar melalui bukaan, bukan menembusi bingkai */
-function radHatch(g){const P=g.attributes.position,I=g.index.array;for(const q of g.groups){const m=GLB.hull.src&&GLB.hull.src[q.materialIndex],tr=!!(m&&m.transparent);for(let i=q.start;i<q.start+q.count;i+=3){let ok=true,mid=true;for(let k=0;k<3;k++){const v=I[i+k],x=Math.abs(P.getX(v)),y=P.getY(v),z=P.getZ(v)*BZ;if(x>.42||y<.86||z<-1.446||z>-1.095){ok=false;break;}if(x>.0115)mid=false;}if(ok&&(mid||tr))I[i+1]=I[i+2]=I[i];}}g.index.needsUpdate=true;}
+function radHatch(g){const P=g.attributes.position,I=g.index.array;for(const q of g.groups){const m=GLB.hull.src&&GLB.hull.src[q.materialIndex],tr=!!(m&&m.transparent);for(let i=q.start;i<q.start+q.count;i+=3){let ok=true,mid=true;for(let k=0;k<3;k++){const v=I[i+k],x=Math.abs(P.getX(v)),y=P.getY(v),z=P.getZ(v)*BZ;if(x>.42||y<.86||z<(tr?-1.87:-1.446)||z>-1.095){ok=false;break;}if(x>.0115)mid=false;}if(ok&&(mid||tr))I[i+1]=I[i+2]=I[i];else if(!tr){let b=true,zn=9,zx=-9;for(let k=0;k<3;k++){const v=I[i+k],y=P.getY(v),z=P.getZ(v)*BZ;zn=Math.min(zn,z);zx=Math.max(zx,z);if(Math.abs(P.getX(v))>.0165||y<.93||y>1.2||z<-1.85||z>-1.09){b=false;break;}}if(b&&!(zn>-1.5&&zx<-1.43))I[i+1]=I[i+2]=I[i];}}}   /* palang tengah memanjang dibuang sepenuhnya (separuh lebar .013-.014) */g.index.needsUpdate=true;}
 function intCut(m){const b=m.children[0],G=b.geometry;   /* ekor tercabut: dalaman dipotong di tempat yang sama */
   if(m.userData.split!=='tail')return INT.g;const c=(m.userData.cutZ||6).toFixed(1);return glbPieces(INT.g,'tail:'+c)[0];}
 /* stesen gunner sendiri yang memaparkan dalaman baharu */
@@ -6195,7 +6211,7 @@ function bayStep(dt){   /* pintu: motor elektrik (B-17 kira-kira 5 s dalam game)
 const RUT={p:new THREE.Vector3(),gun:false,on:false,k:-1,a:null,s:0,to:0,v:0,yaw:0,pit:0,q:[],cur:null,t:0,lt:0,li:0,ph:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0,seq:'',last:'',uy:0,up:0,ut:0,sayT:-99,fl:-99,al:0,h:0};
 /* p = laluan [x,y,z] (z dalam meter); s = indeks hentian; b = arah asal bila duduk */
 const PILD={name:'Co-pilot',full:'Co-pilot',hurt:0,dead:false,ox:0,bd:0,burst:0},PILC={name:'Pilot',full:'Pilot',hurt:0,dead:false,ox:0,bd:0,burst:0};const crw=k=>CREW[k]||(k===9?PILD:PILC);   /* juruterbang tiada dalam senarai gunner */
-const WBOX={2:[-.54,-.415,1.64,0],3:[.54,-.375,3.62,1]};
+const WBOX={2:[-.52,-.425,1.66,0],3:[.54,-.375,3.62,1]};
 const RUTA=DE?[
  {k:0,nm:'WILLI',job:'RADIO',full:'RADIO OPERATOR',f:[-.74,-.74,-.74,-.74,-.74,-.74],hs:[.27,.2,-3.52],p:[[0,.44,-3.42],[-.17,.34,-3.00],[0,.50,-2.80],[0,.48,-2.05],[0,.46,-1.45],[0,.44,-.35]],s:{bay:0,set:1,seat:2,aft:4},
   T:[['set','At the FuG 10 set',[[[-.40,.2,-3.42],2.8,'knob',[-.33,.21,-3.37]],[[-.62,-.27,-2.84],3.6,'key',[-.60,-.238,-2.845],1],[[-.64,-.28,-2.98],4.6,'pen',[-.60,-.279,-3.0]],[[.40,.1,-3.42],2.4,'knob',[.33,.10,-3.37]]],'Dan: Log entry made. Nothing but static out here.'],
@@ -6234,7 +6250,7 @@ const RUTA=DE?[
   T:[['seat','Studying the ground',[[[0,-.5,-12],2.6],[[-2,-1.4,-12],2.2],[[2,-1.4,-12],2.2]],'Frank: Visibility is good. I can follow the river.'],
      ['sight','Setting the Norden sight',[[[0,-.16,-10.32],3.2,'two',[.105,-.165,-10.21]],[[0,-1.6,-12],2.2,'two',[.105,-.165,-10.21]],[[-.8,-.2,-9.9],2.4,'sw',[-.62,-.12,-9.88],1]],'Frank: Sight is level. Waiting for the target.'],
      ['map','Checking the map with the navigator',[[[-.74,-.06,-8.93],3.6,'point',[-.16,.02,-8.86]],[[-.42,.30,-9.2],2.0],[[-.74,-.06,-8.93],2.2,'point',[-.16,.02,-8.86]]],'Frank: On course. Hold this heading.']]},
- ...[2,3].map(k=>{const s=k===2?-1:1;return{k,fx:1,nm:k===2?'ZEKE':'EDDIE',job:k===2?'WAIST L':'WAIST R',full:'WAIST GUNNER',f:[-.79,-.79,-.78],hs:[s*.62,.42,2.95],p:[[s*.29,.54,2.26],[s*.25,.52,k===2?2.0:2.8],[s*.25,.42,k===2?1.66:3.52]],s:{gun:0,stand:0,box:2},
+ ...[2,3].map(k=>{const s=k===2?-1:1;return{k,fx:1,nm:k===2?'ZEKE':'EDDIE',job:k===2?'WAIST L':'WAIST R',full:'WAIST GUNNER',f:[-.79,-.79,-.78],hs:[s*.62,.42,2.95],p:[[s*.29,.54,2.26],[s*.25,.52,k===2?2.0:2.8],[s*(k===2?.30:.25),.42,k===2?1.80:3.52]],s:{gun:0,stand:0,box:2},
   T:[['gun','Watching his sector',[[[s*9,-.6,2.2],3.2],[[s*9,.8,-5],2.8],[[s*9,.4,9],3.0]],k===2?'Zeke: My feet went numb an hour ago. I am pretty sure they are still attached.':'Eddie: Do the veterans ever stop being afraid?'],
      ['box','Checking his ammunition',[[[WBOX[k][0],WBOX[k][1]-.02,WBOX[k][2]],3.4,'pat',WBOX[k],WBOX[k][3]],[[s*.6,.1,2.4],1.6]],''],
      ['stand','A word with the other gunner',[[[-s*.30,.50,2.26],3.4],[[-s*8,.3,2.2],2.2]],'']]};}),
@@ -6252,7 +6268,7 @@ const RUTA=DE?[
      ['table','Checking the radio compass',[[[-.70,.20,-8.55],3.0],[[-.46,.19,-8.46],2.2]],'']]},
  {k:1,fx:1,bl:1,nm:'JACK',job:'BALL',full:'BALL TURRET GUNNER',f:[-1.9,-.80],p:[[0,-1.50,-.10],[.40,-.10,.98]],s:{gun:0,rest:1},
   T:[['gun','Curled up in the ball',[[[0,-3,-4],4.5],[[0,-4,4],3.5]],'Jack: Down here the world looks like a map somebody forgot to finish.']]},
- {k:4,fx:1,nm:'WALT',job:'TAIL',full:'TAIL GUNNER',f:[-.40,-.46,-.48],p:[[0,.52,10.12],[0,.36,9.75],[0,.22,9.42]],s:{gun:0,box:2},
+ {k:4,fx:1,nm:'WALT',job:'TAIL',full:'TAIL GUNNER',f:[-.19,-.46,-.48],p:[[0,.74,10.12],[0,.36,9.75],[0,.22,9.42]],s:{gun:0,box:2},
   T:[['gun','Watching behind the formation',[[[0,.5,30],3.2],[[-14,1.5,26],2.8],[[14,2.5,26],2.8]],'Walt: Tail is quiet. Too quiet for my liking.'],
      ['box','Checking his ammunition',[[[.40,-.08,9.05],3.4,'pat',[.36,-.065,9.06]],[[-.38,-.1,9.0],1.8]],'']]}
 ];
@@ -6319,7 +6335,7 @@ function rutThink(R,dt){
     if(md==='drop'){const F=bombs.filter(x=>x.own&&x.rel),b=F.find(x=>x.t<1.7)||F[F.length-1];if(b&&b.pos.y>-1500){_rT.copy(b.pos);P.m.worldToLocal(_rT);_rT.z*=BZ;if(T[0]==='bay')_rT.z=Math.min(_rT.z,_rA.z-.58*Math.abs(_rT.y-_rA.y));}}   /* kekal tengok melalui bukaan, bukan ke lantai bawah kaki */
     if((R.gun||a.bl&&T[0]==='gun')&&(a.bl||T===krGt(a.k))){const f=krFoe();if(f){_rT.copy(f);P.m.worldToLocal(_rT);_rT.z*=BZ;}
       /* mata ikut laras: pandang ke arah senapang, kecuali pejuang berada dekat dengan arah itu */
-      const gp=P.m.userData.gunPiv&&P.m.userData.gunPiv[SUB&&SUB.k===a.k?SUB.v:a.k];if(gp&&!gp.userData.off&&R.eyeOk&&!mv){_rB.set(0,0,-1).applyQuaternion(gp.quaternion);_rB.z*=BZ;_rB.normalize();const e=R.eye,l=Math.hypot(_rT.x-e.x,_rT.y-e.y,_rT.z-e.z)||1,c=((_rT.x-e.x)*_rB.x+(_rT.y-e.y)*_rB.y+(_rT.z-e.z)*_rB.z)/l;if(!f||c<.85)_rT.copy(e).addScaledVector(_rB,30);}}
+      const gp=P.m.userData.gunPiv&&P.m.userData.gunPiv[SUB&&SUB.k===a.k?SUB.v:a.k];if(gp&&!gp.userData.off&&R.eyeOk&&!mv){_rB.set(0,0,-1).applyQuaternion(gp.quaternion);_rB.z*=BZ;_rB.normalize();const e=R.eye,l=Math.hypot(_rT.x-e.x,_rT.y-e.y,_rT.z-e.z)||1,c=((_rT.x-e.x)*_rB.x+(_rT.y-e.y)*_rB.y+(_rT.z-e.z)*_rB.z)/l;if(!f||c<.85||!DE&&a.k<2)_rT.copy(e).addScaledVector(_rB,30);}}
     if(a.k===6&&!DE&&T[0]==='gun'&&!q[5]&&R.eyeOk&&!mv){   /* navigator tengok melalui tingkap pipi, bukan dinding: titik potong garis pandang dengan satah tingkap */
       const f=T===krGt(6)?krFoe():null;if(f){_rT.copy(f);P.m.worldToLocal(_rT);_rT.z*=BZ;}else _rT.set(q[0][0],q[0][1],q[0][2]);const e=R.eye,u2=_rT.x<e.x-.4?(-.96-e.x)/(_rT.x-e.x):1;_rT.set(-.96,clamp(e.y+(_rT.y-e.y)*u2,-.26,.06),clamp(e.z+(_rT.z-e.z)*u2,-9.52,-9.20));}
     if(pov&&q[2]&&!R.said2&&R.lt>.7){R.said2=1;if(q[2]==='key'){sfxKey();setTimeout(()=>RUT.on&&sfxKey(),1300);}else if(q[2]==='sw')sfxClunk(.25);else if(q[2]==='val')noiseBurst(1.6,'bandpass',900,600,.02);else if(q[2]==='pen'&&AC&&!muted)for(let i=0;i<5;i++)setTimeout(()=>noiseBurst(.07,'bandpass',3200,2600,.012),i*170);}
@@ -6352,7 +6368,7 @@ function rutStep(dt){
 const ACT=[];
 /* stesen badan ikut hentian: p = tapak kerusi/lantai (m), ry, pose, s = skala */
 const KRST=DE?{0:{seat:{p:[0,.17,-2.82],ry:Math.PI,po:'sit',s:.88,gk:0,mx:.95}},1:{gon:{p:[0,-1.16,-.53],ry:Math.PI,po:'lieu',s:.86,gk:1,mx:.14}},5:{sight:{p:[.174,-.475,-7.47],ry:0,po:'lie',s:.84,gk:5,mx:.35}},8:{seat:{p:[-.27,-.38,-5.70],ry:0,po:'sit',s:.90}}}
- :{7:{desk:{p:[-.14,-.88,-1.3],ry:Math.PI/2,po:'desk',s:.9},win:{p:[0,-.62,-1.96],ry:Math.PI,po:'gun',s:.9,g:1,gk:7,mx:.8}},0:{tur:{p:[0,-.05,-6.02],ry:0,po:'gun',s:.95,hs:1}},5:{seat:{p:[0,-.78,-9.55],ry:0,po:'sit',s:.82},sight:{p:[0,-.78,-9.55],ry:0,po:'sight',s:.82}},8:{seat:{p:[-.40,-.30,-7.05],ry:0,po:'sit',s:.92}},9:{seat:{p:[.40,-.30,-7.05],ry:0,po:'sit',s:.92}},6:{gun:{p:[-.40,-.80,-9.16],ry:1.05,po:'heel',s:.81,gk:6,mx:.22,nb:1},table:{p:[-.13,-.78,-8.80],ry:1.35,po:'kneel',s:.81}},1:{gun:{p:[0,-1.58,-.16],ry:0,po:'ball',s:.60,ball:1,gk:1,mx:9},rest:{p:[.50,-.80,.98],ry:Math.PI/2,po:'floor',s:.83}},4:{gun:{p:[0,-.40,10.16],ry:Math.PI,po:'kneel',s:.85,gk:4,mx:.18,nb:1}}};
+ :{7:{desk:{p:[-.14,-.88,-1.3],ry:Math.PI/2,po:'desk',s:.9},win:{p:[0,-.62,-1.96],ry:Math.PI,po:'gun',s:.9,g:1,gk:7,mx:.8}},0:{tur:{p:[0,-.05,-6.02],ry:0,po:'gun',s:.95,hs:1}},5:{seat:{p:[0,-.78,-9.55],ry:0,po:'sit',s:.82},sight:{p:[0,-.78,-9.55],ry:0,po:'sight',s:.82}},8:{seat:{p:[-.40,-.30,-7.05],ry:0,po:'sit',s:.92}},9:{seat:{p:[.40,-.30,-7.05],ry:0,po:'sit',s:.92}},6:{gun:{p:[-.40,-.80,-9.16],ry:1.05,po:'heel',s:.81,gk:6,mx:.22,nb:1},table:{p:[-.13,-.78,-8.80],ry:1.35,po:'kneel',s:.81}},1:{gun:{p:[0,-1.58,-.16],ry:0,po:'ball',s:.60,ball:1,gk:1,mx:9},rest:{p:[.50,-.80,.98],ry:Math.PI/2,po:'floor',s:.83}},4:{gun:{p:[0,-.19,10.16],ry:Math.PI,po:'kneel',s:.85,gk:4,mx:.18,nb:1}}};
 const KRSC=DE?{0:.88,1:.86,5:.84,2:.80,3:.80,8:.90}:{7:.9,0:.92,5:.82,2:.83,3:.83,8:.92,9:.92,6:.81,1:.60,4:.85};
 if(!DE)RUTA[1].s.tur=2;
 /* tugas di senapang sendiri, dan tugas rehat di tempat biasa */
@@ -6459,7 +6475,7 @@ function krGrip(R){const gk=R.st&&R.st.gk!==undefined?R.st.gk:R.k,rc=gnS(gk).r*.
   /* B-17 atas: tangan pada pemegang kawalan di hadapan dada, ikut kubah */
   if(!DE&&gk===0){const c=krCtl();if(!c)return false;c.updateWorldMatrix(true,false);R.W.worldToLocal(c.localToWorld(_gpR.set(.105,.012,.035)));R.W.worldToLocal(c.localToWorld(_gpL.set(-.105,.012,.035)));{const g0=P.m.userData.gunPiv[0];g0.updateWorldMatrix(true,false);gnHands(R,g0,0,_gpR,_gpL);}return true;}
   const pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[gk];if(!pv||pv.userData.off)return false;pv.updateWorldMatrix(true,true);
-  if(!DE&&gk===4){_gpR.set(-.10,.045,10.465);_gpL.set(.10,.045,10.465);gnHands(R,pv,4,_gpR,_gpL);return true;}   /* pemegang ekor yang ada pada dalaman */
+  if(!DE&&gk===4){_gpR.set(-.10,.255,10.465);_gpL.set(.10,.255,10.465);gnHands(R,pv,4,_gpR,_gpL);return true;}   /* pemegang ekor yang ada pada dalaman */
   if(!DE&&gk===1){krBall(pv);R.W.worldToLocal(pv.localToWorld(_gpR.set(.105,-.005,-.105)));R.W.worldToLocal(pv.localToWorld(_gpL.set(-.105,-.005,-.105)));gnHands(R,pv,1,_gpR,_gpL);return true;}
   /* .50 tangan: dua pemegang sekop di belakang; MG 15: kanan pada pemegang pistol, kiri menahan penerima dari bawah */
   if(DE){{_gpR.set(.0,-.080,.345+rc);_gpL.set(-.030,-.050,(gk===5?.275:.23)+rc);if(gk===1)_gpL.set(-.30,-.10,.30);}   /* gondola sempit: tangan kiri berpaut pada bingkai */}else{_gpR.set(.052,.0,.125+rc);_gpL.set(-.052,.0,.125+rc);}
@@ -6485,7 +6501,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   R.iR+=clamp(wR-R.iR,-dt*2.2,dt*2.2);R.iL+=clamp(wL-R.iL,-dt*2.2,dt*2.2);const ss=x=>x*x*(3-2*x);
   R.G.updateMatrixWorld(true);let far=0;if(R.iR>.001)far=krArm(R,1,R.tR,ss(R.iR));if(R.iL>.001)far=Math.max(far,krArm(R,0,R.tL,ss(R.iL)));
   /* tangan belum sampai: badan condong ke depan sehingga menyentuh */
-  {const sh=(ac||gg)?Math.max(R.iR>.6&&wR?R.far[1]:0,R.iL>.6&&wL?R.far[0]:0):0;R.lean=clamp((R.lean||0)+(sh>.004?Math.min(.9,sh*9):(ac||gg)?0:-1.1)*dt,0,.62);}
+  {const sh=(ac||gg)?Math.max(R.iR>.6&&wR?R.far[1]:0,R.iL>.6&&wL?R.far[0]:0):0;R.lean=clamp((R.lean||0)+(sh>.004?Math.min(.9,sh*9):(ac||gg)?0:-1.1)*dt,0,.86);}
   /* jauh sedikit: badan beralih ke arah benda */
   const tg=wR?R.tR:R.tL,ov=ac?clamp((far-.60)*S+R.off.length(),0,R.w>.5?(R.st&&R.st.po[0]==='l'?.12:.14):.34):0;_hP.set(0,0,0);if(ov>.001){_hP.set(tg.x-R.p.x,0,tg.z-R.p.z);const l=_hP.length()||1;_hP.multiplyScalar(Math.min(ov,l*.6)/l);}R.off.lerp(_hP,Math.min(1,dt*3));
   R.pc.visible=R.pl2.visible=false;navPen(R,ac==='plot'&&R.iR>.5);krPenShow(R,ac==='pen',L?R.iL:R.iR,L?0:1);
@@ -6781,7 +6797,8 @@ function ykInit(){if(YK.ok||!INT.g||!KRON.v)return;YK.ok=true;const g=INT.g,P0=g
   const R=YK.root=new THREE.Group(),kill=[];
   for(const d of YKD){const cg=new THREE.Group();cg.position.set(...d.b);const w=take([d.wh],d.c),c=take(d.col,d.b);const wg=new THREE.Group();wg.position.set(d.c[0]-d.b[0],d.c[1]-d.b[1],d.c[2]-d.b[2]);wg.add(w.m);cg.add(c.m,wg);R.add(cg);kill.push(...w.L,...c.L);YK.w.push({cg,wg,n:w.L.length,nc:c.L.length});}
   for(const q of YTH){const b=[(q[0]+q[1])/2,DE?0:.17,DE?-5.84:-7.68],t=take([q],b),tg=new THREE.Group();tg.position.set(...b);tg.add(t.m);R.add(tg);kill.push(...t.L);YK.t.push({g:tg,n:t.L.length});}
-  for(const i of kill)I[i+1]=I[i+2]=I[i];g.index.needsUpdate=true;ACT[0].W.add(R);}
+  for(const i of kill)I[i+1]=I[i+2]=I[i];g.index.needsUpdate=true;ACT[0].W.add(R);
+  if(!DE&&P.m.userData.intM){const k=new THREE.MeshLambertMaterial({color:0x7c7f74}),f=(h,d,y,z,r)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(.034,h,d),k);q.position.set(0,y,z/BZ);q.rotation.x=r;P.m.userData.intM.add(q);};f(.040,.056,1.100,-1.466,.42);f(.040,.030,.964,-1.100,.5);}}   /* tampal takuk rusuk hatch selepas palang dibuang */
 /* tangan ikut yoke / tuas. o = sasaran asal (m) */
 const _yV=new THREE.Vector3(),_yW=new THREE.Vector3();
 function ykHand(R,ac,o,left){if(!YK.ok)return;const cp=!DE&&R.k===9;if(ac==='yoke'){const w=YK.w[cp?1:0],d=YKD[cp?1:0],H=R.cur[2][Math.min(R.lk,R.cur[2].length-1)][3],s=left?-1:1;_yV.set(s*Math.abs(H[0]-d.c[0]),H[1]-d.c[1],H[2]-d.c[2]);w.wg.updateWorldMatrix(true,false);w.wg.localToWorld(_yV);R.W.worldToLocal(_yV);o.copy(_yV);return;}

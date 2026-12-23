@@ -78,7 +78,7 @@ function sqStep(dt){
     if(n>=2)sqSay('att'+q,95,`${SQW[SQ.nm[q]]}: Fighters going after the ${SQ.nm[q]} squadron!`);}}}
 const sqO=new V3();
 function sqCrew(dt){if(state!=='play'||NET.role==='client'||bpool.length<170)return;let any=false;for(const f of fighters)if(f.state==='fly'&&f.m.position.lengthSq()<9e6){any=true;break;}if(!any)return;
-  for(const f of sqShips){if(!f.ok||f.state!=='form')continue;for(let k=0;k<3;k++){const s=GUNPOS[SQG[k]];sqO.set(s[0],s[1],s[2]).add(f.m.position);gunnerTick(f.gunners[k],sqO,dt,r=>nearestAround(f.m.position,r));}}}
+  for(const f of sqShips){if(!f.ok||f.state!=='form')continue;for(let k=0;k<3;k++){const s=GUNPOS[SQG[k]];sqO.set(s[0],s[1],s[2]).add(f.m.position);gunnerTick(f.gunners[k],sqO,dt,r=>nearestAround(f.m.position,r,SQG[k]));}}}
 /* kedudukan setiap frame (dipanggil dari ambient): goyang, condong pindah slot, kerosakan */
 function sqPose(f,tt){if(f.state!=='form')return;const m=f.m,L=f.e?(f.e[0]>0)+(f.e[1]>0):2,R=f.e?(f.e[2]>0)+(f.e[3]>0):2,tw=(100-(f.tail||100))/100;
   m.position.x=f.bx+Math.sin(tt*.21+f.ph)*3;m.position.z=f.bz+Math.sin(tt*.17+f.ph*1.3)*4;f.base.x=m.position.x;f.base.z=f.bz;
