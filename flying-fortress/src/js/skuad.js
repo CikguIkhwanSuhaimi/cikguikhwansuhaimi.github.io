@@ -26,7 +26,7 @@ function sqSay(k,gap,msg){if(SG.sep||mt<(SQ.say[k]||0)||mt<(SQ.say.all||0))retur
 function sqHit(f,p,dmg){sparks(p,2,0);const near=camera.position.distanceTo(p)<500;if(near&&(dmg>1.3||Math.random()<.2))spawnDebris(p,new V3(0,0,SPEED+rnd(8,20)),rnd(.25,.6),.03,rnd(.2,.5),2.8);
   hq.copy(p).sub(f.m.position);hq.z/=BZ;f.gunners.forEach(g=>{g.gugup=Math.max(g.gugup,1.5*g.sk.nerve);});SQ.mute=true;damageAt(f,hq,dmg*6);SQ.mute=false;}
 function sqSplit(f,kind){const m=f.m,g0=m.geometry;if(!(GLB.on||HE.on)||!g0.index||!g0.groups.length||f.cutw)return;
-  const cut=DE?(kind==='tail'?5.6/BZ:3.9):kind==='tail'?6:4.8,[rest,piece]=glbPieces(g0,kind+':'+cut.toFixed(1));f.cutw=kind;m.geometry=rest;m.updateMatrixWorld(true);
+  const cut=DE?(kind==='tail'?4.5/BZ:3.9):kind==='tail'?5.6:4.8,[rest,piece]=glbPieces(g0,kind+':'+cut.toFixed(1));f.cutw=kind;m.geometry=rest;m.updateMatrixWorld(true);
   const d=new THREE.Mesh(piece,m.material),sd=kind==='wl'?-1:kind==='wr'?1:0;m.matrixWorld.decompose(d.position,d.quaternion,d.scale);scene.add(d);
   d.userData.v=new V3(sd*rnd(2,5),rnd(-1,2),rnd(4,10));d.userData.w=new V3(rnd(-1.5,1.5),rnd(-1,1),sd?sd*rnd(1.5,3):rnd(-1,1));d.userData.t=0;DEBR.push(d);}
 function sqLose(f,cause){if(f.state!=='form')return;const n=SQ.nm[f.q],p=f.m.position,W=SQW[n];f.ok=false;f.gone=true;f.t=0;if(f.q<2)SQ.lost++;SQ.mute=false;f.mv=null;

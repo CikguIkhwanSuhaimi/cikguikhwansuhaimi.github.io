@@ -16,12 +16,12 @@ const PHH=[];
 function phHide(){const u=bomber.userData;PHH.length=0;const S=(o,v)=>{if(o){PHH.push([o,o.visible]);o.visible=v;}};camera.children.forEach(o=>S(o,false));S(rig,false);S(ckpt,false);S(ckDE,false);S(u.gunGrp,true);S(u.heP,true);u.props.forEach(p=>S(p,!p.userData.gone&&!p.userData.heOff));
   PH.uf=[NEARU.value,NEARB.value,GLFP.value];NEARU.value=NEARB.value=GLFP.value=0;discPhoto(true);}
 function phShow(){PHH.splice(0).reverse().forEach(([o,v])=>{o.visible=v;});if(PH.uf)[NEARU.value,NEARB.value,GLFP.value]=PH.uf;discPhoto(false);}
-function phClose(){photo=false;phShow();ext=false;PH.free=false;document.body.classList.remove('photo');$('view').style.filter=PH.flt||'';camera.up.set(0,1,0);camera.fov=PH.f0;camera.updateProjectionMatrix();$('pause').classList.add('on');}
+function phClose(){photo=false;phShow();ext=false;PH.free=false;document.body.classList.remove('photo');$('view').style.filter=PH.flt||'';camera.up.set(0,1,0);camera.fov=PH.f0;camera.near=.3;camera.updateProjectionMatrix();$('pause').classList.add('on');}
 function phLook(dx,dy){const k=camera.fov/innerHeight*Math.PI/180*1.25;PH.yaw+=dx*k;PH.pitch=clamp(PH.pitch+dy*k,-1.54,1.54);}
 $('pphoto').addEventListener('click',phOpen);$('phx').addEventListener('click',phClose);
 $('phm').addEventListener('click',()=>{PH.free=!PH.free;if(PH.free){PH.p.copy(camera.position);{const q=phLow()?gndQ():PH.q.set(0,0,0,1);PH.e.setFromQuaternion(q.clone().invert().multiply(camera.quaternion),'YXZ');}PH.yaw=PH.e.y;PH.pitch=PH.e.x;}phSync();});
 /* pilih pesawat: dalam FREE, lompat ke pesawat itu dan pandang ke arahnya */
-$('phn').addEventListener('click',()=>{extI=(extI+1)%extList().length;if(PH.free){const it=extList()[extI],w=it.o.getWorldPosition(PH.w);PH.p.set(w.x+it.k*.75,w.y+it.k*.28,w.z-it.k*.75);const d=PH.v.copy(w).sub(PH.p).normalize();if(phLow())d.applyQuaternion(gndQ().clone().invert());PH.pitch=Math.asin(d.y);PH.yaw=Math.atan2(-d.x,-d.z);}});
+$('phn').addEventListener('click',()=>{extI=(extI+1)%extList().length;if(PH.free&&extList()[extI].in){PH.free=false;PH.inI=-1;phSync();}if(PH.free){const it=extList()[extI],w=it.o.getWorldPosition(PH.w);PH.p.set(w.x+it.k*.75,w.y+it.k*.28,w.z-it.k*.75);const d=PH.v.copy(w).sub(PH.p).normalize();if(phLow())d.applyQuaternion(gndQ().clone().invert());PH.pitch=Math.asin(d.y);PH.yaw=Math.atan2(-d.x,-d.z);}});
 $('phf').addEventListener('click',()=>{PH.look=(PH.look+1)%PHL.length;phSync();});
 $('phg').addEventListener('click',()=>{const g=$('phgrid'),on=g.style.display!=='block';g.style.display=on?'block':'none';$('phg').classList.toggle('on',on);});
 $('phsp').addEventListener('click',()=>{PH.sp={1:4,4:12,12:.25,.25:1}[PH.sp];phSync();});
@@ -46,11 +46,14 @@ $('phclose').addEventListener('click',()=>{$('phout').style.display='none';});
 function photoView(){const now=performance.now(),dt=Math.min(.1,(now-PH.t)/1000);PH.t=now;const L=extList();if(extI>=L.length)extI=0;const it=L[extI],low=phLow(),gq=gndQ();if(!low){gq.set(0,0,0,1);_gN.set(0,1,0);}camera.up.copy(_gN);
   if(PH.free){const key=k=>keys[k]||keys[k.toUpperCase()],x=PH.jx+(key('d')?1:0)-(key('a')?1:0),y=PH.jy+(key('s')?1:0)-(key('w')?1:0),u=PH.up+(key('e')?1:0)-(key('q')?1:0),V=16*PH.sp*(keys.Shift?4:1)*dt;
     PH.e.set(PH.pitch,PH.yaw,0,'YXZ');PH.q.setFromEuler(PH.e).premultiply(gq);PH.p.add(PH.v.set(x*V,0,y*V).applyQuaternion(PH.q));PH.p.addScaledVector(_gN,u*V);if(PH.p.length()>4000)PH.p.setLength(4000);if(low)gndLift(PH.p,1);camera.position.copy(PH.p);camera.quaternion.copy(PH.q);}
+  else if(it.in){if(PH.inI!==extI){PH.inI=extI;PH.iy=PH.ip=0;PH.ey=extYaw;PH.ep=extPitch;const d=PH.v.set(it.in[2][0]-it.in[1][0],it.in[2][1]-it.in[1][1],it.in[2][2]-it.in[1][2]);PH.iy=Math.atan2(-d.x,-d.z);PH.ip=Math.asin(d.normalize().y);}
+    PH.iy+=extYaw-PH.ey;PH.ip=clamp(PH.ip-(extPitch-PH.ep),-1.4,1.4);PH.ey=extYaw;extPitch=PH.ep=.2;   /* berdiri di dalam: seret = toleh */
+    P.m.updateMatrixWorld(true);camera.position.set(it.in[1][0],it.in[1][1],it.in[1][2]);P.m.localToWorld(camera.position);PH.e.set(PH.ip,PH.iy,0,'YXZ');camera.quaternion.setFromEuler(PH.e).premultiply(P.m.getWorldQuaternion(PH.q));}
   else{const o=it.o.getWorldPosition(PH.w),R=it.k;camera.position.set(R*Math.sin(extYaw)*Math.cos(extPitch),R*Math.sin(extPitch),R*Math.cos(extYaw)*Math.cos(extPitch)).applyQuaternion(gq).add(o);if(low)gndLift(camera.position,1);camera.lookAt(o);}
   camera.up.set(0,1,0);
-  if(PH.roll)camera.rotateZ(PH.roll*Math.PI/180);const fv=phFov();if(Math.abs(camera.fov-fv)>.01){camera.fov=fv;camera.updateProjectionMatrix();}camera.updateMatrixWorld(true);
-  $('phn').textContent=it.n.toUpperCase()+' ›';const o=it.o.getWorldPosition(PH.w);$('phinf').textContent=`${Math.round(PH.mm)}mm · ${it.n} ${Math.round(o.distanceTo(camera.position))} m`+(low?` · height ${Math.max(0,Math.round(gndH(camera.position)))} m`:'');
+  if(PH.roll)camera.rotateZ(PH.roll*Math.PI/180);const fv=phFov();{if(!it.in)PH.inI=-1;const nr=camera.position.distanceToSquared(P.m.getWorldPosition(PH.w))<100?.06:.3;if(Math.abs(camera.fov-fv)>.01||camera.near!==nr){camera.fov=fv;camera.near=nr;camera.updateProjectionMatrix();}}camera.updateMatrixWorld(true);
+  $('phn').textContent=it.n.toUpperCase()+' ›';const o=it.o.getWorldPosition(PH.w);$('phinf').textContent=`${Math.round(PH.mm)}mm · ${it.n}`+(it.in?'':` ${Math.round(o.distanceTo(camera.position))} m`)+(low?` · height ${Math.max(0,Math.round(gndH(camera.position)))} m`:'');
   /* semua yang wujud dalam permainan kelihatan (kru, housing turret, senapang, dalaman), ikut jarak kamera foto */
   B17S.forEach(m=>{const near=m.visible&&m.getWorldPosition(PH.v).distanceToSquared(camera.position)<260*260;['crew','crewT','crewB','navF','heInt'].forEach(k=>{if(m.userData[k])m.userData[k].visible=near;});
-    if(m.userData.gunPiv)m.userData.gunPiv.forEach(pv=>{pv.visible=!pv.userData.off;if(pv.userData.hs)pv.userData.hs.visible=true;});});
-  if(typeof p51Lod==='function')p51Lod();}
+    if(m.userData.gunPiv)m.userData.gunPiv.forEach(pv=>{pv.visible=!pv.userData.off;if(pv.userData.hs)pv.userData.hs.visible=!pv.userData.offS;});});
+  if(typeof p51Lod==='function')p51Lod();intStep();}

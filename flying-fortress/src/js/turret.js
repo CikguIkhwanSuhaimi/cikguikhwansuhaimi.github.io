@@ -393,6 +393,7 @@ function extList(){
   wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent&&w.m.visible)L.push({n:w.name,o:w.m,k:DE?34:44});});
   let bd=1e9,bf=null;fighters.forEach(f=>{if(f.state==='fly'){const d=f.m.position.length();if(d<bd){bd=d;bf=f;}}});if(bf)L.push({n:bf.ace?'Enemy ace':'Enemy fighter',o:bf.m,k:15});
   bd=1e9;let be=null;escorts.forEach(e=>{if(e.state!=='bye'){const d=e.m.position.length();if(d<bd){bd=d;be=e;}}});if(be)L.push({n:DE?(be.m.userData.rk==='zE'?'Bf 110':'Bf 109'):'Mustang',o:be.m,k:15});
+  if(photo&&INT.g)INSPOT.forEach(s=>L.push({n:s[0],o:P.m,k:DE?34:44,in:s}));
   return L;
 }
 
@@ -487,7 +488,7 @@ const iGl=new THREE.MeshBasicMaterial({color:0xaecbe0});
 }
 function mkFig(pose,jc,guns,fac){
   const LW=fac==='de';   /* Luftwaffe 1940: overal terbang (Kombination) kelabu-coklat, jaket kapok, topi kulit gelap, sarung tangan hitam */
-  const g=new THREE.Group(),jk=IMat(jc),sk=IMat(0x9c7656),lth=IMat(LW?0x2c2620:0x5a4326),pn=IMat(LW?jc:0x6a5e44),dk=IMat(0x1a1c17),hn=IMat(LW?0x8d8a7a:0xc9b88a),vest=IMat(LW?0xc8a24c:0xd9a521),gv=IMat(LW?0x17140f:0x4a3a24);
+  const g=new THREE.Group();g.userData.fig={p:pose,f:fac};const jk=IMat(jc),sk=IMat(0x9c7656),lth=IMat(LW?0x2c2620:0x5a4326),pn=IMat(LW?jc:0x6a5e44),dk=IMat(0x1a1c17),hn=IMat(LW?0x8d8a7a:0xc9b88a),vest=IMat(LW?0xc8a24c:0xd9a521),gv=IMat(LW?0x17140f:0x4a3a24);
   const cy=(r,h,x,y,z,m,rx,rz,sx,sz)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);q.position.set(x,y,z);q.rotation.set(rx||0,0,rz||0);if(sx||sz)q.scale.set(sx||1,1,sz||1);g.add(q);return q;};
   const bx=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q;};
   const sp=(r,x,y,z,m,sx,sy,sz)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);q.position.set(x,y,z);q.scale.set(sx||1,sy||1,sz||1);g.add(q);return q;};
@@ -671,7 +672,7 @@ const ckS={pw:0,pitch:0,roll:0,reach:0,rT:0,last:''};
 function ckToFig(P,p){return p.sub(P.g.position).divideScalar(P.g.scale.x);}
 function ckAnim(dt,time){
   const fl=state==='play'&&fighters.some(f=>f.state==='fly'&&f.m.position.length()<2500);
-  const PB=P,U=ckpt.userData,pf=U.pf,thr=U.thr,yk=U.yk;if(!pf)return;
+  const PB=P,U=ckpt.userData,pf=U.pf,thr=U.thr,yk=U.yk;if(!pf)return;if(!pf[0].cg)pf.forEach(cgPilot);
   let pw=.6,pitch=0,spd=0,vsi=0;
   if(state==='takeoff'){spd=tkV;if(tkPh==='park')pw=.2;else if(tkPh==='taxi')pw=.4;else if(tkPh==='runup')pw=.55;else if(tkPh==='roll'){pw=1;pitch=tkV>TK_ROT-7?.05+.17*Math.min(1,(tkV-(TK_ROT-7))/7):-.05;}else{pw=tkT<6?1:.88;pitch=.1;vsi=6;}
     if(tkPh==='climb'&&tkMsg>=1&&ckS.last!=='gu'){ckS.last='gu';ckS.rT=1.8;}}

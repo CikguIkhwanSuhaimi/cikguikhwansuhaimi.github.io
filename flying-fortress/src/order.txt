@@ -25,6 +25,7 @@ snd3d
 b17glb
 p51
 de
+dalaman
 ui
 main
 photo
