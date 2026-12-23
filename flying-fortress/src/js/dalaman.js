@@ -41,7 +41,8 @@ function intCut(m){const b=m.children[0],G=b.geometry;   /* ekor tercabut: dalam
 /* stesen gunner sendiri yang memaparkan dalaman baharu */
 const INTFP=new Set(DE?[2,3,5]:[2,3,5,6,7]);
 function intStep(dt){dt=dt||0;cwStep(dt);if(!(GLB.on||HE.on))return;if(!INT.g){lifStep(dt,false);return;}
-  if(!INT.ok){INT.ok=true;if(!DE)portals.forEach((g,k)=>{if(g){g.visible=false;rig.remove(g);portals[k]=null;}});   /* dinding buatan lama dibuang: bingkai model sebenar + dalaman dipakai */
+  if(!INT.ok){INT.ok=true;if(!DE){const Q=INT.g.attributes.position;for(let i=0;i<Q.count;i++){const z=Q.getZ(i)*BZ,y=Q.getY(i);if(y>.415&&y<.535&&Math.abs(Q.getX(i))<.80&&z>-7.76&&z<-7.655)Q.setZ(i,(z-.135)/BZ);}Q.needsUpdate=true;}   /* pelindung silau dipendekkan supaya juruterbang nampak panel instrumen */
+    if(!DE)portals.forEach((g,k)=>{if(g){g.visible=false;rig.remove(g);portals[k]=null;}});   /* dinding buatan lama dibuang: bingkai model sebenar + dalaman dipakai */
    
     if(GLB.on&&INT.rem.length&&GLB.hull&&GLB.hull.g.index){const a=GLB.hull.g.index.array;INT.rem.forEach(k=>{a[k*3+1]=a[k*3+2]=a[k*3];});GLB.hull.g.index.needsUpdate=true;}
     if(GLB.on&&GLB.hull&&GLB.hull.g.index)radHatch(GLB.hull.g);
@@ -62,7 +63,7 @@ const INSPOT=DE?[['Inside: cockpit',[.30,.56,-5.75],[-.05,.05,-8]],['Inside: aft
 const CGH={usgun:[0,1.40,-.035],degun:[0,1.425,-.035],usstand:[0,1.565,-.04],ussit:[0,1.135,-.045],desit:[0,1.135,-.045],usdesk:[0,1.075,-.075],uskneel:[0,1.085,-.065],dekneel:[0,1.085,-.065],delie:[0,.36,-.21]};
 const CGT=[[1,1,1],[.93,.95,.98],[1.07,1.02,.95],[.88,.90,.92],[1.0,.96,.88],[.96,1,.93],[1.05,1.05,1.05],[.9,.88,.84],[.97,.98,1],[1.04,.99,.92]];
 const CGB={gun:[1.215,.150],stand:[1.365,.150],up:[1.365,.150],sit:[.935,.150],kneel:[.895,.148],desk:[.905,.150]};
-const CGHD=[],KRX=[],KRON={v:false,t:0},KRI=new Set(DE?[0,1,5]:[0,5,7]);let cgAt=false,cgNm='';const CGN={cv:null,tx:null};
+const CGHD=[],KRX=[],KRON={v:false,t:0},KRI=new Set(DE?[0,1,5,2,3,8]:[0,5,7,2,3,8]);let cgAt=false,cgNm='';const CGN={cv:null,tx:null};
 function cgName(n){if(n===8)return DE?'Pilot':'PILOT';if(n===9)return 'CO-PILOT';const c=CREW[n];return c?((c.full||c.name)+'').replace(/\b(Sgt|Cpl|Pvt|Lt|Uffz|Fw|Gefr|Ofw|Ogefr)\./,(a,b)=>b.toUpperCase()+'.'):'';}
 function cgNames(){const k=[0,1,2,3,4,5,6,7,8,9].map(cgName),s=k.join('|');if(s===cgNm)return;cgNm=s;const c=CGN.cv,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.textAlign='center';g.textBaseline='middle';
   k.forEach((t,i)=>{if(!t)return;const y=(i+.5)*c.height/10;g.font=(DE?'bold 30px ':'bold 32px ')+'"Courier New",monospace';g.fillStyle=DE?'rgba(28,28,24,.85)':'rgba(238,226,196,.88)';g.fillText(t.toUpperCase(),c.width/2,y);});CGN.tx.needsUpdate=true;}

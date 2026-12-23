@@ -1,7 +1,7 @@
 /* ---------- KRU HIDUP BERSAMA: sedar bila ada orang lalu, nafas dalam topeng, dan pergi tolong kawan yang pengsan ---------- */
 let HELP=null;   /* {v mangsa, k penolong, T tugas, t, age} */
 const HDW=DE?{2:[1,'mid'],3:[1,'mid'],0:[1,'near'],1:[0,'aft']}:{2:[7,'help'],3:[7,'help'],1:[7,'aft'],6:[5,'map']};
-const HDSP=DE?{0:'Dan',1:'Hank',5:'Frank'}:{7:'Dan',0:'Hank',5:'Frank'};
+const HDSP=DE?{0:'Dan',1:'Hank',5:'Frank',2:'Zeke',3:'Eddie',8:'Pilot'}:{7:'Dan',0:'Hank',5:'Frank',2:'Zeke',3:'Eddie',8:'Pilot'};
 const hdCan=v=>{const w=HDW[v];return !!w&&KRON.v&&NET.role!=='client'&&!HELP&&!CREW[w[0]].ox&&!(cur===w[0]&&!RUT.on)&&!(RUT.on&&RUT.k===v)&&!rutBomb();};
 const hdList=()=>Object.keys(HDW).map(Number).filter(v=>v!==cur&&hdCan(v));
 const hdBrain=k=>RUT.on&&RUT.k===k?RUT:krAct(k);
@@ -19,14 +19,14 @@ function hdStep(dt){if(!KRON.v)return;hdProps();if(!DE){krCtl();krYoke(dt);}if(h
     else if(H.go&&R&&R.cur===H.T&&Math.abs(R.to-R.s)<.05){H.t+=dt;if(H.t>(H.w?8:4.6))hdEnd(true);}else if(H.age>50)hdEnd(false);}
   /* sesiapa yang pengsan terkulai di tempatnya */
   for(const h of CGHD){const c=h.n!==undefined&&h.n<8&&CREW[h.n],w=c?(c.ox>0||c.hurt===2?1:c.hurt===1&&!c.bd?.45:0):0;h.out=(h.out||0)+(w-(h.out||0))*Math.min(1,dt*1.6);}
-  for(const A of ACT){const c=CREW[A.k],w=c.ox>0||c.hurt===2?1:c.hurt===1&&!c.bd?.4:0;A.out+=(w-A.out)*Math.min(1,dt*1.6);}
+  for(const A of ACT){const c=crw(A.k),w=c.ox>0||c.hurt===2?1:c.hurt===1&&!c.bd?.4:0;A.out+=(w-A.out)*Math.min(1,dt*1.6);}
   /* sedar ada orang lalu: menoleh, beri laluan, kadang-kadang menegur */
   HD.gap-=dt;const foe=state==='play'&&!!krFoe();
-  for(const h of CGHD){let hit=null,bd=1.25;if(!foe&&!(h.out>.2)&&!KRI.has(h.n)){h.m.getWorldPosition(_hdV);P.m.worldToLocal(_hdV);_hdV.z*=BZ;
-      for(const A of ACT){const pov=RUT.on&&RUT.k===A.k;if(!A.eyeOk||(!pov&&Math.abs(A.v)<.2))continue;const d=Math.hypot(A.eye.x-_hdV.x,A.eye.z-_hdV.z);if(d<bd){bd=d;hit=A;}}}
+  for(const h of CGHD){let hit=null,bd=1.25;if(!foe&&!(h.out>.2)&&(!KRI.has(h.n)||h.n===2||h.n===3||h.n===8)){h.m.getWorldPosition(_hdV);P.m.worldToLocal(_hdV);_hdV.z*=BZ;
+      for(const A of ACT){const pov=RUT.on&&RUT.k===A.k;if(A.a.fx||!A.eyeOk||(!pov&&Math.abs(A.v)<.2))continue;const d=Math.hypot(A.eye.x-_hdV.x,A.eye.z-_hdV.z);if(d<bd){bd=d;hit=A;}}}
     if(hit&&!h.near){h.see=rnd(1.4,2.8);hdGreet(h.n,hit);}h.near=!!hit;h.see=Math.max(0,(h.see||0)-dt);if(hit){h.sp=h.sp||new THREE.Vector3();h.sp.copy(hit.eye);h.sp.z/=BZ;P.m.localToWorld(h.sp);}else h.see=Math.min(h.see,.3);
     const g=hit&&(h.n===2||h.n===3)&&bd<.95?1:0;h.gv=(h.gv||0)+(g-(h.gv||0))*Math.min(1,dt*3);}
-  hdBreath(dt);lukaStep(dt);fcStep(dt);gnStep(dt);}
+  hdBreath(dt);lukaStep(dt);kbStep(dt);fcStep(dt);gnStep(dt);jarumStep(dt);}
 function hdGreet(n,A){if(state!=='play'||NET.role==='client'||HD.gap>0||HELP||rutBomb())return;const pov=RUT.on&&RUT.k===A.k;if(Math.random()>(pov?.75:.25))return;
   const M={2:['Zeke: Go ahead. I will squeeze over.','Zeke: Bring back some heat from up front.'],3:['Eddie: Watch your step back here.','Eddie: Good to see a friendly face.'],8:['Pilot: How are we doing back there?','Pilot: Everything steady up here.']}[n];if(!M)return;HD.gap=rnd(70,120);
   radio(pickQ(M));const s=HDSP[A.k],r=n===8?(s==='Dan'?null:s+': Gauges look good from here.'):s==='Frank'?null:s+': Just checking on you.';if(r&&Math.random()<.8)setTimeout(()=>{if(state==='play')radio(r);},3000);}
@@ -35,7 +35,7 @@ function hdAir(inh,dur,g){if(!AC||muted)return;const t=AC.currentTime,s=AC.creat
   a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+dur*(inh?.6:.22));a.gain.linearRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(master);s.start(t,Math.random()*.4);s.stop(t+dur+.05);}
 let hdTx=null;
 function hdPuff(pos,dir,op){if(!HD.sp.length){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),r=g.createRadialGradient(24,24,1,24,24,23);r.addColorStop(0,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,48,48);hdTx=new THREE.CanvasTexture(c);
-    for(let i=0;i<14;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:hdTx,color:0xdfe6ea,transparent:true,opacity:0,depthWrite:false,fog:false}));s.visible=false;s.userData={t:9,d:new THREE.Vector3(),o:0};P.m.add(s);HD.sp.push(s);}}
+    for(let i=0;i<52;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:hdTx,color:0xdfe6ea,transparent:true,opacity:0,depthWrite:false,fog:false}));s.visible=false;s.userData={t:9,d:new THREE.Vector3(),o:0};P.m.add(s);HD.sp.push(s);}}
   const s=HD.sp[HD.n++%HD.sp.length],u=s.userData;s.position.copy(pos);u.d.copy(dir);u.t=0;u.o=op;s.visible=true;}
 function hdBreath(dt){const ins=RUT.on||!!walk||!!photo;for(const s of HD.sp){if(!s.visible)continue;const u=s.userData;u.t+=dt;const f=u.t/1.3;if(f>=1||!ins){s.visible=false;continue;}s.position.addScaledVector(u.d,dt*(1-f)*.32);const w=.05+.17*f;s.scale.set(w,w/BZ,1);s.material.opacity=u.o*Math.sin(Math.min(1,f*1.15)*3.1416)*clamp(hemi.intensity/.7,.35,1);}
   if(!ins||paused)return;const cold=oat()<3,mask=AL>3050&&state==='play';

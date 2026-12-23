@@ -26,7 +26,7 @@ def dials(col,n,seed):
                     A=np.radians(120+j*10);big=j%5==0;q.line([*L(A,R*(.70 if big else .80),x,y),*L(A,R*.91,x,y)],fill=(236,232,212) if big else (168,166,154),width=(2 if big else 1)*k)
                 if g:q.arc([x-R*.62,y-R*.62,x+R*.62,y+R*.62],150,215,fill=(80,140,70),width=3*k);q.arc([x-R*.62,y-R*.62,x+R*.62,y+R*.62],35,60,fill=(170,40,30),width=3*k)
                 q.line([x-R*.24,y+R*.36,x+R*.24,y+R*.36],fill=(150,148,138),width=k);q.line([x-R*.16,y+R*.46,x+R*.16,y+R*.46],fill=(120,118,110),width=k)
-                A=np.radians(120+r_.random()*270);a,b=L(A+1.571,R*.045,x,y),L(A-1.571,R*.045,x,y);q.polygon([a,L(A,R*.82,x,y),b,L(A+3.1416,R*.20,x,y)],fill=(246,238,212));z=R*.095;q.ellipse([x-z,y-z,x+z,y+z],fill=(58,58,56),outline=(110,110,104),width=k)
+                A=r_.random();z=R*.095;q.ellipse([x-z,y-z,x+z,y+z],fill=(58,58,56),outline=(110,110,104),width=k)
                 q.arc([x-R*.90,y-R*.90,x+R*.90,y+R*.90],200,262,fill=(46,50,54),width=3*k)
     for p in[(7*k*2,)*2,(W-14*k,14*k),(14*k,W-14*k),(W-14*k,W-14*k)]:z=6*k;q.ellipse([p[0]-z,p[1]-z,p[0]+z,p[1]+z],fill=(140,138,130));q.line([p[0]-z*.7,p[1],p[0]+z*.7,p[1]],fill=(60,60,56),width=2*k)
     return im.resize((T,T),Image.LANCZOS)

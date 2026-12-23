@@ -335,7 +335,7 @@ function ignite(T,i){
 }
 function damageAt(T,q,amt){
   if(state==='menu')return;
-  const pl=T.isPlayer;let ei=-1,bd=9;
+  const pl=T.isPlayer;let ei=-1,bd=9;if(pl)kbHit(amt);
   for(let i=0;i<4;i++){const dx=Math.abs(q.x-EX[i]);if(dx<(DE?.95:1.7)&&q.z<(DE?-2.6:1)&&q.z>(DE?-8.4:-5.2)&&q.y>-2.3&&q.y<0.9&&dx<bd){bd=dx;ei=i;}}
   if(ei>=0){
     const was=T.e[ei];T.e[ei]=Math.max(0,was-amt);if(T.e[ei]>0&&Math.random()<amt*TUN.ef)T.e[ei]=0;   /* minyak, kawalan kipas atau penyejuk kena: enjin mati terus */

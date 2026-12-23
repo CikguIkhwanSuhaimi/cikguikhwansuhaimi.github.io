@@ -12,7 +12,7 @@ const fcOn=k=>state==='play'&&AL>2960+(k*37%5)*55;
 function fcSet(m,v){m.position.set(0,-.112*(1-v),.004*(1-v));m.rotation.x=.42*(1-v);}
 function fcStep(dt){if(!FC.ok||!KRON.v)return;
   for(const h of CGHD){const k=h.n;if(k===undefined||!FC.g[k])continue;if(!h.fm){h.m.geometry=FC.g[k].h;h.fm=fcMask(h.m,k);h.mv=fcOn(k)?1:0;}h.mv+=clamp((fcOn(k)?1:0)-h.mv,-dt*1.3,dt*1.3);fcSet(h.fm,h.mv*h.mv*(3-2*h.mv));fcBand(h,h.m,k);}
-  for(const A of ACT){if(!A.fh){fcRig(A,A.k);A.mkv=fcOn(A.k)?1:0;}if(!A.fh)continue;A.fh.visible=!A.m2.visible;A.mkv+=clamp((fcOn(A.k)?1:0)-A.mkv,-dt*1.3,dt*1.3);fcSet(A.fm,A.mkv*A.mkv*(3-2*A.mkv));fcBand(A,A.fh,A.k);}}
+  for(const A of ACT){if(!A.fh){fcRig(A,A.k);A.mkv=fcOn(A.k)?1:0;}if(!A.fh)continue;A.fh.visible=!A.m2.visible;A.mkv+=clamp((fcOn(A.k)&&!(SH&&SH.sip===A.k)?1:0)-A.mkv,-dt*1.3,dt*1.3);fcSet(A.fm,A.mkv*A.mkv*(3-2*A.mkv));fcBand(A,A.fh,A.k);}}
 function fcBand(o,m,k){const c=CREW[k],w=!!(c&&c.hurt&&c.bd);if(w&&!o.bn&&FC.b){o.bn=new THREE.Mesh(FC.b,CREWM);m.add(o.bn);}if(o.bn)o.bn.visible=w;}
 
 /* ---- senapang hidup: hentakan, kelongsong, kilat muncung dan asap di senapang sebenar ---- */
@@ -85,7 +85,7 @@ function lukaStep(dt){if(!KRON.v)return;
     if(c.wt>2.2&&lkCan(k)){const w=HDW[k],L=[0,0,0],H=[0,0,0];HELP={v:k,k:w[0],w:1,t:0,age:0,L,H,T:[w[1],'Patching up '+c.name,[[L,99,'help',H]],'']};}
     else if(c.wt>(c.hurt===2?45:26)&&!(HELP&&HELP.v===k))c.bd=1;}
   if(SUB&&(!CREW[SUB.v].dead||CREW[SUB.k].dead||!P.ok&&P.ok!==undefined)){const k=SUB.k;SUB=null;const R=hdBrain(k);if(R)rutNext(R);}
-  if(RUT.on&&CREW[RUT.k]&&CREW[RUT.k].dead)rutEnd();
+  if(RUT.on&&crw(RUT.k).dead)rutEnd();
   /* mangsa sisi: rebah lalu bersandar di dinding */
   let v=-1;for(const q of[2,3])if(LKS[q]&&CREW[q].dead&&CREW[q].hurt===2&&(LK.v===q||v<0))v=q;
   for(const h of CGHD)if(h.n===2||h.n===3)h.gone=h.n===v;
