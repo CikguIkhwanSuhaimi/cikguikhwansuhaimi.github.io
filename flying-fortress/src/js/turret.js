@@ -16,7 +16,7 @@ if(DE){Object.assign(TURRETS[0],{p:[0,1.36,-2.78],b:Math.PI,yl:62*D,pl:[-10,58]}
 const TV=TURRETS.map(T=>new V3(T.p[0],T.p[1],T.p[2]));
 const RINGS=[2,3,6,7],REFL=[0,1,4,5];
 let cheekHold=false;
-function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*Math.PI/2;T.p[0]=sd*(GLB.on?.86:.45);TV[6].set(T.p[0],T.p[1],T.p[2]);GUNPOS[6][0]=sd*.45;const bt=document.querySelector('#turrets button[data-i="6"]');if(bt)bt.textContent='7 CHK-'+(sd<0?'L':'R');}
+function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*Math.PI/2;T.p[0]=sd*(GLB.on?.86:.45);TV[6].set(T.p[0],T.p[1],T.p[2]);GUNPOS[6][0]=sd*.45;const bt=document.querySelector('#turrets button[data-i="6"]');if(bt)bt.innerHTML='<i>7</i>CHK '+(sd<0?'L':'R');}
 function bearingDeg(p){return Math.atan2(p.x,-p.z)/D;}
 function inArc(i,p){
   const b=bearingDeg(p);
@@ -304,7 +304,7 @@ function setTurret(i,autoAim){
   }
   document.querySelectorAll('#turrets button').forEach(b=>b.classList.toggle('act',+b.dataset.i===i));
   ['fA','fB','fW','fT','fN'].forEach(id=>{$(id).style.display='none';});
-  $('tname').textContent='TURRET '+TURRETS[i].n;showFrames(i);
+  $('tname').textContent=TURRETS[i].n;showFrames(i);
 }
 const SETK='kubuTerbangSet1',ENDK=DE?'kubuTerbangEndlessDE1':'kubuTerbangEndless1';
 let SET={crewf:'watch',fate:'real',k13:'hist',tlv:'cockpit',hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide',gq:'auto',fps:false};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
@@ -799,9 +799,9 @@ function applyView(dt,time,wash){
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
   {const hv=!(ext||kcT>0||state==='menu'||garageOn||walk||RUT.on);if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLIN.value=(RUT.on||walk)&&!DE?1:0;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARB.value=hv&&DE&&cur===0?1:0;NEARU.value=hv?(DE?([.35,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&(INT.ok||cur!==4&&cur!==7)?(cur===5?(INT.ok?.3:1.0):cur===4?.02:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
   if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=!DE&&hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
-  {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx=state==='play'?(ckView?'GUNNER VIEW':'COCKPIT'):'VIEW: '+(SET.tlv==='turret'?'TURRET':'COCKPIT');if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
-   {const tn=$('tname'),tt=RUT.on?RUT.a.nm+' · '+RUT.a.job:ckOn?(state==='play'?'COCKPIT · AI '+TURRETS[cur].n:'COCKPIT'):'TURRET '+TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
-   const fb2=$('fire');if(state==='play'){const fd=ckOn||RUT.on?'none':'';if(fb2.style.display!==fd)fb2.style.display=fd;}}
+  {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx='COCKPIT';if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
+   {const tn=$('tname'),tt=RUT.on?RUT.a.nm+' · '+RUT.a.job:ckOn?'COCKPIT':TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
+   const fb2=$('fire');if(state==='play'){const fd=ckOn||RUT.on&&!RUT.tk?'none':'';if(fb2.style.display!==fd)fb2.style.display=fd;}}
   {const want=ckWant()&&!ext;if(want!==ckOn){ckOn=want;ckpt.visible=want&&!DE;if(DE)deCkShow(want);if(want){userYaw=0;userPitch=-9*D;const ps=ckpt.userData.pers;if(ps){ps.tally.redraw();ps.mem.redraw();}(ckpt.userData.pf||[]).forEach(q=>q.bk&&q.bk.redraw());}else{$('frame').style.visibility='';if(state==='takeoff'||state==='landing')$('sight').style.display='none';}}
    if(ckOn){userYaw=clamp(userYaw,-100*D,100*D);userPitch=clamp(userPitch,-35*D,25*D);const sh=shake*.012;
      if(DE)camera.position.set(.16+Math.sin(time*1.3)*.004+rnd(-1,1)*sh,.66+Math.sin(time*2.1)*.003+rnd(-1,1)*sh,-5.2);

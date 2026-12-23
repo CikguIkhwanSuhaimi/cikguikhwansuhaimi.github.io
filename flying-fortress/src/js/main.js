@@ -55,7 +55,7 @@ function update(dt){
   const wash=state==='play'?washAt():0;applyView(dt,time,wash);casStep(dt);
   if(state==='play'){
     const S=STN[cur];dryT-=dt;
-    if(firing&&!over&&!S.jam&&S.ammo>0&&!(S.rl>0)){
+    if(firing&&!over&&!S.jam&&S.ammo>0&&!(S.rl>0)&&!(RUT.on&&!(RUT.tk&&HPF.rdy))){
       fireTimer-=dt;
       while(fireTimer<=0){
         playerShoot();S.ammo--;fireTimer+=1/ROF;if(NET.role!=='client')heat+=HEAT_SHOT;
@@ -79,6 +79,7 @@ function update(dt){
   for(const f of fighters.slice())updateFighter(f,dt);
   for(const e of escorts.slice())updateEscort(e,dt,time);
   updateFleet(dt,time);}
+  hfUI();hfZoom(dt);hudStep();if(!RUT.on&&$('hip').style.display!=='none')$('hip').style.display='none';
   intStep(dt);hdStep(dt);krStep(dt);   /* juga masa takeoff/landing: dulu dalaman tertinggal terpapar dalam kokpit */
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}

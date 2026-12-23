@@ -182,11 +182,11 @@ function drawLive(){
   liveMap=true;drawMap(cv,{t:mis.t},mis.vi,mis.vo);liveMap=false;
   const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/MW,X=x=>x*k,Y=y=>H-y*k;
   afs.forEach(a=>{if(a.on||a.ret.length){g.fillStyle='rgba(255,90,60,.35)';g.beginPath();g.arc(X(a.x),Y(a.y),a.rad*k,0,6.283);g.fill();}});
-  const T=TGT[mis.t];g.strokeStyle='#ffc24a';g.lineWidth=3;g.beginPath();g.arc(X(T.x),Y(T.y),16,0,6.283);g.stroke();g.fillStyle='#ffc24a';g.font='bold 18px Courier New';g.fillText('TARGET',X(T.x)+18,Y(T.y)+5);
+  const T=TGT[mis.t];g.strokeStyle='#ffc24a';g.lineWidth=3;g.beginPath();g.arc(X(T.x),Y(T.y),16,0,6.283);g.stroke();g.fillStyle='#ffc24a';g.font='700 22px HUD,sans-serif';{const r=X(T.x)>540;g.textAlign=r?'right':'left';g.fillText('TARGET',X(T.x)+(r?-22:22),Y(T.y)+7);g.textAlign='left';}
   const q=routeAt(rs);g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
   g.fillStyle='#8cff6a';g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-5,0);g.lineTo(-9,9);g.closePath();g.fill();g.restore();
   const nf=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,fl=fleet.filter(x=>x.ok).length;
-  g.fillStyle='#ffc24a';g.font='bold 20px Courier New';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  ${DE?'Heinkels':'Fortress'} ${fl}/5  Enemies near ${nf}  ${DE?'Bf 109':escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
+  g.fillStyle='rgba(10,12,9,.72)';g.fillRect(0,H-36,g.canvas.width,36);g.fillStyle='#f3ecd8';g.font='700 21px HUD,sans-serif';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  ${DE?'Heinkels':'Fortress'} ${fl}/5  Enemies near ${nf}  ${DE?'Bf 109':escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
 }
 setInterval(drawLive,500);
 let paused=false,pQ=[];
@@ -198,7 +198,7 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&stat
   try{if(AC){if(paused)AC.suspend();else AC.resume();}}catch(e){}
   if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
 $('pausebtn').addEventListener('click',()=>setPause(true));
-$('tlview').addEventListener('click',()=>{if(state==='play'){if(RUT.on)rutEnd();ckView=!ckView;if(ckView){ext=false;firing=false;$('fire').classList.remove('on');}else{setTurret(cur,false);}return;}if(RUT.on){rutEnd();return;}SET.tlv=SET.tlv==='turret'?'cockpit':'turret';saveSet();});
+$('tlview').addEventListener('click',()=>{if(state==='play'){if(RUT.on)rutEnd();ckView=!ckView;if(ckView){ext=false;firing=false;$('fire').classList.remove('on');}else{setTurret(cur,false);}return;}if(RUT.on)rutEnd();SET.tlv='cockpit';saveSet();});
 $('o2btn').addEventListener('pointerdown',e=>{e.preventDefault();if(hyp>0){hyp=Math.max(0,hyp-.34);if(hyp<.06){hyp=0;$('o2btn').style.display='none';$('view').style.filter='';radio(pick(['You: Ice in the mask. Got it out. Breathing again.','You: That is better. Oxygen flowing.']));}else if(AC&&!muted)noiseBurst(.15,'bandpass',1200,800,.06);}});
 $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='takeoff')beginForm(true);},400);}
   else if(state==='play'&&rstate==='form'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='play'&&rstate==='form')beginForm(true);},400);}
@@ -217,7 +217,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 $('mapbtn').addEventListener('click',()=>{const cv=$('lmap');cv.style.display=cv.style.display==='none'?'block':'none';drawLive();});
 $('lmap').addEventListener('click',()=>{$('lmap').style.display='none';});
 $('extbtn').addEventListener('click',()=>{const L=extList();if(!ext){ext=true;extI=0;}else{extI++;if(extI>=L.length){ext=false;extI=0;}}
-  document.body.classList.toggle('ext',ext);$('extbtn').textContent=ext?'EXT: '+L[extI].n:'EXT';$('extz').style.display=ext?'inline-block':'none';});
+  document.body.classList.toggle('ext',ext);$('extn').textContent=ext?L[extI].n+'  ›':'';$('extz').style.display=ext?'inline-block':'none';});
 $('extz').addEventListener('click',()=>{extZ=extZ>1.5?.4:extZ*1.6;});
 function showTour(){
   const c=camp;$('card').className='card';
@@ -458,8 +458,8 @@ function updateHud(){updGname();
   const h=Math.round(P.hp);if(h!==lastHp){lastHp=h;const b=$('hpbar');b.style.width=h+'%';b.style.background=h>60?'#8a9660':h>30?'#d9a23a':'#d9482e';}
   const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`${DE?'HEINKELS':'FORTRESS'} ${fl}/5`;}
   const hb=document.querySelector('#heat i');hb.style.width=(heat*100)+'%';hb.style.background=over?'#ff5a3c':heat>0.7?'#ff9a3a':'#ffc24a';
-  const S=STN[cur],hl=$('heatl');hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':DE?(S.rl>0?'RELOADING':'MG 15 · '+S.ammo):'GUNS';hl.classList.toggle('warn',over||S.jam>0);
-  $('clr').style.display=(state==='play'&&S.jam>0&&!RUT.on&&!ckOn)?'block':'none';
+  const S=STN[cur],hl=$('heatl');{const f=$('fire').style;f.setProperty('--ht',heat.toFixed(2));f.setProperty('--hc',over?'#ff5a3c':heat>.7?'#ff9a3a':'#ffc24a');}hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':S.rl>0?'RELOADING':DE?S.ammo+' / '+DRUM:'';hl.classList.toggle('warn',over||S.jam>0);
+  $('clr').style.display=(state==='play'&&S.jam>0&&(!RUT.on||RUT.tk)&&!ckOn)?'block':'none';
   hurtFlash=Math.max(0,hurtFlash-0.016);$('hurt').style.opacity=(state==='play'||state==='down')?Math.max(hurtFlash,hurtY?0.3:0):0;
   document.querySelectorAll('#turrets button').forEach(b=>{
     const i=+b.dataset.i;let ping=false;

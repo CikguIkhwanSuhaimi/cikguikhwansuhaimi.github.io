@@ -60,7 +60,7 @@ function deSetup(){if(!DE)return;
   ENGX.splice(0,4,-2.68,-2.68,2.68,2.68);
   TAIL0=.164;WPIV.set(0,-2.81,-4.92);GLB.parkY=2.81;
   const L={0:'1 DORSAL',1:'2 VENTR',2:'3 BEAM-L',3:'4 BEAM-R',5:'5 NOSE'};
-  document.querySelectorAll('#turrets button').forEach(b=>{const i=+b.dataset.i;if(GOFF.has(i))b.style.display='none';else b.textContent=L[i];});
+  document.querySelectorAll('#turrets button').forEach(b=>{const i=+b.dataset.i;if(GOFF.has(i))b.style.display='none';else{const q=L[i].split(' ');b.innerHTML='<i>'+q[0]+'</i>'+q[1].replace('-',' ');}});
   const tb=$('turrets');if(tb)tb.style.gridTemplateColumns='repeat(5,1fr)';
   const st=document.createElement('style');st.textContent='#rld{pointer-events:auto;display:none;position:absolute;right:16px;bottom:calc(232px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:4px;border:2px solid #e8c25a;background:rgba(30,24,6,.8);color:#ffd27a;font:bold 13px "Courier New",monospace;letter-spacing:1px}#rld.emp{animation:pg .7s ease-in-out infinite}body.ext #rld{display:none!important}';document.head.appendChild(st);
   const rb=document.createElement('button');rb.id='rld';rb.textContent='RELOAD';$('clr').after(rb);
@@ -133,8 +133,8 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
 function deStep(dt){if(!DE)return;
   for(const T of fleet){if(!T.e)continue;T.e[1]=T.e[0];T.e[3]=T.e[2];T.fire[1]=T.fire[3]=false;if(T.spread){T.spread[1]=T.spread[3]=false;}}
   const S=STN[cur];
-  if(S&&S.rl>0&&!RUT.on&&!ckOn){S.rl-=dt;if(S.rl<=0){S.rl=0;S.ammo=DRUM;sndClick();}}
-  const rb=$('rld');if(rb){const sh=state==='play'&&!ext&&!ckOn&&!RUT.on&&S&&(S.ammo<DRUM||S.rl>0);const d=sh?'block':'none';if(rb.style.display!==d)rb.style.display=d;
+  if(S&&S.rl>0&&(!RUT.on||RUT.tk)&&!ckOn){S.rl-=dt;if(S.rl<=0){S.rl=0;S.ammo=DRUM;sndClick();}}
+  const rb=$('rld');if(rb){const sh=state==='play'&&!ext&&!ckOn&&(!RUT.on||RUT.tk)&&S&&!(S.jam>0)&&(S.ammo<DRUM||S.rl>0);const d=sh?'block':'none';if(rb.style.display!==d)rb.style.display=d;
     if(sh){const t=S.rl>0?'RELOADING':S.ammo===0?'RELOAD!':'RELOAD';if(rb.textContent!==t)rb.textContent=t;rb.classList.toggle('emp',S.ammo===0&&!(S.rl>0));}}
   if(HE.on)for(const g of B17S){const im=g.userData.heInt;if(im)im.visible=g.visible&&g.position.distanceToSquared(camera.position)<260*260;}
   if(mg15){const r=rec[1];mg15.userData.rcv.position.z=r*.05;const dr=mg15.userData.drum,u=S&&S.rl>0?Math.sin(Math.min(1,(2.6-S.rl)/2.6)*Math.PI):0;dr.position.set(0,u*-.22,u*.12);dr.rotation.x=u*.9;dr.visible=!(S&&S.rl>.9&&S.rl<1.7);}

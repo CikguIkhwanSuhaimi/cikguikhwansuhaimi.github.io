@@ -20,6 +20,7 @@ function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;le
     else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;if(hdStart(i))return;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
   setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
+  if(RUT.on&&RUT.tk&&!ext){hfShoot();return;}
   if(ext||walk||ckOn||RUT.on)return;
   {const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}
   const side=single?1:((gunSide^=1)?1:-1);
@@ -949,7 +950,8 @@ function showRecords(){
 function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT+(GLB.on?'':' · (model not loaded yet)');c.appendChild(p);}},0);
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">HOW TO PLAY</div>
   <p style="font-size:12.5px;line-height:1.5">You are the gunner. Drag the screen to aim, press FIRE. Switch turrets with the buttons below. Guns heat up and can jam (CLEAR JAM). The other gunners shoot on their own. Your ship and the other fortresses can go down if they take enough damage. Only the bomb run and the landing are scripted.</p>
-  <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The MAP button shows a live map, EXT switches to the exterior camera so you can watch the ships.</p>
+  <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
+  <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <button id="bk" class="pri">BACK</button>`;
   $('bk').addEventListener('click',showMenu);
 }
