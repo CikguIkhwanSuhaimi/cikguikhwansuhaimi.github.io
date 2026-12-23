@@ -3,8 +3,8 @@
 const RUT={p:new THREE.Vector3(),gun:false,on:false,k:-1,a:null,s:0,to:0,v:0,yaw:0,pit:0,q:[],cur:null,t:0,lt:0,li:0,ph:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0,seq:'',last:'',uy:0,up:0,ut:0,sayT:-99,fl:-99,al:0,h:0};
 /* p = laluan [x,y,z] (z dalam meter); s = indeks hentian; b = arah asal bila duduk */
 const RUTA=DE?[
- {k:0,nm:'WILLI',job:'RADIO',full:'RADIO OPERATOR',f:[-.74,-.74,-.74,-.74,-.74,-.74],hs:[.27,.2,-3.52],p:[[0,.44,-3.42],[0,.46,-3.12],[0,.50,-2.86],[0,.48,-2.05],[0,.46,-1.45],[0,.44,-.35]],s:{bay:0,set:1,seat:2,aft:4},
-  T:[['set','At the FuG 10 set',[[[-.40,.2,-3.42],2.8,'knob',[-.33,.21,-3.37]],[[-.60,-.26,-3.0],3.6,'key',[-.58,-.265,-3.0],1],[[-.62,-.26,-3.16],3.0,'pen',[-.57,-.20,-3.20],1],[[.40,.1,-3.42],2.4,'knob',[.33,.10,-3.37]]],'Dan: Log entry made. Nothing but static out here.'],
+ {k:0,nm:'WILLI',job:'RADIO',full:'RADIO OPERATOR',f:[-.74,-.74,-.74,-.74,-.74,-.74],hs:[.27,.2,-3.52],p:[[0,.44,-3.42],[-.17,.34,-3.00],[0,.50,-2.80],[0,.48,-2.05],[0,.46,-1.45],[0,.44,-.35]],s:{bay:0,set:1,seat:2,aft:4},
+  T:[['set','At the FuG 10 set',[[[-.40,.2,-3.42],2.8,'knob',[-.33,.21,-3.37]],[[-.62,-.27,-2.84],3.6,'key',[-.60,-.238,-2.845],1],[[-.64,-.28,-2.98],4.6,'pen',[-.60,-.279,-3.0]],[[.40,.1,-3.42],2.4,'knob',[.33,.10,-3.37]]],'Dan: Log entry made. Nothing but static out here.'],
      ['seat','Watching the sky aft',[[[.0,1.2,-1.2],2.2],[[-3,2.0,1],2.6],[[3,1.6,2],2.6],[[0,.4,.5],1.4]],'Dan: Nothing behind us. I keep looking.'],
      ['bay','Checking the bomb cells',[[[-.5,-.1,-4.2],2.2,'hold',[.27,.2,-3.52]],[[.5,-.1,-4.3],2.2,'hold',[.27,.2,-3.52]],[[0,-.8,-4.5],1.6,'hold',[.27,.2,-3.52]],[[0,.2,-6.5],1.6]],'Dan: Racks look good. All bombs secure.'],
      ['aft','Looking in on the beam gunners',[[[-.4,.25,-.6],1.8],[[.45,.25,-.6],1.8],[[0,-1.0,-.6],2.0]],'Dan: All quiet in the back. Hands are cold, guns are warm.']]},
@@ -19,7 +19,7 @@ const RUTA=DE?[
      ['up','Comparing the map with the pilot',[[[-.35,.45,-5.8],1.8],[[-.2,.5,-7.3],2.0],[[1.5,.2,-7.5],2.0]],'Frank: On course. Hold this heading.']]}
 ]:[
  {k:7,nm:'DAN',job:'RADIO',full:'RADIO OPERATOR',f:[-.62,-.62,-.88,-.88,-.88,-.80,-.79,-.79,-.79],hs:[.27,.18,-1.98],p:[[.02,.68,-2.04],[.04,.74,-1.86],[.02,.36,-1.42],[-.20,.17,-1.30],[.16,.44,-1.05],[0,.42,-.58],[.30,.42,-.05],[.08,.50,.65],[0,.56,1.95]],s:{bay:0,desk:3,win:1,aft:7,help:8,sub:8},
-  T:[['desk','Working the liaison set',[[[-.60,.17,-1.34],2.8,'knob',[-.52,.17,-1.34]],[[-.50,-.20,-1.25],3.6,'key',[-.47,-.165,-1.26]],[[-.55,-.22,-1.47],3.2,'pen',[-.50,-.175,-1.45]],[[-.60,.10,-1.05],1.8]],'Dan: Log entry made. Nothing but static out here.'],
+  T:[['desk','Working the liaison set',[[[-.60,.17,-1.34],2.8,'knob',[-.52,.17,-1.34]],[[-.48,-.18,-1.20],3.6,'key',[-.462,-.150,-1.19]],[[-.52,-.22,-1.53],4.6,'pen',[-.48,-.194,-1.53]],[[-.60,.10,-1.05],1.8]],'Dan: Log entry made. Nothing but static out here.'],
      ['win','Watching the sky through the hatch',[[[.31,1.22,-1.62],2.8],[[-.30,1.22,-1.60],2.6],[[.30,1.22,-1.45],1.6]],'Dan: Sky above us is clear.'],
      ['bay','Checking the bomb bay',[[[-.46,.0,-2.9],2.2,'hold',[.27,.18,-1.98]],[[.46,.0,-2.9],2.2,'hold',[.27,.18,-1.98]],[[0,-1,-2.9],1.6,'hold',[.27,.18,-1.98]],[[0,.2,-5],1.6]],'Dan: Racks look good. All bombs secure.'],
      ['aft','Looking in on the waist gunners',[[[-.3,.2,2.6],2.0],[[.3,.2,2.6],1.8],[[0,-.6,1.6],1.8]],'Dan: All quiet in the back. Hands are cold, guns are warm.']]},
@@ -49,10 +49,10 @@ const rutBrace=()=>state==='takeoff'?(tkPh==='runup'||tkPh==='roll'||tkPh==='cli
 const RUTBR=DE?{0:['seat',[[0,1.2,1],3],[[-2,1.4,1],2.4]],1:['aft',[[0,.05,2.8],3],[[.8,.1,.6],2.4],[[-.8,.1,.8],2.4]],5:['sight',[[.1,-.6,-10],4],[[-1.5,-.6,-10],2.4]]}
  :{7:['desk',[[-1,.12,-1.35],3],[[.6,.2,-1.6],2.4]],0:['ck',[[.1,.55,-7.8],2.6],[[0,.75,-12],3.4],[[0,.05,-7.35],1.6]],5:['seat',[[0,-.3,-12],4],[[-2,-.6,-12],2.4]]};
 const rutBrT=k=>[RUTBR[k][0],k===0&&!DE?'Calling out speed with the pilots':state==='takeoff'?'Braced for takeoff':'Braced for landing',RUTBR[k].slice(1),''];
-function rutStart(i){if(!rutOk()||(SG&&SG.jump))return;if(rutNear()&&!rutBomb()){show('FIGHTERS CLOSE, CREW IS AT THE GUNS');return;}
+function rutStart(i){if(!rutOk()||(SG&&SG.jump))return;const hot=rutNear()&&!rutBomb();
   const a=RUTA[i];if(CREW[a.k].dead){show(CREW[a.k].name.toUpperCase()+' IS BADLY WOUNDED');return;}if(NET.occ.has(a.k)&&a.k!==cur){show('Turret taken by '+netTakenBy(a.k));return;}
   if(walk)endWalk();ckView=false;ext=false;firing=false;$('fire').classList.remove('on');rutFade();const L=rutCv(a);
-  Object.assign(RUT,{on:true,k:a.k,i,a,s:krS(i,L.d[a.s.seat??a.s.desk??a.s.ck??a.s.gon??0]),v:0,gun:false,hold:false,q:[],cur:null,seq:'',al:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0});RUT.to=RUT.s;RUT.yaw=null;userYaw=userPitch=0;camera.near=.05;camera.fov=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;camera.updateProjectionMatrix();document.body.classList.add('walk','rut');rutUI();rutNext();}
+  Object.assign(RUT,{on:true,k:a.k,i,a,s:krS(i,L.d[a.s.seat??a.s.desk??a.s.ck??a.s.gon??0]),v:0,gun:false,hold:false,q:[],cur:null,seq:'',al:0,dk:0,dT:0,sx:0,sv:0,sr:0,srv:0});RUT.to=RUT.s;RUT.yaw=null;userYaw=userPitch=0;camera.near=.05;camera.fov=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;camera.updateProjectionMatrix();document.body.classList.add('walk','rut');rutUI();RUT.fc=hot;if(hot){RUT.gun=true;RUT.al=1;}rutNext();}   /* dibuka semasa pertempuran: AI pegang semua senapang, pemain kekal dalam mata kru */
 function rutEnd(k,auto){if(!RUT.on)return;krBack();RUT.on=false;const to=k===undefined?cur:k,e=new THREE.Vector3().copy(RUT.p);{const A=krAct(RUT.k);if(A&&A.eyeOk)e.copy(A.eye);}
   if(walkFrom(e,to,auto)){document.body.classList.remove('rut');rutUI();ckView=false;return;}
   rutFade();document.body.classList.remove('rut','walk');camera.near=.3;ckView=false;setTurret(k===undefined?cur:k,false);camera.updateProjectionMatrix();rutUI();}
@@ -103,7 +103,7 @@ function rutThink(R,dt){
 const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rT=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rE=new THREE.Euler(0,0,0,'YXZ');
 function rutStep(dt){
   const R=RUT,a=R.a;dt=Math.min(dt,.05);
-  const B=rutBomb();if(!B&&rutNear()&&!(HELP&&HELP.go&&HELP.k===a.k)){R.al+=dt;if(R.al===dt)show(`FIGHTERS! ${DE?CREW[a.k].name.toUpperCase():a.nm} TO THE GUN`);if(R.al>.9&&SET.crewf==='watch'){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;if(R.gun){R.gun=false;rutNext();}}
+  const B=rutBomb();if(!B&&rutNear()&&!(HELP&&HELP.go&&HELP.k===a.k)){R.al+=dt;if(R.al===dt)show(`FIGHTERS! ${DE?CREW[a.k].name.toUpperCase():a.nm} TO THE GUN`);if(R.al>.9&&(SET.crewf==='watch'||R.fc)){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;if(R.gun){R.gun=false;rutNext();}}
   {const br=rutBrace();if(br!==R.br){R.br=br;rutNext();}const nf=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;if(camera.fov!==nf||camera.near!==.04){camera.fov=nf;camera.near=.04;camera.updateProjectionMatrix();}}   /* tukar fasa misi menetapkan semula kamera */
   rutThink(R,dt);
   const body=krPov(R,dt);

@@ -98,3 +98,24 @@ function lukaStep(dt){if(!KRON.v)return;
   B[7].rotation.set(l(.1,2.22),0,l(0,-.10));B[9].rotation.set(l(-.1,1.60),0,l(0,.14));B[8].rotation.set(l(-.1,-1.52),0,0);B[10].rotation.set(l(0,-.12),0,0);B[11].rotation.x=l(0,-.55);B[12].rotation.x=l(0,-.35);
   B[3].rotation.set(l(1.05,.30),0,l(.2,.10));B[4].rotation.set(l(.72,1.25),0,0);B[5].rotation.set(l(1.05,.10),0,l(-.2,-.08));B[6].rotation.set(l(.72,.55),0,0);
   if(A.fh)fcBand(A,A.fh,v);if(A.fm){A.mkv=fcOn(v)?1:0;fcSet(A.fm,A.mkv);}}
+
+/* ---- menulis dalam buku log: mata pensel di atas kertas, tulisan muncul baris demi baris ---- */
+const PEN={g:null,pl:null,cv:null,tx:null,row:0,u:0,tip:new THREE.Vector3(),key:'',ct:0};
+const PENP=DE?{c:[-.62,-.2795,-3.18*BZ],w:.186,h:.139,s:-1}:{c:[-.50,-.1948,-1.62*BZ],w:.196,h:.250,s:-1};   /* muka kertas (m); penulis menghadap -x */
+function penInit(){const c=PEN.cv=document.createElement('canvas');c.width=384;c.height=Math.round(384*PENP.w/PENP.h);const g=c.getContext('2d');g.fillStyle='#d9d2ba';g.fillRect(0,0,c.width,c.height);g.strokeStyle='rgba(70,90,120,.35)';g.lineWidth=1;PEN.lh=c.height/11;for(let i=2;i<11;i++){g.beginPath();g.moveTo(14,i*PEN.lh);g.lineTo(c.width-14,i*PEN.lh);g.stroke();}
+  g.strokeStyle='rgba(150,50,40,.4)';g.beginPath();g.moveTo(74,PEN.lh*1.2);g.lineTo(74,c.height-8);g.stroke();g.fillStyle='#2b2a26';g.font='bold 22px "Courier New",monospace';g.textAlign='center';g.fillText(DE?'FUNKKLADDE':'RADIO LOG',c.width/2,PEN.lh*.95);PEN.tx=new THREE.CanvasTexture(c);PEN.tx.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(PENP.h,PENP.w).rotateX(-Math.PI/2).rotateY(Math.PI/2),new THREE.MeshLambertMaterial({map:PEN.tx}));m.position.set(...PENP.c);ACT[0].W.add(m);PEN.pl=m;
+  const p=PEN.g=new THREE.Group(),y=new THREE.MeshLambertMaterial({color:DE?0x274a34:0xc8982a}),w=new THREE.MeshLambertMaterial({color:0xd8b88a}),k=new THREE.MeshLambertMaterial({color:0x222222});const b=new THREE.Mesh(new THREE.CylinderGeometry(.0040,.0040,.135,6),y);b.position.y=.0865;const cn=new THREE.Mesh(new THREE.CylinderGeometry(.0040,.0012,.015,6),w);cn.position.y=.0115;const tp=new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0002,.004,5),k);tp.position.y=.002;p.add(b,cn,tp);p.visible=false;ACT[0].W.add(p);PEN.row=2;PEN.u=0;PEN.tm=1;}
+/* baris bergerak dari kiri ke kanan penulis: -z ialah kanan bila menghadap -x... kertas dibaca dari sebelah +x */
+function krPen(R,H,g,t){if(!PEN.g)penInit();const x0=PENP.c[0]-PENP.w/2,LH=PENP.w/11,u=PEN.u,zz=PENP.c[2]+PENP.h/2-PENP.h*(.05+.88*u);PEN.on=R.iR>.85||R.iL>.85;
+  const wig=PEN.on?1:0;PEN.tip.set(x0+LH*PEN.row-LH*.28+Math.sin(t*23)*.0016*wig,PENP.c[1]+.001+(PEN.lift>0?.012:0),zz+Math.sin(t*17)*.0010*wig);
+  /* jari memegang pensel 3.5 cm di atas mata pensel, di sebelah penulis */
+  _hP.set(PEN.tip.x+.026,PEN.tip.y+.026,PEN.tip.z+(R.k===7?-.024:.022));}
+const PENW=DE?['QSO Kp','Peilung 3','QTH ok','Wetter','EKI an','QRX 10','Funkst.']:['QSO base','brg 084','WX rpt','all OK','IFF on','QRX 10','msg rcvd'];
+function krPenShow(R,on,w,sd){if(R.k!==(DE?0:7)||!PEN.g)return;const v=on&&w>.4;PEN.g.visible=v&&R.G.visible;if(!v)return;const dt=1/60;
+  if(w>.85){if(PEN.lift>0){PEN.lift-=dt;}else{const u0=PEN.u;PEN.u+=dt*.16;const c=PEN.cv,g=c.getContext('2d'),X=14+(c.width-28)*(PEN.u),Y=PEN.row*PEN.lh-6;
+      if(!PEN.txt){PEN.txt=(String(Math.floor(9+mt/3600)).padStart(2,'0')+String(Math.floor(mt/60)%60).padStart(2,'0'))+' '+PENW[Math.random()*PENW.length|0]+' '+PENW[Math.random()*PENW.length|0];}
+      g.save();g.beginPath();g.rect(14+(c.width-28)*u0-1,Y-PEN.lh,(c.width-28)*(PEN.u-u0)+2,PEN.lh*1.4);g.clip();g.fillStyle='#26262c';g.font='italic 25px "Segoe Script","Bradley Hand","Comic Sans MS",cursive';g.textAlign='left';g.fillText(PEN.txt,18,Y,c.width-34);g.restore();
+      if((PEN.ct-=dt)<0){PEN.ct=.12;PEN.tx.needsUpdate=true;}
+      if(PEN.u>=.95){PEN.u=0;PEN.txt='';PEN.lift=.45;if(++PEN.row>10){PEN.row=2;const k=PEN.cv.getContext('2d');k.fillStyle='#d9d2ba';k.fillRect(0,PEN.lh*1.15,PEN.cv.width,PEN.cv.height);k.strokeStyle='rgba(70,90,120,.35)';for(let i=2;i<11;i++){k.beginPath();k.moveTo(14,i*PEN.lh);k.lineTo(PEN.cv.width-14,i*PEN.lh);k.stroke();}}PEN.tx.needsUpdate=true;}}}
+  PEN.g.position.copy(PEN.tip);_gnA.set(.22,.86,sd?-.16:.16).normalize();PEN.g.quaternion.setFromUnitVectors(_gnB.set(0,1,0),_gnA);}
