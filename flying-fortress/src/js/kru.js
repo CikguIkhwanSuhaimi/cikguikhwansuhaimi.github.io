@@ -136,7 +136,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   /* navigator: tangan kiri menekan tepi carta, bukan di bawah meja */
   if(ac==='plot'){wL=1;_gpL.set(-.47,-.075,-8.47);R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*6));}
   /* di senapang: kedua-dua tangan pada pemegang belakang senapang sebenar dan ikut ia bergerak (chin: yoke kawalan jauh) */
-  const gg=!ac&&(R.gun?R.k<8:!!R.a.fx&&T[0]==='gun')&&near&&R.w>.6&&krGrip(R);if(gg){wR=wL=1;const e=Math.min(1,dt*(R.ga?11:30));R.tR.lerp(_gpR,R.iR<.05?1:e);R.tL.lerp(_gpL,R.iL<.05?1:e);}
+  const gg=!ac&&(R.gun?R.k<8:(!!R.a.fx&&T[0]==='gun')||DE&&(R.k===0&&T[0]==='seat'||R.k===1&&T[0]==='gon'))&&near&&R.w>.6&&krGrip(R);if(gg){wR=wL=1;const e=Math.min(1,dt*(R.ga?11:30));R.tR.lerp(_gpR,R.iR<.05?1:e);R.tL.lerp(_gpL,R.iL<.05?1:e);}
   R.wr=gg||both||ac==='hold'||ac==='val'||ac==='thr'||ac==='give'?.045:.068;
   R.iR+=clamp(wR-R.iR,-dt*2.2,dt*2.2);R.iL+=clamp(wL-R.iL,-dt*2.2,dt*2.2);const ss=x=>x*x*(3-2*x);
   R.G.updateMatrixWorld(true);let far=0;if(R.iR>.001)far=krArm(R,1,R.tR,ss(R.iR));if(R.iL>.001)far=Math.max(far,krArm(R,0,R.tL,ss(R.iL)));

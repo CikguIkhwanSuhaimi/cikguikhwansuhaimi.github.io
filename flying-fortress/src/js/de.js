@@ -123,7 +123,7 @@ function heApplyTo(g){if(!HE.on)return;const own=g===bomber,body=g.children[0];
   g.userData.eng.forEach((e,k)=>{const h=HE.hubs[k<2?0:1];e.set(h.x,h.y+.1,h.z+2.6/BZ);});
   g.userData.gunPiv.forEach((pv,k)=>{pv.children.slice().forEach(c=>pv.remove(c));
     if(GOFF.has(k)){pv.userData.off=true;pv.visible=false;return;}
-    pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);pv.add(new THREE.Mesh(HE.gun.g,glbMats(HE.gun.src,'orig',false)));});
+    pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);{const gm=glbMats(HE.gun.src,'orig',false);for(const x of Array.isArray(gm)?gm:[gm])if(x.specular&&!x.userData.sd){x.userData.sd=1;x.specular.multiplyScalar(.25);}pv.add(new THREE.Mesh(HE.gun.g,gm));}});
   CGL=own?'h':'l';if(!g.userData.heInt){const im=new THREE.Mesh(HE.int.g,glbMats(HE.int.src,'orig',own));g.userData.gunGrp.add(im);g.userData.heInt=im;
     const cm=new THREE.Mesh(heCrewGeo(own),CREWM);cm.userData.lod=1;g.userData.gunGrp.add(cm);g.userData.crew=cm;
     if(own){const pm=new THREE.Mesh(hePilGeo(),CREWM);cm.add(pm);g.userData.heP=pm;}
