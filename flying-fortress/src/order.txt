@@ -25,6 +25,7 @@ snd3d
 b17glb
 p51
 de
+suria
 dalaman
 bay
 rutin
@@ -32,6 +33,7 @@ kru
 hidup
 muka
 kabin
+cahaya
 ui
 main
 photo

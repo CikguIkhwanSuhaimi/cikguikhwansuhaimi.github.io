@@ -325,7 +325,7 @@ function applyWeather(k){
   scene.fog.density=w.fog;scene.fog.color.setHex(w.fogc);
   hemi.intensity=w.hemi;hemi.color.setHex(w.hc||0xdfeeff);hemi.groundColor.setHex(w.hg||0x6b7a62);
   const SN=seasonNow(),dayW=!w.star&&!w.rl;
-  sunDir.set(w.sd[0],w.sd[1]*(dayW?SN.sy:1),w.sd[2]).normalize();sunL.position.copy(sunDir);
+  sunDir.set(w.sd[0],w.sd[1]*(dayW?SN.sy:1),w.sd[2]).normalize();sunL.position.copy(sunDir);SX.b.copy(sunDir);SX.day=dayW;SX.dawn=k==='dawn';SX.c.setHex(w.sc||0xfff0d0);SX.i=w.sun;SX.night=!!w.star;
   GSN.s.value=w.star?SN.snow*.55:SN.snow;GSN.t.value.setRGB(SN.tint[0],SN.tint[1],SN.tint[2]);sunL.color.setHex(w.sc||0xfff0d0);sunL.intensity=w.sun;
   sun.position.copy(sunDir).multiplyScalar(5000);sun.material.color.setHex(w.spc||0xffffff);sun.scale.set(w.sunS,w.sunS,1);
   cloudMul=w.cm;wxGlare=w.gl;drawSky(w.sky,w.fogc);

@@ -105,7 +105,7 @@ function glbCrew(g){
   const m=new THREE.Mesh(crewGeo(S),CREWM);m.userData.lod=1;g.userData.gunGrp.add(m);
   {const pr=new THREE.Mesh(crewGeo([[crewProps(),0,0,0,0,1]]),CREWM);m.add(pr);g.userData.radO=pr;}   /* perabot hidung ringkas: diganti dalaman penuh bila dekat */
   {const sh=new THREE.Group(),q=new THREE.Mesh(new THREE.BoxGeometry(.62,.5,.04),new THREE.MeshLambertMaterial({color:0x34362e}));q.position.set(0,.28,10.55);sh.add(q);   /* penembak ekor + perisai: mesh sendiri supaya hilang bersama ekor yang patah */
-   const tz=new THREE.Mesh(crewGeo([[fig('kneel',0x5b4a32,4),0,-.4,10.2,Math.PI,.85],[sh,0,0,0,0,1]]),CREWM);m.add(tz);g.userData.crewZ=tz;}
+   const tz=new THREE.Mesh(crewGeo([[fig('kneel',0x5b4a32,4),0,-.4,10.2,Math.PI,.85],...(g===bomber?[]:[[sh,0,0,0,0,1]])]),CREWM);m.add(tz);g.userData.crewZ=tz;}
   const pv=g.userData.gunPiv&&g.userData.gunPiv[0];
   if(pv&&pv.userData.hs){const tg=new THREE.Mesh(crewGeo([[fig('up',0x5b4a32,0),0,-1.62,0,0,.95]]),CREWM);tg.position.set(0,0,0);pv.userData.hs.add(tg);tg.userData.lod=1;g.userData.crewT=tg;}
   const bp=g.userData.gunPiv&&g.userData.gunPiv[1];

@@ -19,6 +19,7 @@ def FIXR(zs,r,g):
         if z>7.3:
             top=np.interp(z,[7.3,9.0,11.2],[.76,.95,1.0]);b=(t<14)&(r[k]>top);r[k,b]=top;b=(t>50)&(t<100)&(r[k]>.70);r[k,b]=.64
         if -8.75<z<-6.3:g[k,t<72]=True
+        if -10.13<z<-9.68:g[k,(t>81.5)&(t<108)]=True   # tingkap senapang pipi (kaca asal terbuka)
         if z>9.55:g[k,t<64]=True
     return r,g
 exec(open('c_a.py').read())

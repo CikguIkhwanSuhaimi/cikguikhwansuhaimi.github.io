@@ -37,6 +37,8 @@ const NET={role:null,api:undefined,room:null,code:'',nick:'',seq:0,tH:0,tC:0,fxq
 
 const hemi=new THREE.HemisphereLight(0xdfeeff,0x6b7a62,0.8);scene.add(hemi);
 const sunDir=new V3(0.45,0.5,-0.7).normalize();
+/* azimut matahari ikut haluan kapal, ketinggian ikut masa */
+const SX={b:new V3(.45,.5,-.7).normalize(),az:0,home:0,day:true,dawn:false,night:false,c:new THREE.Color(0xfff0d0),i:1,t:0,hs:1};
 const sunL=new THREE.DirectionalLight(0xfff0d0,1.0);sunL.position.copy(sunDir);scene.add(sunL);
 /* cahaya lampu sorot dari bawah (sentiasa wujud, intensiti 0 bila tiada kon, supaya shader tak disusun semula) */
 const slL=new THREE.DirectionalLight(0xdfe6ff,0);slL.position.set(.25,-1,.15);scene.add(slL);
