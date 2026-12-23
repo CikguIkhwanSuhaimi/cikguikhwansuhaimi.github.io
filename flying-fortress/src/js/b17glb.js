@@ -15,6 +15,18 @@ function glbMerge(obj){ // gabung mesh anak jadi satu geometri berkumpulan + sen
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));
   g.computeBoundingSphere();g.computeBoundingBox();return{g,src:mats};}
 const GLIN={value:0};
+/* cuaca pada kaca sebenar kapal sendiri: uFr ais, uRn air, uCT masa, uWk ais yang dilap dekat mata, uCL cahaya */
+const CUU={uCr:{value:0},uFr:{value:0},uRn:{value:0},uCT:{value:0},uWk:{value:1},uCL:{value:new THREE.Color(1,1,1)}};
+const CUG=`uniform float uFr,uRn,uCT,uWk,uCr;uniform vec3 uCL;
+float cuH(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float cuN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(cuH(i),cuH(i+vec2(1,0)),f.x),mix(cuH(i+vec2(0,1)),cuH(i+1.0),f.x),f.y);}
+float cuF(vec2 p){return cuN(p)*.55+cuN(p*2.13+7.1)*.28+cuN(p*4.41+3.7)*.17;}
+/* hablur ais: tompok yang membesar, urat bulu halus di dalamnya */
+float cuIce(vec2 u,float k){float b=cuF(u*3.1),w=cuF(u*9.0+b*3.0);float e=smoothstep(1.02-k*.98,1.22-k*.80,b+.22*w);float a=cuN(u*2.6+1.7)*7.0,v=0.0;for(int i=0;i<3;i++){float c=cos(a),s=sin(a);vec2 q=mat2(c,-s,s,c)*u;float n=cuN(q*vec2(11.0,84.0)+float(i)*9.1);v=max(v,smoothstep(.56,.92,n)*(.55+.45*cuN(q*vec2(30.0,8.0))));a+=1.05;}   /* jarum hablur bersilang 60 darjah */
+ float r=cuN(u*150.0);return max(e*(.34+.50*v+.20*r)*mix(.8,1.12,e),k*k*(.20+.10*r));}
+/* titisan: kepala bulat dan ekor basah ke belakang (+x = arah aliran udara) */
+vec2 cuDrop(vec2 u,float k,float t){vec2 r=vec2(0.0);for(int L=0;L<2;L++){float s=L==0?17.0:31.0;vec2 g=u*vec2(s*.42,s);float row=floor(g.y),h=cuH(vec2(row,float(L)*7.0));g.x-=t*(.25+h*1.3)*(L==0?1.0:.55)+h*9.0;vec2 i=floor(g),f=fract(g);float h2=cuH(i+float(L)*3.1);if(h2<k*.85){vec2 c=vec2(.70,.5+(h2*7.3-floor(h2*7.3)-.5)*.35);float R=.16+.14*cuH(i+2.0);vec2 d=(f-c)*vec2(2.38,1.0);float m=1.0-smoothstep(R*.72,R,length(d));float tl=(1.0-smoothstep(R*.25,R*.6,abs(f.y-c.y)))*smoothstep(.02,.6,f.x)*step(f.x,c.x);r.x=max(r.x,max(m,tl*.38));r.y=max(r.y,m*smoothstep(R*.55,R*.1,length(d-vec2(-R*.3,R*.3))));}}return r;}
+`;
 const GLDK={value:DE?1:0};
 /* bahan: cat olive (OD) diwarna semula dari logam kosong, ikut arah permukaan; versi kapal sendiri ada potongan NEARU */
 const GLFP={value:0},BAYU={value:0};   /* 1 = pandangan gunner sendiri: kaca kapal sendiri hampir jernih (tak kabur) */
@@ -26,7 +38,7 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
   if(m.map)m.map.encoding=renderer.outputEncoding;
   const od=scheme==='od'&&!glass&&srcM.name==='tex';
   m.onBeforeCompile=sh=>{
-    sh.uniforms.uBay=BAYU;sh.uniforms.uFP=own?GLFP:{value:0};if(own){sh.uniforms.uNear=NEARU;sh.uniforms.uDk=GLDK;sh.uniforms.uIN=GLIN;sh.uniforms.uKB=NEARB;}
+    sh.uniforms.uBay=BAYU;sh.uniforms.uFP=own?GLFP:{value:0};if(own){sh.uniforms.uNear=NEARU;sh.uniforms.uDk=GLDK;sh.uniforms.uIN=GLIN;sh.uniforms.uKB=NEARB;if(glass)Object.assign(sh.uniforms,CUU);}
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;varying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vWP=(modelMatrix*vec4(position,1.0)).xyz;vON=normal;');
     let f=sh.fragmentShader.replace('void main() {','void main() {\nif(uBay>.5&&distance(vWP,cameraPosition)<330.0&&'+bayGLSL(0)+')discard;').replace('#include <common>','#include <common>\nuniform float uBay;varying vec3 vOP;varying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uIN;uniform float uKB;':'uniform float uFP;'));
     /* pandangan gunner He 111: struktur dekat (rangka kaca, dinding) dalam bayang kabin, bukan disinari matahari dari luar */
@@ -39,11 +51,16 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
        vec3 od=mix(vec3(.47,.49,.46),vec3(.29,.30,.19),up)*(.78+.3*mx);diffuseColor.rgb=mix(c,od,metal);}`);
     if(glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`{float fr=pow(1.0-clamp(abs(dot(normalize(-vViewPosition),normal)),0.0,1.0),2.2);
       vec3 rv=reflect(normalize(vViewPosition),normal);float sk=smoothstep(-.25,.55,rv.y);vec3 env=mix(vec3(.36,.38,.33),vec3(.80,.87,.93),sk)+vec3(.25)*smoothstep(.55,.7,rv.y)*(1.0-smoothstep(.7,.85,rv.y));
-      float kf=1.0-max(uFP,${own?'uIN':'0.0'})*.92;outgoingLight=mix(outgoingLight,env,(.22+fr*.55)*kf);diffuseColor.a=clamp((diffuseColor.a+.1+fr*.62)*kf,0.0,.88)*mix(1.0,smoothstep(1.8,3.2,distance(vWP,cameraPosition)),max(uFP,${own?'uIN':'0.0'}));}
+      float kf=1.0-max(uFP,${own?'max(uIN,uCr)':'0.0'})*.92;outgoingLight=mix(outgoingLight,env,(.22+fr*.55)*kf);diffuseColor.a=clamp((diffuseColor.a+.1+fr*.62)*kf,0.0,.88)*mix(1.0,smoothstep(1.8,3.2,distance(vWP,cameraPosition)),max(uFP,${own?'max(uIN,uCr)':'0.0'}));}
+      ${own?CUA:''}
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
+    if(own&&glass)f=f.replace('void main() {',CUG+'void main() {');
     sh.fragmentShader=f;};
   m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'')+(glass?'gl':'');
   return GLB.mats[key]=m;}
+const CUA=`{vec3 q=vOP;q.z*=.942;vec3 an=abs(vON);vec2 u=an.x>max(an.y,an.z)?q.zy:an.y>an.z?q.zx:vec2(q.x*sign(q.x+.0001),q.y);
+      if(uFr>.01){float nr=1.0-smoothstep(.55,1.15,distance(vWP,cameraPosition));float k=uFr*mix(1.0,uWk,nr);float c=k>.01?cuIce(u,k):0.0;c=clamp(c,0.0,.93);outgoingLight=mix(outgoingLight,uCL*vec3(.90,.95,1.0)*(.72+.36*c),c/max(c+diffuseColor.a*(1.0-c),.001));diffuseColor.a=c+diffuseColor.a*(1.0-c);}
+      if(uRn>.01){vec2 d=cuDrop(u,uRn,uCT);float a=(d.x*.34+d.y*.55)*mix(.45,1.0,smoothstep(.15,.7,distance(vWP,cameraPosition)));outgoingLight=mix(outgoingLight,uCL*(.62+.55*d.y),a/max(a+diffuseColor.a*(1.0-a),.001));diffuseColor.a=a+diffuseColor.a*(1.0-a);}}`;
 const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
 function glbApplyTo(g,i,own){
   if(i===undefined)i=g.userData.livI||0;if(own===undefined)own=g===bomber;

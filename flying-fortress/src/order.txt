@@ -34,6 +34,7 @@ hidup
 muka
 kabin
 cahaya
+cuaca
 satu
 bidik
 ui

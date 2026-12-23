@@ -61,6 +61,7 @@ function krPose(R,dt){if(!DE&&R.k===1&&R.st)KRSC[1]=R.st.ball?.60:.83;const S=KR
   const sp=Math.abs(R.v),en=Math.min(1,sp/.8),sw=.40*en*Math.sin(R.h),lf=Math.cos(R.h);
   o.ln=b+.05*en;o.hl=c+sw;o.hr=c-sw;o.kl=-(2*c+.12*en+.75*en*Math.max(0,lf));o.kr=-(2*c+.12*en+.75*en*Math.max(0,-lf));o.sl=.10-sw*.65+b*.5;o.sr=.10+sw*.65+b*.5;o.sz=-.17;o.el=.32+en*.18;o.er=.32+en*.18;o.pr=0;
   /* arah badan: ikut langkah, atau ikut benda yang dibuat */
+  {const z=cuShiver(R,dt);if(z>.01){const k=KRON.t*1;o.ln+=.035*z+Math.sin(k*53+R.k)*.006*z;o.sl+=Math.sin(k*61)*.030*z;o.sr+=Math.sin(k*59+1)*.030*z;o.el+=.25*z;o.er+=.25*z;}}   /* bahu dan lengan rapat, menggeletar */
   let ty=R.by;if(R.mv&&sp>.2){L.cv.getTangentAt(clamp(L.tot?R.s/L.tot:0,0,1),_krV).multiplyScalar(Math.sign(R.v));ty=Math.atan2(-_krV.x,-_krV.z);}else{const d=angD(R.yaw,R.by);if(Math.abs(d)>.45)ty=R.yaw-Math.sign(d)*.3;const lk=R.a.by&&R.cur&&Math.abs(R.to-R.s)<.05?R.a.by[R.cur[0]]:undefined;if(lk!==undefined)ty=lk;}   /* tempat sempit: badan tidak berpusing ke arah kru sebelah */
   if(e>.5&&st)R.by=st.ry;else{const d=angD(ty,R.by);R.by+=clamp(d*Math.min(1,dt*5),-3*dt,3*dt);}
   const fw=(.11+.54*Math.sin(b))*S,sy=Math.sin(R.by),cy=Math.cos(R.by);let gx=R.p.x+sy*fw,gz=R.p.z+cy*fw,gy=R.f-.80*(1-Math.cos(c))*S,ry=R.by;
@@ -135,8 +136,10 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
     if(!L||both)R.tR.lerp(_hP,R.iR<.05?1:Math.min(1,dt*(ac==='key'||ac==='pen'||ac==='plot'?22:9)));if(L||both){if(both){if(ac==='yoke')ykHand(R,ac,_hP,true);else _hP.x=2*md-_hP.x;}R.tL.lerp(_hP,R.iL<.05?1:Math.min(1,dt*9));}}
   /* navigator: tangan kiri menekan tepi carta, bukan di bawah meja */
   if(ac==='plot'){wL=1;_gpL.set(-.47,-.075,-8.47);R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*6));}
+  /* tangan kosong dan sejuk: gosok kedua-dua tangan di depan dada */
+  const rb=!ac&&near&&!R.gun&&(R.sh||0)>.30&&R.w<.3&&!R.a.fx&&R.eyeOk;if(rb){const y=R.by,s=Math.sin(t*15)*.022,fx=-Math.sin(y),fz=-Math.cos(y);_hP.set(R.eye.x+fx*.20,R.eye.y-.36,R.eye.z+fz*.20);wR=wL=1;_gpR.copy(_hP);_gpR.x+=-fz*.030+fx*s;_gpR.z+=fx*.030+fz*s;_gpL.copy(_hP);_gpL.x+=fz*.030-fx*s;_gpL.z+=-fx*.030-fz*s;R.tR.lerp(_gpR,R.iR<.05?1:Math.min(1,dt*20));R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*20));}
   /* di senapang: kedua-dua tangan pada pemegang belakang senapang sebenar dan ikut ia bergerak (chin: yoke kawalan jauh) */
-  const gg=!ac&&(R.gun?R.k<8:(!!R.a.fx&&T[0]==='gun')||DE&&(R.k===0&&T[0]==='seat'||R.k===1&&T[0]==='gon'))&&near&&R.w>.6&&krGrip(R);if(gg){wR=wL=1;const e=Math.min(1,dt*(R.ga?11:30));R.tR.lerp(_gpR,R.iR<.05?1:e);R.tL.lerp(_gpL,R.iL<.05?1:e);}
+  const gg=!ac&&!rb&&(R.gun?R.k<8:(!!R.a.fx&&T[0]==='gun')||DE&&(R.k===0&&T[0]==='seat'||R.k===1&&T[0]==='gon'))&&near&&R.w>.6&&krGrip(R);if(gg){wR=wL=1;const e=Math.min(1,dt*(R.ga?11:30));R.tR.lerp(_gpR,R.iR<.05?1:e);R.tL.lerp(_gpL,R.iL<.05?1:e);}
   R.wr=gg||both||ac==='hold'||ac==='val'||ac==='thr'||ac==='give'?.045:.068;
   R.iR+=clamp(wR-R.iR,-dt*2.2,dt*2.2);R.iL+=clamp(wL-R.iL,-dt*2.2,dt*2.2);const ss=x=>x*x*(3-2*x);
   R.G.updateMatrixWorld(true);let far=0;if(R.iR>.001)far=krArm(R,1,R.tR,ss(R.iR));if(R.iL>.001)far=Math.max(far,krArm(R,0,R.tL,ss(R.iL)));

@@ -3,16 +3,52 @@
 const FC={ok:false,g:{},b:null,ix:null};
 fetch('face'+DALF+'.json').then(r=>{if(!r.ok)throw new Error('face '+r.status);return r.json();}).then(J=>{for(const n in J){const o=J[n],A=(b,T,k)=>new THREE.BufferAttribute(k?Float32Array.from(dalDec(b,T),v=>v/k):dalDec(b,T),3,!k),P=A(o.p,Int16Array,20000),N=A(o.n,Int8Array),C=A(o.c,Uint8Array),I=dalDec(o.i,Uint16Array),
     mk=(a,b)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',P);g.setAttribute('normal',N);g.setAttribute('color',C);g.setIndex(new THREE.BufferAttribute(I.slice(a,b),1));g.computeBoundingSphere();return g;};
-    if(n==='b')FC.b=mk(0,I.length);else FC.g[n]={h:mk(0,o.k),m:mk(o.k,I.length)};}FC.ok=true;}).catch(e=>console.warn('face',e));
+    if(n==='b')FC.b=mk(0,I.length);else FC.g[n]={h:fcRigGeo(+n,P,N,C,I.slice(0,o.k)),m:mk(o.k,I.length)};}FC.ok=true;}).catch(e=>console.warn('face',e));
+/* ---- wajah hidup: bola mata, kelopak dan rahang digerakkan dalam shader (aF: 1/2 mata kiri/kanan, 3 kelopak; y = berat rahang) ---- */
+const FCW=DE?{0:[1,1.04],1:[1.07,.99],2:[.97,1],3:[.95,.96],5:[.96,1.06],8:[1,1.02]}:{0:[1.05,1],1:[.95,.95],2:[1,1.03],3:[.96,.96],4:[.99,1.06],5:[.98,1.02],6:[.95,1.04],7:[1.06,.97],8:[.99,1.02],9:[1,.98]};
+function fcRigGeo(n,P,N,C,I){const q=FCW[n]||[1,1],ex=.0305*q[0],ey=.124,ez=-.0775,cnt=P.count,p=Array.from(P.array),nn=[],c=[],aF=new Array(cnt*2).fill(0),ix=Array.from(I);for(let i=0;i<cnt*3;i++){nn.push(N.array[i]/127);c.push(C.array[i]/255);}
+  const on=(i,s)=>Math.abs(Math.hypot(p[i*3]-s*ex,p[i*3+1]-ey,p[i*3+2]-ez)-.0118)<.00022;let first=cnt;
+  for(const s of[-1,1])for(let i=0,r=0;i<cnt;i++){r=on(i,s)?r+1:0;if(r===99){const a=i-98;first=Math.min(first,a);for(let j=a;j<a+103;j++)aF[j*2]=j>=a+99?(s<0?5:6):s<0?1:2;break;}}
+  /* hidung: ditekan ke dalam topeng oksigen bila dipakai (dulu tembus keluar topeng) */
+  for(let i=0;i<first;i++){const x=Math.abs(p[i*3]),y=p[i*3+1]-.11,z=p[i*3+2];if(z<-.088&&x<.026&&y>-.034&&y<.018)aF[i*2+1]=-(1-clamp((y+.001)/.017,0,1));}
+  /* rahang: hanya kulit muka (sebelum blok mata), di bawah garis mulut */
+  const my=.11-.0516*q[1],ss=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+  for(let i=0;i<first;i++){const x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];if(z>-.02||y>my+.002)continue;aF[i*2+1]=ss(my-y,-.0008,.0030)*(1-ss(x,.018,.058))*(1-ss(my-y,.040,.075))*(1-ss(z,-.060,-.025));if(z<-.07&&x<.021&&Math.abs(y-my)<.0021)for(let k=0;k<3;k++)c[i*3+k]*=.45;}
+  /* kelopak: tempurung nipis antara bola mata dan kulit, disimpan dalam keadaan tertutup */
+  const sk=[0,0,0];let m=0;for(let i=0;i<first;i++)if(Math.hypot(Math.abs(p[i*3])-ex,p[i*3+1]-ey-.011,p[i*3+2]-ez+.012)<.009){for(let k=0;k<3;k++)sk[k]+=c[i*3+k];m++;}for(let k=0;k<3;k++)sk[k]=m?Math.min(1,sk[k]/m*1.28):.4;
+  for(const s of[-1,1]){const b=p.length/3,U=14,V=9;for(let v=0;v<=V;v++)for(let u=0;u<=U;u++){const az=(u/U*2-1)*1.18,el=-.46+v/V*1.30,d=[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)],e=v===0?.55:v===1?.82:1;p.push(s*ex+d[0]*.01245,ey+d[1]*.01245,ez+d[2]*.01245);nn.push(...d);c.push(sk[0]*e,sk[1]*e,sk[2]*e);aF.push(s<0?3:4,0);}
+    for(let v=0;v<V;v++)for(let u=0;u<U;u++){const a=b+v*(U+1)+u;ix.push(a,a+U+1,a+1,a+1,a+U+1,a+U+2);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,2));g.setIndex(ix);g.computeBoundingSphere();g.userData={ec:new THREE.Vector3(ex,ey,ez),eyes:first<cnt};return g;}
+function fcMat(o){if(o.fmt)return o.fmt;const U=o.fU={uE:{value:new THREE.Vector4(0,0,0,0)},uEC:{value:new THREE.Vector3(.0305,.124,-.0775)},uMk:{value:0}},m=o.fmt=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aF;uniform vec4 uE;uniform vec3 uEC;uniform float uMk;\nmat3 fcR(float y,float x){float c=cos(y),s=sin(y),d=cos(x),e=sin(x);return mat3(c,0.0,-s,0.0,1.0,0.0,s,0.0,c)*mat3(1.0,0.0,0.0,0.0,d,e,0.0,-e,d);}').replace('#include <begin_vertex>','#include <begin_vertex>\nif(aF.x>.5){vec3 c=vec3(aF.x==1.0||aF.x==3.0||aF.x==5.0?-uEC.x:uEC.x,uEC.yz);if(aF.x<2.5)transformed=c+fcR(uE.x,uE.y)*(transformed-c);else if(aF.x>4.5)transformed=mix(transformed,c,smoothstep(.45,.7,uE.z));else transformed=c+fcR(0.0,(1.0-uE.z)*1.12+uE.y*.35*(1.0-uE.z))*(transformed-c);}\nif(aF.y<0.0)transformed.z=mix(transformed.z,max(transformed.z,-.0925),min(1.0,-aF.y*uMk*1.6));else{transformed.y-=aF.y*uE.w*.0105;transformed.z+=aF.y*uE.w*.0030;}');};
+  m.customProgramCacheKey=()=>'muka2';return m;}
+/* siapa bercakap: rahang ikut kelantangan sebenar klip suara */
+const FCT=[];const fcWho=sp=>{if(sp==='Pilot')return 8;const i=CREW.findIndex(c=>c&&c.name===sp);return i>=0?i:(DE?['Willi','Otto','Hans','Heinz',,'Karl']:['Hank','Jack','Zeke','Eddie','Walt','Frank','Ray','Dan']).indexOf(sp);};
+function fcTalk(sp,t0,t1,buf,seg,rate){const k=fcWho(sp);if(k<0)return;while(FCT.length>6)FCT.shift();FCT.push({k,t0,t1,buf,seg,rate});}
+function fcJaw(k){if(!AC||paused)return 0;const t=AC.currentTime;for(const q of FCT){if(q.k!==k||t<q.t0||t>q.t1)continue;let a=q.t0;for(const [o,d] of q.seg){const l=d/q.rate;if(t<a+l){const sr=q.buf.sampleRate,D=q.buf.getChannelData(0),i=Math.floor((o+(t-a)*q.rate)*sr);let s=0,n=0;for(let j=Math.max(0,i-300);j<Math.min(D.length,i+300);j+=5){s+=D[j]*D[j];n++;}return clamp(Math.sqrt(s/(n||1))*7.5,0,1);}a+=l+.02;}return 0;}return 0;}
+const _fcV=new THREE.Vector3(),_fcQ=new THREE.Quaternion();
+/* o: tuan muka, m: mesh muka, k: kru, ld: arah kepala sedang menuju (mata sampai dahulu), out: pengsan */
+function fcLive(o,m,k,dt,ldy,ldp,out){const g=FC.g[k];if(!o.fU||!g)return;const E=o.fE||(o.fE={y:0,p:0,ty:0,tp:0,t:rnd(0,1),b:rnd(.5,4),bv:0,bt:-1,j:0,see:0,jw:0}),u=o.fU;u.uEC.value.copy(g.h.userData.ec);
+  m.getWorldPosition(_fcV);const far=_fcV.distanceToSquared(camera.position);if(far>64){return;}
+  E.t-=dt;if(E.t<=0){E.t=rnd(.35,1.9);const near=far<6.5&&!ext;E.see=near&&Math.random()<.45?1:0;E.ty=rnd(-.30,.30);E.tp=rnd(-.13,.10);}
+  let ty=clamp(E.ty+ldy*.85,-.55,.55),tp=clamp(E.tp+ldp*.8,-.32,.26);
+  if(E.see){_fcV.copy(camera.position).applyMatrix4(_fcM.copy(m.matrixWorld).invert());_fcV.sub(u.uEC.value.clone().setX(0));const y=Math.atan2(-_fcV.x,-_fcV.z),p=Math.atan2(_fcV.y,Math.hypot(_fcV.x,_fcV.z));if(Math.abs(y)<.75&&Math.abs(p)<.5){ty=clamp(y,-.58,.58);tp=clamp(p,-.34,.28);}else E.see=0;}
+  const e=Math.min(1,dt*22);E.y+=(ty-E.y)*e;E.p+=(tp-E.p)*e;
+  /* kelip: tutup .06 s, buka .11 s; lebih kerap bila sejuk atau berangin */
+  const c0=E.see?.27:0;E.b-=dt;if(E.b<=0){E.b=Math.random()<.16?.26:rnd(1.8,5.2)*(1-.35*CU.cold);E.bt=0;}const rl=c0?c0:.33;let bl=rl;if(E.bt>=0){E.bt+=dt;const q=E.bt;bl=q<.06?q/.06:q<.09?1:q<.20?1-(q-.09)/.11:rl;bl=Math.max(rl,bl);if(q>.20)E.bt=-1;}
+  const c=crw(k);if(c&&c.dead||out>.5)bl=1;else if(out>.1||c&&c.hurt)bl=Math.max(bl,.42);
+  const j=out>.5?.12:fcJaw(k);E.j+=(j-E.j)*Math.min(1,dt*(j>E.j?26:15));
+  {const v=o.mv!==undefined&&o.p!==undefined&&typeof o.mv==='number'?o.mv:o.mkv||0;u.uMk.value=v;}u.uE.value.set(E.y,E.p,clamp(bl,0,1),E.j);if(o.fm){o.fm.rotation.x+=E.j*.035;o.fm.position.y-=E.j*.0022;}}
+const _fcM=new THREE.Matrix4();
 function fcMask(h,k){const m=new THREE.Mesh(FC.g[k].m,CREWM);h.add(m);return m;}
 /* badan bertulang tanpa kepala lama (segi tiga yang melekat penuh pada tulang kepala) */
 function fcBody(){if(FC.ix)return;const g=krG,I=g.index.array,S=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,P=g.attributes.position.array,o=[];const hd=v=>S[v*4]===2&&W[v*4]>.97&&P[v*3+1]>1.36;for(let q=0;q<I.length;q+=3)if(!(hd(I[q])&&hd(I[q+1])&&hd(I[q+2])))o.push(I[q],I[q+1],I[q+2]);FC.ix=o;g.setIndex(o);}
-function fcRig(A,k){if(!FC.g[k])return;fcBody();const m=new THREE.Mesh(FC.g[k].h,CREWM);m.position.set(0,.005,-.035);A.B[2].add(m);A.fh=m;A.fm=fcMask(m,k);A.fk=k;}
+function fcRig(A,k){if(!FC.g[k])return;fcBody();const m=new THREE.Mesh(FC.g[k].h,fcMat(A));m.position.set(0,.005,-.035);A.B[2].add(m);A.fh=m;A.fm=fcMask(m,k);A.fk=k;}
 const fcOn=k=>state==='play'&&AL>2960+(k*37%5)*55;
 function fcSet(m,v){m.position.set(0,-.112*(1-v),.004*(1-v));m.rotation.x=.42*(1-v);}
 function fcStep(dt){if(!FC.ok||!KRON.v)return;
-  for(const h of CGHD){const k=h.n;if(k===undefined||!FC.g[k])continue;if(!h.fm){h.m.geometry=FC.g[k].h;h.fm=fcMask(h.m,k);h.mv=fcOn(k)?1:0;}h.mv+=clamp((fcOn(k)?1:0)-h.mv,-dt*1.3,dt*1.3);fcSet(h.fm,h.mv*h.mv*(3-2*h.mv));fcBand(h,h.m,k);}
-  for(const A of ACT){if(!A.fh){fcRig(A,A.k);A.mkv=fcOn(A.k)?1:0;}if(!A.fh)continue;A.fh.visible=!A.m2.visible;A.mkv+=clamp((fcOn(A.k)&&!(SH&&SH.sip===A.k)?1:0)-A.mkv,-dt*1.3,dt*1.3);fcSet(A.fm,A.mkv*A.mkv*(3-2*A.mkv));fcBand(A,A.fh,A.k);}}
+  for(const h of CGHD){const k=h.n;if(k===undefined||!FC.g[k])continue;if(!h.fm){h.m.geometry=FC.g[k].h;h.m.material=fcMat(h);h.fm=fcMask(h.m,k);h.mv=fcOn(k)?1:0;}h.mv+=clamp((fcOn(k)?1:0)-h.mv,-dt*1.3,dt*1.3);fcSet(h.fm,h.mv*h.mv*(3-2*h.mv));fcBand(h,h.m,k);if(h.G.visible)fcLive(h,h.m,k,dt,(h.ty||0)-(h.yw||0),(h.tp||0)-(h.pt||0),h.out||0);}
+  for(const A of ACT){if(!A.fh){fcRig(A,A.k);A.mkv=fcOn(A.k)?1:0;}if(!A.fh)continue;A.fh.visible=!A.m2.visible;A.mkv+=clamp((fcOn(A.k)&&!(SH&&SH.sip===A.k)?1:0)-A.mkv,-dt*1.3,dt*1.3);fcSet(A.fm,A.mkv*A.mkv*(3-2*A.mkv));fcBand(A,A.fh,A.k);if(A.fh.visible&&A.G.visible){const y=A.yaw||0,d=A.py0===undefined?0:clamp(angD(y,A.py0)/Math.max(dt,.004)*.18,-.6,.6),pd=A.pp0===undefined?0:clamp(((A.pit||0)-A.pp0)/Math.max(dt,.004)*.15,-.3,.3);A.fv=(A.fv||0)+(d-(A.fv||0))*Math.min(1,dt*9);A.fw=(A.fw||0)+(pd-(A.fw||0))*Math.min(1,dt*9);A.py0=y;A.pp0=A.pit||0;fcLive(A,A.fh,A.k,dt,A.fv,A.fw,A.out||0);}}}
 function fcBand(o,m,k){const c=CREW[k],w=!!(c&&c.hurt&&c.bd);if(w&&!o.bn&&FC.b){o.bn=new THREE.Mesh(FC.b,CREWM);m.add(o.bn);}if(o.bn)o.bn.visible=w;}
 
 /* ---- senapang hidup: hentakan, kelongsong, kilat muncung dan asap di senapang sebenar ---- */

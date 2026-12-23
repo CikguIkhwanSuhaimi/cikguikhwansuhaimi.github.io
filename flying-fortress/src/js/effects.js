@@ -36,7 +36,7 @@ function updWet(dt){
   wetLv+=(wetTarget()-wetLv)*Math.min(1,dt*.15);
   if(state!=='play'||ext||ckOn||RUT.on){wetEl.style.visibility='hidden';crEl.style.visibility=ckOn?'hidden':'';return;}
   crEl.style.visibility='';
-  wetEl.style.visibility=cur<2?'visible':'hidden';
+  wetEl.style.visibility=cur<2&&!REAL.on?'visible':'hidden';if(REAL.on)return;
   const L=WET[cur]||(WET[cur]=[]);
   const pk=cur>=2?4:1;if(L.length<70*pk&&Math.random()<dt*wetLv*16*pk)L.push({x:Math.random(),y:Math.random(),r:.006+Math.random()*.01,vx:0,vy:0,a:1});
   const e=camera.matrixWorld.elements;let fx=e[2],fy=-e[6];const fm=Math.hypot(fx,fy);
@@ -55,7 +55,7 @@ function bigHit(dmg){
   hfEl.style.transition='none';hfEl.style.opacity=clamp(.12+dmg*.07,.15,.4);requestAnimationFrame(()=>{hfEl.style.transition='opacity .5s';hfEl.style.opacity=0;});
   if(Math.random()<.3)addCrack();if(dmg>=2.2||Math.random()<.1)tinnitus();
 }
-wpEl.addEventListener('pointerdown',e=>{e.preventDefault();frost=0;WET[cur]=[];wetDraw(cur,WET[cur]);if(AC&&!muted)noiseBurst(.3,'bandpass',900,2600,.07);});
+wpEl.addEventListener('pointerdown',e=>{e.preventDefault();frost=0;cuWipe();WET[cur]=[];wetDraw(cur,WET[cur]);if(AC&&!muted)noiseBurst(.3,'bandpass',900,2600,.07);});
 const MUS={n:null,ten:0,ch:0,cT:0,th:0};
 /* skor orkestra prosedural (gaya filem perang): brass, strings, horn, snare tentera, timpani, cymbal */
 const SC={bus:null,next:0,step:0,L:0,on:false};
@@ -118,8 +118,8 @@ function effects(dt){
     for(let i=single?1:0;i<2;i++){camera.localToWorld(tmp.set(i?(single?.07:.2):-.2,-.35,-1.25));spawnPart('gsm',tmp.x,tmp.y,tmp.z,rnd(-.12,.12),rnd(.25,.7),0,.13,.4,rnd(.7,1.3),SPEED);}}
     if(h>.8&&!hissed){hissed=1;if(AC&&!muted)noiseBurst(.45,'highpass',4000,2500,.05);}}
   if(h<.5)hissed=0;
-  if(state==='play'&&hv){const cold=weather==='night'?1.5:weather==='dawn'?1.3:weather==='fog'?1.2:1;frost=Math.min(1,frost+dt*.0042*cold*(1+Math.min(1.2,holeS.length*.02))*(AL>3000?1:.25));frost=Math.max(0,frost-h*dt*.025);}
-  frEl.style.opacity=hv&&state==='play'&&!ckOn?Math.min(1,frost*1.15):0;wpEl.style.display=hv&&state==='play'&&!ckOn&&frost>.3?'block':'none';
+  if(state==='play'&&hv&&!REAL.on){const cold=weather==='night'?1.5:weather==='dawn'?1.3:weather==='fog'?1.2:1;frost=Math.min(1,frost+dt*.0042*cold*(1+Math.min(1.2,holeS.length*.02))*(AL>3000?1:.25));frost=Math.max(0,frost-h*dt*.025);}
+  frEl.style.opacity=hv&&state==='play'&&!ckOn&&!REAL.on?Math.min(1,frost*1.15):0;wpEl.style.display=hv&&state==='play'&&!ckOn&&frost>.3&&!RUT.on&&(!REAL.on||CUG1.has(cur))?'block':'none';
   musicTick(dt);
 }
 function ambient(dt){

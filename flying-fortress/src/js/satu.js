@@ -27,7 +27,7 @@ function realStep(hv,dt){const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on
   else if(k===5&&!DE){chinSight();chS.updateWorldMatrix(true,false);_rlB.set(0,.004,.03);chS.localToWorld(_rlB);P.m.worldToLocal(_rlB);}
   else{const e=REYE[k];_rlB.set(e[0],e[1],e[2]);pv.updateMatrix();_rlB.applyMatrix4(pv.matrix);}
   if(HPF.ft>0&&HPF.e0){const q=HPF.ft*HPF.ft;_rlB.lerp(HPF.e0,q);}
-  camera.position.copy(P.m.localToWorld(_rlB));if(shake>.02)camera.position.y+=rnd(-1,1)*shake*.004;
+  camera.position.copy(P.m.localToWorld(_rlB));if(shake>.02)camera.position.y+=rnd(-1,1)*shake*.004;camera.position.y+=CU.y*.35;
   return true;}
 /* pipi kanan: senapang hidup beralih ke kanan, salinan statik di kiri */
 let chkL=null;function chkSwap(sd){const R=P.m.userData.gunR;if(R)R.visible=sd<0;const pv=P.m.userData.gunPiv[6];if(sd>0&&!chkL&&pv.children[0]){chkL=pv.children[0].clone();chkL.position.set(-Math.abs(pv.position.x),pv.position.y,pv.position.z);chkL.rotation.set(-.07,Math.PI/4,0,'YXZ');P.m.userData.gunGrp.add(chkL);}if(chkL)chkL.visible=sd>0;}
