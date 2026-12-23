@@ -57,7 +57,7 @@ function gnHands(R,pv,k,gR,gL){const S=STN[k],a=gnAct(k),s=gnS(k);R.ga=a;if(!a){
 function gnStep(dt){if(!KRON.v)return;const G=P.m.userData.gunPiv;if(!G)return;
   if(gnFl&&gnFl.visible&&(gnFl.t-=dt)<0)gnFl.visible=false;if(!DE&&state==='play'&&!ckOn&&!RUT.on)STN[cur].rl=0;   /* pemain ambil senapang: tali peluru sudah dipasang */
   for(let k=0;k<G.length;k++){const pv=G[k];if(!pv||pv.userData.off)continue;const s=gnS(k);s.h=Math.max(0,s.h-dt*.10);s.r=s.r>.01?s.r*Math.exp(-dt*26):0;const z=s.r*(DE?.012:.020);if(z!==s.z){s.z=z;for(const c of pv.children)c.position.z=(c.userData.z0||0)+z;}
-    if(!pv.userData.gp){const g=pv.userData.gp=gnGrip();if(DE||k===2||k===3||k===6||k===7)pv.add(g);}
+    if(!pv.userData.gp){const g=pv.userData.gp=gnGrip();if(DE||k===2||k===3||k===6||k===7)pv.add(g);gnSight(pv,k);}
     if(DE&&!pv.userData.dr){const d=gnDrum();d.position.set(0,.028,.02);d.userData.z0=.02;pv.add(d);pv.userData.dr=d;}
     if(pv.userData.dr){const S=STN[k],u=S.rl>0?gnU(S):0;pv.userData.dr.visible=!(S.rl>0&&u>.13&&u<.84);}
     /* asap halus dari penerima bila panas */
@@ -119,3 +119,12 @@ function krPenShow(R,on,w,sd){if(R.k!==(DE?0:7)||!PEN.g)return;const v=on&&w>.4;
       if((PEN.ct-=dt)<0){PEN.ct=.12;PEN.tx.needsUpdate=true;}
       if(PEN.u>=.95){PEN.u=0;PEN.txt='';PEN.lift=.45;if(++PEN.row>10){PEN.row=2;const k=PEN.cv.getContext('2d');k.fillStyle='#d9d2ba';k.fillRect(0,PEN.lh*1.15,PEN.cv.width,PEN.cv.height);k.strokeStyle='rgba(70,90,120,.35)';for(let i=2;i<11;i++){k.beginPath();k.moveTo(14,i*PEN.lh);k.lineTo(PEN.cv.width-14,i*PEN.lh);k.stroke();}}PEN.tx.needsUpdate=true;}}}
   PEN.g.position.copy(PEN.tip);_gnA.set(.22,.86,sd?-.16:.16).normalize();PEN.g.quaternion.setFromUnitVectors(_gnB.set(0,1,0),_gnA);}
+
+/* sight pada senapang sebenar, sama seperti yang dilihat bila AIM: gelang + manik (senapang tangan), sight pantulan (turret atas) */
+function gnSight(pv,k){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x17181a});const M=(G,x,y,z,rx,mt)=>{const q=new THREE.Mesh(G,mt||m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;g.add(q);return q;};
+  if(DE||k===2||k===3||k===6||k===7){const y=DE?.150:.125,z=DE?-.10:-.10,h=DE?.075:.070;M(new THREE.TorusGeometry(.040,.0032,6,28),0,y,z);M(new THREE.TorusGeometry(.015,.0022,6,18),0,y,z);for(const r of[0,1.5708]){const q=M(new THREE.CylinderGeometry(.0013,.0013,.080,5),0,y,z);q.rotation.z=r;}M(new THREE.CylinderGeometry(.0045,.0060,h,8),0,y-.040-h/2,z);
+    const b=new THREE.Box3();pv.traverse(o=>{if(o.geometry&&!o.userData.dr){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox);}});const bz=b.min.z+.05;M(new THREE.CylinderGeometry(.0030,.0045,y-.018,6),0,(y+.018)/2,bz);M(new THREE.SphereGeometry(.0058,8,6),0,y,bz);}
+  else if(k===0&&!DE){M(new THREE.BoxGeometry(.050,.042,.085),0,-.098,-.385);M(new THREE.CylinderGeometry(.018,.021,.04,14),0,-.058,-.37);M(new THREE.BoxGeometry(.60,.016,.022),0,-.122,-.385);const gl=M(new THREE.PlaneGeometry(.085,.095),0,.004,-.365,-.62,new THREE.MeshBasicMaterial({color:0xbfe0d8,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));gl.renderOrder=3;for(const s of[-1,1])M(new THREE.BoxGeometry(.005,.10,.016),s*.044,0,-.365,-.62);
+    const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle='rgba(255,190,80,.95)';x.fillStyle='#ffd08a';x.lineWidth=3;x.beginPath();x.arc(64,64,50,0,6.283);x.stroke();x.beginPath();x.arc(64,64,4,0,6.283);x.fill();const rt=M(new THREE.PlaneGeometry(.058,.058),0,.004,-.372,0,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));rt.renderOrder=4;}
+  else return;
+  g.traverse(o=>{o.userData.dr=1;});pv.add(g);pv.userData.sg=g;}

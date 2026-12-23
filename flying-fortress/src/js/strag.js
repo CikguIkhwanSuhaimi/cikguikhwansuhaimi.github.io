@@ -1,7 +1,7 @@
 /* ---------- straggler, keputusan pilot, bail out (kau gunner: pilot yang arah), nasib ikut tempat jatuh ---------- */
 const SG={on:false,lone:false,t:0,decT:0,said:{},cloudT:0,div:null,sep:false,jump:null,bell:0,res:null,escSaid:false};
 (function(){const b=document.createElement('button');b.id='bailbtn';b.style.cssText='position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:9;display:none;background:#b3261e;color:#fff;border:2px solid #ffd27a;font:bold 18px monospace;padding:14px 26px;border-radius:10px;letter-spacing:.1em';b.textContent='JUMP';b.addEventListener('pointerdown',e=>{e.stopPropagation();SG.wantJump=true;});document.body.appendChild(b);})();
-(function(){const st=document.createElement('style');st.textContent='body.bail #fire,body.bail #turrets,body.bail #hbtn,body.bail #cracks,body.bail #sight,body.bail #iceglass,body.bail #wet,body.bail #k13,body.bail #wipe{display:none!important}';document.head.appendChild(st);})();
+(function(){const st=document.createElement('style');st.textContent='body.bail #fire,body.bail #turrets,body.bail #hbtn,body.bail #tl,body.bail #wave,body.bail #hicons,body.bail #hctx,body.bail #scrT,body.bail #scrB,body.bail #cracks,body.bail #sight,body.bail #iceglass,body.bail #wet,body.bail #k13,body.bail #wipe{display:none!important}';document.head.appendChild(st);})();
 function sgReset(){document.body.classList.remove('bail');Object.assign(SG,{on:false,lone:false,t:0,decT:rnd(20,30),said:{},cloudT:0,div:null,sep:false,jump:null,bell:0,res:null,escSaid:false});const b=$('bailbtn');if(b)b.style.display='none';}
 const sgSay=(k,a)=>{if(SG.said[k])return;SG.said[k]=1;radio(pick(a));};
 /* di mana kita sekarang (peta): eng / sea / occ / ger / neutral */

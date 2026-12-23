@@ -69,7 +69,7 @@ function krPose(R,dt){if(!DE&&R.k===1&&R.st)KRSC[1]=R.st.ball?.60:.83;const S=KR
     if(gp){_krW.set(0,0,-1).applyQuaternion(gp.quaternion);const want=clamp(angD(Math.atan2(-_krW.x,-_krW.z),st.ry),-st.mx,st.mx);R.gy=(R.gy||0)+(want-(R.gy||0))*Math.min(1,dt*7);sr=st.ry+R.gy;const cx=gp.position.x,cz=gp.position.z*BZ,D=(px-cx)*Math.sin(st.ry)+(pz-cz)*Math.cos(st.ry);if(!st.nb){px=cx+Math.sin(sr)*D;pz=cz+Math.cos(sr)*D;}}
     const zz=q.pr?.42*S:.02*S,tx=px+Math.sin(sr)*zz,tz=pz+Math.cos(sr)*zz,ty2=st.p[1]+(q.y-.93)*S;gx+=(tx-gx)*e;gz+=(tz-gz)*e;gy+=(ty2-gy)*e;ry+=angD(sr,ry)*e;}
   /* penembak sisi menundukkan badan bila laras mendongak, supaya mata nampak keluar tingkap dan bukan dinding di atasnya */
-  if(R.k===2||R.k===3){const g=R.gun&&e>.5&&P.m.userData.gunPiv&&P.m.userData.gunPiv[R.k],w=g?clamp((g.userData.pt||0)*(DE?.45:1.05)+(DE?.01:.05),0,DE?.11:.34)*e:0;R.cr=(R.cr||0)+(w-(R.cr||0))*Math.min(1,dt*6);if(R.cr>.002){const c=Math.acos(clamp(1-R.cr/(.80*S),.3,1));o.hl+=c;o.hr+=c;o.kl-=2*c;o.kr-=2*c;gy-=R.cr;}}
+  if(R.k===2||R.k===3){const g=R.gun&&e>.5&&P.m.userData.gunPiv&&P.m.userData.gunPiv[R.k],w=g?clamp((g.userData.pt||0)*(DE?.45:1.05)+(DE?.01:.12),0,DE?.11:.36)*e:0;R.cr=(R.cr||0)+(w-(R.cr||0))*Math.min(1,dt*6);if(R.cr>.002){const c=Math.acos(clamp(1-R.cr/(.80*S),.3,1));o.hl+=c;o.hr+=c;o.kl-=2*c;o.kr-=2*c;gy-=R.cr;}}
   gx+=R.off.x;gz+=R.off.z;if(!(o.pr>.5))o.ln+=R.lean||0;
   if(R.out>.01){o.ln+=.42*R.out;o.sl+=(.25-o.sl)*R.out;o.sr+=(.2-o.sr)*R.out;}   /* pengsan: terkulai */
   /* cedera parah: terduduk di lantai kalau berdiri, terkulai kalau di kerusi */

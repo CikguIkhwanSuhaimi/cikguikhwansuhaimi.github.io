@@ -25,7 +25,7 @@ def ring(z,depth,wid,col,tile=PAINT):
         add([ai-h,ai+h,bi+h,bi-h],[-e[i],-e[i],-e[j],-e[j]],[[0,0],[1,0],[1,1],[0,1]],col*1.05,[[0,1,2],[0,2,3]],tile)
         add([ai+h,ai+h*.99+e[i]*.014,bi+h*.99+e[j]*.014,bi+h],np.tile(zc,(4,1)),[[0,0],[1,0],[1,1],[0,1]],col*.8,[[0,1,2],[0,2,3]],tile)
 for fi,z in enumerate(frames):
-    if fi and fi<len(frames)-1:ring(z,.075,.04,SKINC(z)*.93)
+    if fi and fi<len(frames)-1:ring(z,.032 if FAC=='us' and 1.7<z<3.2 else .075,.04,SKINC(z)*.93)
 for k in range(2,TH,6):   # stringer hat-section
     if 40<k<56:continue
     zs=np.arange(Z0+.05,Z1-.05,.46);R,gg=prof(zs,.012);r=R[:,k];g=gg[:,[(k-1)%TH,k,(k+1)%TH]].any(1);t=k/TH*2*np.pi;e=np.array([np.sin(t),np.cos(t),0]);sd=np.array([np.cos(t),-np.sin(t),0])
