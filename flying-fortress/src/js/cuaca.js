@@ -27,7 +27,7 @@ function cuStep(dt){dt=Math.min(dt,.05);const fly=state==='play'||((state==='tak
   CUU.uFr.value=CU.ice;CUU.uRn.value=CU.wet;CUU.uCT.value=CU.ct;CUU.uWk.value=CU.wk;const li=clamp(.10+hemi.intensity*.62+(SX.night?0:sunL.intensity*.34),.08,1.02);CUU.uCL.value.setRGB(li,li,li*1.02);
   cuSound(dt);cuMist(dt);}
 /* stesen berkaca: ais mengganggu bidikan dan boleh dilap. Pipi, radio dan B-Stand terbuka */
-const CUG1=new Set(DE?[1,2,3,5]:[1,2,3,4,5]);
+const CUG1=new Set(DE?[1,2,3,5]:[1,4,5]);
 function cuWipe(){CU.wk=0;}
 /* hujan memukul badan: hanya bila benar-benar basah; angin kasar dalam awan */
 function cuSound(dt){if(!AC)return;if(!CU.sn){if(!noiseBuf)return;const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const h=AC.createBiquadFilter();h.type='highpass';h.frequency.value=1500;const l=AC.createBiquadFilter();l.type='lowpass';l.frequency.value=5200;const g=AC.createGain();g.gain.value=0;s.connect(h);h.connect(l);l.connect(g);g.connect(master);s.start();

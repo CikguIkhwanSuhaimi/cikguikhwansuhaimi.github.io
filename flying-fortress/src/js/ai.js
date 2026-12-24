@@ -566,7 +566,7 @@ const GRDE=[[0,.25,1],[0,-.35,1],[-1,.05,.3],[1,.05,.3],[0,.05,1],[0,-.2,-1],[-1
 const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1],[-1,-.1,-1],[0,.75,.65]];
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
 /* [yaw asas, had yaw +-, dongak min, maks, laju rad/s] ikut pelekap sebenar: atas dan bola 360 darjah, ekor +-30, dagu +-86 */
-const GLIM=DE?[[Math.PI,.88,-.17,.70,1.9],[Math.PI,.42,-.55,.05,1.9],[Math.PI/2,.63,-.49,.42,2.2],[-Math.PI/2,.63,-.49,.42,2.2],[Math.PI,.5,-.5,.5,2],[0,.38,-.26,.31,2],[Math.PI/4,.6,-.4,.4,2],[Math.PI,.6,-.1,1,2]]
+const GLIM=DE?[[Math.PI,.66,-.17,.50,1.9],[Math.PI,.34,-.36,.05,1.9],[Math.PI/2,.63,-.49,.42,2.2],[-Math.PI/2,.63,-.49,.42,2.2],[Math.PI,.5,-.5,.5,2],[0,.38,-.26,.31,2],[Math.PI/4,.6,-.4,.4,2],[Math.PI,.6,-.1,1,2]]
  :[[0,9,-.3,1.48,1.15],[0,9,-1.5,-.05,1.15],[Math.PI/2,.66,-.49,.50,2.2],[-Math.PI/2,.66,-.49,.52,2.2],[Math.PI,.50,-.28,.42,1.5],[0,.62,-.62,.11,1.15],[1.36,.30,-.38,.42,2.0],[Math.PI,.55,.66,1.0,1.8]];
 /* had kamera gunner = had senapang yang sama: pandangan tidak boleh pergi ke tempat yang laras tidak boleh ikut */
 if(!DE)TURRETS[1].pl=[-86,-3];
@@ -575,6 +575,7 @@ const gE=new THREE.Euler();
 /* dongak minimum ikut arah: sayap, enjin dan bumbung sendiri tidak boleh berada dalam garis tembakan */
 const GTOP=[[0,-4],[10,-5],[18,-8],[38,-8],[46,-3],[60,-3],[70,1.5],[84,3],[94,4],[102,0],[112,-2],[120,-7],[150,-7],[158,0],[174,1],[180,14]];   /* turret atas: diukur pada model (hidung, kipas, sayap, ekor) */
 function gPmin(k,y){const L=GLIM[k];if(!DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))/D;for(let i=1;i<GTOP.length;i++)if(a<=GTOP[i][0]||i===GTOP.length-1){const p=GTOP[i-1],q=GTOP[i];return(p[1]+(q[1]-p[1])*clamp((a-p[0])/(q[0]-p[0]),0,1))*D;}}
+  if(DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return a<.35?-.04+.20*a:.03+.60*(a-.35);}   /* kepala Willi mesti kekal di bawah kaca kubah */
   if(DE&&(k===2||k===3)){const r=(k===2?1:-1)*Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0]));return r>-.05?-.19:r<-.13?.06:-.19+.25*(-.05-r)/.08;}
   return L[2];}
 /* sasaran dalam sektor senapang itu sahaja (kapal lain) */

@@ -89,12 +89,13 @@ function deGeo(file,cb){
 const heZ=o=>{o.g.scale(1,1,1/BZ);o.g.computeBoundingSphere();o.g.computeBoundingBox();return o;};
 function heLoad(){deGeo('he111geo.json',(S,J)=>{try{
   const get=n=>S.getObjectByName(n),mg=n=>{const o=get(n).clone();o.position.set(0,0,0);return heZ(glbMerge(o));};
-  HE.hull=heZ(glbMerge(get('hull')));HE.lo=heZ(glbMerge(get('hull_lo')));HE.gear=heZ(glbMerge(get('gear')));HE.int=heZ(glbMerge(get('int')));HE.crew=heZ(glbMerge(get('crew')));HE.gun=mg('gun');
+  HE.hull=heZ(glbMerge(get('hull')));{const g=HE.hull.g,P=g.attributes.position,I=g.index.array;let ax=-1;   /* kaca kon di dalam gelang gondola dibuang: gelang terbuka, MG 15 keluar melalui bukaan (dulu badan senapang menembusi kaca) */
+    const near=v=>Math.abs(P.getX(v))<.02&&P.getY(v)<-.6&&Math.hypot(P.getY(v)-(HEG.piv[1][1]-.13-.02),(P.getZ(v)*BZ)-(HEG.piv[1][2]-.20))<.05;for(let i=0;i<I.length;i+=3)if(near(I[i])||near(I[i+1])||near(I[i+2]))I[i+1]=I[i+2]=I[i];g.index.needsUpdate=true;}HE.lo=heZ(glbMerge(get('hull_lo')));HE.gear=heZ(glbMerge(get('gear')));HE.int=heZ(glbMerge(get('int')));HE.crew=heZ(glbMerge(get('crew')));HE.gun=mg('gun');
   HE.hubs=['propL','propR'].map(n=>{const p=get(n).position;return new THREE.Vector3(p.x,p.y,p.z/BZ);});HE.props=[mg('propL'),mg('propR')];
   /* mata gunner (meter): di belakang breech, sedikit atas paksi laras */
   const NT={0:[0,1.72,-2.78],1:[0,-.93,-.42],2:[-.42,.47,-.77],3:[.42,.47,-.77],5:[.17,-.05,-7.58]};
   for(const k in NT){const T=TURRETS[k];T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2];TV[k].set(T.p[0],T.p[1],T.p[2]);}
-  for(const k in HEG.piv)GPIV[k][0]=[HEG.piv[k][0],HEG.piv[k][1]+({1:-.13,5:.065}[k]||0),(HEG.piv[k][2]+({0:-.10,5:.07}[k]||0))/BZ];   /* MG 15 dorsal dan hidung duduk DI ATAS rel, bukan menembusinya bila mendongak */   /* MG gondola diturunkan ke tengah bukaan: garis sight tidak lagi terkena bingkai atas */
+  for(const k in HEG.piv)GPIV[k][0]=[HEG.piv[k][0],HEG.piv[k][1]+({0:-.055,1:-.13,5:.065}[k]||0),(HEG.piv[k][2]+({0:-.16,5:.07}[k]||0))/BZ];   /* MG 15 dorsal dan hidung duduk DI ATAS rel, bukan menembusinya bila mendongak */   /* MG gondola diturunkan ke tengah bukaan: garis sight tidak lagi terkena bingkai atas */
  
   HE.on=true;B17S.forEach(g=>heApplyTo(g));
   gearGroup.children.slice().forEach(c=>gearGroup.remove(c));gearGroup.add(new THREE.Mesh(HE.gear.g,glbMats(HE.gear.src,'orig',true)));
