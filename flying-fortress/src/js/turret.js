@@ -20,7 +20,7 @@ function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*(typeof GLIM==='undef
 function bearingDeg(p){return Math.atan2(p.x,-p.z)/D;}
 function inArc(i,p){
   const b=bearingDeg(p);
-  if(DE){if(GOFF.has(i))return false;if(i===0)return Math.abs(b)>112&&p.y>-8;if(i===1)return Math.abs(b)>154&&p.y<10;if(i===5)return Math.abs(b)<28;}
+  if(DE){if(GOFF.has(i))return false;if(i===0)return Math.abs(b)>112&&p.y>-8;if(i===1)return Math.abs(b)>154&&p.y<10;if(i===5)return Math.abs(b)<23;}
   if(i===0)return p.y>-12;
   if(i===1)return p.y<8;
   if(!DE&&(i===2||i===3))return Math.abs(angD(-b*D,GLIM[i][0]))<GLIM[i][1]+.03;

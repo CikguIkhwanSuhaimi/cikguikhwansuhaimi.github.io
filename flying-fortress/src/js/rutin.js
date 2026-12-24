@@ -150,8 +150,9 @@ function rutStep(dt){
   const body=krPov(R,dt);
   const L=rutCv(a),tm=performance.now()/1000,sp=Math.abs(R.v);
   /* badan: tunduk, terhuyung, bernafas */
+  if(R.tk){R.dT=R.dk=0;R.sv=R.sx=R.srv=R.sr=0;}   /* pemain memegang senapang: badan ikut pemain, bukan otak kru */
   R.dT-=dt;const w=R.dT>0?1:0;R.dk+=(w-R.dk)*Math.min(1,dt*(w?9:2.6));R.sv+=(-R.sx*60-R.sv*6.5)*dt;R.sx+=R.sv*dt;R.srv+=(-R.sr*55-R.srv*6)*dt;R.sr+=R.srv*dt;
-  const en=Math.min(1,sp/.9),bob=(Math.abs(Math.sin(R.h))-.6)*.032*en+Math.sin(tm*1.5)*.004,sway=Math.sin(R.h)*.016*en+R.sx*.35;
+  const en=Math.min(1,sp/.9),bob=(Math.abs(Math.sin(R.h))-.6)*.032*en+(R.tk?0:Math.sin(tm*1.5)*.004),sway=Math.sin(R.h)*.016*en+R.sx*.35;
   _rA.copy(R.p);
   /* pemain boleh toleh sendiri; lepas 2.5 s kepala kembali kepada kerja */
   if(userYaw!==R.uy||userPitch!==R.up)R.ut=2.5;else if((R.ut-=dt)<0){const c=Math.max(0,1-dt*2);userYaw*=c;userPitch*=c;}userYaw=clamp(userYaw,-1.7,1.7);userPitch=clamp(userPitch,-1.2,1.2);R.uy=userYaw;R.up=userPitch;

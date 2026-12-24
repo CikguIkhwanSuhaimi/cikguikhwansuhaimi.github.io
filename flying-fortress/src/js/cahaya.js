@@ -30,7 +30,12 @@ function ykVis(){if(!YK.ok)return;YK.m.color.copy(INT.m[0].color);YK.root.visibl
   for(const m of B17S){if(m===bomber)continue;const o=m.userData.intM;if(o&&o.visible&&!m.userData.yk){const c=m.userData.yk=YK.root.clone();c.visible=true;c.scale.z=1/BZ;o.add(c);}}}
 /* pemegang kawalan bola + kotak bidik */
 let krBl=null;function krBall(pv){if(krBl)return krBl;const g=krBl=new THREE.Group(),k=new THREE.MeshLambertMaterial({color:0x24261f}),b=new THREE.MeshLambertMaterial({color:0x111210}),M=(G,m,x,y,z,rx)=>{const q=new THREE.Mesh(G,m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;q.userData.dr=1;g.add(q);};
-  M(new THREE.BoxGeometry(.085,.055,.10),k,0,-.075,-.24);M(new THREE.TorusGeometry(.030,.004,6,20),k,0,-.012,-.24);for(const s of[-1,1]){M(new THREE.CylinderGeometry(.0145,.0165,.105,10),b,s*.105,-.005,-.115,.35);M(new THREE.BoxGeometry(.066,.012,.016),k,s*.070,-.055,-.135);M(new THREE.BoxGeometry(.012,.012,.12),k,s*.040,-.060,-.18);}g.userData.dr=1;g.userData.z0=0;pv.add(g);return g;}
+  const add=(G,x,y,z,rx,mt)=>{const q=new THREE.Mesh(G,mt||k);q.position.set(x,y-.014,z+.10);if(rx)q.rotation.x=rx;q.userData.dr=1;g.add(q);return q;};
+  /* sight pantulan kecil di antara dua laras: rumah lampu di bawah, kaca condong berpenyangga, dan tuil ke rangka kiri kanan */
+  add(new THREE.BoxGeometry(.052,.040,.080),0,-.100,-.385);add(new THREE.CylinderGeometry(.018,.022,.036,20),0,-.062,-.37);add(new THREE.CylinderGeometry(.010,.010,.030,14).rotateX(Math.PI/2),0,-.100,-.335);for(const s of[-1,1])add(new THREE.BoxGeometry(.0045,.10,.013),s*.044,0,-.365,-.62);mkRefl(add);
+  add(new THREE.CylinderGeometry(.0065,.0065,.56,12).rotateZ(Math.PI/2),0,-.126,-.385);
+  for(const s of[-1,1]){M(new THREE.CylinderGeometry(.0145,.0165,.105,16),b,s*.105,-.005,-.115,.35);M(new THREE.SphereGeometry(.0146,14,8),b,s*.105,.044,-.097);const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(s*.105,-.052,-.133),new THREE.Vector3(s*.108,-.085,-.150),new THREE.Vector3(s*.120,-.120,-.200),new THREE.Vector3(s*.130,-.140,-.285)]),14,.0075,8),k);t.userData.dr=1;g.add(t);}
+  g.userData.dr=1;g.userData.z0=0;pv.add(g);return g;}
 /* pensel navigator di atas carta */
 let nvP=null;function navPen(R,on){if(R.k!==6||DE)return;if(!nvP){if(!on)return;nvP=new THREE.Group();const y=new THREE.Mesh(new THREE.CylinderGeometry(.0038,.0038,.14,6),new THREE.MeshLambertMaterial({color:0x7a2418}));y.position.y=.084;const c=new THREE.Mesh(new THREE.CylinderGeometry(.0038,.0004,.014,6),new THREE.MeshLambertMaterial({color:0xd8b88a}));c.position.y=.007;nvP.add(y,c);R.W.add(nvP);}
   nvP.visible=on&&R.G.visible;whShow(R,on,R.nt,1);if(!on)return;nvP.position.copy(R.nt);_yW.copy(R.pa);nvP.quaternion.setFromUnitVectors(_yV.set(0,1,0),_yW);}

@@ -64,8 +64,8 @@ const CUA=`{vec3 q=vOP;q.z*=.942;vec3 an=abs(vON);vec2 u=an.x>max(an.y,an.z)?q.z
 /* ---- bola B-17: separuh belakang ialah plat logam (pintu dan perisai), hanya bahagian depan berkaca; dalamnya bertutup penuh ---- */
 let blIn=null;
 function ballShell(H){const g=H.g,p=g.attributes.position,uv=g.attributes.uv,I=g.index.array,gl=[],mt=[],qi=H.src.findIndex(m=>m.transparent||m.opacity<1),q0=H.src.findIndex(m=>!(m.transparent||m.opacity<1));if(qi<0||q0<0)return;
-  let bu=null,bs=9;const PZ=-.055/BZ,nX=[],nN=[],nU=[],n=p.count,nor=g.attributes.normal,add=(a,b,f)=>{const o=n+nX.length/3,L=(A,k)=>{const x=A.array,z=A.itemSize;for(let c=0;c<z;c++)k.push(x[a*z+c]+(x[b*z+c]-x[a*z+c])*f);};L(p,nX);L(nor,nN);if(bu)nU.push(bu[0],bu[1]);else nU.push(0,0);return o;};
-  for(const q of g.groups)if(q.materialIndex===q0)for(let i=q.start;i<q.start+q.count;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=p.getX(I[i+k])/3;y+=p.getY(I[i+k])/3;z+=p.getZ(I[i+k])*BZ/3;}const l=Math.hypot(x,y,z),s=Math.abs(x/l+.92)+Math.abs(y/l-.25);if(s<bs){bs=s;bu=[uv.getX(I[i]),uv.getY(I[i])];}mt.push([I[i],I[i+1],I[i+2]]);}
+  const gl0=[];let bu=null,bs=9;const PZ=-.055/BZ,nX=[],nN=[],nU=[],n=p.count,nor=g.attributes.normal,add=(a,b,f)=>{const o=n+nX.length/3,L=(A,k)=>{const x=A.array,z=A.itemSize;for(let c=0;c<z;c++)k.push(x[a*z+c]+(x[b*z+c]-x[a*z+c])*f);};L(p,nX);L(nor,nN);if(bu)nU.push(bu[0],bu[1]);else nU.push(0,0);return o;};
+  for(const q of g.groups)if(q.materialIndex===q0)for(let i=q.start;i<q.start+q.count;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=p.getX(I[i+k])/3;y+=p.getY(I[i+k])/3;z+=p.getZ(I[i+k])*BZ/3;}const l=Math.hypot(x,y,z),s=Math.abs(x/l+.92)+Math.abs(y/l-.25);if(s<bs){bs=s;bu=[uv.getX(I[i]),uv.getY(I[i])];}(-z/l>.60&&y/l>-.20&&y/l<.10&&Math.abs(x/l)<.52?gl0:mt).push([I[i],I[i+1],I[i+2]]);}
   /* kaca dibelah tepat pada satu satah: depan kekal kaca, belakang jadi plat (tepi lurus, bukan bergerigi) */
   for(const q of g.groups)if(q.materialIndex===qi)for(let i=q.start;i<q.start+q.count;i+=3){const t=[I[i],I[i+1],I[i+2]],fr=[],bk=[];for(let k=0;k<3;k++){const a=t[k],b=t[(k+1)%3],da=p.getZ(a)-PZ,db=p.getZ(b)-PZ;(da<=0?fr:bk).push(da<=0?a:add(a,a,0));if((da<=0)!==(db<=0)){const f=da/(da-db);fr.push(add(a,b,f));bk.push(add(a,b,f));}}
     for(let k=2;k<fr.length;k++)gl.push(fr[0],fr[k-1],fr[k]);for(let k=2;k<bk.length;k++)mt.push([bk[0],bk[k-1],bk[k]]);}
@@ -188,7 +188,7 @@ function glbBuild(gl){{try{
     const Z=x=>x/BZ;
     const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],[0,-.50,Z(-10.62)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
     TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
-    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.92,.20,Z(2.41)],0,1.0],[[.92,.20,Z(2.41)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.98,-.16,Z(-9.18)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
+    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.92,.20,Z(2.41)],0,1.0],[[.92,.20,Z(2.41)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.98,-.16,Z(-9.33)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
     NP.forEach((q,k)=>{GPIV[k][0]=q[0];});
     NT.forEach((t,k)=>{GUNPOS[k][0]=NP[k][0][0]*.6;GUNPOS[k][1]=NP[k][0][1];GUNPOS[k][2]=NP[k][0][2]*BZ;});
     GLB.hubs.forEach((h,k)=>{ENGX[k]=h.x;});

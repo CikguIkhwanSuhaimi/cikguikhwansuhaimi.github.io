@@ -94,7 +94,7 @@ function heLoad(){deGeo('he111geo.json',(S,J)=>{try{
   /* mata gunner (meter): di belakang breech, sedikit atas paksi laras */
   const NT={0:[0,1.72,-2.78],1:[0,-.93,-.42],2:[-.42,.47,-.77],3:[.42,.47,-.77],5:[.17,-.05,-7.58]};
   for(const k in NT){const T=TURRETS[k];T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2];TV[k].set(T.p[0],T.p[1],T.p[2]);}
-  for(const k in HEG.piv)GPIV[k][0]=[HEG.piv[k][0],HEG.piv[k][1]-(+k===1?.13:0),HEG.piv[k][2]/BZ];   /* MG gondola diturunkan ke tengah bukaan: garis sight tidak lagi terkena bingkai atas */
+  for(const k in HEG.piv)GPIV[k][0]=[HEG.piv[k][0],HEG.piv[k][1]+({1:-.13,5:.065}[k]||0),(HEG.piv[k][2]+({0:-.10,5:.07}[k]||0))/BZ];   /* MG 15 dorsal dan hidung duduk DI ATAS rel, bukan menembusinya bila mendongak */   /* MG gondola diturunkan ke tengah bukaan: garis sight tidak lagi terkena bingkai atas */
  
   HE.on=true;B17S.forEach(g=>heApplyTo(g));
   gearGroup.children.slice().forEach(c=>gearGroup.remove(c));gearGroup.add(new THREE.Mesh(HE.gear.g,glbMats(HE.gear.src,'orig',true)));
