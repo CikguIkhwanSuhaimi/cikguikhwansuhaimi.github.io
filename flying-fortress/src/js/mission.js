@@ -441,7 +441,7 @@ function applyRoster(){
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];const e=r.out>0?newRook():r;
     g.full=r.out>0?e.full+' (replacement)':e.full;g.name=e.nm;g.sk=skOf(e);g.sub=r.out>0;
-    g.kills=0;g.claims=0;g.hurt=0;g.dead=false;g.burst=0;g.gugup=0;g.fired=0;g.hit=0;g.stn=STN[i];g.off=GOFF.has(i);
+    g.kills=0;g.claims=0;g.hurt=0;g.dead=false;g.burst=0;g.gugup=0;g.fired=0;g.hit=0;g.sh=0;g.stn=STN[i];g.off=GOFF.has(i);
   });
 }
 function applyP(){
