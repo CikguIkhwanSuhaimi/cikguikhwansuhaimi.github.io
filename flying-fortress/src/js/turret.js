@@ -293,7 +293,7 @@ let flashT=0;
 function setTurret(i,autoAim){
   if(i===6&&autoAim&&!cheekHold){let bd=1e9,bs=0;for(const f of fighters){if(f.state!=='fly')continue;const bb=bearingDeg(f.m.position);if(Math.abs(bb)>25&&Math.abs(bb)<150){const d=f.m.position.length();if(d<bd){bd=d;bs=bb<0?-1:1;}}}if(bs)setCheek(bs);}
   cheekHold=false;
-  cur=i;userYaw=0;userPitch=i===0?10*D:(i===1?-25*D:(i===7?42*D:(i===5?-10*D:0)));
+  cur=i;userYaw=DE&&i===0?.035:0;userPitch=i===0?10*D:(i===1?-25*D:(i===7?42*D:(i===5?-10*D:0)));
   if(autoAim){
     const f=nearestFor(i,1e9);
     if(f){
