@@ -567,7 +567,7 @@ const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
 /* [yaw asas, had yaw +-, dongak min, maks, laju rad/s] ikut pelekap sebenar: atas dan bola 360 darjah, ekor +-30, dagu +-86 */
 const GLIM=DE?[[Math.PI,.66,-.17,.50,1.9],[Math.PI,.34,-.36,.05,1.9],[Math.PI/2,.63,-.49,.42,2.2],[-Math.PI/2,.63,-.49,.42,2.2],[Math.PI,.5,-.5,.5,2],[0,.38,-.26,.31,2],[Math.PI/4,.6,-.4,.4,2],[Math.PI,.6,-.1,1,2]]
- :[[0,9,-.3,1.48,1.15],[0,9,-1.5,-.05,1.15],[Math.PI/2,.66,-.49,.50,2.2],[-Math.PI/2,.66,-.49,.52,2.2],[Math.PI,.50,-.28,.42,1.5],[0,.62,-.62,.11,1.15],[1.36,.30,-.38,.42,2.0],[Math.PI,.55,.66,1.0,1.8]];
+ :[[0,9,-.3,1.48,1.15],[0,9,-1.5,-.05,1.15],[Math.PI/2,.66,-.49,.50,2.2],[-Math.PI/2,.66,-.49,.52,2.2],[Math.PI,.41,-.28,.42,1.5],[0,.62,-.62,.11,1.15],[1.36,.30,-.38,.42,2.0],[Math.PI,.55,.66,1.0,1.8]];
 /* had kamera gunner = had senapang yang sama: pandangan tidak boleh pergi ke tempat yang laras tidak boleh ikut */
 if(!DE)TURRETS[1].pl=[-86,-3];
 GLIM.forEach((L,k)=>{if(L[1]<3){const T=TURRETS[k];if(k!==6)T.b=L[0];T.yl=L[1];T.pl=[L[2]/D,L[3]/D];}});setCheek(TURRETS[6].side);
@@ -578,8 +578,10 @@ function gPmin(k,y){const L=GLIM[k];if(!DE&&k===0){const a=Math.abs(Math.atan2(M
   if(DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return a<.35?-.04+.20*a:.03+.60*(a-.35);}   /* kepala Willi mesti kekal di bawah kaca kubah */
   if(DE&&(k===2||k===3)){const r=(k===2?1:-1)*Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0]));return r>-.05?-.19:r<-.13?.06:-.19+.25*(-.05-r)/.08;}
   return L[2];}
+/* dongak maksimum ikut arah: dagu B-17, bucu atas tingkap hidung menghalang mata */
+function gPmax(k,y){const L=GLIM[k];if(!DE&&k===5){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return L[3]-1.3*Math.max(0,a-.39);}return L[3];}
 /* sasaran dalam sektor senapang itu sahaja (kapal lain) */
-function wArc(k,dx,dy,dz){const L=GLIM[k],h=Math.hypot(dx,dz),b=L[0],y=Math.atan2(-dx,-dz)-b,p=Math.atan2(dy,h);if(L[1]<3&&Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))>L[1]+.03)return false;return p>=gPmin(k,y+b)-.03&&p<=L[3]+.03;}
+function wArc(k,dx,dy,dz){const L=GLIM[k],h=Math.hypot(dx,dz),b=L[0],y=Math.atan2(-dx,-dz)-b,p=Math.atan2(dy,h);if(L[1]<3&&Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))>L[1]+.03)return false;return p>=gPmin(k,y+b)-.03&&p<=gPmax(k,y+b)+.03;}
 function aimGuns(m,gunners,dt){
   const piv=m.userData.gunPiv;if(!piv||!m.visible){for(const g of gunners)if(g)g.aimE=undefined;return;}
   giq.copy(m.quaternion).invert();
@@ -592,7 +594,7 @@ function aimGuns(m,gunners,dt){
     /* pelekap sebenar: pusing (yaw) + dongak (pitch) sahaja, tiada guling; ada penyekat dan had laju pusing */
     const L=GLIM[k],u=pv.userData,h=Math.hypot(gdv.x,gdv.z);let ty=h<.08&&u.yw!==undefined?u.yw:Math.atan2(-gdv.x,-gdv.z),tp=Math.asin(clamp(gdv.y,-1,1));const ry=ty,rp=tp;
     const base=k===6?(pv.position.x<0?1:-1)*L[0]:L[0];if(L[1]<3)ty=base+clamp(Math.atan2(Math.sin(ty-base),Math.cos(ty-base)),-L[1],L[1]);
-    tp=clamp(tp,gPmin(k,ty),L[3]);
+    tp=clamp(tp,gPmin(k,ty),gPmax(k,ty));
     if(u.yw===undefined){u.yw=ty;u.pt=tp;}
     let ey=ty-u.yw;if(L[1]>=3)ey=Math.atan2(Math.sin(ey),Math.cos(ey));const mr=L[4]*dt;
     u.yw+=clamp(ey*Math.min(1,dt*12),-mr,mr);u.pt+=clamp((tp-u.pt)*Math.min(1,dt*12),-mr,mr);

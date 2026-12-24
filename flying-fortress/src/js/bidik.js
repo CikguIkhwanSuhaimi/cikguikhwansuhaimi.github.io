@@ -10,7 +10,7 @@ function hfCan(){if(!RUT.on||RUT.k>7||state!=='play'||ext||GOFF.has(RUT.k)||NET.
 const _hfA=new THREE.Vector3();function hfDir(pv,o){o.set(0,0,-100);pv.localToWorld(o);_hfA.set(0,0,0);pv.localToWorld(_hfA);return o.sub(_hfA).normalize();}
 /* had pelekap senapang k; pulangkan [yaw, dongak] yang dibenarkan */
 function hfLim(k,y,p){const L=GLIM[k],b=L[0];if(L[1]<3)y=b+clamp(angD(y,b),-L[1],L[1]);
-  p=clamp(p,gPmin(k,y),L[3]);return [y,p];}
+  p=clamp(p,gPmin(k,y),gPmax(k,y));return [y,p];}
 function hfTake(from){if(!hfCan())return;const k=RUT.k;if(k===6&&TURRETS[6].side>0&&!from)setCheek(-1);const uy=userYaw,up=userPitch;cheekHold=true;setTurret(k,false);userYaw=userPitch=RUT.uy=RUT.up=0;
   const u=hfPv().userData;if(from){const q=hfLim(k,from[0],from[1]);HPF.y=u.yw=q[0];HPF.p=u.pt=q[1];hfPv().quaternion.setFromEuler(_hfE.set(u.pt,u.yw,0));}else{HPF.y=u.yw||0;HPF.p=u.pt||0;}
   RUT.tk=true;HPF.rdy=false;RUT.gun=true;RUT.hold=false;firing=false;heat=0;over=false;if(!DE)STN[k].rl=0;rutTask(krGt(k),RUT);hfUI();if(!from)sfxClunk(.3);}
