@@ -199,7 +199,7 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&stat
   try{if(AC){if(paused)AC.suspend();else AC.resume();}}catch(e){}
   if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
 $('pausebtn').addEventListener('click',()=>setPause(true));
-$('tlview').addEventListener('click',()=>{if(state==='play'){if(RUT.on)rutEnd();ckView=!ckView;if(ckView){ext=false;firing=false;$('fire').classList.remove('on');}else{setTurret(cur,false);}return;}if(RUT.on)rutEnd();SET.tlv='cockpit';saveSet();});
+$('tlview').addEventListener('click',()=>{if(state==='play'){if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();ckView=!ckView;if(ckView){userYaw=0;userPitch=-.05;ext=false;firing=false;$('fire').classList.remove('on');}else{setTurret(cur,false);}return;}if(RUT.on)rutEnd();SET.tlv='cockpit';saveSet();});
 $('o2btn').addEventListener('pointerdown',e=>{e.preventDefault();if(hyp>0){hyp=Math.max(0,hyp-.34);if(hyp<.06){hyp=0;$('o2btn').style.display='none';$('view').style.filter='';radio(pick(['You: Ice in the mask. Got it out. Breathing again.','You: That is better. Oxygen flowing.']));}else if(AC&&!muted)noiseBurst(.15,'bandpass',1200,800,.06);}});
 $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='takeoff')beginForm(true);},400);}
   else if(state==='play'&&rstate==='form'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='play'&&rstate==='form')beginForm(true);},400);}
@@ -219,7 +219,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')set
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!$('pause').classList.contains('on'))setPause(true);});
 $('mapbtn').addEventListener('click',()=>{const cv=$('lmap');cv.style.display=cv.style.display==='none'?'block':'none';drawLive();});
 $('lmap').addEventListener('click',()=>{$('lmap').style.display='none';});
-$('extbtn').addEventListener('click',()=>{const L=extList();if(!ext){ext=true;extI=0;}else{extI++;if(extI>=L.length){ext=false;extI=0;}}
+$('extbtn').addEventListener('click',()=>{if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();const L=extList();if(!ext){ext=true;extI=0;}else{extI++;if(extI>=L.length){ext=false;extI=0;}}
   document.body.classList.toggle('ext',ext);$('extn').textContent=ext?L[extI].n+'  ›':'';$('extz').style.display=ext?'inline-block':'none';});
 $('extz').addEventListener('click',()=>{extZ=extZ>1.5?.4:extZ*1.6;});
 function showTour(){
