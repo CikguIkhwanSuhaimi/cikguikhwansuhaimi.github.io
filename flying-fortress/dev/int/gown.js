@@ -1,0 +1,13 @@
+/* laras lawan bingkai: untuk setiap senapang, grid arah; # = laras/garis tembak kena badan kapal */
+(()=>{const out=[];if(!P.m.userData.intM){rutStart(0);for(let i=0;i<20;i++)update(1/30);rutEnd();}for(let i=0;i<5;i++)update(1/30);P.m.updateMatrixWorld(true);
+const inv=new THREE.Matrix4().copy(P.m.matrixWorld).invert(),M=new THREE.Matrix4(),v=new THREE.Vector3(),F=[];
+const add=(o,tag)=>{const g=o.geometry,p=g.attributes.position;M.multiplyMatrices(inv,o.matrixWorld);const L=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);L.push(v.x,v.y,v.z*BZ);}const I=g.index?g.index.array:[...Array(p.count).keys()];const mats=Array.isArray(o.material)?o.material:[o.material];const gr=g.groups.length?g.groups:[{start:0,count:I.length,materialIndex:0}];for(const q of gr){const m=mats[q.materialIndex||0];if(m&&m.transparent)continue;for(let i=q.start;i<q.start+Math.min(q.count,I.length-q.start);i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;F.push([L[a],L[a+1],L[a+2],L[b],L[b+1],L[b+2],L[c],L[c+1],L[c+2],tag]);}}};
+P.m.userData.intM.traverse(o=>o.isMesh&&add(o,'int'));add(P.m.children[0],'hull');
+const A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),q=new THREE.Vector3(),ray=new THREE.Ray();
+
+const hubs=P.m.userData.props.map(p=>[p.position.x,p.position.y,p.position.z*BZ]);out.push('hub '+hubs.map(h=>h.map(v=>v.toFixed(2))).join(' | '));const pr=DE?1.72:1.75;
+const VV=F.map(t=>[Math.min(t[0],t[3],t[6]),Math.max(t[0],t[3],t[6])]);
+for(const k of DE?[0,1,2,5]:[0,1,2,4,5,6]){const pv=P.m.userData.gunPiv[k],L=GLIM[k],mz=pv.userData.mz||-.95,b=L[0],Y=L[1]>3?Math.PI:L[1],n=L[1]>3?24:10,px=pv.position.x,py=pv.position.y,pz=pv.position.z*BZ;let s='k'+k+' yaw '+(-Y*57.3).toFixed(0)+'..'+(Y*57.3).toFixed(0);const H=9;
+ for(let i=H;i>=0;i--){const lo=k===0&&!DE?-.4:k===1&&!DE?-.4:L[2],hi=k===0&&!DE?.2:L[3];const p=lo+(hi-lo)*i/H;s+='\n '+(p*57.3).toFixed(0).padStart(4)+' ';for(let j=-n;j<=n;j++){const y=b+Y*j/n,d=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(p,y,0,'YXZ'));let c='.';ray.direction.copy(d);ray.origin.set(px+d.x*1.1,py+d.y*1.1,pz+d.z*1.1);for(const h of hubs){const t=(h[2]-ray.origin.z)/d.z;if(t>0&&t<20&&Math.hypot(ray.origin.x+d.x*t-h[0],ray.origin.y+d.y*t-h[1])<pr)c='p';}for(const t of F){if(t[9]!=='hull')continue;A.set(t[0],t[1],t[2]);B.set(t[3],t[4],t[5]);C.set(t[6],t[7],t[8]);if(ray.intersectTriangle(A,B,C,false,q)){c='#';break;}}s+=c;}}
+ out.push(s);}
+return out.join('\n');})()

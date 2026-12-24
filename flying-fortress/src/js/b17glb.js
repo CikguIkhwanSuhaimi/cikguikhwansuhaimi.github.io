@@ -61,6 +61,30 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
 const CUA=`{vec3 q=vOP;q.z*=.942;vec3 an=abs(vON);vec2 u=an.x>max(an.y,an.z)?q.zy:an.y>an.z?q.zx:vec2(q.x*sign(q.x+.0001),q.y);
       if(uFr>.01){float nr=1.0-smoothstep(.55,1.15,distance(vWP,cameraPosition));float k=uFr*mix(1.0,uWk,nr);float c=k>.01?cuIce(u,k):0.0;c=clamp(c,0.0,.93);outgoingLight=mix(outgoingLight,uCL*vec3(.90,.95,1.0)*(.72+.36*c),c/max(c+diffuseColor.a*(1.0-c),.001));diffuseColor.a=c+diffuseColor.a*(1.0-c);}
       if(uRn>.01){vec2 d=cuDrop(u,uRn,uCT);float a=(d.x*.34+d.y*.55)*mix(.45,1.0,smoothstep(.15,.7,distance(vWP,cameraPosition)));outgoingLight=mix(outgoingLight,uCL*(.62+.55*d.y),a/max(a+diffuseColor.a*(1.0-a),.001));diffuseColor.a=a+diffuseColor.a*(1.0-a);}}`;
+/* ---- bola B-17: separuh belakang ialah plat logam (pintu dan perisai), hanya bahagian depan berkaca; dalamnya bertutup penuh ---- */
+let blIn=null;
+function ballShell(H){const g=H.g,p=g.attributes.position,uv=g.attributes.uv,I=g.index.array,gl=[],mt=[],qi=H.src.findIndex(m=>m.transparent||m.opacity<1),q0=H.src.findIndex(m=>!(m.transparent||m.opacity<1));if(qi<0||q0<0)return;
+  let bu=null,bs=9;const PZ=-.055/BZ,nX=[],nN=[],nU=[],n=p.count,nor=g.attributes.normal,add=(a,b,f)=>{const o=n+nX.length/3,L=(A,k)=>{const x=A.array,z=A.itemSize;for(let c=0;c<z;c++)k.push(x[a*z+c]+(x[b*z+c]-x[a*z+c])*f);};L(p,nX);L(nor,nN);if(bu)nU.push(bu[0],bu[1]);else nU.push(0,0);return o;};
+  for(const q of g.groups)if(q.materialIndex===q0)for(let i=q.start;i<q.start+q.count;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=p.getX(I[i+k])/3;y+=p.getY(I[i+k])/3;z+=p.getZ(I[i+k])*BZ/3;}const l=Math.hypot(x,y,z),s=Math.abs(x/l+.92)+Math.abs(y/l-.25);if(s<bs){bs=s;bu=[uv.getX(I[i]),uv.getY(I[i])];}mt.push([I[i],I[i+1],I[i+2]]);}
+  /* kaca dibelah tepat pada satu satah: depan kekal kaca, belakang jadi plat (tepi lurus, bukan bergerigi) */
+  for(const q of g.groups)if(q.materialIndex===qi)for(let i=q.start;i<q.start+q.count;i+=3){const t=[I[i],I[i+1],I[i+2]],fr=[],bk=[];for(let k=0;k<3;k++){const a=t[k],b=t[(k+1)%3],da=p.getZ(a)-PZ,db=p.getZ(b)-PZ;(da<=0?fr:bk).push(da<=0?a:add(a,a,0));if((da<=0)!==(db<=0)){const f=da/(da-db);fr.push(add(a,b,f));bk.push(add(a,b,f));}}
+    for(let k=2;k<fr.length;k++)gl.push(fr[0],fr[k-1],fr[k]);for(let k=2;k<bk.length;k++)mt.push([bk[0],bk[k-1],bk[k]]);}
+  /* kubah penutup atas (licin) + rim di sempadan kaca */
+  const vt=(x,y,z,nx,ny,nz)=>{nX.push(x,y,z/BZ);nN.push(nx,ny,nz);nU.push(bu[0],bu[1]);return n+nX.length/3-1;},R=.592,cp=(e,a,r)=>[r*Math.cos(e)*Math.sin(a),r*Math.sin(e),-r*Math.cos(e)*Math.cos(a)],cap=[];
+  for(let i=0;i<8;i++)for(let j=0;j<36;j++){const e0=.52+i*.1311,e1=e0+.1311,a0=j*.17453,a1=a0+.17453;for(const T of [[cp(e0,a0,R),cp(e1,a1,R),cp(e1,a0,R)],[cp(e0,a0,R),cp(e0,a1,R),cp(e1,a1,R)]]){const [A,B,C]=T,ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],wx=C[0]-A[0],wy=C[1]-A[1],wz=C[2]-A[2],dt=(uy*wz-uz*wy)*A[0]+(uz*wx-ux*wz)*A[1]+(ux*wy-uy*wx)*A[2];if(dt<0)T.reverse();cap.push(T.map(v=>vt(v[0],v[1],v[2],v[0]/R,v[1]/R,v[2]/R)));}}
+  for(const t of cap)mt.push(t);
+  const P=new Float32Array(p.array.length+nX.length),N=new Float32Array(P.length),U=new Float32Array(uv.array.length+nU.length);P.set(p.array);P.set(nX,p.array.length);N.set(nor.array);N.set(nN,nor.array.length);U.set(uv.array);U.set(nU,uv.array.length);const mi=mt.flat();
+  /* lapisan dalam: plat yang sama ditarik 2% ke dalam + kubah penutup atas, tekstur panel dan rivet ikut sudut */
+  const V=[],T=[],put=a=>{const az=v=>Math.atan2(v[0],-v[2]*BZ),b=az([a[0][0]+a[1][0]+a[2][0],0,a[0][2]+a[1][2]+a[2][2]]);for(const v of a){let w=az(v);while(w-b>3.1416)w-=6.2832;while(w-b<-3.1416)w+=6.2832;V.push(v[0],v[1],v[2]);T.push(w/6.2832+.5,Math.atan2(v[1],Math.hypot(v[0],v[2]*BZ))/3.1416+.5);}};
+  for(const t of mt)put(t.map(v=>[P[v*3]*.975,P[v*3+1]*.975,P[v*3+2]*.975]));
+  blIn=new THREE.BufferGeometry();blIn.setAttribute('position',new THREE.Float32BufferAttribute(V,3));blIn.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));{const nn=[];for(let i=0;i<V.length;i+=3){const l=Math.hypot(V[i],V[i+1],V[i+2])||1;nn.push(-V[i]/l,-V[i+1]/l,-V[i+2]/l);}blIn.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));}
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(new Uint32Array([...mi,...gl]),1));g.clearGroups();g.addGroup(0,mi.length,q0);g.addGroup(mi.length,gl.length,qi);}
+function ballIn(hs){if(!blIn||hs.userData.bi)return;const W=1024,Hh=512,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');x.fillStyle='#5b6150';x.fillRect(0,0,W,Hh);
+  let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){x.fillStyle=`rgba(${rn()<.5?'20,22,16':'150,155,135'},${(rn()*.07).toFixed(3)})`;x.fillRect(rn()*W,rn()*Hh,4+rn()*50,2+rn()*8);}
+  const Ls=[],vl=u=>Ls.push([u*W,0,u*W,Hh]),hl=v=>Ls.push([0,v*Hh,W,v*Hh]);for(let i=0;i<12;i++)vl(i/12);[.16,.33,.5,.68,.82].forEach(v=>hl(1-v));
+  for(const l of Ls){const h=l[1]===l[3];x.fillStyle='rgba(120,126,108,.55)';h?x.fillRect(0,l[1]-9,W,18):x.fillRect(l[0]-8,0,16,Hh);x.strokeStyle='rgba(12,14,10,.75)';x.lineWidth=1.6;x.beginPath();if(h){x.moveTo(0,l[1]+9);x.lineTo(W,l[1]+9);}else{x.moveTo(l[0]+8,0);x.lineTo(l[0]+8,Hh);}x.stroke();for(let t=6;t<(h?W:Hh);t+=13){const X=h?t:l[0],Y=h?l[1]:t;x.fillStyle='rgba(18,20,14,.7)';x.beginPath();x.arc(X+.7,Y+.9,2.5,0,6.3);x.fill();x.fillStyle='rgba(176,182,160,.8)';x.beginPath();x.arc(X,Y,1.8,0,6.3);x.fill();}}
+  const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.5,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,.30)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=4;t.encoding=renderer.outputEncoding;const m=new THREE.Mesh(blIn,new THREE.MeshLambertMaterial({map:t,side:THREE.BackSide}));m.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.45;');};hs.add(m);hs.userData.bi=m;}
 const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
 function glbApplyTo(g,i,own){
   if(i===undefined)i=g.userData.livI||0;if(own===undefined)own=g===bomber;
@@ -76,7 +100,7 @@ function glbApplyTo(g,i,own){
   if(g.userData.gunPiv)g.userData.gunPiv.forEach((pv,k)=>{pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);const G=GLB.guns&&GLB.guns[k];if(G){pv.children.slice().forEach(c=>pv.remove(c));pv.add(new THREE.Mesh(G.g,glbMats(G.src,'orig',false)));}
     if(k===7&&GLB.guns&&GLB.guns[2]){pv.children.slice().forEach(c=>pv.remove(c));let gm=GLB.g7m;if(!gm){gm=glbMats(GLB.guns[2].src,'orig',false);const c=x=>{x=x.clone();if(x.roughness!==undefined)x.roughness=Math.max(.8,x.roughness);if(x.metalness!==undefined)x.metalness*=.25;if(x.specular)x.specular.multiplyScalar(.2);return x;};gm=GLB.g7m=Array.isArray(gm)?gm.map(c):c(gm);}
       const q=new THREE.Mesh(GLB.guns[2].g,gm);pv.add(q);pv.position.set(0,.77,-1.55);}else if(k===7){pv.userData.off=true;pv.visible=false;}   /* model asal tiada senapang radio: guna .50 tunggal yang sama dengan waist */
-    const H=GLB.hs&&GLB.hs[k];if(H&&!pv.userData.hs){const hm=new THREE.Mesh(H.g,glbMats(H.src,scheme,own));hm.position.copy(pv.position);g.userData.gunGrp.add(hm);pv.userData.hs=hm;pv.userData.hsY=k!==1;}});
+    const H=GLB.hs&&GLB.hs[k];if(H&&!pv.userData.hs){const hm=new THREE.Mesh(H.g,glbMats(H.src,scheme,own));hm.position.copy(pv.position);g.userData.gunGrp.add(hm);pv.userData.hs=hm;pv.userData.hsY=k!==1;}if(k===1&&own&&pv.userData.hs)ballIn(pv.userData.hs);if(k===1&&own&&pv.children[0]&&!pv.userData.ds){pv.userData.ds=1;const e=pv.children[0],f=x=>{const y=x.clone();y.onBeforeCompile=x.onBeforeCompile;y.customProgramCacheKey=x.customProgramCacheKey;if(y.specular)y.specular.multiplyScalar(.12);if(y.shininess)y.shininess=12;return y;};e.material=Array.isArray(e.material)?e.material.map(f):f(e.material);}});
   if(!g.userData.wup){const w=new THREE.Mesh(GLB.wup.g,glbMats(GLB.wup.src,scheme,own));g.add(w);g.userData.wup=w;}
   glbCrew(g);
   g.userData.liv=null;   /* tanda asal model dipakai; tiada decal kita */
@@ -158,13 +182,13 @@ function glbLoad(){
 function glbBuild(gl){{try{
     const S=gl.scene,get=n=>S.getObjectByName(n);
     GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));
-    GLB.guns=[];for(let k=0;k<8;k++){const o=get('gun'+k);if(o){const p=o.clone();p.position.set(0,0,0);GLB.guns[k]=glbMerge(p);}const h=get('hs'+k);if(h){const q=h.clone();q.position.set(0,0,0);(GLB.hs=GLB.hs||[])[k]=glbMerge(q);}}
+    GLB.guns=[];for(let k=0;k<8;k++){const o=get('gun'+k);if(o){const p=o.clone();p.position.set(0,0,0);GLB.guns[k]=glbMerge(p);}const h=get('hs'+k);if(h){const q=h.clone();q.position.set(0,0,0);(GLB.hs=GLB.hs||[])[k]=glbMerge(q);if(k===1)ballShell(GLB.hs[1]);}}
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
     const Z=x=>x/BZ;
     const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],[0,-.50,Z(-10.62)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
     TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
-    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.80,.08,Z(2.36)],0,1.0],[[.80,.08,Z(2.36)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.86,-.25,Z(-9.18)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
+    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.92,.20,Z(2.41)],0,1.0],[[.92,.20,Z(2.41)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.98,-.16,Z(-9.18)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
     NP.forEach((q,k)=>{GPIV[k][0]=q[0];});
     NT.forEach((t,k)=>{GUNPOS[k][0]=NP[k][0][0]*.6;GUNPOS[k][1]=NP[k][0][1];GUNPOS[k][2]=NP[k][0][2]*BZ;});
     GLB.hubs.forEach((h,k)=>{ENGX[k]=h.x;});

@@ -16,18 +16,19 @@ if(DE){Object.assign(TURRETS[0],{p:[0,1.36,-2.78],b:Math.PI,yl:62*D,pl:[-10,58]}
 const TV=TURRETS.map(T=>new V3(T.p[0],T.p[1],T.p[2]));
 const RINGS=[2,3,6,7],REFL=[0,1,4,5];
 let cheekHold=false;
-function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*Math.PI/2;T.p[0]=sd*(GLB.on?.86:.45);TV[6].set(T.p[0],T.p[1],T.p[2]);GUNPOS[6][0]=sd*.45;const bt=document.querySelector('#turrets button[data-i="6"]');if(bt)bt.innerHTML='<i>7</i>CHK '+(sd<0?'L':'R');}
+function setCheek(sd){const T=TURRETS[6];T.side=sd;T.b=-sd*(typeof GLIM==='undefined'||DE?Math.PI/2:GLIM[6][0]);T.p[0]=sd*(GLB.on?.86:.45);TV[6].set(T.p[0],T.p[1],T.p[2]);GUNPOS[6][0]=sd*.45;const bt=document.querySelector('#turrets button[data-i="6"]');if(bt)bt.innerHTML='<i>7</i>CHK '+(sd<0?'L':'R');}
 function bearingDeg(p){return Math.atan2(p.x,-p.z)/D;}
 function inArc(i,p){
   const b=bearingDeg(p);
-  if(DE){if(GOFF.has(i))return false;if(i===0)return Math.abs(b)>112&&p.y>-8;if(i===1)return Math.abs(b)>128&&p.y<10;if(i===5)return Math.abs(b)<38;}
+  if(DE){if(GOFF.has(i))return false;if(i===0)return Math.abs(b)>112&&p.y>-8;if(i===1)return Math.abs(b)>154&&p.y<10;if(i===5)return Math.abs(b)<28;}
   if(i===0)return p.y>-12;
   if(i===1)return p.y<8;
+  if(!DE&&(i===2||i===3))return Math.abs(angD(-b*D,GLIM[i][0]))<GLIM[i][1]+.03;
   if(i===2)return b<-35&&b>-145;
   if(i===3)return b>35&&b<145;
   if(i===4)return Math.abs(b)>135;
-  if(i===5)return Math.abs(b)<68&&p.y<30;
-  if(i===6){const sd=TURRETS[6].side,ab=Math.abs(b);if(ab<45||ab>135)return false;return cur===6?(b*sd>0):true;}
+  if(i===5)return Math.abs(b)<37&&p.y<Math.hypot(p.x,p.z)*.13+4;
+  if(i===6){const sd=TURRETS[6].side,ab=Math.abs(b);if(DE?ab<45||ab>135:Math.abs(ab*D-GLIM[6][0])>GLIM[6][1]+.03)return false;return cur===6?(b*sd>0):true;}
   return Math.abs(b)>100&&p.y>-5;
 }
 let cur=0,userYaw=0,userPitch=0,shake=0;
@@ -783,8 +784,7 @@ function applyView(dt,time,wash){
   if(RUT.on){if(ext||!rutOk()){rutEnd();}}
   if(RUT.on){}else if(T.yl<Math.PI)userYaw=clamp(userYaw,-T.yl,T.yl);else{while(userYaw>Math.PI)userYaw-=2*Math.PI;while(userYaw<-Math.PI)userYaw+=2*Math.PI;}
   if(state==='play'&&!RUT.on&&(hyp>0||suitOff>0)){const k=hyp*.006+(suitOff>0?.0018:0);userYaw+=Math.sin(time*1.7)*k+Math.sin(time*4.3)*k*.4;userPitch+=Math.cos(time*1.3)*k*.8;}
-  if(!RUT.on)userPitch=clamp(userPitch,T.pl[0]*D,T.pl[1]*D);
-  if(cur===0&&GLB.on&&!RUT.on){const a=Math.abs(Math.atan2(Math.sin(userYaw),Math.cos(userYaw)));const mn=a<.7?-1.5+(a/.7)*-6:a<2.2?-7.5-Math.sin((a-.7)/1.5*Math.PI)*12:-7.5+((a-2.2)/.94)*1.5;if(userPitch<mn*D)userPitch=mn*D;}
+  if(!RUT.on)userPitch=clamp(userPitch,Math.max(T.pl[0]*D,cur===6&&T.side>0?-9:gPmin(cur,T.b+userYaw)),T.pl[1]*D);
   camera.position.set(T.p[0],T.p[1],T.p[2]);
   if(AC&&wGain){const t=AC.currentTime,nh=holeS.length+(P.leak&&(P.leak[0]||P.leak[1])?6:0);sndWh=Math.max(0,sndWh-dt*.25);
     {const sp=state==='play'?1:state==='takeoff'||state==='landing'?Math.min(1.1,(P.v||0)/75):state==='menu'?.5:0;

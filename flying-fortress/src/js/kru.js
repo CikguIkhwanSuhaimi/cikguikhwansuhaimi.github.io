@@ -3,7 +3,7 @@
 const ACT=[];
 /* stesen badan ikut hentian: p = tapak kerusi/lantai (m), ry, pose, s = skala */
 const KRST=DE?{0:{seat:{p:[0,.17,-2.82],ry:Math.PI,po:'sit',s:.88,gk:0,mx:.95}},1:{gon:{p:[0,-1.16,-.53],ry:Math.PI,po:'lieu',s:.86,gk:1,mx:.14}},5:{sight:{p:[.174,-.475,-7.47],ry:0,po:'lie',s:.84,gk:5,mx:.35}},8:{seat:{p:[-.27,-.38,-5.70],ry:0,po:'sit',s:.90}}}
- :{7:{desk:{p:[-.14,-.88,-1.3],ry:Math.PI/2,po:'desk',s:.9},win:{p:[0,-.62,-1.96],ry:Math.PI,po:'gun',s:.9,g:1,gk:7,mx:.8}},0:{tur:{p:[0,-.05,-6.02],ry:0,po:'gun',s:.95,hs:1}},5:{seat:{p:[0,-.78,-9.55],ry:0,po:'sit',s:.82},sight:{p:[0,-.78,-9.55],ry:0,po:'sight',s:.82}},8:{seat:{p:[-.40,-.30,-7.05],ry:0,po:'sit',s:.92}},9:{seat:{p:[.40,-.30,-7.05],ry:0,po:'sit',s:.92}},6:{gun:{p:[-.40,-.80,-9.16],ry:1.05,po:'heel',s:.81,gk:6,mx:.22,nb:1},table:{p:[-.13,-.78,-8.80],ry:1.35,po:'kneel',s:.81}},1:{gun:{p:[0,-1.58,-.16],ry:0,po:'ball',s:.60,ball:1,gk:1,mx:9},rest:{p:[.50,-.80,.98],ry:Math.PI/2,po:'floor',s:.83}},4:{gun:{p:[0,-.19,10.16],ry:Math.PI,po:'kneel',s:.85,gk:4,mx:.18,nb:1}}};
+ :{7:{desk:{p:[-.14,-.88,-1.3],ry:Math.PI/2,po:'desk',s:.9},win:{p:[0,-.62,-1.80],ry:Math.PI,po:'gun',s:.9,g:1,gk:7,mx:.30}},0:{tur:{p:[0,-.05,-6.02],ry:0,po:'gun',s:.95,hs:1}},5:{seat:{p:[0,-.78,-9.55],ry:0,po:'sit',s:.82},sight:{p:[0,-.78,-9.55],ry:0,po:'sight',s:.82}},8:{seat:{p:[-.40,-.30,-7.05],ry:0,po:'sit',s:.92}},9:{seat:{p:[.40,-.30,-7.05],ry:0,po:'sit',s:.92}},6:{gun:{p:[-.40,-.80,-8.98],ry:1.20,po:'heel',s:.81,gk:6,mx:.12},table:{p:[-.13,-.78,-8.80],ry:1.35,po:'kneel',s:.81}},1:{gun:{p:[0,-1.58,-.16],ry:0,po:'ball',s:.60,ball:1,gk:1,mx:9},rest:{p:[.50,-.80,.98],ry:Math.PI/2,po:'floor',s:.83}},4:{gun:{p:[0,-.19,10.23],ry:Math.PI,po:'kneel',s:.85,gk:4,mx:.18,nb:1}}};
 const KRSC=DE?{0:.88,1:.86,5:.84,2:.80,3:.80,8:.90}:{7:.9,0:.92,5:.82,2:.83,3:.83,8:.92,9:.92,6:.81,1:.60,4:.85};
 if(!DE)RUTA[1].s.tur=2;
 /* tugas di senapang sendiri, dan tugas rehat di tempat biasa */
@@ -44,7 +44,7 @@ function krMk(a){const W=krW0,nm=krNm;const t=CGT[a.k%CGT.length],mt=new THREE.M
     {const pg=new THREE.PlaneGeometry(.20,.032,6,1),q=pg.attributes.position,uv=pg.attributes.uv;for(let k=0;k<q.count;k++){const x=q.getX(k);q.setZ(k,-x*x*1.6);uv.setY(k,1-(a.k+.5)/10+(uv.getY(k)-.5)*.092);}const pl=new THREE.Mesh(pg,nm);pl.position.set(0,1.365-1.06-(DE?.02:0),.150+(DE?.012:.010)-.01);pl.rotation.x=-.12;B[1].add(pl);}
     const pc=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.15,6),new THREE.MeshLambertMaterial({color:0xb08a2c}));pc.position.set(.062,-.335,-.075);pc.rotation.set(-.5,0,.25);pc.visible=false;B[6].add(pc);const pl2=pc.clone();pl2.position.x=-.062;B[4].add(pl2);
     return {a,k:a.k,G,m,m2,B,W,pc,pl2};}
-function krInit(){if(KRON.v||!INT.ok||!cgAt||!P.m.userData.crew)return;krG=krGeo('_walk_h');if(!krG)return;krG2=krGeo('_pov_h');KRON.v=true;for(const k of[2,3]){const s=k===2?-1:1,g=P.m.userData.gunPiv[k].position;KRST[k]={gun:{p:[g.x-s*WGR,DE?-.73:-.79,g.z*BZ],ry:-s*Math.PI/2,po:'gun',s:KRSC[k],gk:k,mx:.9}};}
+function krInit(){if(KRON.v||!INT.ok||!cgAt||!P.m.userData.crew)return;krG=krGeo('_walk_h');if(!krG)return;krG2=krGeo('_pov_h');KRON.v=true;for(const k of[2,3]){const s=k===2?-1:1,g=P.m.userData.gunPiv[k].position;KRST[k]={gun:{p:[g.x-s*(DE?WGR:.61),DE?-.73:-.79,g.z*BZ],ry:-s*Math.PI/2,po:'gun',s:KRSC[k],gk:k,mx:.9}};}
   const W=new THREE.Group();W.scale.z=1/BZ;P.m.userData.crew.add(W);const nm=new THREE.MeshLambertMaterial({map:CGN.tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});krW0=W;krNm=nm;
   RUTA.forEach((a,i)=>{const {G,m,m2,B,pc,pl2}=krMk(a);
     const fl=a.f;   /* tinggi lantai sebenar (m) di setiap titik laluan, diukur dari geometri dalaman */
@@ -72,6 +72,14 @@ function krPose(R,dt){if(!DE&&R.k===1&&R.st)KRSC[1]=R.st.ball?.60:.83;const S=KR
     const zz=q.pr?.42*S:.02*S,tx=px+Math.sin(sr)*zz,tz=pz+Math.cos(sr)*zz,ty2=st.p[1]+(q.y-.93)*S;gx+=(tx-gx)*e;gz+=(tz-gz)*e;gy+=(ty2-gy)*e;ry+=angD(sr,ry)*e;}
   /* penembak sisi menundukkan badan bila laras mendongak, supaya mata nampak keluar tingkap dan bukan dinding di atasnya */
   if(R.k===2||R.k===3){const g=R.gun&&e>.5&&P.m.userData.gunPiv&&P.m.userData.gunPiv[R.k],w=g?clamp((g.userData.pt||0)*(DE?.45:1.05)+(DE?.01:.12),0,DE?.11:.36)*e:0;R.cr=(R.cr||0)+(w-(R.cr||0))*Math.min(1,dt*6);if(R.cr>.002){const c=Math.acos(clamp(1-R.cr/(.80*S),.3,1));o.hl+=c;o.hr+=c;o.kl-=2*c;o.kr-=2*c;gy-=R.cr;}}
+  if(R.gs&&(R.gun||R.gs.x*R.gs.x+R.gs.z*R.gs.z>1e-5)){if(!R.gun)R.gs.multiplyScalar(Math.exp(-3*dt));gx+=R.gs.x*e;gz+=R.gs.z*e;gy+=R.gs.y*e;}
+  if(!DE&&R.k===4){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[4],w=(R.gun&&u?-.30*(u.userData.pt||0):0)*e;R.cr4=(R.cr4||0)+(w-(R.cr4||0))*Math.min(1,dt*7);const c=R.cr4;if(c<-.002){const h=Math.acos(clamp(1+c/(.40*S),.4,1));o.hl+=h;o.hr+=h;o.kl-=h;o.kr-=h;}else if(c>.002){const h=Math.asin(Math.min(1,c/(.40*S)));o.kl+=h;o.kr+=h;}gy+=c;}
+  /* He 111: kepala mengejar paksi sight senapang sendiri, jadi mata, gelang dan laras segaris pada semua arah */
+  if(R.ev){const v=R.ev;gx+=v.x*e;gz+=v.z*e;if(!DE)gy+=clamp(v.y,R.k===7?0:-.05,.04)*e;else if(o.pr>.5)o.ln-=clamp(v.y/.34,-.35,.62)*e;else gy+=clamp(v.y,-.15,R.k===0?.18:.03)*e;}
+  /* pengebom di sight dagu: kepala beralih mengelilingi sight supaya mata, sight dan sasaran segaris */
+  if(!DE&&R.k===5){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[5],y=R.gun&&u&&!rutBomb()?(u.userData.yw||0):0;R.cy5=(R.cy5||0)+(clamp(y,-.7,.7)*e-(R.cy5||0))*Math.min(1,dt*6);gx+=Math.sin(R.cy5)*.32;gz-=(1-Math.cos(R.cy5))*.32;}
+  /* navigator di senapang pipi: naik dari tumit bila laras menunduk supaya mata kekal di belakang sight */
+  if(!DE&&R.k===6){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[6],w=(R.gun&&e>.5&&u?clamp(.05-.62*(u.userData.pt||0),-.06,.20):0)*e;R.cr6=(R.cr6||0)+(w-(R.cr6||0))*Math.min(1,dt*7);const c=R.cr6;if(Math.abs(c)>.002){const h=Math.acos(clamp(Math.cos(.98)+c/(.40*S),-.2,1))-.98;o.hl+=h;o.hr+=h;o.kl-=h;o.kr-=h;gy+=c;}const g=R.gun?0:e*(st&&st.gk===6?1:0);gz-=.12*g;}
   gx+=R.off.x;gz+=R.off.z;if(!(o.pr>.5))o.ln+=R.lean||0;
   if(R.out>.01){o.ln+=.42*R.out;o.sl+=(.25-o.sl)*R.out;o.sr+=(.2-o.sr)*R.out;}   /* pengsan: terkulai */
   /* cedera parah: terduduk di lantai kalau berdiri, terkulai kalau di kerusi */
@@ -127,7 +135,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
     if(ac==='key'){_hP.y+=.012+.010*Math.sign(Math.sin(t*17)*Math.sin(t*5.3+1)+.15);}
     else if(ac==='pen'){krPen(R,H,g,t,L);}
     else if(ac==='yoke'||ac==='thr'){ykHand(R,ac,_hP,L);}
-    else if(ac==='plot'){_hP.x+=.05*Math.sin(t*.9)-.02;_hP.z+=.10*Math.sin(t*.53+1);_hP.y=-.094;(R.nt=R.nt||new THREE.Vector3()).copy(_hP);penHold(R,false,_hP);}
+    else if(ac==='plot'){_hP.x+=.05*Math.sin(t*.9)-.02;_hP.z+=.06*Math.sin(t*.53+1);_hP.y=-.094;(R.nt=R.nt||new THREE.Vector3()).copy(_hP);penHold(R,false,_hP);}
     else if(ac==='val'){const c=t*2.1;_hP.x+=Math.cos(c)*.045;_hP.z+=Math.sin(c)*.045;_hP.y+=.02;R.val=c;}
     else if(ac==='knob'){_hP.x+=Math.sin(t*2.3)*.008;_hP.y+=Math.cos(t*2.3)*.008;}
     else if(ac==='sw'){_hP.y+=g>.7&&g<1.0?-.03:.015;}
@@ -143,12 +151,16 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   R.wr=gg||both||ac==='hold'||ac==='val'||ac==='thr'||ac==='give'?.045:.068;
   R.iR+=clamp(wR-R.iR,-dt*2.2,dt*2.2);R.iL+=clamp(wL-R.iL,-dt*2.2,dt*2.2);const ss=x=>x*x*(3-2*x);
   R.G.updateMatrixWorld(true);let far=0;if(R.iR>.001)far=krArm(R,1,R.tR,ss(R.iR));if(R.iL>.001)far=Math.max(far,krArm(R,0,R.tL,ss(R.iL)));
+  /* tangan pada senapang tak sampai: badan beranjak ke arah pemegang, bukan tangan terapung */
+  if(R.gun){const s=R.gs||(R.gs=new THREE.Vector3()),st=R.st&&R.st.ball?null:R.st;if(st&&gg){const lx=DE&&R.k===1?.10:.22;for(const [T,f] of [[R.tL,R.far?R.far[0]:0],[R.tR,R.far?R.far[1]:0]])if(f>.004){_hD.copy(R.G.position);_hD.y=R.eye.y-.12;_hD.subVectors(T,_hD).normalize();s.addScaledVector(_hD,Math.min(f,.12)*Math.min(1,dt*6));}s.multiplyScalar(Math.exp(-.25*dt));s.x=clamp(s.x,-lx,lx);s.z=clamp(s.z,-.22,.22);s.y=clamp(s.y,-.10,.02);}}
   /* tangan belum sampai: badan condong ke depan sehingga menyentuh */
   {const sh=(ac||gg)?Math.max(R.iR>.6&&wR?R.far[1]:0,R.iL>.6&&wL?R.far[0]:0):0;R.lean=clamp((R.lean||0)+(sh>.004?Math.min(.9,sh*9):(ac||gg)?0:-1.1)*dt,0,.86);}
   /* jauh sedikit: badan beralih ke arah benda */
   const tg=wR?R.tR:R.tL,ov=ac?clamp((far-.60)*S+R.off.length(),0,R.w>.5?(R.st&&R.st.po[0]==='l'?.12:.14):.34):0;_hP.set(0,0,0);if(ov>.001){_hP.set(tg.x-R.p.x,0,tg.z-R.p.z);const l=_hP.length()||1;_hP.multiplyScalar(Math.min(ov,l*.6)/l);}R.off.lerp(_hP,Math.min(1,dt*3));
   R.pc.visible=R.pl2.visible=false;navPen(R,ac==='plot'&&R.iR>.5);krPenShow(R,ac==='pen',L?R.iL:R.iR,L?0:1);
-  R.B[2].getWorldPosition(R.eye);_hP.set(0,.13,-.09).applyQuaternion(R.B[2].getWorldQuaternion(_hq)).multiplyScalar(S);R.eye.add(_hP);R.W.worldToLocal(R.eye);R.eyeOk=true;}
+  R.B[2].getWorldPosition(R.eye);_hP.set(0,.13,-.09).applyQuaternion(R.B[2].getWorldQuaternion(_hq)).multiplyScalar(S);R.eye.add(_hP);R.W.worldToLocal(R.eye);R.eyeOk=true;
+  if(DE?R.k<6:R.k===2||R.k===3||R.k===6||R.k===7){const v=R.ev||(R.ev=new THREE.Vector3()),pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[R.st&&R.st.gk!==undefined?R.st.gk:R.k];
+    if(R.gun&&gg&&pv){_hD.set(0,0,-1).applyQuaternion(pv.quaternion);_hS.set(R.eye.x-pv.position.x,R.eye.y-pv.position.y,R.eye.z-pv.position.z*BZ);_hS.addScaledVector(_hD,-_hS.dot(_hD));_hE.set(0,DE?.155:.13,0).applyQuaternion(pv.quaternion).sub(_hS);v.addScaledVector(_hE,Math.min(1,dt*5));{const q=DE?(R.k===1?.20:R.k===0?.13:.32):R.k===7?.13:.16;v.x=clamp(v.x,-q,q);v.z=clamp(v.z,-Math.min(q,.26),Math.min(q,.26));if(!DE&&R.k===6)v.z=Math.min(v.z,.02);if(!DE&&R.k!==7)v.x=R.k===3?Math.min(v.x,.0):Math.max(v.x,.0);}v.y=clamp(v.y,-.15,.22);}else v.multiplyScalar(Math.exp(-3*dt));}}
 /* m ialah induk tulang (pensel, papan nama), jadi disembunyikan melalui bahan, bukan visible */
 const krHd=(A,p)=>{if(A.m2.visible===p)return;A.m2.visible=p;A.m.material=p?krNo:A.m2.material;};
 const krNo=new THREE.MeshBasicMaterial({visible:false,skinning:true});

@@ -1,0 +1,13 @@
+/* laras lawan bingkai: untuk setiap senapang, grid arah; # = laras/garis tembak kena badan kapal */
+(()=>{const out=[];if(!P.m.userData.intM){rutStart(0);for(let i=0;i<20;i++)update(1/30);rutEnd();}for(let i=0;i<5;i++)update(1/30);P.m.updateMatrixWorld(true);
+const inv=new THREE.Matrix4().copy(P.m.matrixWorld).invert(),M=new THREE.Matrix4(),v=new THREE.Vector3(),F=[];
+const add=(o,tag)=>{const g=o.geometry,p=g.attributes.position;M.multiplyMatrices(inv,o.matrixWorld);const L=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);L.push(v.x,v.y,v.z*BZ);}const I=g.index?g.index.array:[...Array(p.count).keys()];const mats=Array.isArray(o.material)?o.material:[o.material];const gr=g.groups.length?g.groups:[{start:0,count:I.length,materialIndex:0}];for(const q of gr){const m=mats[q.materialIndex||0];if(m&&m.transparent)continue;for(let i=q.start;i<q.start+Math.min(q.count,I.length-q.start);i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;F.push([L[a],L[a+1],L[a+2],L[b],L[b+1],L[b+2],L[c],L[c+1],L[c+2],tag]);}}};
+P.m.userData.intM.traverse(o=>o.isMesh&&add(o,'int'));add(P.m.children[0],'hull');
+const A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),q=new THREE.Vector3(),ray=new THREE.Ray();
+
+const vis=(E,k,L,b,D0,lab)=>{const N=F.filter(t=>Math.abs((t[2]+t[5]+t[8])/3-E(b,0)[2])<4);const n=8;let r='k'+k+' '+lab;const Y=Math.min(L[1],1.2);for(let i=8;i>=0;i--){const p=L[2]+(L[3]-L[2])*i/8;r+='\n '+(p*57.3).toFixed(0).padStart(4)+' ';for(let j=-n;j<=n;j++){const y=b+Y*j/n;const e0=E(y,p);let c=0;for(const [a,g] of [[0,0],[.05,0],[-.05,0],[0,.05],[0,-.05]]){const d=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(p+g,y+a,0,'YXZ'));ray.origin.set(...e0);ray.direction.copy(d);for(const t of N){A.set(t[0],t[1],t[2]);B.set(t[3],t[4],t[5]);C.set(t[6],t[7],t[8]);if(ray.intersectTriangle(A,B,C,false,q)&&q.distanceTo(ray.origin)<3){c++;break;}}}r+=c>3?'#':c>1?'o':c?'-':'.';}}out.push(r);};
+const real=k=>(y,p)=>{const pv=P.m.userData.gunPiv[k],e=REYE[k],v=new THREE.Vector3(...e).applyEuler(new THREE.Euler(p,y,0,'YXZ'));return[pv.position.x+v.x,pv.position.y+v.y,pv.position.z*BZ+v.z];};
+if(DE)for(const k of [0,1,2,5])vis(real(k),k,GLIM[k],GLIM[k][0],0,'');
+else{vis(real(0),0,[0,9,-.3,1.48],0,0,'');for(const k of [2,6,7])vis(real(k),k,GLIM[k],GLIM[k][0],0,'');vis(()=>[0,.154,-9.97],5,GLIM[5],0,0,'dagu');
+for(const [ey,ez] of [[.785,10.25],[.65,10.25],[.90,10.25],[.785,10.40]])vis(()=>[0,ey,ez],4,GLIM[4],Math.PI,0,'ekor mata y'+ey+' z'+ez);}
+return out.join('\n');})()

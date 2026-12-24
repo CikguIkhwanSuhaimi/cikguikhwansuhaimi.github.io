@@ -80,7 +80,7 @@ function update(dt){
   for(const e of escorts.slice())updateEscort(e,dt,time);
   updateFleet(dt,time);}
   hfUI();hfZoom(dt);hudStep();if(!RUT.on&&$('hip').style.display!=='none')$('hip').style.display='none';
-  chinSight();realHeat();
+  chinSight();tailSight();realHeat();
   intStep(dt);hdStep(dt);krStep(dt);   /* juga masa takeoff/landing: dulu dalaman tertinggal terpapar dalam kokpit */
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
