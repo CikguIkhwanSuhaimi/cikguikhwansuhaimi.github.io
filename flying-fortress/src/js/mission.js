@@ -181,7 +181,7 @@ function beginForm(skip){
     radio(ASM.ahead===0?pick(['Pilot: Over the buncher beacon. Circling to assemble. Gunners, watch for our ships.','Pilot: Assembly point. The others are climbing up to us. Call them out when you see them.','Pilot: First one up. We circle and wait for the others.']):nb===0&&Math.random()<.6?'Pilot: We are the last ones up. Everyone is waiting on us.':pick(['Pilot: There they are, ahead and above. Cutting inside the turn to catch them.','Pilot: Our lead is already circling. Closing on him, nice and easy.']));
     if(mis&&mis.slot)setTimeout(()=>radio(mis.slot==='low'&&mis.pos==='tail'?'Pilot: We are in the low squadron today. Purple Heart Corner. Keep your eyes peeled.':mis.pos==='tail'?'Pilot: Tail-end Charlie today. They always go for the last ship. Eyes open.':mis.slot==='lead'&&mis.pos==='lead'?'Pilot: We are leading the group today. Everyone is watching us, fly it clean.':'Pilot: High squadron today. Watch out above, they like to dive on us.'),5000);}
   CLG=0;ground.position.y=-AL;clouds.forEach(c=>{placeCloud(c,false);cloudTurn(c);});
-  setTurret(0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
+  setTurret(NET.role==='host'&&NET.seat>=0?NET.seat:0,false);$('fade').style.opacity=0;$('frost').style.opacity=.9;
   CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play'&&!g.off)radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},(skip?1500:9000)+i*1000));
 }
 function formStep(dt){
@@ -659,7 +659,7 @@ function updateRoute(dt){
   hudT-=dt;
   if(hudT<=0){hudT=.4;
     const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
-    $('wave').innerHTML=`MISSION ${camp.m+1}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
+    $('wave').innerHTML=`${NET.role?"CO-OP":"MISSION "+(camp.m+1)}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
     $('altl').textContent=`ALT ${DE?Math.max(0,Math.round(AL/50)*50).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')+' ft'} · ${oat()}°C`+(hyp>0?' · O2!':'');
   }
 }
@@ -744,6 +744,7 @@ function endMission(kind){
   recAdd(kind==='neut'?'down':kind||'land');
   kind=kind||'land';
   state='end';firing=false;landPh='';
+  if(coopQ){$('clr').style.display='none';$('hurt').style.opacity=0;lobEnd(kind);return;}
   if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down'||kind==='neut')endlessDebrief('down');else showShuttle(kind);return;}
   $('clr').style.display='none';$('hurt').style.opacity=0;
   const lostP=kind==='down'||kind==='neut',WH=(SG.res&&SG.res.where)||'occ',ditch=lostP&&dnCause==='ditch'&&kind!=='neut';

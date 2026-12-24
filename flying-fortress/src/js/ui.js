@@ -74,7 +74,7 @@ function endlessDebrief(kind){
   ${gcHTML()}<button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
   $('screen').classList.remove('off');gcPlay();
   $('again').addEventListener('click',()=>{endless=false;camp=realCamp;startEndless();});
-  $('bk').addEventListener('click',showMenu);
+  $('bk').addEventListener('click',()=>{if(NET.role==='host'){for(const p in NET.rem)NET.rem[p].rd=0;menuBoot();setMenuLook(true,false);showCoop('');}else showMenu();});
 }
 
 /* surat dari rumah untuk kru Luftwaffe (dalam terjemahan English, sama macam UI) */
@@ -170,7 +170,8 @@ function showBase(){$('screen').classList.remove('brief');
   <details style="text-align:left;font-size:11.5px"><summary>Wall of honour (crew)</summary>${(c.fallen||[]).slice().reverse().map(x=>`<div>★ ${x.nm} · mission ${x.m} · ${x.fate==='kia'?'killed in action':'missing'}</div>`).join('')||'None.'}</details>
   <details style="text-align:left;font-size:11.5px"><summary>Memorial (lost ships)</summary>${c.mem.slice().reverse().map(x=>`<div>${x.n} · mission ${x.m} · ${x.why}</div>`).join('')||'None.'}</details>
   <p style="font-size:11px;opacity:.7;margin:4px 0">You: ${c.yk} enemies downed. Medals: ${c.med.length}.</p>
-  <button id="tomap" class="pri">PICK MISSION</button><button id="tomenu" class="ghost">MAIN MENU</button>`;
+  <button id="tomap" class="pri">PICK MISSION</button>${NET.role==='host'?'<button id="tolob" class="ghost">CREW LOBBY</button>':''}<button id="tomenu" class="ghost">MAIN MENU</button>`;
+  if($('tolob'))$('tolob').addEventListener('click',()=>{for(const p in NET.rem)NET.rem[p].rd=0;menuBoot();setMenuLook(true,false);showCoop('');});
   document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();showBase();}}));
   $('tomap').addEventListener('click',showWake);
   $('tomenu').addEventListener('click',()=>{saved=camp;showMenu();});
@@ -205,7 +206,9 @@ $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.
   else if(state==='landing'&&landPh==='taxi'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='taxi'){landPh='done';$('tkskip').style.display='none';endMission();}},500);}
   else if(state==='landing'&&landPh==='peel'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='peel'){LCK=LC.Dp-.02;$('fade').style.opacity=0;}},400);}});
 $('presume').addEventListener('click',()=>setPause(false));
-$('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
+$('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=NET.role==='client'?'TAP AGAIN: BACK TO LOBBY':coopQ?'TAP AGAIN: CALL OFF MISSION':endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=NET.role==='client'?'The AI crew takes over your gun.':coopQ?'Everyone returns to the lobby.':endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
+  if(NET.role==='client'){setPause(false);NET.out=true;netLeaveMission('You left the flight. Join again any time.');return;}
+  if(NET.role==='host'&&coopQ){setPause(false);try{recAdd();}catch(e){}firing=false;lobEnd('abort');return;}
   try{recAdd();}catch(e){}
   try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
     camp.P={e:P.e.map(R),wl:R(P.wl),wr:R(P.wr),hull:R(P.hull),tail:R(P.tail)};camp.aborts=(camp.aborts||0)+1;

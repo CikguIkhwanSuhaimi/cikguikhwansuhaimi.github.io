@@ -771,7 +771,7 @@ $('view').addEventListener('pointerdown',()=>{if(walk&&walk.t>.12)endWalk();});
 function goTurret(i,auto){
   if(GOFF.has(i))return;
   if(ckView&&state==='play'){ckView=false;}
-  if(NET.role==='host'&&i!==cur&&NET.occ.has(i)){show('Turret taken by '+netTakenBy(i));return;}
+  if(NET.role==='host'&&i!==cur&&netTakenBy(i)){show('Turret taken by '+netTakenBy(i));return;}
   if(NET.role==='client'&&NET.started&&i!==cur){NET.want=i;NET.wantT=performance.now();}
   if(RUT.on){rutEnd(i,auto);return;}
   if(walk)endWalk();
