@@ -146,37 +146,44 @@ function diaryText(l){
   else o.push(R(['Hot meal and a cold cot.','Mail came when we landed. Small mercies.','Boots still on, asleep before supper.','Tomorrow there will be another one.','The coffee tasted better than it ever has.']));
   return o.join(' ');
 }
+/* BASE: empat tab, kepala dan butang misi melekat supaya sentiasa nampak */
+const BSU={tab:'ship',let:null,lm:-1,same:0};
 function showBase(){$('screen').classList.remove('brief');
   applyTheatre(camp.th||'fic');
   const c=camp;ensureCamp();
   if(c.over)return showOver();if(c.m>=tourN())return showTour();
-  const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
   if(c.stDay!==c.m){c.stDay=c.m;c.crew.forEach(r=>{r.st=Math.max(0,(r.st||0)-5);});}
-  const stc=s=>s>=70?'#ff5a3c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
-  const crow=c.crew.map((r,i)=>GOFF.has(i)?'':`<tr><td style="white-space:nowrap;line-height:1.15;padding-top:4px"><small>${TN[i]}</small><br>${r.full}${(r.k||0)>=5?' ★':''}</td><td style="text-align:center">${r.msn||0}</td><td style="text-align:center">${r.k||0}</td><td style="text-align:center">${r.xp}</td><td style="color:${stc(r.st||0)};white-space:nowrap">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?`<br><button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
-  const urow=Object.keys(UPN).map(k=>`<tr><td style="font-size:11.5px">${UPN[k][0]} L${lvl(k)}<br><span style="opacity:.7">${UPN[k][1]}</span></td><td>${lvl(k)>=3?'MAX':`<button class="sm" data-u="${k}" ${c.cr<upCost(k)?'disabled':''}>${upCost(k)}</button>`}</td></tr>`).join('');
-  const p=c.P;
-  $('card').className='card';
-  const letHtml=c.letter?`<div style="margin:8px 0;padding:10px 12px;background:rgba(232,220,180,.14);border:1px solid rgba(232,220,180,.5);text-align:left;font-size:12px;line-height:1.5;font-style:italic"><b style="font-style:normal;letter-spacing:1px">LETTER FOR ${c.letter.nm.toUpperCase()}</b><br>${c.letter.t}</div>`:'';
-  if(c.letter){delete c.letter;saveCamp();}
-  ensureCamp();
-  $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${tourN()} · credit <b>${c.cr}</b></p>${letHtml}
-  <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${(DE?[p.e[0],p.e[2]]:p.e).map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
-  <table style="font-size:11.5px;width:100%"><tr style="opacity:.75;font-size:10.5px"><td>Crew</td><td style="text-align:center">Msn</td><td style="text-align:center">Kills</td><td style="text-align:center">XP</td><td>Nerves</td></tr>${crow}</table>
-  <table style="font-size:11.5px;width:100%"><tr><td>${DE?'Aircraft':'Fortress'}</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
-  <table style="width:100%">${urow}</table>
-  <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
-  ${(()=>{const L=c.log.filter(l=>l.d);if(!L.length)return'';const l=L[L.length-1];return `<div style="text-align:left;font-family:Georgia,serif;font-size:12.5px;font-style:italic;margin:8px 0 2px;opacity:.9">"${l.d.split('. ')[0]}." <span style="opacity:.7">— ${l.by||''}, chapter ${l.m}</span></div><button id="book">CREW JOURNAL · ${L.length} chapter${L.length>1?'s':''}</button>`;})()}
-  <details style="text-align:left;font-size:11.5px"><summary>Wall of honour (crew)</summary>${(c.fallen||[]).slice().reverse().map(x=>`<div>★ ${x.nm} · mission ${x.m} · ${x.fate==='kia'?'killed in action':'missing'}</div>`).join('')||'None.'}</details>
-  <details style="text-align:left;font-size:11.5px"><summary>Memorial (lost ships)</summary>${c.mem.slice().reverse().map(x=>`<div>${x.n} · mission ${x.m} · ${x.why}</div>`).join('')||'None.'}</details>
-  <p style="font-size:11px;opacity:.7;margin:4px 0">You: ${c.yk} enemies downed. Medals: ${c.med.length}.</p>
-  <button id="tomap" class="pri">PICK MISSION</button>${NET.role==='host'?'<button id="tolob" class="ghost">CREW LOBBY</button>':''}<button id="tomenu" class="ghost">MAIN MENU</button>`;
+  if(c.letter){BSU.let=c.letter;BSU.lm=c.m;delete c.letter;saveCamp();}if(BSU.let&&BSU.lm!==c.m)BSU.let=null;
+  ensureCamp();const p=c.P,keep=document.querySelector('#card.basec')?$('screen').scrollTop:0,q=BSU.tab;
+  const col=v=>v>66?'#93b05e':v>33?'#e0a63c':'#e0553a',stc=s=>s>=70?'#ff6a4c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
+  const cond=(n,v)=>{v=Math.max(0,Math.round(v));return `<div class="bc"><span>${n}</span><i><b style="width:${v}%;background:${col(v)}"></b></i><em style="color:${col(v)}">${v}%</em></div>`;};
+  const sec=(t,h)=>`<h3>${t}</h3><div class="bp">${h}</div>`,none='<div class="bn">Nothing yet.</div>';
+  const T={};
+  T.ship=(BSU.let?`<div class="blet"><b>LETTER FOR ${BSU.let.nm.toUpperCase()}</b>${BSU.let.t}</div>`:'')
+    +sec('Our aircraft',(DE?[['Left engine',p.e[0]],['Right engine',p.e[2]]]:p.e.map((v,i)=>['Engine '+(i+1),v])).concat([['Left wing',p.wl],['Right wing',p.wr],['Hull',p.hull],['Tail',p.tail]]).map(x=>cond(x[0],x[1])).join(''))
+    +sec(DE?'The Kette':'The squadron',c.fort.map(f=>`<div class="br"><span>${fname(f)}</span><em style="color:${f.out>0?'#ffb04a':'#8fd06a'}">${f.out>0?`back in ${f.out} mission${f.out>1?'s':''}`:'ready'}</em></div>`).join(''));
+  T.crew=`<div class="bp">${c.crew.map((r,i)=>GOFF.has(i)?'':`<div class="bw"><div class="bwn"><small>${TN[i]}</small><span>${r.full}${(r.k||0)>=5?' ★':''}</span></div><div class="bws"><em style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}</em>${(r.st||0)>=55&&!(r.out>0)?`<button class="sm" data-rest="${i}">REST</button>`:''}</div><div class="bwk"><span><b>${r.msn||0}</b> missions</span><span><b>${r.k||0}</b> kills</span><span><b>${r.xp}</b> XP</span></div></div>`).join('')}</div>`;
+  T.up=`<div class="bp">${Object.keys(UPN).map(k=>{const L=lvl(k),mx=L>=3,no=c.cr<upCost(k);return `<div class="bu"><div><span>${UPN[k][0]}</span><s>${[0,1,2].map(n=>`<i class="${n<L?'on':''}"></i>`).join('')}</s><p>${UPN[k][1]}</p></div>${mx?'<em>MAX</em>':`<button class="sm" data-u="${k}" ${no?'disabled':''}>${upCost(k)}<small>${no?'need '+(upCost(k)-c.cr)+' more':'credit'}</small></button>`}</div>`;}).join('')}</div>`;
+  const J=c.log.filter(l=>l.d),jl=J[J.length-1],log=c.log.slice().reverse();
+  T.rec=`<div class="bst"><div><b>${c.m}</b>missions</div><div><b>${c.yk}</b>your kills</div><div><b>${c.med.length}</b>medals</div></div>`
+    +(jl?`<div class="bq">"${jl.d.split('. ')[0].replace(/\.$/,'')}."<small>${jl.by||''}, chapter ${jl.m}</small><button id="book">OPEN CREW JOURNAL</button></div>`:'')
+    +sec('Mission log',log.map(l=>`<div class="bl"><b>${l.m}</b><div><span>${TGT[l.t]?TGT[l.t].n:'Target'}</span><p>${l.ok?(l.ab?'Aborted':`Bombs ${l.b<0?'not dropped':l.b+'%'}`):'Your ship was lost'} · kills ${l.k} · lost ${l.l}</p></div></div>`).join('')||none)
+    +sec('Wall of honour',(c.fallen||[]).slice().reverse().map(x=>`<div class="br"><span>${x.nm}</span><em>mission ${x.m}, ${x.fate==='kia'?'killed':'missing'}</em></div>`).join('')||none)
+    +sec('Lost ships',c.mem.slice().reverse().map(x=>`<div class="br"><span>${x.n}</span><em>mission ${x.m}, ${x.why}</em></div>`).join('')||none);
+  const tired=c.crew.some((r,i)=>!GOFF.has(i)&&(r.st||0)>=55&&!(r.out>0)),buy=Object.keys(UPN).some(k=>lvl(k)<3&&c.cr>=upCost(k));
+  $('card').className='card basec';
+  $('card').innerHTML=`<div class="bh"><div class="bht"><div><h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1} of ${tourN()}</p></div><div class="bcr"><b>${c.cr}</b>credit</div></div>
+  <div class="btb">${[['ship','SHIP',0],['crew','CREW',tired],['up','UPGRADES',buy],['rec','RECORDS',0]].map(t=>`<button data-bt="${t[0]}" class="${q===t[0]?'on':''}">${t[1]}${t[2]?'<i></i>':''}</button>`).join('')}</div></div>
+  <div class="bb">${T[q]}</div>
+  <div class="bf"><button id="tomenu" class="ghost">MENU</button>${NET.role==='host'?'<button id="tolob" class="ghost">LOBBY</button>':''}<button id="tomap" class="pri">PICK MISSION</button></div>`;
+  $('screen').scrollTop=BSU.same?keep:0;BSU.same=0;const re=()=>{BSU.same=1;showBase();};
+  document.querySelectorAll('#card [data-bt]').forEach(b=>b.addEventListener('click',()=>{BSU.tab=b.dataset.bt;showBase();}));
   if($('tolob'))$('tolob').addEventListener('click',()=>{for(const p in NET.rem)NET.rem[p].rd=0;menuBoot();setMenuLook(true,false);showCoop('');});
-  document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();showBase();}}));
-  $('tomap').addEventListener('click',showWake);
+  document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();re();}}));
+  $('tomap').addEventListener('click',()=>{BSU.tab='ship';showWake();});
   $('tomenu').addEventListener('click',()=>{saved=camp;showMenu();});
   if($('book'))$('book').addEventListener('click',()=>showBook());
-  document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;saveCamp();showBase();}));
+  document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;saveCamp();re();}));
 }
 function drawLive(){
   const cv=$('lmap');if(!cv||cv.style.display==='none'||!mis)return;if(cv.height!==Math.round(640*MH/MW))cv.height=Math.round(640*MH/MW);
@@ -229,7 +236,7 @@ function showTour(){
   <p>You came home. Not all of your crew did.</p><button id="nw">NEW CAMPAIGN</button>`;
   $('nw').addEventListener('click',showTheatrePick);
 }
-function pickWx(){const r=Math.random();return r<.30?'clear':r<.52?'over':r<.66?'haze':r<.76?'fog':r<.88?'dawn':'night';}
+function pickWx(){const r=Math.random();return r<.30?'clear':r<.52?'over':r<.66?'haze':r<.76?'fog':r<.88||DE&&camp&&!endless&&camp.date&&camp.date<D43(1940,9,7)?'dawn':'night';}   /* Blitz malam bermula 7 Sep 1940 */
 /* angin, front cuaca, rancangan escort: nilai dinamik setiap misi */
 const WXTR={clear:['over','haze'],over:['clear','fog','haze'],haze:['clear','over'],fog:['over','haze'],dawn:[],night:[]};
 function mkWind(){const a=rnd(-.7,.7)+(Math.random()<.15?Math.PI:0),s=rnd(.04,.22);return{x:+(Math.cos(a)*s).toFixed(3),y:+(Math.sin(a)*s).toFixed(3)};}

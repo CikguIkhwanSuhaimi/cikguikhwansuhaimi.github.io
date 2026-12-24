@@ -10,7 +10,7 @@ for(const i of['crewbtn','tlview'])$(i).addEventListener('click',()=>extOff(),tr
 $('radar').style.pointerEvents='auto';$('radar').addEventListener('click',()=>$('mapbtn').click());
 
 /* kemas kandungan kad: kumpulan pilihan jadi satu bar bersegmen, jadual dalam panel */
-function cardTidy(){const c=$('card');if(!c)return;for(const p of c.querySelectorAll('p')){const L=[];let n=p.nextSibling;while(n&&(n.nodeType===3&&!n.data.trim()||n.nodeType===1&&n.matches('button.sm')&&n.dataset.k)){if(n.nodeType===1)L.push(n);n=n.nextSibling;}
+function cardTidy(){const c=$('card');if(!c)return;c.classList.toggle('basec',!!c.querySelector('.bh'));for(const p of c.querySelectorAll('p')){const L=[];let n=p.nextSibling;while(n&&(n.nodeType===3&&!n.data.trim()||n.nodeType===1&&n.matches('button.sm')&&n.dataset.k)){if(n.nodeType===1)L.push(n);n=n.nextSibling;}
     if(L.length<2||L.some(b=>b.dataset.k!==L[0].dataset.k))continue;p.classList.add('seglb');const d=document.createElement('div');d.className='seg';p.after(d);L.forEach(b=>d.append(b));}
   if($('screen').classList.contains('menu')||$('screen').classList.contains('brief'))return;c.querySelectorAll(':scope>table').forEach(t=>{const d=document.createElement('div');d.className='bx';t.before(d);d.append(t);});}
 new MutationObserver(cardTidy).observe($('card'),{childList:true});cardTidy();

@@ -113,6 +113,37 @@ body.photo>*:not(#view):not(#phui):not(#phout):not(script){display:none!importan
 .card button:disabled{opacity:.35}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="base3">
+/* kandungan lebih tinggi daripada skrin mesti boleh diskrol dari atas (dulu align-items:center memotong bahagian atas) */
+#screen:not(.garage):not(.brief){align-items:flex-start}
+#screen:not(.garage):not(.brief):not(.menu)>.card{margin:auto 0}
+#screen.menu>.card:not(.mm){margin:auto!important}
+#screen:has(>.basec){padding:0;background:#0f110d}
+#screen>.card.basec{margin:0!important;width:100%;max-width:560px;min-height:100%;border:0;background:none;padding:0;box-sizing:border-box;display:flex;flex-direction:column;text-align:left}
+.basec .bh{position:sticky;top:0;z-index:3;background:#0f110d;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--ln)}
+.basec .bht{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.basec .bht h1{margin:0!important;text-align:left}.basec .bht .sub{margin:2px 0 0!important;text-align:left;font-size:14.5px!important}
+.basec .bcr{text-align:right;font-size:13px;color:var(--dim);line-height:1.1;flex:none}.basec .bcr b{display:block;font-size:26px;color:var(--amber)}
+.basec .btb{display:grid;grid-template-columns:3fr 3fr 4.3fr 4fr;gap:3px;background:rgba(0,0,0,.4);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.basec .btb button{position:relative;margin:0;min-height:42px;padding:0 2px;border:0;background:none;color:var(--dim);font-size:14.5px;letter-spacing:.7px;border-radius:9px;white-space:nowrap}
+.basec .btb button.on{background:var(--amber);color:#17140b}.basec .btb button i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#ff7a4a}
+.basec .bb{flex:1;padding:4px 16px 22px}
+.basec h3{font:700 15px "HUD",sans-serif;letter-spacing:.6px;color:var(--dim);margin:18px 2px 8px}
+.basec .bp{background:#181b15;border:1px solid var(--ln);border-radius:14px;padding:2px 14px}.basec .bb>.bp:first-child{margin-top:14px}
+.basec .bp>div+div{border-top:1px solid rgba(243,236,216,.09)}
+.basec em{font-style:normal}.basec .bn{padding:14px 0;color:var(--dim);font-size:15px}
+.basec .bc{display:grid;grid-template-columns:104px 1fr 48px;align-items:center;gap:12px;min-height:42px;font-size:16px}.basec .bc i{display:block;height:9px;border-radius:5px;background:rgba(243,236,216,.12);overflow:hidden}.basec .bc i b{display:block;height:100%;border-radius:5px}.basec .bc em{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.basec .br{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;font-size:16.5px}.basec .br em{font-size:15px;text-align:right;color:var(--dim)}
+.basec .bw{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0}.basec .bwn small{display:block;font-size:13px;color:var(--dim);letter-spacing:.4px}.basec .bwn span{font-size:18px;font-weight:600}.basec .bws{display:flex;align-items:center;gap:10px;font-size:15.5px}.basec .bws button{margin:0!important}
+.basec .bwk{grid-column:1/-1;display:flex;gap:18px;font-size:14.5px;color:var(--dim)}.basec .bwk b{color:var(--ink);font-size:16px}
+.basec .bu{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:14px 0}.basec .bu span{font-size:18px;font-weight:600}.basec .bu s{text-decoration:none;display:inline-flex;gap:4px;margin-left:10px;vertical-align:2px}.basec .bu s i{width:16px;height:6px;border-radius:3px;background:rgba(243,236,216,.16)}.basec .bu s i.on{background:var(--amber)}
+#screen .basec .bu p{margin:3px 0 0!important;font-size:14.5px!important;line-height:1.35!important;color:var(--dim)}.basec .bu em{color:var(--dim);font-weight:700;padding:0 14px}
+.basec .bu button{flex-direction:column;min-width:92px;min-height:52px!important;margin:0!important;font-size:18px!important;line-height:1.1;background:var(--amber)!important;color:#17140b!important;border-color:transparent!important}.basec .bu button small{font-size:12px!important;font-weight:600;letter-spacing:0!important}.basec .bu button:disabled{background:rgba(243,236,216,.06)!important;color:var(--dim)!important;opacity:1}
+.basec .bst{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;background:#181b15;border:1px solid var(--ln);border-radius:14px}.basec .bst div{padding:12px 4px;text-align:center;font-size:14px;color:var(--dim)}.basec .bst div+div{border-left:1px solid rgba(243,236,216,.09)}.basec .bst b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
+.basec .bq,.basec .blet{margin-top:14px;padding:14px;border-radius:14px;background:#e6dcc0;color:#2a2519;font:italic 16px/1.45 Georgia,serif}.basec .bq small{display:block;font-size:14px!important;opacity:.75;margin-top:4px}.basec .bq button{display:block;width:100%;margin:12px 0 0;min-height:46px;background:#2a2519!important;color:#f3ecd8!important;border:0!important}.basec .blet b{display:block;font:700 14px "HUD",sans-serif;letter-spacing:.8px;margin-bottom:6px}
+.basec .bl{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:11px 0;align-items:start}.basec .bl>b{color:var(--amber);font-size:17px}.basec .bl span{font-size:16.5px;font-weight:600}#screen .basec .bl p{margin:2px 0 0!important;font-size:14.5px!important;color:var(--dim)}
+.basec .bf{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;background:#0f110d;border-top:1px solid var(--ln);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.basec .bf button{margin:0!important;min-height:52px;flex:none;width:auto;padding:0 18px}.basec .bf .pri{flex:1}
+</style>
 </head>
 <body>
 <style>

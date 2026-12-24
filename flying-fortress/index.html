@@ -113,6 +113,37 @@ body.photo>*:not(#view):not(#phui):not(#phout):not(script){display:none!importan
 .card button:disabled{opacity:.35}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="base3">
+/* kandungan lebih tinggi daripada skrin mesti boleh diskrol dari atas (dulu align-items:center memotong bahagian atas) */
+#screen:not(.garage):not(.brief){align-items:flex-start}
+#screen:not(.garage):not(.brief):not(.menu)>.card{margin:auto 0}
+#screen.menu>.card:not(.mm){margin:auto!important}
+#screen:has(>.basec){padding:0;background:#0f110d}
+#screen>.card.basec{margin:0!important;width:100%;max-width:560px;min-height:100%;border:0;background:none;padding:0;box-sizing:border-box;display:flex;flex-direction:column;text-align:left}
+.basec .bh{position:sticky;top:0;z-index:3;background:#0f110d;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--ln)}
+.basec .bht{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.basec .bht h1{margin:0!important;text-align:left}.basec .bht .sub{margin:2px 0 0!important;text-align:left;font-size:14.5px!important}
+.basec .bcr{text-align:right;font-size:13px;color:var(--dim);line-height:1.1;flex:none}.basec .bcr b{display:block;font-size:26px;color:var(--amber)}
+.basec .btb{display:grid;grid-template-columns:3fr 3fr 4.3fr 4fr;gap:3px;background:rgba(0,0,0,.4);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.basec .btb button{position:relative;margin:0;min-height:42px;padding:0 2px;border:0;background:none;color:var(--dim);font-size:14.5px;letter-spacing:.7px;border-radius:9px;white-space:nowrap}
+.basec .btb button.on{background:var(--amber);color:#17140b}.basec .btb button i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#ff7a4a}
+.basec .bb{flex:1;padding:4px 16px 22px}
+.basec h3{font:700 15px "HUD",sans-serif;letter-spacing:.6px;color:var(--dim);margin:18px 2px 8px}
+.basec .bp{background:#181b15;border:1px solid var(--ln);border-radius:14px;padding:2px 14px}.basec .bb>.bp:first-child{margin-top:14px}
+.basec .bp>div+div{border-top:1px solid rgba(243,236,216,.09)}
+.basec em{font-style:normal}.basec .bn{padding:14px 0;color:var(--dim);font-size:15px}
+.basec .bc{display:grid;grid-template-columns:104px 1fr 48px;align-items:center;gap:12px;min-height:42px;font-size:16px}.basec .bc i{display:block;height:9px;border-radius:5px;background:rgba(243,236,216,.12);overflow:hidden}.basec .bc i b{display:block;height:100%;border-radius:5px}.basec .bc em{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.basec .br{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;font-size:16.5px}.basec .br em{font-size:15px;text-align:right;color:var(--dim)}
+.basec .bw{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0}.basec .bwn small{display:block;font-size:13px;color:var(--dim);letter-spacing:.4px}.basec .bwn span{font-size:18px;font-weight:600}.basec .bws{display:flex;align-items:center;gap:10px;font-size:15.5px}.basec .bws button{margin:0!important}
+.basec .bwk{grid-column:1/-1;display:flex;gap:18px;font-size:14.5px;color:var(--dim)}.basec .bwk b{color:var(--ink);font-size:16px}
+.basec .bu{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:14px 0}.basec .bu span{font-size:18px;font-weight:600}.basec .bu s{text-decoration:none;display:inline-flex;gap:4px;margin-left:10px;vertical-align:2px}.basec .bu s i{width:16px;height:6px;border-radius:3px;background:rgba(243,236,216,.16)}.basec .bu s i.on{background:var(--amber)}
+#screen .basec .bu p{margin:3px 0 0!important;font-size:14.5px!important;line-height:1.35!important;color:var(--dim)}.basec .bu em{color:var(--dim);font-weight:700;padding:0 14px}
+.basec .bu button{flex-direction:column;min-width:92px;min-height:52px!important;margin:0!important;font-size:18px!important;line-height:1.1;background:var(--amber)!important;color:#17140b!important;border-color:transparent!important}.basec .bu button small{font-size:12px!important;font-weight:600;letter-spacing:0!important}.basec .bu button:disabled{background:rgba(243,236,216,.06)!important;color:var(--dim)!important;opacity:1}
+.basec .bst{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;background:#181b15;border:1px solid var(--ln);border-radius:14px}.basec .bst div{padding:12px 4px;text-align:center;font-size:14px;color:var(--dim)}.basec .bst div+div{border-left:1px solid rgba(243,236,216,.09)}.basec .bst b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
+.basec .bq,.basec .blet{margin-top:14px;padding:14px;border-radius:14px;background:#e6dcc0;color:#2a2519;font:italic 16px/1.45 Georgia,serif}.basec .bq small{display:block;font-size:14px!important;opacity:.75;margin-top:4px}.basec .bq button{display:block;width:100%;margin:12px 0 0;min-height:46px;background:#2a2519!important;color:#f3ecd8!important;border:0!important}.basec .blet b{display:block;font:700 14px "HUD",sans-serif;letter-spacing:.8px;margin-bottom:6px}
+.basec .bl{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:11px 0;align-items:start}.basec .bl>b{color:var(--amber);font-size:17px}.basec .bl span{font-size:16.5px;font-weight:600}#screen .basec .bl p{margin:2px 0 0!important;font-size:14.5px!important;color:var(--dim)}
+.basec .bf{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;background:#0f110d;border-top:1px solid var(--ln);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.basec .bf button{margin:0!important;min-height:52px;flex:none;width:auto;padding:0 18px}.basec .bf .pri{flex:1}
+</style>
 </head>
 <body>
 <style>
@@ -7540,37 +7571,44 @@ function diaryText(l){
   else o.push(R(['Hot meal and a cold cot.','Mail came when we landed. Small mercies.','Boots still on, asleep before supper.','Tomorrow there will be another one.','The coffee tasted better than it ever has.']));
   return o.join(' ');
 }
+/* BASE: empat tab, kepala dan butang misi melekat supaya sentiasa nampak */
+const BSU={tab:'ship',let:null,lm:-1,same:0};
 function showBase(){$('screen').classList.remove('brief');
   applyTheatre(camp.th||'fic');
   const c=camp;ensureCamp();
   if(c.over)return showOver();if(c.m>=tourN())return showTour();
-  const bar=(v)=>`<span style="display:inline-block;width:30px;height:7px;border:1px solid var(--amber);vertical-align:middle"><i style="display:block;height:100%;width:${Math.max(0,v)}%;background:${v>66?'#8a9660':v>33?'#d9a23a':'#d9482e'}"></i></span>`;
   if(c.stDay!==c.m){c.stDay=c.m;c.crew.forEach(r=>{r.st=Math.max(0,(r.st||0)-5);});}
-  const stc=s=>s>=70?'#ff5a3c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
-  const crow=c.crew.map((r,i)=>GOFF.has(i)?'':`<tr><td style="white-space:nowrap;line-height:1.15;padding-top:4px"><small>${TN[i]}</small><br>${r.full}${(r.k||0)>=5?' ★':''}</td><td style="text-align:center">${r.msn||0}</td><td style="text-align:center">${r.k||0}</td><td style="text-align:center">${r.xp}</td><td style="color:${stc(r.st||0)};white-space:nowrap">${r.out>0?'resting':STN_(r.st||0)}${(r.st||0)>=55&&!(r.out>0)?`<br><button class="sm" data-rest="${i}">REST</button>`:''}</td></tr>`).join('');
-  const urow=Object.keys(UPN).map(k=>`<tr><td style="font-size:11.5px">${UPN[k][0]} L${lvl(k)}<br><span style="opacity:.7">${UPN[k][1]}</span></td><td>${lvl(k)>=3?'MAX':`<button class="sm" data-u="${k}" ${c.cr<upCost(k)?'disabled':''}>${upCost(k)}</button>`}</td></tr>`).join('');
-  const p=c.P;
-  $('card').className='card';
-  const letHtml=c.letter?`<div style="margin:8px 0;padding:10px 12px;background:rgba(232,220,180,.14);border:1px solid rgba(232,220,180,.5);text-align:left;font-size:12px;line-height:1.5;font-style:italic"><b style="font-style:normal;letter-spacing:1px">LETTER FOR ${c.letter.nm.toUpperCase()}</b><br>${c.letter.t}</div>`:'';
-  if(c.letter){delete c.letter;saveCamp();}
-  ensureCamp();
-  $('card').innerHTML=`<h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1}/${tourN()} · credit <b>${c.cr}</b></p>${letHtml}
-  <table style="font-size:12px;white-space:nowrap"><tr><td>Engines</td><td>${(DE?[p.e[0],p.e[2]]:p.e).map(bar).join(' ')}</td></tr><tr><td>Wings</td><td>${bar(p.wl)} ${bar(p.wr)}</td></tr><tr><td>Hull / Tail</td><td>${bar(p.hull)} ${bar(p.tail)}</td></tr></table>
-  <table style="font-size:11.5px;width:100%"><tr style="opacity:.75;font-size:10.5px"><td>Crew</td><td style="text-align:center">Msn</td><td style="text-align:center">Kills</td><td style="text-align:center">XP</td><td>Nerves</td></tr>${crow}</table>
-  <table style="font-size:11.5px;width:100%"><tr><td>${DE?'Aircraft':'Fortress'}</td><td>Status</td></tr>${c.fort.map(f=>`<tr><td>${fname(f)}</td><td>${f.out>0?'replace/repair '+f.out+' missions':'ready'}</td></tr>`).join('')}</table>
-  <table style="width:100%">${urow}</table>
-  <details style="text-align:left;font-size:11.5px"><summary>Mission log</summary>${c.log.slice().reverse().map(l=>`<div>M${l.m} ${TGT[l.t].n.split(' ').slice(0,2).join(' ')} · ${WXN[l.wx].split(' ')[0]} · bombs ${l.b<0?'-':l.b+'%'} · kills ${l.k} · lost ${l.l}${l.ab?' · ABORTED':''}${l.ok?'':' · YOUR SHIP WAS LOST'}</div>`).join('')||'None yet.'}</details>
-  ${(()=>{const L=c.log.filter(l=>l.d);if(!L.length)return'';const l=L[L.length-1];return `<div style="text-align:left;font-family:Georgia,serif;font-size:12.5px;font-style:italic;margin:8px 0 2px;opacity:.9">"${l.d.split('. ')[0]}." <span style="opacity:.7">— ${l.by||''}, chapter ${l.m}</span></div><button id="book">CREW JOURNAL · ${L.length} chapter${L.length>1?'s':''}</button>`;})()}
-  <details style="text-align:left;font-size:11.5px"><summary>Wall of honour (crew)</summary>${(c.fallen||[]).slice().reverse().map(x=>`<div>★ ${x.nm} · mission ${x.m} · ${x.fate==='kia'?'killed in action':'missing'}</div>`).join('')||'None.'}</details>
-  <details style="text-align:left;font-size:11.5px"><summary>Memorial (lost ships)</summary>${c.mem.slice().reverse().map(x=>`<div>${x.n} · mission ${x.m} · ${x.why}</div>`).join('')||'None.'}</details>
-  <p style="font-size:11px;opacity:.7;margin:4px 0">You: ${c.yk} enemies downed. Medals: ${c.med.length}.</p>
-  <button id="tomap" class="pri">PICK MISSION</button>${NET.role==='host'?'<button id="tolob" class="ghost">CREW LOBBY</button>':''}<button id="tomenu" class="ghost">MAIN MENU</button>`;
+  if(c.letter){BSU.let=c.letter;BSU.lm=c.m;delete c.letter;saveCamp();}if(BSU.let&&BSU.lm!==c.m)BSU.let=null;
+  ensureCamp();const p=c.P,keep=document.querySelector('#card.basec')?$('screen').scrollTop:0,q=BSU.tab;
+  const col=v=>v>66?'#93b05e':v>33?'#e0a63c':'#e0553a',stc=s=>s>=70?'#ff6a4c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
+  const cond=(n,v)=>{v=Math.max(0,Math.round(v));return `<div class="bc"><span>${n}</span><i><b style="width:${v}%;background:${col(v)}"></b></i><em style="color:${col(v)}">${v}%</em></div>`;};
+  const sec=(t,h)=>`<h3>${t}</h3><div class="bp">${h}</div>`,none='<div class="bn">Nothing yet.</div>';
+  const T={};
+  T.ship=(BSU.let?`<div class="blet"><b>LETTER FOR ${BSU.let.nm.toUpperCase()}</b>${BSU.let.t}</div>`:'')
+    +sec('Our aircraft',(DE?[['Left engine',p.e[0]],['Right engine',p.e[2]]]:p.e.map((v,i)=>['Engine '+(i+1),v])).concat([['Left wing',p.wl],['Right wing',p.wr],['Hull',p.hull],['Tail',p.tail]]).map(x=>cond(x[0],x[1])).join(''))
+    +sec(DE?'The Kette':'The squadron',c.fort.map(f=>`<div class="br"><span>${fname(f)}</span><em style="color:${f.out>0?'#ffb04a':'#8fd06a'}">${f.out>0?`back in ${f.out} mission${f.out>1?'s':''}`:'ready'}</em></div>`).join(''));
+  T.crew=`<div class="bp">${c.crew.map((r,i)=>GOFF.has(i)?'':`<div class="bw"><div class="bwn"><small>${TN[i]}</small><span>${r.full}${(r.k||0)>=5?' ★':''}</span></div><div class="bws"><em style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}</em>${(r.st||0)>=55&&!(r.out>0)?`<button class="sm" data-rest="${i}">REST</button>`:''}</div><div class="bwk"><span><b>${r.msn||0}</b> missions</span><span><b>${r.k||0}</b> kills</span><span><b>${r.xp}</b> XP</span></div></div>`).join('')}</div>`;
+  T.up=`<div class="bp">${Object.keys(UPN).map(k=>{const L=lvl(k),mx=L>=3,no=c.cr<upCost(k);return `<div class="bu"><div><span>${UPN[k][0]}</span><s>${[0,1,2].map(n=>`<i class="${n<L?'on':''}"></i>`).join('')}</s><p>${UPN[k][1]}</p></div>${mx?'<em>MAX</em>':`<button class="sm" data-u="${k}" ${no?'disabled':''}>${upCost(k)}<small>${no?'need '+(upCost(k)-c.cr)+' more':'credit'}</small></button>`}</div>`;}).join('')}</div>`;
+  const J=c.log.filter(l=>l.d),jl=J[J.length-1],log=c.log.slice().reverse();
+  T.rec=`<div class="bst"><div><b>${c.m}</b>missions</div><div><b>${c.yk}</b>your kills</div><div><b>${c.med.length}</b>medals</div></div>`
+    +(jl?`<div class="bq">"${jl.d.split('. ')[0].replace(/\.$/,'')}."<small>${jl.by||''}, chapter ${jl.m}</small><button id="book">OPEN CREW JOURNAL</button></div>`:'')
+    +sec('Mission log',log.map(l=>`<div class="bl"><b>${l.m}</b><div><span>${TGT[l.t]?TGT[l.t].n:'Target'}</span><p>${l.ok?(l.ab?'Aborted':`Bombs ${l.b<0?'not dropped':l.b+'%'}`):'Your ship was lost'} · kills ${l.k} · lost ${l.l}</p></div></div>`).join('')||none)
+    +sec('Wall of honour',(c.fallen||[]).slice().reverse().map(x=>`<div class="br"><span>${x.nm}</span><em>mission ${x.m}, ${x.fate==='kia'?'killed':'missing'}</em></div>`).join('')||none)
+    +sec('Lost ships',c.mem.slice().reverse().map(x=>`<div class="br"><span>${x.n}</span><em>mission ${x.m}, ${x.why}</em></div>`).join('')||none);
+  const tired=c.crew.some((r,i)=>!GOFF.has(i)&&(r.st||0)>=55&&!(r.out>0)),buy=Object.keys(UPN).some(k=>lvl(k)<3&&c.cr>=upCost(k));
+  $('card').className='card basec';
+  $('card').innerHTML=`<div class="bh"><div class="bht"><div><h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1} of ${tourN()}</p></div><div class="bcr"><b>${c.cr}</b>credit</div></div>
+  <div class="btb">${[['ship','SHIP',0],['crew','CREW',tired],['up','UPGRADES',buy],['rec','RECORDS',0]].map(t=>`<button data-bt="${t[0]}" class="${q===t[0]?'on':''}">${t[1]}${t[2]?'<i></i>':''}</button>`).join('')}</div></div>
+  <div class="bb">${T[q]}</div>
+  <div class="bf"><button id="tomenu" class="ghost">MENU</button>${NET.role==='host'?'<button id="tolob" class="ghost">LOBBY</button>':''}<button id="tomap" class="pri">PICK MISSION</button></div>`;
+  $('screen').scrollTop=BSU.same?keep:0;BSU.same=0;const re=()=>{BSU.same=1;showBase();};
+  document.querySelectorAll('#card [data-bt]').forEach(b=>b.addEventListener('click',()=>{BSU.tab=b.dataset.bt;showBase();}));
   if($('tolob'))$('tolob').addEventListener('click',()=>{for(const p in NET.rem)NET.rem[p].rd=0;menuBoot();setMenuLook(true,false);showCoop('');});
-  document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();showBase();}}));
-  $('tomap').addEventListener('click',showWake);
+  document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();re();}}));
+  $('tomap').addEventListener('click',()=>{BSU.tab='ship';showWake();});
   $('tomenu').addEventListener('click',()=>{saved=camp;showMenu();});
   if($('book'))$('book').addEventListener('click',()=>showBook());
-  document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;saveCamp();showBase();}));
+  document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;saveCamp();re();}));
 }
 function drawLive(){
   const cv=$('lmap');if(!cv||cv.style.display==='none'||!mis)return;if(cv.height!==Math.round(640*MH/MW))cv.height=Math.round(640*MH/MW);
@@ -7623,7 +7661,7 @@ function showTour(){
   <p>You came home. Not all of your crew did.</p><button id="nw">NEW CAMPAIGN</button>`;
   $('nw').addEventListener('click',showTheatrePick);
 }
-function pickWx(){const r=Math.random();return r<.30?'clear':r<.52?'over':r<.66?'haze':r<.76?'fog':r<.88?'dawn':'night';}
+function pickWx(){const r=Math.random();return r<.30?'clear':r<.52?'over':r<.66?'haze':r<.76?'fog':r<.88||DE&&camp&&!endless&&camp.date&&camp.date<D43(1940,9,7)?'dawn':'night';}   /* Blitz malam bermula 7 Sep 1940 */
 /* angin, front cuaca, rancangan escort: nilai dinamik setiap misi */
 const WXTR={clear:['over','haze'],over:['clear','fog','haze'],haze:['clear','over'],fog:['over','haze'],dawn:[],night:[]};
 function mkWind(){const a=rnd(-.7,.7)+(Math.random()<.15?Math.PI:0),s=rnd(.04,.22);return{x:+(Math.cos(a)*s).toFixed(3),y:+(Math.sin(a)*s).toFixed(3)};}
@@ -7884,7 +7922,7 @@ for(const i of['crewbtn','tlview'])$(i).addEventListener('click',()=>extOff(),tr
 $('radar').style.pointerEvents='auto';$('radar').addEventListener('click',()=>$('mapbtn').click());
 
 /* kemas kandungan kad: kumpulan pilihan jadi satu bar bersegmen, jadual dalam panel */
-function cardTidy(){const c=$('card');if(!c)return;for(const p of c.querySelectorAll('p')){const L=[];let n=p.nextSibling;while(n&&(n.nodeType===3&&!n.data.trim()||n.nodeType===1&&n.matches('button.sm')&&n.dataset.k)){if(n.nodeType===1)L.push(n);n=n.nextSibling;}
+function cardTidy(){const c=$('card');if(!c)return;c.classList.toggle('basec',!!c.querySelector('.bh'));for(const p of c.querySelectorAll('p')){const L=[];let n=p.nextSibling;while(n&&(n.nodeType===3&&!n.data.trim()||n.nodeType===1&&n.matches('button.sm')&&n.dataset.k)){if(n.nodeType===1)L.push(n);n=n.nextSibling;}
     if(L.length<2||L.some(b=>b.dataset.k!==L[0].dataset.k))continue;p.classList.add('seglb');const d=document.createElement('div');d.className='seg';p.after(d);L.forEach(b=>d.append(b));}
   if($('screen').classList.contains('menu')||$('screen').classList.contains('brief'))return;c.querySelectorAll(':scope>table').forEach(t=>{const d=document.createElement('div');d.className='bx';t.before(d);d.append(t);});}
 new MutationObserver(cardTidy).observe($('card'),{childList:true});cardTidy();
