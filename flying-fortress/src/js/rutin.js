@@ -95,6 +95,13 @@ function rutUI(){const b=$('rutbar');b.style.display=RUT.on?'grid':'none';b.quer
 function rutBtn(){const b=$('crewbtn'),v=rutOk()?'':'none',t='CREW';if(b.style.display!==v)b.style.display=v;if(b.textContent!==t)b.textContent=t;}
 $('crewbtn').addEventListener('click',()=>{if(RUT.on)rutEnd();else rutStart(state==='play'&&(rstate==='bomb'||(rstate==='in'&&(sT-rs)*KMU<60))?0:RUT.li%RUTA.length);});
 document.querySelectorAll('#rutbar button').forEach((x,i)=>x.addEventListener('click',()=>{if(RUT.on&&RUT.i===i)return;RUT.li=i;rutStart(i);}));
+/* berjaga di tingkap: garis pandang mesti melalui bahagian tengah bukaan, dari mana pun badannya berdiri (dulu boleh jatuh ke dinding di tepi tingkap) */
+const RWN=DE?{x:.82,y:[.30,.54],z:[-.90,-.64]}:{x:.90,y:[.10,.48],z:[2.36,2.74]},_rwE=new THREE.Vector3(),_rwO=[0,0];
+function rutWin(R,ty,tp){const k=R.a.k;if((k!==2&&k!==3)||R.gun||R.hold||!R.cur||R.cur[0]!=='gun'||Math.abs(R.to-R.s)>.05||Math.abs(R.v)>.05)return null;
+  const s=k===2?-1:1,A=krAct(k);if(A&&A.eyeOk)_rwE.copy(A.eye);else _rwE.copy(R.p);const e=_rwE,dx=s*RWN.x-e.x;if(dx*s<.08)return null;
+  const c=Math.cos(tp),x=-Math.sin(ty)*c,y=Math.sin(tp),z=-Math.cos(ty)*c,f=x*s>.12?dx/x:99;
+  const wy=clamp(f>98?.34:e.y+y*f,RWN.y[0],RWN.y[1]),wz=clamp(f>98?(z<0?RWN.z[0]:RWN.z[1]):e.z+z*f,RWN.z[0],RWN.z[1]),vy=wy-e.y,vz=wz-e.z;
+  _rwO[0]=Math.atan2(-dx,-vz);_rwO[1]=Math.atan2(vy,Math.hypot(dx,vz));return _rwO;}
 function rutTask(T,R){R=R||RUT;R.cur=T;R.lk=0;R.lt=0;R.said=0;R.said2=0;R.to=rutCv(R.a).d[R.a.s[T[0]]];if(R===RUT)$('ruttask').textContent=T[1];}
 function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
   if(pov&&R.tk){rutTask(krGt(a.k),R);return;}
@@ -139,6 +146,7 @@ function rutThink(R,dt){
     else if(B&&!a.fx&&T!==krGt(a.k)&&(md===undefined||md==='open'&&bayOpen>.98&&R.lk>0||md!=='gone'&&md!=='drop'&&bombDropped||md==='drop'&&BAY.close<=5.6))rutNext(R);}
   R.p.copy(_rA);R.L_=_rT.distanceTo(_rA);R.ly=_rT.y;R.mv=mv;
   _rB.copy(_rT).sub(pov&&R.ce&&!mv&&!R.gun?R.ce:R.eye&&R.eyeOk?R.eye:_rA);let ty=Math.atan2(-_rB.x,-_rB.z),tp=Math.atan2(_rB.y,Math.hypot(_rB.x,_rB.z));if(Math.hypot(_rB.x,_rB.z)<(pov?.06:.25)&&R.yaw!==null)ty=R.yaw;const tm=performance.now()/1000+a.k;ty+=Math.sin(tm*.7)*.02+Math.sin(tm*1.9)*.008;tp+=Math.cos(tm*.9)*.014;tp=clamp(tp,-1.25,1.1);
+  {const w=rutWin(R,ty,tp);if(w){ty=w[0];tp=w[1];}}
   if(R.yaw===null){R.yaw=ty;R.pit=tp;}const kk=Math.min(1,dt*(R.gun?7:3.6));R.yaw+=clamp(angD(ty,R.yaw)*kk,-2.6*dt,2.6*dt);R.pit+=clamp((tp-R.pit)*kk,-2*dt,2*dt);
 }
 const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rT=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rE=new THREE.Euler(0,0,0,'YXZ');
