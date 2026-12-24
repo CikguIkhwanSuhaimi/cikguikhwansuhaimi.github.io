@@ -3,7 +3,7 @@
 const LOB={on:false,el:null,k:{},h:null,m:null,sw:null,nt:null,ntSeen:0,swSeen:0,res:null,cd:0,kk:{},sheet:'',tT:0,id:0,ed:false,resOn:true};
 let coopQ=false;
 const LBC=['#7cc0ff','#86dd93','#ffa074','#cda4ff','#ff9fc4','#6fdcd2','#e6e27a'];
-const LBWX=[['clear','Clear'],['over','Overcast'],['haze','Haze'],['fog','Dense fog'],['dawn','Dawn'],['night','Night']],LBDF=[['Rookie',1],['Regular',8],['Veteran',18]],LBMD=[['quick','One mission'],['endless','Endless']];const lbMd=()=>saved?[...LBMD,['camp','My campaign']]:LBMD;
+const LBWX=[['clear','Clear'],['over','Overcast'],['haze','Haze'],['fog','Dense fog'],['dawn','Dawn'],['night',DE?'Night':'Before sunrise']],LBDF=[['Rookie',1],['Regular',8],['Veteran',18]],LBMD=[['quick','One mission'],['endless','Endless']];const lbMd=()=>saved?[...LBMD,['camp','My campaign']]:LBMD;
 const lbT=()=>(DE?THB:THE).TGT,lbEsc=s=>String(s).replace(/[<>&"]/g,'');
 /* [turret, titik pada kapal (0-100), sisi cip, y cip] ; y ikut kedudukan sebenar senapang sepanjang badan */
 const LBS=DE?[[5,180,28,1,14],[0,180,166,1,118],[2,166,200,0,168],[3,194,200,1,198],[1,180,226,0,254]]

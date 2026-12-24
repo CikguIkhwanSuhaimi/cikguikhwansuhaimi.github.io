@@ -158,7 +158,7 @@ function groundStep(dt){
   const wx=WX[weather]||WX.clear,vis=weather==='fog'?.18:weather==='over'?.5:weather==='haze'?.75:1;
   ground.material.opacity=clamp(landF,0,1);seaMesh.visible=landF<.98;
   seaMesh.material.color.setHex(wx.gnd||0xffffff);
-  const nl=weather==='night'?1:weather==='dawn'?.35:0;
+  const nl=weather==='night'?1:weather==='dawn'?(mis&&mis.dl&&!mis.dl.done?clamp(.95-mis.dl.x*.6,0,1):.35):0;
   lightsMesh.visible=nl>0&&landF>.05;lightsMesh.material.opacity=nl*landF*vis;
 }
 

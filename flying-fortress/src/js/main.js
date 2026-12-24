@@ -71,7 +71,7 @@ function update(dt){
   }else{heat=0;over=false;}
   flashT-=dt;if(flashT<=0)flashes.forEach(f=>f.visible=false);
   for(let i=0;i<2;i++){rec[i]=Math.max(0,rec[i]-dt*9);{const gg=gunGroups[i];gg.position.z=-1.0+rec[i]*0.012;gg.userData.fore.position.z=rec[i]*0.012;gg.userData.rear.position.z=rec[i]*0.052;gg.userData.rear.position.y=rec[i]*0.004*(i?1:-1);gg.userData.fore.rotation.x=rec[i]*0.006;}hands[i].position.z=(single&&i===0?-.85:-.95)+rec[i]*0.04;}
-  cuStep(dt);effects(dt);
+  cuStep(dt);lampStep(dt);effects(dt);
   if(CL){netClientApply(dt);updateFleet(dt,time,true);}else{
   updateRoute(dt);chatter(dt);
   if(state==='play'||state==='end'||state==='menu')updateCrew(dt);

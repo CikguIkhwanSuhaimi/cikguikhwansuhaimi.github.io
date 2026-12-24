@@ -36,6 +36,7 @@ muka
 kabin
 cahaya
 cuaca
+lampu
 satu
 bidik
 ui

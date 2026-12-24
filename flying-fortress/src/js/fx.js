@@ -8,7 +8,7 @@ for(let i=0;i<900;i++){
 }
 function spawnPart(kind,x,y,z,vx,vy,vz,size,grow,life,drift){
   const K=KINDS[kind];const pool=K.add?free.add:free.norm;if(!pool.length)return;
-  const s=pool.pop();s.material.color.setHex(K.c);s.material.opacity=K.op;s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=true;
+  const s=pool.pop();s.material.color.setHex(K.c);if(!K.add)s.material.color.multiplyScalar(1-.80*dkF());s.material.opacity=K.op;s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=true;
   parts.push({s,vx,vy,vz,age:0,life,size,grow,op:K.op,pw:K.pw,drift,add:K.add});
 }
 function updateParts(dt){

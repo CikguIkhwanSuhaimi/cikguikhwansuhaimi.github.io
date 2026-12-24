@@ -398,7 +398,7 @@ const NMAP={Hamid:'Hank',Jai:'Jack',Zul:'Zeke',Ali:'Eddie',Wong:'Walt',Faiz:'Fra
 const fixNm=t=>typeof t==='string'?t.replace(/\b(Hamid|Jai|Zul|Ali|Wong|Faiz|Raju|Danial|Helang|Enggang|Layang|Rajawali|Daud|Rizal|Hakim|Sani|Lokman|Taha|Bakar|Zaki|Ramli|Osman|Fuad|Nazri|Kamal|Yusri)\b/g,m=>NMAP[m]):t;
 const BASESK=CREW.map(g=>JSON.parse(JSON.stringify(g.sk)));
 const COLD={clear:1,over:1.3,haze:1.1,dawn:1.4,night:1.5};
-const WXN={clear:'clear',over:'overcast',haze:'haze',fog:'dense fog (enemies seen late)',dawn:'dawn',night:'night'};
+const WXN={clear:'clear',over:'overcast',haze:'haze',fog:'dense fog (enemies seen late)',dawn:'dawn takeoff, daylight over the target',night:DE?'night':'takeoff before sunrise, daylight over the target'};
 const rookNm=()=>{const used=new Set([...camp.crew.map(c=>c.nm),...CREW.map(g=>g.name)]);const pool=ROOKNM.filter(n=>!used.has(n));const a=pool.length?pool:ROOKNM;return a[(Math.random()*a.length)|0];};
 const newRook=()=>{const n=rookNm();return{full:(DE?'Gefr. ':'Pvt. ')+n,nm:n,kind:'rook',base:-1,xp:0,out:0,msn:0};};
 function newCamp(){
@@ -639,7 +639,7 @@ function updateRoute(dt){
   }
   while(queue.length&&queue[0].t<=mt){const q=queue.shift();spawnFighter(q.type,q.s,q.af,q);}
   // pengiring Mustang ikut julat bahan api
-  const dB=Math.hypot(pos.x-BASE.x,pos.y-BASE.y),want=dB<escRange()&&rstate!=='finish'&&rstate!=='form';
+  const dB=Math.hypot(pos.x-BASE.x,pos.y-BASE.y),want=dB<escRange()&&rstate!=='finish'&&rstate!=='form'&&!(DE&&weather==='night');   /* serangan malam Blitz: tiada escort */
   if(want&&!escOn&&escPlan){const ph=rstate==='out'?escPlan.out:escPlan.in;
     if(ph.miss){if(!ph.said){ph.said=1;tlAdd('Escort missed the rendezvous');setTimeout(()=>radio(pick(['Pilot: Rendezvous point and no little friends. We are on our own.','Ray: Escort never showed. They must have lost us in the weather.'])),20000);}}
     else{escWait+=dt;if(escWait>=ph.d){escOn=true;escWait=0;if(mt>5)tlAdd(ph.d>20?'Mustangs arrive late':'Mustangs join');const n=ESN-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
@@ -682,7 +682,7 @@ function resetFleet(){
 }
 
 function launch(o,vi,vo){
-  applyTheatre(camp.th||'fic');ensureCamp();windX=rnd(-9,9);mis={t:o.t,wx:o.wx,vi,vo};weather=o.wx;buildRoute(o.t,vi,vo);planMission(o);
+  applyTheatre(camp.th||'fic');ensureCamp();windX=rnd(-9,9);mis={t:o.t,wx:o.wx,vi,vo};weather=o.wx;buildRoute(o.t,vi,vo);planMission(o);dawnPlan();
   const df=dif();
   const evk=o.ev?(((curTh==='bob'?BEVENTS:EVENTS).find(e=>e.nm===o.ev)||{k:1}).k):1;
   afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)*(o.ty==='div'?1.25:1)*evk),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:Math.min(.85,I.sk+(o.ev?.08:0)),S:0,L:0};});

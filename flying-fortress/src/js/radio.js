@@ -29,7 +29,7 @@ function voiceLineTTS(msg){
 var VOX={st:0,idx:null,buf:{},busy:0};
 function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/';fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{voxMerge();VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
 /* pek suara tambahan "Nama_x": sambung ke penimbal penutur asal, ofset idx dianjak */
-function voxMerge(){for(const k of Object.keys(VOX.buf).sort()){const m=k.match(/^(.+)_(x|c)$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
+function voxMerge(){for(const k of Object.keys(VOX.buf).sort()){const m=k.match(/^(.+)_(x|c|n)$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
   if(A&&X&&VOX.idx[b]){const N=AC.createBuffer(1,A.length+X.length,A.sampleRate);N.getChannelData(0).set(A.getChannelData(0),0);N.getChannelData(0).set(X.getChannelData(0),A.length);
     const d=A.length/A.sampleRate;for(const t in VOX.idx[k])VOX.idx[b][t]=[VOX.idx[k][t][0]+d,VOX.idx[k][t][1]];VOX.buf[b]=N;}
   else if(X){VOX.buf[b]=X;VOX.idx[b]=VOX.idx[k];}
@@ -116,7 +116,7 @@ function escW(s){s=String(s);if(typeof escP47!=='function'||!escP47())return s;r
 const SUBPROP=/^(I|I’[a-z]+|I'[a-z]+|Berlin|Biggin|Bremen|Cologne|Dover|Emden|England|Filton|Gelsenkirchen|Hamburg|Hawkinge|Hornchurch|Kenley|Kiel|Leuna|London|Lorient|Manston|Normandy|North|Portland|Regensburg|Saint-Nazaire|Schweinfurt|Thames|Willi|Karl|Woolston|Wilhelmshaven|Control|Pilot|Navigator|Fortress|Mustang|Spitfire|Hurricane|Germany|American|British|English|God|Lord|Heinz)$/;
 function subFix(t){if(DE)return t;return t.replace(/\b(By my figures|Just so you know|So I was thinking|According to my map|Down here in the bathtub|For the record|If you ask me|In Spain we used to say|Get this|Hey, fellas|Gentlemen|Listen up|Alright, boys),\s+([A-Z][A-Za-z’']*)/g,(m,a,w)=>SUBPROP.test(w)?m:a+', '+w[0].toLowerCase()+w.slice(1));}
 function radio(msg){
-  if(state==='menu'||SQ.mute||(NY.mute>0&&state==='play'))return;
+  if(state==='menu'||SQ.mute||(NY.mute>0&&state==='play')||lpMute(String(msg)))return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
