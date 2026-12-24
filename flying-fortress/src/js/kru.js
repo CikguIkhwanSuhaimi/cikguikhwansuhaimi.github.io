@@ -11,7 +11,7 @@ const KRG=DE?{0:['seat','At his gun',[[[0,1.3,2],4],[[-2,1.2,1],3],[[2,1.2,1],3]
  :{7:['win','At his gun',[[[0,2,1],4],[[-1.5,1.6,1],3],[[1.5,1.6,1],3]]],0:['tur','At his gun',[[[0,1.3,-12],4],[[-4,1.4,-9],3],[[4,1.4,-9],3]]],5:['seat','At his gun',[[[0,-.4,-13],4],[[-3,-.4,-12],3],[[3,-.4,-12],3]]]};
 const KRR=DE?{0:['seat','',[[[0,1.2,1],1],[[-2,1.6,1],1],[[2,1.4,1],1]]],1:['gon','',[[[0,-1.6,2],1],[[.6,-1.6,1],1]]],5:['sight','',[[[.1,-.8,-10],1],[[-.05,-.4,-8.2],1]]]}
  :{7:['desk','',[[[-.60,.17,-1.34],1,'knob',[-.52,.17,-1.34]],[[-.48,-.18,-1.20],1,'key',[-.462,-.150,-1.19]],[[-.52,-.22,-1.53],1,'pen',[-.48,-.194,-1.53]]]],0:['tur','',[[[0,1.3,-12],1],[[-6,1.6,-7],1],[[6,1.6,-7],1]]],5:['seat','',[[[0,-.5,-12],1],[[-2,-1,-12],1],[[2,-1,-12],1]]]};
-for(const k of[2,3]){const s=k===2?-1:1,z=DE?-.9:2.26;KRG[k]=['gun','At his gun',[[[s*9,.2,z],4],[[s*9,.6,z-5],3],[[s*9,.6,z+5],3]]];KRR[k]=['gun','',[[[s*9,-.5,z],1],[[s*9,.6,z-7],1],[[s*9,.4,z+7],1]]];}
+for(const k of[2,3]){const s=k===2?-1:1,z=DE?-.9:2.26;KRG[k]=['gun','At his gun',[[[s*9,.2,z],4],[[s*9,.6,z-5],3],[[s*9,.6,z+5],3]]];KRR[k]=['gun','',DE?[[[s*9,.5,-6.6],1],[[s*9,1.3,-7.8],1],[[s*9,.9,-5.4],1]]:[[[s*9,-.5,z],1],[[s*9,.6,z-7],1],[[s*9,.4,z+7],1]]];}
 if(!DE){KRG[9]=RUTA[6].T[2];KRR[9]=['seat','',RUTA[6].T[0][2]];KRG[6]=['gun','At his gun',[[[-9,.2,-14],4],[[-9,.6,-9],3],[[-9,.4,-20],3]]];KRR[6]=['table','',[[[-.62,-.14,-8.76],1],[[-.72,.20,-8.55],1],[[-.6,-.1,-8.7],1]]];KRG[1]=['gun','At his gun',[[[0,-3,-4],4],[[0,-3,4],4]]];KRR[1]=['gun','',[[[0,-3,-4],1],[[0,-3,4],1]]];KRG[4]=['gun','At his gun',[[[0,.4,30],4],[[-12,1.5,28],3],[[12,1.5,28],3]]];KRR[4]=['gun','',[[[0,.4,30],1],[[-12,1.0,28],1],[[12,1.0,28],1]]];}
 KRG[8]=RUTA[5].T[0];KRR[8]=['seat','',RUTA[5].T[0][2]];
 const krRest=k=>{const T=KRR[k].slice();T[2]=T[2].map(q=>[q[0],rnd(2,6),q[2],q[3],q[4]]);return T;};
@@ -44,7 +44,7 @@ function krMk(a){const W=krW0,nm=krNm;const t=CGT[a.k%CGT.length],mt=new THREE.M
     {const pg=new THREE.PlaneGeometry(.20,.032,6,1),q=pg.attributes.position,uv=pg.attributes.uv;for(let k=0;k<q.count;k++){const x=q.getX(k);q.setZ(k,-x*x*1.6);uv.setY(k,1-(a.k+.5)/10+(uv.getY(k)-.5)*.092);}const pl=new THREE.Mesh(pg,nm);pl.position.set(0,1.365-1.06-(DE?.02:0),.150+(DE?.012:.010)-.01);pl.rotation.x=-.12;B[1].add(pl);}
     const pc=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.15,6),new THREE.MeshLambertMaterial({color:0xb08a2c}));pc.position.set(.062,-.335,-.075);pc.rotation.set(-.5,0,.25);pc.visible=false;B[6].add(pc);const pl2=pc.clone();pl2.position.x=-.062;B[4].add(pl2);
     return {a,k:a.k,G,m,m2,B,W,pc,pl2};}
-function krInit(){if(KRON.v||!INT.ok||!cgAt||!P.m.userData.crew)return;krG=krGeo('_walk_h');if(!krG)return;krG2=krGeo('_pov_h');KRON.v=true;for(const k of[2,3]){const s=k===2?-1:1,g=P.m.userData.gunPiv[k].position;KRST[k]={gun:{p:[g.x-s*(DE?WGR:.61),DE?-.73:-.79,g.z*BZ],ry:-s*Math.PI/2,po:'gun',s:KRSC[k],gk:k,mx:.9}};}
+function krInit(){if(KRON.v||!INT.ok||!cgAt||!P.m.userData.crew)return;krG=krGeo('_walk_h');if(!krG)return;krG2=krGeo('_pov_h');KRON.v=true;for(const k of[2,3]){const s=k===2?-1:1,g=P.m.userData.gunPiv[k].position;KRST[k]={gun:{p:[g.x-s*(DE?WGR:.61),DE?-.73:-.79,g.z*BZ],ry:-s*Math.PI/2,po:'gun',s:KRSC[k],gk:k,mx:.9,g:DE?1:0}};}
   const W=new THREE.Group();W.scale.z=1/BZ;P.m.userData.crew.add(W);const nm=new THREE.MeshLambertMaterial({map:CGN.tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});krW0=W;krNm=nm;
   RUTA.forEach((a,i)=>{const {G,m,m2,B,pc,pl2}=krMk(a);
     const fl=a.f;   /* tinggi lantai sebenar (m) di setiap titik laluan, diukur dari geometri dalaman */
@@ -107,7 +107,8 @@ function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);KRON.t+=dt;co
   if(walk)for(const h of CGHD){h.G.getWorldPosition(_krV);_krW.copy(camera.position).sub(_krV).applyQuaternion(P.m.getWorldQuaternion(_hq).invert());if(Math.hypot(_krW.x,_krW.z)<.50&&Math.abs(_krW.y)<1.5)h.G.visible=false;}}   /* lalu di celah orang: badan yang terlalu dekat tidak memenuhi skrin */
 
 /* duduk/meniarap di stesen, atau bangun dahulu sebelum berjalan */
-function krStat(R,dt){const at=Math.abs(R.to-R.s)<.05,ST=KRST[R.k];let st=at&&ST&&ST[R.cur[0]];if(st&&st.g&&!R.gun&&state==='play')st=null;const v=R.gun?.6:1.25;
+const krLeaving=k=>{if(!KRON.v)return false;const q=R=>R&&R.a&&R.a.k===k&&!R.gun&&R.hold;return RUT.on&&RUT.k===k?q(RUT):q(krAct(k));};
+function krStat(R,dt){const at=Math.abs(R.to-R.s)<.05,ST=KRST[R.k];let st=at&&ST&&ST[R.cur[0]];if(st&&st.g&&!R.gun&&(state==='play'||R.k===2||R.k===3))st=null;const v=R.gun?.6:1.25;
   if(st&&!(R.w>0&&R.st&&R.st!==st)){R.st=st;R.w=Math.min(1,R.w+dt/v);}else R.w=Math.max(0,R.w-dt/v);R.hold=R.w>.12&&!st;}
 /* ---- tangan: IK dua tulang ke benda sebenar (kunci Morse, buku log, tombol, injap, suis, rangka pintu) ---- */
 const _hT=new THREE.Vector3(),_hS=new THREE.Vector3(),_hE=new THREE.Vector3(),_hD=new THREE.Vector3(),_hP=new THREE.Vector3(),_hU=new THREE.Vector3(),_hF=new THREE.Vector3(),_hq=new THREE.Quaternion(),_hq2=new THREE.Quaternion(),_hq3=new THREE.Quaternion();

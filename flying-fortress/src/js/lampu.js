@@ -85,8 +85,8 @@ function afDark(dk){const on=(state==='takeoff'||state==='landing')&&airfield.vi
       for(const m of [].concat(o.material))if(m.isMeshBasicMaterial&&m.color&&m.blending===THREE.NormalBlending&&!S.has(m)&&!m.isDisc&&m!==propDiscMat){S.add(m);LP.af.push({m,c:m.color.clone()});}});LP.ak=-1;}
   const k=Math.round(dk*50)/50;if(k===LP.ak)return;LP.ak=k;const r=1-.86*k,g=1-.82*k,b=1-.72*k;LP.af.forEach(o=>o.m.color.setRGB(o.c.r*r,o.c.g*g,o.c.b*b));}
 /* ---- lampu kabin: meja, panel dan kubah malap; dail bercat radium ---- */
-const LMU={uLp:{value:(DE?[[-.30,1.02,-6.12,.34],[-.50,.22,-3.02,.40],[.52,.12,-6.02,.30],[-.60,.40,-5.92,.24],[0,.85,.10,.62]]:[[0,.50,-7.55,.40],[-.50,.28,-1.36,.42],[-.60,.18,-8.68,.40],[-.42,.46,-4.74,.30],[0,1.05,2.3,.70]]).map(a=>new THREE.Vector4(...a))},uLq:{value:[0,1,2,3,4].map(()=>new THREE.Vector3())},uGl:{value:0}};
-const LMQ=[[.22,.46,.36],[1.35,.86,.36],[1.35,.86,.36],[.85,.54,.24],[.42,.13,.08]];
+const LMU={uLp:{value:(DE?[[-.30,1.02,-6.12,.34],[-.50,.22,-3.02,.40],[.52,.12,-6.02,.30],[-.60,.40,-5.92,.24],[0,.85,-.55,.75]]:[[0,.50,-7.55,.40],[-.50,.28,-1.36,.42],[-.60,.18,-8.68,.40],[-.42,.46,-4.74,.30],[0,1.05,2.3,.70]]).map(a=>new THREE.Vector4(...a))},uLq:{value:[0,1,2,3,4].map(()=>new THREE.Vector3())},uGl:{value:0}};
+const LMQ=[[.22,.46,.36],[1.35,.86,.36],[1.35,.86,.36],[.85,.54,.24],[1.05,.42,.24]];
 const _nrA=new THREE.Color(1,1,1),_nrB=new THREE.Color(.42,.86,.56);
 function lampPatch(sh){sh.uniforms.uLp=LMU.uLp;sh.uniforms.uLq=LMU.uLq;sh.uniforms.uGl=LMU.uGl;const T='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
   sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec4 uLp[5];uniform vec3 uLq[5];uniform float uGl;\nvoid main() {');

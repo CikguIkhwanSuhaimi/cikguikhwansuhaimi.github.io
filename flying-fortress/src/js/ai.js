@@ -607,6 +607,7 @@ function aimGuns(m,gunners,dt){
     const base=k===6?(pv.position.x<0?1:-1)*L[0]:L[0];if(L[1]<3)ty=base+clamp(Math.atan2(Math.sin(ty-base),Math.cos(ty-base)),-L[1],L[1]);
     tp=clamp(tp,gPmin(k,ty),gPmax(k,ty));
     if(u.yw===undefined){u.yw=ty;u.pt=tp;}
+    if(m===P.m&&krLeaving(k)){ty=u.yw;tp=u.pt;}   /* gunner baru melepaskan senapang: laras diam sampai kepalanya sudah jauh */
     let ey=ty-u.yw;if(L[1]>=3)ey=Math.atan2(Math.sin(ey),Math.cos(ey));const mr=L[4]*dt;
     u.yw+=clamp(ey*Math.min(1,dt*12),-mr,mr);u.pt+=clamp((tp-u.pt)*Math.min(1,dt*12),-mr,mr);
     g.aimE=Math.hypot(Math.atan2(Math.sin(ry-u.yw),Math.cos(ry-u.yw))*Math.cos(u.pt),rp-u.pt);

@@ -9,7 +9,7 @@ const RUTA=DE?[
   T:[['set','At the FuG 10 set',[[[-.42,.12,-3.21],2.8,'knob',[-.44,.10,-3.205]],[[-.62,-.27,-2.84],3.6,'key',[-.60,-.238,-2.845],1],[[-.64,-.28,-2.98],4.6,'pen',[-.60,-.279,-3.0]],[[.40,.10,-3.21],2.4,'knob',[.38,.08,-3.205]]],'Dan: Log entry made. Nothing but static out here.'],
      ['seat','Watching the sky aft',[[[.0,1.2,-1.2],2.2],[[-3,2.0,1],2.6],[[3,1.6,2],2.6],[[0,1.30,-1.9],1.4]],'Dan: Nothing behind us. I keep looking.'],
      ['bay','Checking the bomb cells',[[[-.5,-.1,-4.2],2.2,'hold',[.27,.2,-3.52]],[[.5,-.1,-4.3],2.2,'hold',[.27,.2,-3.52]],[[0,-.8,-4.5],1.6,'hold',[.27,.2,-3.52]],[[0,.2,-6.5],1.6]],'Dan: Racks look good. All bombs secure.'],
-     ['aft','Looking in on the beam gunners',[[[-.30,.25,-.86],2.0],[[.30,.25,-.86],2.0],[[0,-1.0,-.8],2.0]],'Dan: All quiet in the back. Hands are cold, guns are warm.']]},
+     ['aft','Looking in on the beam gunners',[[[-.30,.25,-.44],2.0],[[.30,.25,-.44],2.0],[[0,-1.0,-.8],2.0]],'Dan: All quiet in the back. Hands are cold, guns are warm.']]},
  {k:1,nm:'OTTO',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.74,-1.16,-1.0,-.86,-.74,-.67],p:[[0,.46,-1.84],[0,-.36,-1.25],[0,.30,-.22],[0,.36,.38],[0,.42,.75],[0,.38,1.7]],s:{near:0,gon:2,sub:2,mid:2,aft:4,tail:5},
   T:[['aft','Counting spare drums',[[[.68,.02,.62],2.8,'pat',[.62,.06,.62],1],[[-.62,.05,.85],2.8,'pat',[-.595,.135,.85]],[[0,-.34,2.95],1.8]],'Hank: Plenty of ammunition left back here.'],
      ['gon','Looking down past the gondola',[[[0,-1.9,2.2],2.8],[[1.2,-1.5,1.6],2.4],[[-1.2,-1.5,1.6],2.4]],'Hank: Engines are running warm but steady.'],
@@ -19,16 +19,16 @@ const RUTA=DE?[
   T:[['seat','Studying the ground',[[[.1,-.6,-9],2.6],[[-2,-1.2,-9],2.2],[[2,-1.4,-9],2.2],[[-.16,-.35,-7.62],1.8]],'Frank: Visibility is good. I can follow the river.'],
      ['sight','Setting the Lotfe sight',[[[-.16,-.34,-7.60],3.0,'knob',[-.050,-.38,-7.62],1],[[.1,-1.2,-9],2.4],[[0,.2,-10],1.6]],'Frank: Sight is level. Waiting for the target.'],
      ['up','Comparing the map with the pilot',[[[.60,-.18,-6.02],3.2],[[-.27,.66,-5.85],2.0],[[.60,-.18,-6.02],2.0]],'Frank: On course. Hold this heading.']]},
- ...[2,3].map(k=>{const s=k===2?-1:1;return{k,fx:1,nm:k===2?'HANS':'HEINZ',job:k===2?'BEAM L':'BEAM R',full:'BEAM GUNNER',f:[-.73,-.73,-.70],hs:[s*.66,.36,-.30],p:[[s*.29,.50,-.90],[s*.27,.48,-.55],[s*.24,.46,.35]],s:{gun:0,stand:0,box:2},
-  T:[['gun','Watching his sector',[[[s*9,-.6,-1],3.2],[[s*9,.3,-2.8],2.8],[[s*9,.2,1.0],3.0]],k===2?'Zeke: I swear the clouds down there look like mashed potatoes.':'Eddie: Do the veterans ever stop being afraid?'],
+ ...[2,3].map(k=>{const s=k===2?-1:1;return{k,fx:1,nm:k===2?'HANS':'HEINZ',job:k===2?'BEAM L':'BEAM R',full:'BEAM GUNNER',f:[-.73,-.73,-.70],hs:[s*.66,.36,-.30],p:[[s*.30,.50,-.44],[s*.27,.48,-.12],[s*.24,.46,.35]],s:{gun:0,stand:0,box:2},
+  T:[['gun','Watching his sector',[[[s*9,.5,-6.6],3.2],[[s*9,1.3,-7.8],2.8],[[s*9,.9,-5.4],3.0]],k===2?'Zeke: I swear the clouds down there look like mashed potatoes.':'Eddie: Do the veterans ever stop being afraid?'],
      ['box','Checking his drums',[[[s*.68,.02,.62],3.0,'pat',[s*.62,.06,.62],s<0?0:1],[[s*.55,.0,.9],1.6]],''],
-     ['stand','A word with the other gunner',[[[-s*.30,.50,-.9],3.4],[[-s*8,.3,-1],2.2]],'']]};}),
+     ['stand','A word with the other gunner',[[[-s*.30,.50,-.44],3.4],[[-s*8,.3,-1],2.2]],'']]};}),
  {k:8,fx:1,nm:'PILOT',job:'LEFT SEAT',full:'PILOT',f:[-.38,-.38],p:[[-.27,.71,-5.78],[-.27,.71,-5.75]],s:{seat:0},
   T:[['seat','Flying the formation',[[[-.2,.55,-14],3.6,'yoke',[-.12,.385,-6.105]],[[-7,1.0,-12],2.6,'yoke',[-.12,.385,-6.105]],[[7,.8,-12],2.4,'yoke',[-.12,.385,-6.105]]],'Pilot: Engines are singing nicely. Let us keep her that way.'],
      ['seat','Trimming the throttles',[[[-.56,.15,-5.90],3.4,'thr',[-.560,.175,-5.905],1],[[-6,.3,-6.5],2.0,'thr',[-.560,.175,-5.905],1]],''],
      ['seat','Reading the instruments',[[[-.30,.915,-6.30],3.0,'yoke',[-.12,.385,-6.105]],[[-.70,.17,-5.92],2.4,'yoke',[-.12,.385,-6.105]]],'']]}
 ]:[
- {k:7,nm:'DAN',job:'RADIO',full:'RADIO OPERATOR',f:[-.62,-.62,-.62,-.88,-.88,-.88,-.80,-.79,-.79,-.79],hs:[.27,.18,-1.98],p:[[0,.44,-2.06],[.03,.44,-1.86],[.25,.72,-1.66],[.14,.36,-1.42],[-.20,.17,-1.30],[.26,.44,-1.05],[0,.42,-.58],[.46,.42,-.05],[.08,.50,.65],[0,.56,1.95]],s:{bay:0,desk:4,win:2,aft:8,help:9,sub:9},
+ {k:7,nm:'DAN',job:'RADIO',full:'RADIO OPERATOR',f:[-.62,-.62,-.62,-.88,-.88,-.88,-.80,-.79,-.79,-.79],hs:[.27,.18,-1.98],p:[[0,.44,-2.06],[.03,.44,-1.86],[.37,.70,-1.62],[.24,.36,-1.40],[-.20,.17,-1.30],[.26,.44,-1.05],[0,.42,-.58],[.46,.42,-.05],[.08,.50,.65],[0,.56,1.95]],s:{bay:0,desk:4,win:2,aft:8,help:9,sub:9},
   T:[['desk','Working the liaison set',[[[-.60,.17,-1.34],2.8,'knob',[-.52,.17,-1.34]],[[-.48,-.18,-1.20],3.6,'key',[-.462,-.150,-1.19]],[[-.52,-.22,-1.53],4.6,'pen',[-.48,-.194,-1.53]],[[-.60,.10,-1.05],1.8]],'Dan: Log entry made. Nothing but static out here.'],
      ['win','Watching the sky through the hatch',[[[1.5,2.6,-.4],2.8],[[-1.6,2.6,-.2],2.6],[[-.1,2.3,1.6],2.0]],'Dan: Sky above us is clear.'],
      ['bay','Checking the bomb bay',[[[-.46,.0,-2.9],2.2,'hold',[.27,.18,-1.98]],[[.46,.0,-2.9],2.2,'hold',[.27,.18,-1.98]],[[0,-1,-2.9],1.6,'hold',[.27,.18,-1.98]],[[0,.2,-5],1.6]],'Dan: Racks look good. All bombs secure.'],
@@ -77,7 +77,7 @@ const rutBomb=()=>state==='play'&&(rstate==='bomb'||bombDropped&&(BAY.close>0||!
 const rutOk=()=>INT.ok&&!!KRON.v&&(state==='play'||state==='takeoff'||(state==='landing'&&landPh!=='done'));
 /* masa laju di landasan semua orang pegang tempat masing-masing */
 const rutBrace=()=>state==='takeoff'?(tkPh==='runup'||tkPh==='roll'||tkPh==='climb'):state==='landing'?(landPh==='approach'||landPh==='rollout'):false;
-const RUTBR=DE?{0:['seat',[[0,1.2,1],3],[[-2,1.4,1],2.4]],1:['aft',[[0,-.34,2.95],3],[[.62,.02,.60],2.4],[[-.62,.02,.85],2.4]],5:['sight',[[.1,-.6,-10],4],[[-1.5,-.6,-10],2.4]],2:['gun',[[-9,-.4,-2],4]],3:['gun',[[9,-.4,-2],4]],8:['seat',[[-.2,.6,-14],3.4,'yoke',[-.12,.385,-6.105]],[[-.30,.915,-6.30],1.8,'yoke',[-.12,.385,-6.105]]]}
+const RUTBR=DE?{0:['seat',[[0,1.2,1],3],[[-2,1.4,1],2.4]],1:['aft',[[0,-.34,2.95],3],[[.62,.02,.60],2.4],[[-.62,.02,.85],2.4]],5:['sight',[[.1,-.6,-10],4],[[-1.5,-.6,-10],2.4]],2:['gun',[[-9,.5,-6.4],4]],3:['gun',[[9,.5,-6.4],4]],8:['seat',[[-.2,.6,-14],3.4,'yoke',[-.12,.385,-6.105]],[[-.30,.915,-6.30],1.8,'yoke',[-.12,.385,-6.105]]]}
  :{7:['desk',[[-1,.12,-1.35],3],[[.6,.2,-1.6],2.4]],0:['ck',[[.1,.55,-7.8],2.6],[[0,.75,-12],3.4],[[0,.05,-7.35],1.6]],5:['seat',[[0,-.3,-12],4],[[-2,-.6,-12],2.4]],2:['gun',[[-9,-.4,1],4]],3:['gun',[[9,-.4,1],4]],8:['seat',[[-.3,.8,-16],3.4,'thr',[-.030,.335,-7.715]],[[-.40,.27,-7.93],1.6,'thr',[-.030,.335,-7.715]]],9:['seat',[[.3,.8,-16],3.0,'yoke',[.565,.57,-7.462]],[[.19,.27,-7.93],2.4,'yoke',[.565,.57,-7.462]]],6:['table',[[-.72,.22,-8.55],3],[[.1,.1,-12],3]],1:['rest',[[-.4,.1,.6],4],[[-.3,.2,2.4],3]],4:['gun',[[0,.3,30],4]]};
 const rutBrT=k=>[RUTBR[k][0],k>7?(state==='takeoff'?'Flying the takeoff':'Flying the landing'):k===0&&!DE?'Calling out speed with the pilots':state==='takeoff'?'Braced for takeoff':'Braced for landing',RUTBR[k].slice(1),''];
 function rutStart(i){if(!rutOk()||(SG&&SG.jump))return;const hot=rutNear()&&!rutBomb();
