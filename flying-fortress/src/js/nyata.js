@@ -18,9 +18,9 @@ function ffLine(o,t){const dx=t.x-o.x,dy=t.y-o.y,dz=t.z-o.z,l=dx*dx+dy*dy+dz*dz|
     const k=(x*dx+y*dy+z*dz)/l;if(k<=0||k>=1)continue;const ex=x-dx*k,ey=y-dy*k,ez=z-dz*k;if(Math.abs(ey)<3.5&&ex*ex+ez*ez<130)return true;}return false;}
 /* juruterbang nampak pengebom di laluannya dan mengelak; yang cedera atau kawalan rosak tak sempat */
 const _av=new V3();
-function colAvoid(f,dir){if(state!=='play'||(f.dm&&(f.dm.pilot>.45||f.dm.tail>.7)))return;const p=f.m.position,v=f.vel;if(p.lengthSq()>1.6e7)return;const vv=v.lengthSq()||1;let bt=2.2,b=null;
-  for(const T of flkFleet()){if(!T.ok)continue;const c=T.m.position,x=c.x-p.x,y=c.y-p.y,z=c.z-p.z;if(x*x+y*y+z*z>250000)continue;const t=(x*v.x+y*v.y+z*v.z)/vv;if(t<=0||t>=bt)continue;const mx=v.x*t-x,my=v.y*t-y,mz=v.z*t-z;if(Math.abs(mx)>32||Math.abs(my)>17||Math.abs(mz)>32)continue;bt=t;b=[mx,my,mz];}
-  if(!b)return;const w=clamp((2.2-bt)/1.1,.25,1.8);_av.set(b[0]*.35,(b[1]>=0?1:-1)*18,b[2]*.1).normalize();dir.addScaledVector(_av,w).normalize();f.avd=.4;}
+function colAvoid(f,dir){if(state!=='play'||(f.dm&&(f.dm.pilot>.45||f.dm.tail>.7)))return;const p=f.m.position,v=f.vel;if(p.lengthSq()>1.6e7)return;const vv=v.lengthSq()||1;let bt=3,b=null;
+  for(const T of flkFleet()){if(!T.ok)continue;const c=T.m.position,x=c.x-p.x,y=c.y-p.y,z=c.z-p.z;if(x*x+y*y+z*z>810000)continue;const t=(x*v.x+y*v.y+z*v.z)/vv;if(t<=0||t>=bt)continue;const mx=v.x*t-x,my=v.y*t-y,mz=v.z*t-z;if(Math.abs(mx)>32||Math.abs(my)>17||Math.abs(mz)>32)continue;bt=t;b=[mx,my,mz];}
+  if(!b)return;const w=clamp((3-bt)/1.2,.25,1.8);_av.set(b[0]*.35,(b[1]>=0?1:-1)*18,b[2]*.1).normalize();dir.addScaledVector(_av,w).normalize();f.avd=.5;}
 /* 2. perlanggaran: pejuang (terbang atau sedang jatuh) dengan pengebom */
 const COO={kind:'sq',kills:0,name:''},_cpt=new V3(),_cwg=new V3();
 function colStep(dt){if(state!=='play'||NET.role==='client')return;

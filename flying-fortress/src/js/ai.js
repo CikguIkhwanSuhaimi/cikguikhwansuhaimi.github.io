@@ -20,7 +20,7 @@ function rotAround(v,axis,ang){
   _c.crossVectors(axis,v);v.multiplyScalar(c).addScaledVector(_c,sn).addScaledVector(axis,k);
 }
 function flyStep(F,dt,dir,vT,maxG,rollRate,fine,fc){
-  const fw=F.fw,up=F.up;
+  const fw=F.fw,up=F.up;if(F.pf){const nl=pfN(F);maxG=Math.min(F.avd>0?maxG:pfHold(F,maxG),Math.max(.3,nl));rollRate*=pfRoll(F);{const my=pfMaxY(F);if(dir.y>my){const h=Math.hypot(dir.x,dir.z)||1e-3,c=Math.sqrt(1-my*my)/h;if(h<.02){dir.x=F.fw.x;dir.z=F.fw.z;dir.y=my;dir.normalize();}else dir.set(dir.x*c,my,dir.z*c);}}if(nl<1.15&&dir.y>-.25){dir.y-=.35*(1.4-nl);dir.normalize();}}
   const cosE=clamp(fw.dot(dir),-1,1),err=Math.acos(cosE);
   _a.copy(dir).addScaledVector(fw,-cosE);const la=_a.length();
   if(la>1e-5)_a.multiplyScalar(1/la);else _a.copy(up);
@@ -45,7 +45,8 @@ function flyStep(F,dt,dir,vT,maxG,rollRate,fine,fc){
     if(sn>1e-7){ax.multiplyScalar(1/sn);const ang=Math.min(Math.asin(Math.min(1,sn)),fine*dt);rotAround(fw,ax,ang);rotAround(up,ax,ang);}
   }
   fw.normalize();up.addScaledVector(fw,-up.dot(fw)).normalize();
-  F.v=clamp(F.v+(-9.81*fw.y*0.85+(vT-F.v)*0.4-0.35*(nEff-1)*(nEff-1))*dt,F.vmin,F.vmax);
+  if(F.pf){F.nG=nEff;F.v=clamp(F.v+(-9.81*fw.y+pfAcc(F,vT,Math.max(1,Math.abs(nEff))))*dt,F.vmin,F.vmax);}
+  else F.v=clamp(F.v+(-9.81*fw.y*0.85+(vT-F.v)*0.4-0.35*(nEff-1)*(nEff-1))*dt,F.vmin,F.vmax);
   F.va.copy(fw).multiplyScalar(F.v);F.vel.set(F.va.x,F.va.y,F.va.z+SPEED);
   F.m.position.addScaledVector(F.vel,dt);
   _e.crossVectors(up,fw);_m4.makeBasis(_e,up,fw);F.m.quaternion.setFromRotationMatrix(_m4);
@@ -78,15 +79,16 @@ function spawnFighter(type,sOv,af,q){
   const head=type==='head';
   const f={ace:false,m:makeFighter('enemy'),state:'fly',mode:'approach',s,type,hp:8,max:8,c:{eng:4,wl:6,wr:6,tail:6,pilot:2.5,fuel:4},leak:false,leakT:0,engOut:false,bailT:0,fire:false,fireT:0,fl:false,r:6.5,tgt:T,t:0,age:0,pass:0,closeSeen:false,fireT:rnd(.2,.7),burst:0,burstT:0,bx:0,by:0,smokeT:0,spin:0,evS:1,vmin:head?85:105,vmax:270,vc:head?100:rnd(140,155),vatk:head?108:rnd(172,190),g:4.5,roll:2.4,off:new V3(),standOff:new V3(),lastHit:null};
   const p=f.m.position;
-  if(type==='rear'){p.set(tc.x+s*rnd(300,1200),tc.y+rnd(100,450),tc.z+rnd(4300,5100));f.off.set(rnd(-14,14),rnd(25,45),0);}
-  else if(type==='side'){p.set(tc.x+s*rnd(1500,2400),tc.y+rnd(150,450),tc.z+rnd(2600,3600));f.off.set(s*rnd(0,12),rnd(25,45),0);}
+  if(type==='rear'){p.set(tc.x+s*rnd(3400,4200),tc.y+rnd(250,650),tc.z+rnd(200,1500));f.standOff=new V3(s*rnd(60,260),rnd(70,190),rnd(800,1100));f.off.set(rnd(-14,14),rnd(25,45),0);}
+  else if(type==='side'){p.set(tc.x+s*rnd(3400,4200),tc.y+rnd(200,500),tc.z+rnd(-900,500));f.standOff=new V3(s*rnd(450,800),rnd(80,200),rnd(550,850));f.off.set(s*rnd(0,12),rnd(25,45),0);}
   else{p.set(tc.x+s*rnd(300,1200),tc.y+rnd(50,300),tc.z-rnd(4300,5000));f.off.set(s*rnd(5,20),rnd(30,50),0);}
   f.tac=q?q.tac:'single';f.gk=q?q.k:1;f.gid=q?q.gid:0;f.sk=sk;
   /* serang dari arah matahari: hanya juruterbang berpengalaman, hari cerah */
   if(sk>.55&&(!q||q.tac!=='pincer')&&(weather==='clear'||weather==='dawn')&&(G?G.sun:Math.random()<.55)){const sx=Math.sign(sunDir.x)||1;f.s=sx;p.x=tc.x+sx*Math.abs(p.x-tc.x);p.y+=rnd(250,500);f.sun=true;}
   if(q){const ox=q.j-(q.k-1)/2;if(q.tac==='abreast'){p.x+=ox*rnd(70,110);f.off.x+=ox*rnd(10,18);}else if(q.tac==='dive'){p.y+=rnd(500,850);}else if(q.tac==='low'){p.y-=rnd(250,420);}}
-  wp.copy(tc).add(f.off);interceptDir(dd,p,wp,235);
-  initFlyer(f,dd,235);
+  pfSet(f,DE?(f.m.userData.rk==='spit'?'spit':'hurri'):'bfG');const v0=f.vL*(f.tac==='dive'?1.12:1.02);if(!head){f.mode='reposition';f.standOff.x=Math.abs(f.standOff.x)*f.s+(q?(q.j-(q.k-1)/2)*70:0);}   /* dipandu memotong dari sisi, kemudian berpusing masuk di belakang (dulu mengejar lurus dari 5 km) */
+  wp.copy(tc).add(head?f.off:f.standOff);interceptDir(dd,p,wp,v0);
+  initFlyer(f,dd,v0);
   f.af=af||null;scene.add(f.m);fighters.push(f);
   if(camp&&Math.random()<Math.min(.03,.004+camp.m*.0007)){
     aceOn=true;f.ace=true;f.sk=Math.max(f.sk,rnd(.88,.98));for(const k in f.c)f.c[k]*=1.5;f.c0=null;f.hp*=1.3;f.max=f.hp;
@@ -194,9 +196,8 @@ function fighterStatus(f,dt){
     if(D.tail>.45&&Math.random()<dt*5){const e=fEmit(f,0,.5,-4);spawnPart('smoke',e.x,e.y,e.z,0,0,0,1.1,3,.9,SPEED);}
    }
    /* prestasi menurun ikut kerosakan sebenar */
-   f.vmax=Math.min(f.vmax,270-90*D.eng);
-   f.roll=2.4*(1-.5*Math.max(D.wl,D.wr))*(1-.4*D.pilot);
-   f.g=4.5*(1-.35*D.tail)*(1-.3*Math.max(D.wl,D.wr));
+   f.roll=f.pf.r*(1-.5*Math.max(D.wl,D.wr))*(1-.4*D.pilot);
+   f.g=6.5*(1-.35*D.tail)*(1-.3*Math.max(D.wl,D.wr));
    if(!f.ace&&f.mode==='approach'&&(D.pilot>.4||f.hp<f.max*.45||D.eng>.6)&&Math.random()<dt*.6){f.mode='egress';f.t=0;f.burst=0;}
    f.jolt=Math.max(0,(f.jolt||0)-dt*2.5);}
   if(f.leak){
@@ -206,7 +207,7 @@ function fighterStatus(f,dt){
   if(f.fl&&Math.random()<dt*10)spawnPart('trail',p.x,p.y-.4,p.z,0,-1,0,1.2,5,1.8,SPEED);
   if(f.engOut){
     if(Math.random()<dt*20)spawnPart('smoke',p.x,p.y,p.z+2,0,rnd(0,1.5),0,2.6,7,2,SPEED);
-    f.vmax=135;f.vc=Math.min(f.vc,120);
+    f.vc=Math.min(f.vc,120);
     if(f.mode!=='egress')f.mode='egress';
     f.bailT-=dt;if(f.bailT<=0){killFighter(f,f.lastHit,'bail');return false;}
   }
@@ -218,7 +219,7 @@ function fighterStatus(f,dt){
 }
 function hitEscort(e,b){
   e.hp-=Math.min(b.dmg,9)*.2;sparks(b.pos,3,SPEED);sndHitF();
-  if(!e.leak&&Math.random()<0.3){e.leak=true;e.leakT=rnd(25,60);radio('Mustang: Glycol leak! I will not last long.');}
+  if(!e.leak&&Math.random()<(e.pf&&e.pf.k==='p47'?.06:.3)){   /* P-47: enjin sejukan udara, tiada radiator */e.leak=true;e.leakT=rnd(25,60);radio('Mustang: Glycol leak! I will not last long.');}
   if(e.hp<=0)downEscort(e,'struct');
 }
 function downEscort(e,cause){
@@ -255,26 +256,27 @@ function updateFighter(f,dt){
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
   f.t+=dt;f.age+=dt;
-  if(f.age>85&&f.mode!=='egress'&&f.mode!=='evade'){f.mode='egress';f.t=0;}
+  if(f.age>150&&f.mode!=='egress'&&f.mode!=='evade'){f.mode='egress';f.t=0;}
   if(f.mode!=='evade'&&f.mode!=='egress'){
     for(const e of escorts){
       wp.copy(p).sub(e.m.position);const de=wp.length();
       if(de<380+220*(f.sk||.5)&&de>20){wp.multiplyScalar(1/de);if(e.fw.dot(wp)>0.93-.05*(f.sk||.5)){f.mode='evade';f.t=0;f.evS=Math.random()<.5?-1:1;f.burst=0;dfReact(f,e);break;}}
     }
   }
-  let vT=f.vc,g=f.g;
+  let vT=f.vc,g=Math.min(f.g,4.5);const gk=f.g/6.5;
   if(f.mode==='approach'){
     const sc=clamp((d-820)/350,0,1);   /* titik laluan di atas sasaran hanya masa menghampiri; dalam jarak tembak hidung mesti ke sasaran (dulu peluru lalu ~15-20 m di atas) */
     wp.copy(tc).addScaledVector(f.off,sc);
     uw.copy(wp).sub(p);const dw=uw.length()||1;uw.multiplyScalar(1/dw);
-    if(dw>950)interceptDir(dd,p,wp,dw>1700?235:f.vatk);else gunDir(dd,f.vel,uw,520);
+    if(dw>950)interceptDir(dd,p,wp,pfV(f,dw>1700?235:f.vatk));else gunDir(dd,f.vel,uw,520);
     vT=dw>1700?235:f.vatk;
     if(d<330)f.closeSeen=true;
     const away=-f.vel.dot(uu);
     const rk=1-(f.sk===undefined?.5:f.sk),aligned=dw<Math.min(930,(f.type==='head'?700:DE?400:520)*(1+.7*rk+.35*rk*boxF))&&dw>60&&f.fw.dot(dd)>(f.type==='head'?0.9984:0.9994)-(DE?.0008:.003)*rk;
     f.dw=dw;if(f.burst>0){f.burstT-=dt;if(f.burstT<=0){f.burstT=DE?.04:.07;f.burst--;enemyShot(f);}}
     else if(aligned){f.fireT-=dt;if(f.fireT<=0){f.burst=(DE?rnd(TUN.db,TUN.db*2):rnd(6,12))|0;f.fireT=rnd(.5,1.1);f.burstT=0;const bq=.006*TUN.dq;f.bx=rnd(-bq,bq);f.by=rnd(-bq,bq);}}
-    if(d<(f.type==='head'?340:270)+260*rk+150*rk*boxF||(f.closeSeen&&away>0&&d<500)){f.mode='break';f.t=0;f.pass++;f.closeSeen=false;f.burst=0;}
+    const cl=Math.max(0,f.vel.dot(uu));   /* jarak pecah ikut laju rapat dan kadar guling pesawat */
+    if(d<(f.type==='head'?190+1.15*cl:170+1.7*cl)+260*rk+150*rk*boxF||(f.closeSeen&&away>0&&d<500)){f.mode='break';f.t=0;f.pass++;f.closeSeen=false;f.burst=0;}
   }else if(f.mode==='break'){
     const ox=Math.abs(p.x-tc.x)>4?Math.sign(p.x-tc.x):f.s;
     dd.copy(f.fw).multiplyScalar(0.2);wp.set(ox*0.75,(p.y>tc.y+6?-0.65:0.65),0);dd.add(wp).normalize();
@@ -287,8 +289,8 @@ function updateFighter(f,dt){
       else{f.mode='reposition';f.standOff.set(f.s*rnd(100,350),rnd(40,200),f.type==='head'?-1300:1000);}
     }
   }else if(f.mode==='reposition'){
-    wp.copy(tc).add(f.standOff);interceptDir(dd,p,wp,f.vc);vT=f.vc;g=5.5;
-    if(p.distanceTo(wp)<280||f.t>45){f.mode='approach';f.t=0;f.closeSeen=false;f.off.set(rnd(-14,14),rnd(25,45),0);}
+    wp.copy(tc).add(f.standOff);interceptDir(dd,p,wp,pfV(f,235));vT=235;g=5.5;
+    if(p.distanceTo(wp)<280||f.t>70){f.mode='approach';f.t=0;f.closeSeen=false;f.off.set(rnd(-14,14),rnd(25,45),0);}
   }else if(f.mode==='egress'){
     wp.copy(p).sub(tc);wp.y=0;const h=Math.hypot(wp.x,wp.z)||1;dd.set(wp.x,-0.25*h,wp.z).normalize();vT=225;
   }else{
@@ -301,7 +303,7 @@ function updateFighter(f,dt){
     if(D.eng>.5&&Math.sin(tt*5.7)>.85)vT*=.8;
     dd.normalize();}}
   if(f.mode!=='approach'||d<420)colAvoid(f,dd);
-  flyStep(f,dt,dd,vT,f.avd>0?Math.max(g,7):g,f.roll,f.mode==='approach'?0.2:0);if(f.avd>0)f.avd-=dt;
+  flyStep(f,dt,dd,vT,(f.avd>0?Math.max(g,7):g)*gk,f.roll,f.mode==='approach'?0.2:0);if(f.avd>0)f.avd-=dt;
   {const D=f.dm;if(D){const asy=D.wr-D.wl;f.m.rotateZ(asy*.35+(f.jolt||0)*Math.sin(f.age*40)*.12);if(f.jolt)f.m.rotateX((f.jolt||0)*Math.sin(f.age*33)*.05);}}
   if(f.hp<f.max*0.55){f.smokeT-=dt;if(f.smokeT<=0){f.smokeT=0.05;spawnPart('smoke',p.x,p.y,p.z,0,rnd(0,1.5),0,2.8,6,1.7,SPEED);}}
   passSnd(f);
@@ -640,7 +642,7 @@ function spawnEscorts(n,near){
   for(let i=0;i<(n||2);i++){
     const e={m:makeFighter('escort'),state:'fly',kind:'escort',name:'Mustang',hp:14,leak:false,leakT:0,kills:0,claims:0,tgt:null,retarget:0,cool:0,engT:0,ft:0,wi:[0,2,1,3][i%4],alt:[120,175,235,290][i%4],vmin:95,vmax:285,vc:150,g:4,roll:1.8,wpv:new V3()};
     e.m.position.set((i%2?1:-1)*((near?450:900)+(i>1?130:0)),e.alt,(near?950:4800)+(i>1?160:0));scene.add(e.m);
-    initFlyer(e,new V3(0,0,-1),near?150:260);
+    pfSet(e,DE?(e.m.userData.rk==='zE'?'zE':'bfE'):escP47()?'p47':'p51');initFlyer(e,new V3(0,0,-1),near?e.vc:e.vL);
     escorts.push(e);
   }
   radio('Mustang: Little Friends are here! We have your high cover.');
@@ -657,13 +659,13 @@ function updateEscort(e,dt,time){
   }
   if(dfEscort(e,dt))return;
   if(e.state!=='fly')return;
-  let vT=e.vc,g=e.g;const eC=egC(e),eS=e.gd?.55:1;if(p.distanceTo(eC)>1500)vT=270;
+  let vT=e.vc,g=4;const eC=egC(e),eS=e.gd?.55:1;if(p.distanceTo(eC)>1500)vT=270;
   if(e.tgt){
     const tp=e.tgt.m.position;
     wp.copy(tp).addScaledVector(e.tgt.vel,Math.min(1.2,p.distanceTo(tp)/300));
     uw.copy(wp).sub(p);const dw=uw.length()||1;uw.multiplyScalar(1/dw);
     rv.copy(e.vel).sub(e.tgt.vel);
-    if(dw>500)interceptDir(dd,p,wp,250);else{uw.copy(tp).sub(p).normalize();gunDir(dd,rv,uw,600);}   /* gunDir sudah kira gerakan relatif: jangan tambah pendahulu dua kali (dulu escort hampir tak pernah kena) */
+    if(dw>500)interceptDir(dd,p,wp,pfV(e,250));else{uw.copy(tp).sub(p).normalize();gunDir(dd,rv,uw,600);}   /* gunDir sudah kira gerakan relatif: jangan tambah pendahulu dua kali (dulu escort hampir tak pernah kena) */
     vT=dw>600?260:clamp(e.tgt.v+(dw-120)*0.12,e.tgt.v-15,260);g=6.5;
     e.ft-=dt;
     if(dw<380&&dw>35&&e.fw.dot(dd)>0.9965&&e.ft<=0){
@@ -671,7 +673,7 @@ function updateEscort(e,dt,time){
       _a.copy(e.fw);const jq=.009+.02*(1-(e.sk||.6));if(!(e.jt>0)){e.jt=.5;e.jx=rnd(-jq,jq);e.jy=rnd(-jq,jq);}e.jt-=.09;_a.x+=e.jx+rnd(-1,1)*.007;_a.y+=e.jy+rnd(-1,1)*.007;_a.z+=e.jx*.5+rnd(-1,1)*.007;_a.normalize();
       _b.copy(e.vel).addScaledVector(_a,600);
       fD.copy(p).addScaledVector(e.fw,3);
-      e.firedAt=time;if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);spawnBulletV('a',fD,_b,1.4,1.7,e);e.fired=(e.fired||0)+1;stats.efired=(stats.efired||0)+1;
+      e.firedAt=time;if(fD.length()<2600)spawnPart('flash',fD.x,fD.y,fD.z,0,0,0,fD.length()<800?2.2:5,-.5,.06,SPEED);spawnBulletV('a',fD,_b,1.4,e.pf?e.pf.dm:1.7,e);e.fired=(e.fired||0)+1;stats.efired=(stats.efired||0)+1;
     }
   }else{
     e.wpv.set(RACE[e.wi][0]*eS,e.alt*(e.gd?.7:1),RACE[e.wi][2]*eS).add(eC);
