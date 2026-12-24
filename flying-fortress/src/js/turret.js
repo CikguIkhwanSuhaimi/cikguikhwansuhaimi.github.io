@@ -323,7 +323,7 @@ function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.
   {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15}];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
 function menuBattle(dt){
-  if(garageOn){if(fighters.length)fighters.slice().forEach(removeFighter);return;}
+  if(garageOn||PB.on){if(fighters.length)fighters.slice().forEach(removeFighter);return;}
   if(!escorts.length&&Math.random()<dt*.05)spawnEscorts(2,true);
   for(const e of escorts.slice())if(e.state!=='fly'&&e.m.position.length()>4000){scene.remove(e.m);escorts.splice(escorts.indexOf(e),1);}
   mbT-=dt;mfT-=dt;
@@ -348,6 +348,7 @@ function camFix(own){
   camera.lookAt(_cf);
 }
 function menuCamera(dt){
+  if(PB.on&&!garageOn){pbCam(dt);return;}
   mT+=dt;
   let o,R,pit,ang;
   if(garageOn){const L=garageList(),it=L[gSel];o=it.o.position;R=it.k*gZ;pit=extPitch;ang=extYaw+mT*.14;}
@@ -724,7 +725,7 @@ function ckAnim(dt,time){
     A.TURN=ckS.roll*1.6+EV.b*2.2;A.bank=ckS.roll+EV.b;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}
 }
 let ckOn=false,ckView=false;
-function ckWant(){return !RUT.on&&((state==='play'&&ckView)||SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done')));}
+function ckWant(){return !RUT.on&&((state==='play'&&ckView)||SET.tlv!=='turret'&&(state==='takeoff'||(state==='landing'&&landPh&&landPh!=='fadeout'&&landPh!=='done'&&landPh!=='turun')));}
 const pilotsF=[-.6,.6].map(x=>{const g=mkFig('sit',0x6a5a40,0);g.scale.setScalar(.92);g.position.set(x*.62,-.46,-4.9);interior.add(g);return g;});
 {const bb=new THREE.Box3(),v=new THREE.Vector3();
   interior.children.slice().forEach(m=>{if(!m.isMesh||!m.geometry||m.userData.shell)return;const gt=m.geometry.type;if(gt==='LatheGeometry'||gt==='PlaneGeometry'||gt==='CircleGeometry'||(gt==='TorusGeometry'&&m.material.color&&m.material.color.getHexString()==='56603e'))return;
@@ -787,7 +788,7 @@ function applyView(dt,time,wash){
   if(!RUT.on)userPitch=clamp(userPitch,Math.max(T.pl[0]*D,cur===6&&T.side>0?-9:gPmin(cur,T.b+userYaw)),gPmax(cur,T.b+userYaw)<GLIM[cur][3]?gPmax(cur,T.b+userYaw):T.pl[1]*D);
   camera.position.set(T.p[0],T.p[1],T.p[2]);
   if(AC&&wGain){const t=AC.currentTime,nh=holeS.length+(P.leak&&(P.leak[0]||P.leak[1])?6:0);sndWh=Math.max(0,sndWh-dt*.25);
-    {const sp=state==='play'?1:state==='takeoff'||state==='landing'?Math.min(1.1,(P.v||0)/75):state==='menu'?.5:0;
+    {const sp=state==='play'?1:state==='takeoff'||state==='landing'?Math.min(1.1,(P.v||0)/75):state==='menu'?(PB.on?.12:.5):0;
      wGain.gain.setTargetAtTime(sp*(RUT.on?.07+.12*bayOpen:ckOn?.06:(cur===2||cur===3||cur===7)?.16:(cur===4||cur===6)?.11:.08),t,.25);}
     {const lv=muted?0:Math.min(.07,nh*.0016+sndWh*.03),gust=0.62+0.2*Math.sin(time*2.3)+0.12*Math.sin(time*5.9+2)+0.06*Math.sin(time*13.1),fb=(1500+Math.min(1400,nh*25)+sndWh*400)*(1+.05*Math.sin(time*3.1)+.035*Math.sin(time*8.3+1));
       whGain.gain.setTargetAtTime(lv*gust,t,.15);whF.frequency.setTargetAtTime(fb,t,.2);
@@ -797,7 +798,7 @@ function applyView(dt,time,wash){
   const bf=0.0022*(1+4*(wash||0))*(Math.sin(time*9.1)+Math.sin(time*13.7+1.3)*.6);
   camera.rotation.set(userPitch+bf+rnd(-1,1)*shake*0.02,T.b+userYaw+bf*.7+rnd(-1,1)*shake*0.02,rnd(-1,1)*shake*0.01+downRoll);
   crEl.style.visibility=cur<2?'visible':'hidden';rig.position.copy(camera.position);rig.rotation.set(PCEN(cur)*D,T.b+bf*.7,0);
-  {let hv=!(ext||kcT>0||state==='menu'||garageOn||walk||RUT.on);const real=realStep(hv,dt);if(real)hv=false;if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLIN.value=(RUT.on||walk||real)&&!DE?1:0;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARB.value=hv&&DE&&cur===0?1:0;NEARU.value=hv?(DE?([.35,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&(INT.ok||cur!==4&&cur!==7)?(cur===5?(INT.ok?.3:1.0):cur===4?.02:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
+  {let hv=!(ext||kcT>0||state==='menu'||garageOn||walk||RUT.on||TR.on&&!!TR.trk);const real=realStep(hv,dt);if(real)hv=false;if(bomber.userData.gunPiv)bomber.userData.gunPiv.forEach((pv,k)=>{pv.visible=!pv.userData.off&&!(hv&&(k===cur||(k===6&&(cur===6||cur===7))));if(pv.userData.hs)pv.userData.hs.visible=GLB.on?!(hv&&k===cur&&(k===1||k===0)):!(hv&&k===cur);});FPV=hv;GLIN.value=(RUT.on||walk||real)&&!DE?1:0;GLFP.value=hv&&(!ckOn||DE)?1:0;portals.forEach((g,j)=>{if(g)g.visible=hv&&j===cur&&SET.frame!=='tiada';});barrels.visible=hv;NEARB.value=hv&&DE&&cur===0?1:0;NEARU.value=hv?(DE?([.35,.5,.5,.5,.22,.45,.22,.22][cur]):GLB.on&&(INT.ok||cur!==4&&cur!==7)?(cur===5?(INT.ok?.3:1.0):cur===4?.02:.12):cur===4||cur===5||cur===7?400:cur===1?(GLB.on?.3:.95):cur!==0?2.2:(GLB.on?.3:1.2)):0;{const cp=camera.getWorldPosition(tmp3),pw=new V3();bomber.userData.props.forEach(pg=>{pg.getWorldPosition(pw);pg.visible=!pg.userData.gone&&(GLB.on||!(hv&&pw.distanceTo(cp)<(cur===4||cur===5||cur===7?16:5)));});}if(bomber.userData.gunGrp)bomber.userData.gunGrp.visible=GLB.on||!hv;
   if(GLB.on&&hv&&!ckOn){const pv=bomber.userData.gunPiv&&bomber.userData.gunPiv[cur],hs=pv&&pv.userData.hs;if(hs){const d=tmp3.set(0,0,-1).applyQuaternion(camera.quaternion);const yw=Math.atan2(-d.x,-d.z),pt=Math.asin(clamp(d.y,-1,1));if(pv.userData.hsY)hs.rotation.set(0,yw,0);else hs.rotation.set(pt,yw,0,'YXZ');}}frames.forEach((g,j)=>g.visible=!DE&&hv&&j===cur&&(j>1&&j!==4&&j!==5&&j!==7));refl.visible=hv&&REFL.includes(cur);sightH.visible=false;ringS.visible=hv&&RINGS.includes(cur);}
   {const tv=$('tlview'),sv=state==='takeoff'||state==='landing'||state==='play'?'':'none';const tx='COCKPIT';if(tv.style.display!==sv)tv.style.display=sv;if(tv.textContent!==tx)tv.textContent=tx;
    {const tn=$('tname'),tt=RUT.on?RUT.a.nm+' · '+RUT.a.job:ckOn?'COCKPIT':TURRETS[cur].n;if(tn.textContent!==tt)tn.textContent=tt;}
@@ -816,7 +817,7 @@ function applyView(dt,time,wash){
     camera.position.add(o);if(state==='takeoff'||state==='landing')gndLift(camera.position,2.5);_extL.set(o.x,o.y,o.z+extOz);camera.lookAt(_extL);camera.up.set(0,1,0);}
   if(kcT>0&&kcF&&!ext&&state==='play'){kcT-=dt;kcA+=dt*.5;if(!kcF.kc2&&kcT<1.3){kcF.kc2=1;kcA+=2.3;}const o=kcF.m.position,R2=kcF.kc2?14:26;camera.position.set(o.x+R2*Math.sin(kcA),o.y+(kcF.kc2?-3:7),o.z+R2*Math.cos(kcA));camera.lookAt(o);}
   document.body.classList.toggle('ext',ext||(kcT>0&&state==='play'));
-  if(state==='menu')menuCamera(dt);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
+  if(state==='menu')menuCamera(dt);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();if(TR.on&&TR.trk)trCam();
   camera.updateMatrixWorld(true);
 }
 

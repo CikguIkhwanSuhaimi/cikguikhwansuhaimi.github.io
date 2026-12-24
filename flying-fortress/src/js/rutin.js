@@ -112,6 +112,7 @@ function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
   if(R.gun||(!pov&&((state!=='play'&&!gnd)||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(state==='play'&&cur===a.k&&!RUT.on)))){rutTask(krGt(a.k),R);return;}   /* di senapang sendiri */
   if(B&&!a.fx){const S=a.s.bay!==undefined?RUTB.bay:a.s.gon!==undefined?RUTB.gon:RUTB.sight,w=bombDropped?(BAY.close>5.6?2:3):bayOpen<.98?0:1;const T=S[w];if(R.cur!==T||w===1||w===3)rutTask(T,R);return;}
   if(!pov&&DE&&a.k===5&&ckOn){R.last='';rutTask(krRest(5),R);return;}   /* jangan halang pandangan kokpit */
+  {const Z=suTask(a,pov);if(Z&&(pov||krFree(R,Z[0]))){R.last='';rutTask(Z,R);return;}}
   const nvR=false;
   const fr=R.a.k===6?5:R.a.k===5?6:-1,fo=fr>=0&&!DE?hdBrain(fr):null;let L=a.T.filter(t=>t[1]!==R.last&&!(a.k===6&&t[0]==='table'&&fo&&fo.cur&&fo.cur[0]==='map')&&!(a.k===5&&t[0]==='map'&&fo&&fo.a.s.table===1&&fo.cur&&fo.cur[0]==='table')&&!(nvR&&t[0]==='map')&&!(gnd&&t[1].startsWith('Calling'))&&!(bombDropped&&t[0]==='bay'));if(!pov){L=L.filter(t=>krFree(R,t[0]));if(!L.length||Math.random()<.4||R.last===undefined){R.last='';rutTask(krRest(a.k),R);return;}}
   if(pov){const F=L.filter(t=>krFree(R,t[0]));if(F.length)L=F;else{R.last='';rutTask(krRest(a.k),R);R.cur[1]=R.cur[1]||'Waiting for the way to clear';$('ruttask').textContent=R.cur[1];return;}}   /* jalan sempit: tunggu orang lain lalu dulu */

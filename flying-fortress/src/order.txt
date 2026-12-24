@@ -42,6 +42,10 @@ bidik
 ui
 hudui
 main
+suasana
+orang
+pangkalan
+turun
 photo
 lobi
 net

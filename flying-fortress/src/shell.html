@@ -246,7 +246,22 @@ body:has(#screen:not(.off)) #hud{visibility:hidden}
 /* taklimat */
 #screen.brief .card{padding:12px 12px 0}#screen.brief .card h1{font-size:21px!important;letter-spacing:2px}#screen.brief canvas{border:1px solid var(--ln)!important;border-radius:10px}#bfoot{background:rgba(11,13,9,.97);border-top:1px solid var(--ln)}#bfoot button{min-height:50px}
 #screen .bx{background:rgba(243,236,216,.05);border:1px solid var(--ln);border-radius:12px;padding:6px 10px;margin:0 0 12px}#screen .bx table{margin:0}
-</style><style>body.walk #sight,body.walk #fire,body.walk #iceglass,body.walk #wet,body.walk #cracks,body.walk #wipe,body.walk #frame,body.walk #rld{visibility:hidden!important}body.tk #fire,body.tk #rld{visibility:visible!important}body.real #sight,body.real #frame{display:none!important}</style><div id="hip"><i></i><i></i><i></i></div><div id="view"><canvas id="gl"></canvas></div><div id="tfade" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5"></div>
+</style><style>body.walk #sight,body.walk #fire,body.walk #iceglass,body.walk #wet,body.walk #cracks,body.walk #wipe,body.walk #frame,body.walk #rld{visibility:hidden!important}body.tk #fire,body.tk #rld{visibility:visible!important}body.real #sight,body.real #frame{display:none!important}</style><style id="menu3">
+body.turun #hud>*:not(#radio):not(#hctx){visibility:hidden!important}body.turun #hctx{visibility:visible}
+
+/* menu di atas pangkalan hidup: tajuk di atas, butang padat di bawah, tengah skrin dibiar terbuka */
+#screen.menu{background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 48%,rgba(6,8,5,.80) 78%,rgba(6,8,5,.92))}
+#screen.menu:has(.mm){padding:0;align-items:stretch}
+#screen.menu .card.mm{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:440px;min-height:100%;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+#screen.menu .card.mm #mtt{margin:0 0 auto;padding-bottom:16px}
+#screen.menu .card.mm #facs{margin:0;gap:7px}#screen.menu .card.mm #facs .fc{padding:7px 2px 6px!important}#screen.menu .card.mm #facs .fc svg{width:30px;height:18px;margin:0 auto 4px}#screen.menu .card.mm #facs .fc small br{display:none}#screen.menu .card.mm #facs .fc small{font-size:12px!important;margin-top:1px}
+#screen.menu .card.mm #facs .fc.on:before{display:none}
+#screen.menu .card.mm #facu{display:none}#screen.menu .card.mm #facnote:empty{display:none}#screen.menu .card.mm #facnote{margin:8px 0 0;font-size:14px;line-height:1.3;text-shadow:0 1px 3px #000}
+#screen.menu .card.mm .mr{margin-top:8px}#screen.menu .card.mm .mr button{margin:0;min-height:54px}
+#screen.menu .card.mm .mg{gap:7px;margin-top:7px}#screen.menu .card.mm .mg.q{grid-template-columns:repeat(4,1fr)}#screen.menu .card.mm .mg.q button{font-size:14px!important;letter-spacing:.4px;padding:8px 2px!important;min-height:46px;line-height:1.1}
+#screen.menu .card.mm .mg button{padding:8px 6px!important;min-height:48px;line-height:1.1}#screen.menu .card.mm button:not(.pri):not(.fc){background:rgba(14,16,12,.74)}
+@media (orientation:landscape){#screen.menu{background:linear-gradient(90deg,rgba(6,8,5,.88),rgba(6,8,5,.62) 34%,rgba(0,0,0,0) 62%)}#screen.menu .card.mm{max-width:390px;margin:0;padding-left:max(18px,env(safe-area-inset-left))}#screen.menu .card.mm #mtt b{font-size:27px!important;white-space:nowrap}#screen.menu .card.mm #mtt i{font-size:12px!important;margin-top:4px}#screen.menu .card.mm #mtt{padding-bottom:8px}#screen.menu .card.mm .mg button,#screen.menu .card.mm .mg.q button{min-height:42px}}
+</style><div id="hip"><i></i><i></i><i></i></div><div id="view"><canvas id="gl"></canvas></div><div id="tfade" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5"></div>
 <div id="hud">
   <div id="vig"></div>
   <div id="glare"></div>

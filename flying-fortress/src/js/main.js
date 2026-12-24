@@ -33,7 +33,7 @@ function updateDrone(dt){
   const work=P.e.filter(v=>v>0).length;const r=0.72+0.28*work/4;
   drone.forEach(d=>d[0].frequency.setTargetAtTime(d[1]*r,AC.currentTime,.4));
   if(!ENG.g)return;const t=AC.currentTime;ENG.lastPw=0;const fly=state==='play'||state==='takeoff'||state==='landing'||state==='down';
-  let pw=fly?1:state==='menu'&&!garageOn?.35:0;
+  let pw=fly?1:state==='menu'&&!garageOn&&!PB.on?.35:0;
   if(state==='takeoff')pw=tkPh==='park'?(tkT<2.6?0:.25):tkPh==='taxi'?.34:tkPh==='runup'?.3:tkPh==='roll'?Math.min(1.1,.5+tkT*.25):tkPh==='climb'?1.05:.95;
   else if(state==='play')pw=rstate==='form'?.95:.82;
   if(state==='landing')pw=landPh==='approach'||landPh==='peel'?.75:landPh==='rollout'?.5:landPh==='taxi'?(LC.pk?.05:.22):landPh==='stop'||landPh==='done'||landPh==='fadeout'?.15:.6;
@@ -81,7 +81,7 @@ function update(dt){
   updateFleet(dt,time);}
   hfUI();hfZoom(dt);hudStep();if(!RUT.on&&$('hip').style.display!=='none')$('hip').style.display='none';
   chinSight();tailSight();realHeat();
-  intStep(dt);hdStep(dt);krStep(dt);   /* juga masa takeoff/landing: dulu dalaman tertinggal terpapar dalam kokpit */
+  intStep(dt);hdStep(dt);krStep(dt);suStep(dt);pbStep(dt);trStep(dt);   /* juga masa takeoff/landing: dulu dalaman tertinggal terpapar dalam kokpit */
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
   if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${DE?Math.max(0,Math.round(AL/10)*10).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')+' ft'} · ${DE?Math.round((state==='takeoff'?tkV:landV)*3.6)+' km/h':Math.round((state==='takeoff'?tkV:landV)*2.237)+' mph'}`;if(ae.textContent!==tx)ae.textContent=tx;}

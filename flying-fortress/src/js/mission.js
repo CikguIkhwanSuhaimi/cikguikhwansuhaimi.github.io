@@ -297,9 +297,9 @@ function updateLanding(dt){
     ground.position.y=-altT;AL=altT;airfield.position.set(-q.x,-altT,-q.z);GROT.x=q.x;GROT.z=q.z;
     if(landGear)setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);else setTilt(0,0,q.psi);
     if(!LC.pk&&q.park){LC.pk=1;P.cut=true;afCrewTo(LC.slotMe);radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
-    if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){landPh='done';endMission();}
+    if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){if(ts>420||!trStart()){landPh='done';endMission();}}
   }
-  if(landPh==='taxi'||landPh==='peel'){}else if(landGear){const cw=LC.cw||0,cr=landPh==='approach'?cw*(1-sstep(.86,1,landT/TA)):landPh==='rollout'?cw*.15*Math.exp(-landT*1.2):0;setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0,-cr*.5,cr);}else setTilt(0);
+  if(landPh==='taxi'||landPh==='peel'||landPh==='turun'){}else if(landGear){const cw=LC.cw||0,cr=landPh==='approach'?cw*(1-sstep(.86,1,landT/TA)):landPh==='rollout'?cw*.15*Math.exp(-landT*1.2):0;setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0,-cr*.5,cr);}else setTilt(0);
 }
 /* ---------- cuaca ---------- */
 const stars=new THREE.Points((()=>{const g=new THREE.BufferGeometry();const a=new Float32Array(2100);for(let i=0;i<700;i++){const u=Math.random()*2-1,t=Math.random()*6.283,r=Math.sqrt(1-u*u);a[i*3]=Math.cos(t)*r*5500;a[i*3+1]=Math.abs(u)*5200+200;a[i*3+2]=Math.sin(t)*r*5500;}g.setAttribute('position',new THREE.BufferAttribute(a,3));return g;})(),new THREE.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false,transparent:true,depthWrite:false}));
@@ -665,6 +665,7 @@ function updateRoute(dt){
 }
 let rTmr=0,flakMsg=-99;
 function resetFleet(){
+  if(PB.up&&TR.on)trStop();
   castHome();fleet.forEach(T=>{T.cut=false;T.cutE=null;});
   try{clearFlak();}catch(e){}
   fighters.slice().forEach(removeFighter);
@@ -872,9 +873,10 @@ function setMenuLook(on,gar){
 }
 function menuBoot(){
   endless=false;if(realCamp){camp=realCamp;realCamp=null;}
+  if(PB.up&&PB.on&&state==='menu'&&!garageOn&&PB.key===pbKey())return;   /* kembali dari tetapan atau rekod: pangkalan terus hidup */
   state='menu';garageOn=false;mT=0;mI=0;ext=false;kcT=0;document.body.classList.remove('ext');
   resetFleet();wingmen.forEach((w,i)=>{if(!w.m.parent)scene.add(w.m);w.m.visible=true;w.ok=true;w.state='form';});
-  weather='dawn';applyWeather('dawn');refreshLivery();applyFrame();
+  PB.on=false;weather='dawn';applyWeather('dawn');refreshLivery();applyFrame();if(PB.up){if(PB.g){pbClear();PB.r.visible=false;}pbOn();}
 }
 /* menu utama sahaja tanpa panel; skrin lain dalam menu (tetapan, rekod, cara main, co-op, teater) dapat panel gelap supaya teks jelas atas latar 3D */
 new MutationObserver(()=>{const c=$('card');c.classList.toggle('mm',!!c.querySelector('#facs'));}).observe($('card'),{childList:true});
@@ -883,9 +885,9 @@ function showMenu(){
   const best=(()=>{try{return +localStorage.getItem(ENDK)||0;}catch(e){return 0;}})();
   const sd=saved&&saved.date?new Date(saved.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
   $('card').innerHTML=`<div id="mtt">${DE?'<b>BATTLE OF BRITAIN</b><i>HE 111 GUNNER · 1940</i>':'<b>FLYING FORTRESS</b><i>B-17 GUNNER · 1943-44</i>'}</div>${facStrip()}
-  <div style="margin-top:12px">${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
-  <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl"${saved?'':' style="grid-column:1/-1"'}>ENDLESS${best?` · ${best}`:''}</button><button id="coop" style="grid-column:1/-1">CO-OP · PLAY WITH FRIENDS</button></div>
-  <div class="mg"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO PLAY</button></div>`;
+  <div class="mr">${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
+  <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl">ENDLESS${best?` · ${best}`:''}</button><button id="coop"${saved?' style="grid-column:1/-1"':''}>${saved?'CO-OP · PLAY WITH FRIENDS':'CO-OP'}</button></div>
+  <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO</button></div>`;
   facWire();
   if($('cont'))$('cont').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;showBase();});
   $('nw').addEventListener('click',showTheatrePick);
@@ -915,11 +917,11 @@ function facStrip(){const cur=DE?'de':'us',F=FACS.find(f=>f.id===cur);
   #facs .fc.on{opacity:1;border-color:#e8c25a;background:rgba(60,48,14,.72);box-shadow:0 0 0 1px #e8c25a inset,0 0 14px rgba(232,194,90,.3)}#facs .fc.on b{color:#ffd27a}
   #facs .fc.on:before{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#e8c25a}
   #facs .fc.off{opacity:.3}#facu{font-size:11px;letter-spacing:.5px;text-align:center;margin:10px 0 0;color:#f4e3b8;text-shadow:0 1px 3px #000,0 0 8px #000}#facnote{font-size:11px;margin:4px 0 0;color:#ffd27a;text-align:center;min-height:0}
-  #mtt{text-align:center;margin:4px 0 2px}#mtt b{display:block;font:normal ${DE?'clamp(24px,8.2vw,44px)':'clamp(28px,10vw,48px)'}/1 'BOps',Impact,'Arial Narrow Bold','Haettenschweiler','Franklin Gothic Bold',sans-serif;letter-spacing:2px;color:#f3dfae;text-shadow:0 2px 0 #6b4a1c,0 4px 12px rgba(0,0,0,.6)}
+  #mtt{text-align:center;margin:4px 0 2px}#mtt b{display:block;font:normal ${DE?'clamp(22px,7.4vw,42px)':'clamp(28px,10vw,48px)'}/1 'BOps',Impact,'Arial Narrow Bold','Haettenschweiler','Franklin Gothic Bold',sans-serif;letter-spacing:2px;color:#f3dfae;text-shadow:0 2px 0 #6b4a1c,0 4px 12px rgba(0,0,0,.6)}
   #mtt i{display:block;font-style:normal;font:bold clamp(10px,3.2vw,13px) 'Courier New',monospace;letter-spacing:3px;color:#ffd27a;margin-top:8px;text-shadow:0 1px 3px #000}
   .mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mg button{margin:0!important;padding:12px 6px!important;font-size:14px!important;text-align:center}
   #card button.pri small{display:block;font-size:11px;opacity:.75;margin-top:3px;letter-spacing:.5px}</style>
-  <div id="facs">${FACS.map(f=>`<button class="fc${f.id===cur?' on':''}${f.off?' off':''}" data-f="${f.id}">${f.ic}<b>${f.n}</b><small>${f.s}<br>${f.t}</small></button>`).join('')}</div><p id="facu">${F.u}</p><p id="facnote"></p>`;}
+  <div id="facs">${FACS.map(f=>`<button class="fc${f.id===cur?' on':''}${f.off?' off':''}" data-f="${f.id}">${f.ic}<b>${f.n}</b><small>${f.s}${f.off?'':' · '+f.t}</small></button>`).join('')}</div><p id="facu">${F.u}</p><p id="facnote"></p>`;}
 function facWire(){document.querySelectorAll('#facs .fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f,cur=DE?'de':'us';
   if(f==='raf'){$('facnote').textContent='RAF Bomber Command is not built yet.';return;}
   if(f===cur){$('facnote').textContent='';return;}
@@ -985,6 +987,7 @@ const GINFO_DE=['Heinkel He 111H-2/H-3, KG 53 "Legion Condor". Crew of 5, up to 
  'Hawker Hurricane Mk I. Eight .303 Brownings, steady gun platform, the RAF fighter that shot down most German aircraft in 1940. Model is the Mk IIb standing in for the Mk I.'];
 const EMBN=['Fortress','Eagle','Hornbill','Swallow','Star','Bomb','Pin-up'],COLS=['#c8362a','#e0b030','#3f7fc8','#7a4fa0','#d86a20','#3a9a5a','#e8e4d0','#202020'];
 function showGarage(){
+  if(PB.on){pbOff();resetFleet();wingmen.forEach(w=>{w.m.visible=true;});weather='dawn';applyWeather('dawn');}
   garageOn=true;setMenuLook(true,true);ext=false;
   const L=garageList();[dispM,dispE,dispT,dispZ].forEach(m=>{m.visible=gSel>=5&&L[gSel]&&L[gSel].o===m;m.position.set(0,-12,-110);});
   const it=L[gSel],D=LIVD[gSel];
