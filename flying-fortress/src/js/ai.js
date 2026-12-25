@@ -617,6 +617,7 @@ function aimGuns(m,gunners,dt){
     tp=clamp(tp,gPmin(k,ty),gPmax(k,ty));
     if(u.yw===undefined){u.yw=ty;u.pt=tp;}
     if(m===P.m&&krLeaving(k)){ty=u.yw;tp=u.pt;}   /* gunner baru melepaskan senapang: laras diam sampai kepalanya sudah jauh */
+    if(k===1&&!DE&&m===P.m&&BO.dn){ty=0;tp=-1.5708;}   /* pintu bola hanya boleh dibuka bila laras tepat ke bawah */
     let ey=ty-u.yw;if(L[1]>=3)ey=Math.atan2(Math.sin(ey),Math.cos(ey));const mr=L[4]*dt;
     u.yw+=clamp(ey*Math.min(1,dt*12),-mr,mr);u.pt+=clamp((tp-u.pt)*Math.min(1,dt*12),-mr,mr);
     g.aimE=Math.hypot(Math.atan2(Math.sin(ry-u.yw),Math.cos(ry-u.yw))*Math.cos(u.pt),rp-u.pt);

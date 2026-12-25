@@ -10,8 +10,7 @@ const saF=()=>rstate==='finish'?1:rstate==='out'?(rs-sT)/Math.max(routeL-sT,1):-
 /* seluruh kumpulan turun bersama selepas pantai: kedudukan relatif tidak berubah, hanya tanah yang mendekat */
 function saSink(dt){if(NET.role==='client'||climbV>0||SG.on||!saCalm()&&AL>3400||saF()<0){SA.dv=0;return 0;}const a=saC()-.02,f=saF(),b=a+(1-a)*.40;if(f<a)return SA.dv=0;const lo=weather==='over'||weather==='fog'?3420:2620,to=5500+(lo-5500)*kjS(a,b,f),d=clamp((AL-to)*.6,0,140);SA.dv+=(d-SA.dv)*Math.min(1,dt*.8);return SA.dv*dt;}
 /* laluan bola: keluar melalui pintu di belakang, bukan menembusi kubah */
-if(!DE){const a=RUTA.find(q=>q.k===1);a.p=[[0,-1.50,-.10],[0,-.95,.30],[0,.12,.47],[.24,.22,.72],[.40,-.10,.98]];a.f=[-1.9,-1.75,-.66,-.80,-.80];a.s={gun:0,rest:4};}
-else{const a=RUTA.find(q=>q.k===1);a.p.push([.08,.30,2.02]);a.f.push(-.655);a.s.lepak=a.p.length-1;}
+if(DE){const a=RUTA.find(q=>q.k===1);a.p.push([.08,.30,2.02]);a.f.push(-.655);a.s.lepak=a.p.length-1;}
 function saStations(){if(DE&&KRST[1])KRST[1].lepak={p:[.10,-.655,2.10],ry:0,po:'duduk',s:KRSC[1],dk:1};}
 const saHome=()=>rstate==='out'||rstate==='finish';
 /* selepas pantai sendiri: peta bergerak lebih perlahan supaya ada masa untuk berehat, jauh atau dekat sasarannya */
@@ -65,10 +64,6 @@ function saFoto(){let on=null;for(const A of ACT){const R=hdBrain(A.k),D=DK.T[A.
   if(!SA.fo){if(!on)return;const c=document.createElement('canvas');c.width=160;c.height=120;const g=c.getContext('2d');g.fillStyle='#e8dfc8';g.fillRect(0,0,160,120);const s=g.createLinearGradient(0,8,0,112);s.addColorStop(0,'#c9b48c');s.addColorStop(.6,'#a98f66');s.addColorStop(1,'#6e5a3c');g.fillStyle=s;g.fillRect(8,8,144,104);g.fillStyle='#4b3a26';g.beginPath();g.moveTo(34,58);g.lineTo(70,34);g.lineTo(106,58);g.fill();g.fillStyle='#8f7750';g.fillRect(42,58,56,34);g.fillStyle='#3c2e1e';g.fillRect(64,70,12,22);g.fillRect(48,64,9,9);g.fillRect(83,64,9,9);g.fillStyle='#54422c';g.beginPath();g.arc(126,58,17,0,7);g.fill();g.fillRect(123,70,6,24);for(const [x,h] of[[22,18],[30,14],[112,17]]){g.fillStyle='#2e2317';g.fillRect(x-3,98-h,6,h);g.beginPath();g.arc(x,95-h,3.4,0,7);g.fill();}
     SA.fo=new THREE.Mesh(new THREE.PlaneGeometry(.115,.086),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));DK.W.add(SA.fo);}
   SA.fo.visible=!!on;if(!on)return;const R=hdBrain(on.k),b=kjS(1.0,1.8,R.lt)*(1-kjS(11-1.6,11-.9,R.lt));dkB(on,6,.074,-.330,-.075,_dA);dkB(on,4,-.074,-.330,-.075,_dB);SA.fo.position.copy(_dA).lerp(_dB,.5*b);SA.fo.position.y+=.030;SA.fo.up.set(0,1,0);_dC.copy(on.eye);DK.W.updateWorldMatrix(true,false);DK.W.localToWorld(_dC);SA.fo.lookAt(_dC);}
-/* pintu bola: gelang dan daun pintu di cerun belakang kubah */
-function saHatch(){if(DE||!ACT[0])return;const A=krAct(1);if(!A||!A.p)return;if(!SA.ht){const G=SA.ht=new THREE.Group(),h=new THREE.Mesh(new THREE.CircleGeometry(.235,28),new THREE.MeshBasicMaterial({color:0x07080a})),r=new THREE.Mesh(new THREE.TorusGeometry(.240,.013,8,32),new THREE.MeshLambertMaterial({color:0x6d7468}));G.add(h,r);G.position.set(0,-.485,.375);G.rotation.x=-1.02;
-      const l=SA.hd=new THREE.Group(),d=new THREE.Mesh(new THREE.CylinderGeometry(.238,.238,.014,28).rotateX(Math.PI/2),new THREE.MeshLambertMaterial({color:0x5d6a58}));d.position.x=.24;const kn=new THREE.Mesh(new THREE.TorusGeometry(.030,.006,6,14,Math.PI),new THREE.MeshLambertMaterial({color:0x2c2f2c}));kn.position.set(.40,0,.008);kn.rotation.x=Math.PI/2;l.add(d,kn);l.position.set(-.24,0,.012);G.add(l);ACT[0].W.add(G);}
-  const L=rutCv(A.a),u=A.s/(L.tot||1),mid=u>.04&&u<.80||A.to<A.s-.2;SA.ho=(SA.ho||0)+clamp((mid?1:0)-(SA.ho||0),-1.3*dtS,2.2*dtS);SA.hd.rotation.y=-SA.ho*2.15;SA.ht.visible=RUT.on||!!walk||!!photo;}
 let dtS=1/30;
 /* ---- setiap bingkai ---- */
 function saStep(dt){if(!KRON.v||!DK.ok)return;dtS=dt;const ph=state;if(ph!==SA.ph){if(ph==='takeoff'||ph==='menu'||ph==='play'&&SA.ph!=='takeoff'){SA.n={};SA.ls={};SA.said={};SA.fly=8;SA.ft=rnd(18,30);}SA.ph=ph;SA.lo=0;}
@@ -83,7 +78,7 @@ function saStep(dt){if(!KRON.v||!DK.ok)return;dtS=dt;const ph=state;if(ph!==SA.p
     if((TH.near||rutBomb())&&SA.fly===9){SA.fly=8;SA.ft=rnd(20,30);for(const k of[8,9]){const R=hdBrain(k);dkEnd(k);if(R)DKQ.push(()=>rutNext(R));}}
     if(DE){const D=DK.T[0],E=DK.T[1];if(D&&D.g==='lagu'&&dkAt(0)&&D.lt>4)say('lg',.1,'Willi: Found some music. Listen to that.');if(E&&E.T[0]==='lepak'&&dkAt(1)&&!dkGnd())say('ot',.1,'Otto: Move over, boys. I am sitting down.');}
     else{const D=DK.T[4];if(D&&D.g==='roti'&&dkAt(4)&&D.lt>3)say('wt',.1,'Walt: Low enough to breathe. First sandwich of the day.');}}
-  saFoto();saHatch();}
+  saFoto();}
 /* pasangan yang berkongsi: pemberi, penerima, barang, stesen, titik serah */
 const SAX=DE?[{k:5,v:8,kind:'choc',g:'up',r:'seat',M:[-.02,.42,-5.98]}]:[{k:0,v:8,kind:'cup',g:'ck',r:'seat',M:[-.115,.56,-6.97]},{k:0,v:9,kind:'cup',g:'ck',r:'seat',M:[.085,.56,-6.99]},{k:5,v:6,kind:'choc',g:'map',r:'table',M:[-.13,-.10,-8.90]}];
 const SAL={'0':['Hank: Coffee for the front office. Careful, it is hot.','Pilot: Hank, you are a gentleman.'],'5':DE?['Karl: Chocolate. Open your hand.','Pilot: Thank you, Karl. Eyes front.']:['Frank: Here, Ray. Half of it is yours.','Ray: Bless you, Frank. I owe you one.']};

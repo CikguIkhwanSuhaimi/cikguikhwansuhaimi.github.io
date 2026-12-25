@@ -30,7 +30,7 @@ function ykVis(){if(!YK.ok)return;YK.m.color.copy(INT.m[0].color);YK.root.visibl
   for(const m of B17S){if(m===bomber)continue;const o=m.userData.intM;if(o&&o.visible&&!m.userData.yk){const c=m.userData.yk=YK.root.clone();c.visible=true;c.scale.z=1/BZ;o.add(c);}}}
 /* pemegang kawalan bola + kotak bidik */
 let krBl=null;function krBall(pv){if(krBl)return krBl;const g=krBl=new THREE.Group(),k=new THREE.MeshLambertMaterial({color:0x24261f}),b=new THREE.MeshLambertMaterial({color:0x111210}),M=(G,m,x,y,z,rx)=>{const q=new THREE.Mesh(G,m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;q.userData.dr=1;g.add(q);};
-  const add=(G,x,y,z,rx,mt)=>{const q=new THREE.Mesh(G,mt||k);q.position.set(x,y-.014,z+.10);if(rx)q.rotation.x=rx;q.userData.dr=1;g.add(q);return q;};
+  const add=(G,x,y,z,rx,mt)=>{const q=new THREE.Mesh(G,mt||k);q.position.set(x,y+.022,z+.10);if(rx)q.rotation.x=rx;q.userData.dr=1;g.add(q);return q;};
   /* sight pantulan kecil di antara dua laras: rumah lampu di bawah, kaca condong berpenyangga, dan tuil ke rangka kiri kanan */
   add(new THREE.BoxGeometry(.052,.040,.080),0,-.100,-.385);add(new THREE.CylinderGeometry(.018,.022,.036,20),0,-.062,-.37);add(new THREE.CylinderGeometry(.010,.010,.030,14).rotateX(Math.PI/2),0,-.100,-.335);for(const s of[-1,1])add(new THREE.BoxGeometry(.0045,.10,.013),s*.044,0,-.365,-.62);mkRefl(add);
   add(new THREE.CylinderGeometry(.0065,.0065,.56,12).rotateZ(Math.PI/2),0,-.126,-.385);

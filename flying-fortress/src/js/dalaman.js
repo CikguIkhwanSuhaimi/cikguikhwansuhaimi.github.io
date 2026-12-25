@@ -43,7 +43,7 @@ function intCut(m){const b=m.children[0],G=b.geometry;   /* ekor tercabut: dalam
 /* stesen gunner sendiri yang memaparkan dalaman baharu */
 const INTFP=new Set(DE?[2,3,5]:[2,3,5,6,7]);
 function intStep(dt){dt=dt||0;cwStep(dt);if(!(GLB.on||HE.on))return;if(!INT.g){lifStep(dt,false);return;}
-  if(!INT.ok){INT.ok=true;if(!DE){const Q=INT.g.attributes.position;for(let i=0;i<Q.count;i++){const z=Q.getZ(i)*BZ,y=Q.getY(i);if(y>.415&&y<.535&&Math.abs(Q.getX(i))<.80&&z>-7.76&&z<-7.655)Q.setZ(i,(z-.135)/BZ);}Q.needsUpdate=true;}   /* pelindung silau dipendekkan supaya juruterbang nampak panel instrumen */
+  if(!INT.ok){INT.ok=true;if(!DE){const Q=INT.g.attributes.position;for(let i=0;i<Q.count;i++){const z=Q.getZ(i)*BZ,y=Q.getY(i);if(y>.415&&y<.535&&Math.abs(Q.getX(i))<.80&&z>-7.76&&z<-7.655)Q.setZ(i,(z-.135)/BZ);if(z>-1.40&&z<-.60&&y>.42&&y<1.0){const w=kjS(-1.40,-1.16,z)*(1-kjS(-.80,-.60,z))*kjS(.42,.56,y);Q.setY(i,y-.034*w);Q.setX(i,Q.getX(i)*(1-.034*w));}}   /* bumbung belakang bilik radio: bingkai hatch pada kulit luar dulu terjulur sebagai serpihan gelap */Q.needsUpdate=true;}   /* pelindung silau dipendekkan supaya juruterbang nampak panel instrumen */
     if(!DE)portals.forEach((g,k)=>{if(g){g.visible=false;rig.remove(g);portals[k]=null;}});   /* dinding buatan lama dibuang: bingkai model sebenar + dalaman dipakai */
    
     if(GLB.on&&INT.rem.length&&GLB.hull&&GLB.hull.g.index){const a=GLB.hull.g.index.array;INT.rem.forEach(k=>{a[k*3+1]=a[k*3+2]=a[k*3];});GLB.hull.g.index.needsUpdate=true;}

@@ -41,6 +41,7 @@ siaga
 tahap
 duduk
 santai
+bola
 cahaya
 cuaca
 lampu
