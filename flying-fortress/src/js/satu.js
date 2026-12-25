@@ -28,7 +28,7 @@ function tailSight(){if(DE||!KRON.v||!P.m.userData.gunPiv)return;const pv=P.m.us
   const lay=(q,A,B)=>{q.position.copy(A);_hP.subVectors(B,A);q.scale.set(1,_hP.length(),1);q.quaternion.setFromUnitVectors(_hU.set(0,1,0),_hP.normalize());};lay(tlS.a,_tl1,_tl3);lay(tlS.b,_tl3,_tl2);tlS.k.position.copy(_tl3);}
 /* dipanggil dalam applyView selepas kamera turret ditetapkan */
 function realStep(hv,dt){const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on!==REAL.on){REAL.on=on;camera.near=on?.04:.3;camera.updateProjectionMatrix();document.body.classList.toggle('real',on);if(!on)for(const pv of P.m.userData.gunPiv||[])if(pv.userData.gh)pv.userData.gh(0);}
-  {const p6=!DE&&P.m.userData.gunPiv&&P.m.userData.gunPiv[6];if(p6&&p6.position.x>0&&!(on&&cur===6)){p6.position.x*=-1;chkSwap(-1);}}
+  {const p6=!DE&&P.m.userData.gunPiv&&P.m.userData.gunPiv[6];if(p6&&p6.position.x*RY.sd<0&&!(on&&cur===6)){p6.position.x*=-1;chkSwap(RY.sd);}}
   if(!on)return false;const k=cur,pv=P.m.userData.gunPiv[k],u=pv.userData;if(!DE&&k===1)krBall(pv);
   if(k===6){const x=TURRETS[6].side*Math.abs(pv.position.x);if(pv.position.x!==x){pv.position.x=x;chkSwap(TURRETS[6].side);}}
   /* laras tepat ke arah pandangan (kapal berskala z, jadi arah tempatan dibetulkan) */

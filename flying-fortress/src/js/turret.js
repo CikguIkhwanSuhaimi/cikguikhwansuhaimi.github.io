@@ -28,7 +28,7 @@ function inArc(i,p){
   if(i===3)return b>35&&b<145;
   if(i===4)return Math.abs(b)>135;
   if(i===5)return Math.abs(b)<37&&p.y<Math.hypot(p.x,p.z)*.13+4;
-  if(i===6){const sd=TURRETS[6].side,ab=Math.abs(b);if(DE?ab<45||ab>135:Math.abs(ab*D-GLIM[6][0])>GLIM[6][1]+.03)return false;return cur===6?(b*sd>0):true;}
+  if(i===6){const sd=TURRETS[6].side,ab=Math.abs(b);if(DE?ab<45||ab>135:Math.abs(ab*D-GLIM[6][0])>GLIM[6][1]+.03)return false;return DE?(cur===6?(b*sd>0):true):b*sd>0;}
   return Math.abs(b)>100&&p.y>-5;
 }
 let cur=0,userYaw=0,userPitch=0,shake=0;

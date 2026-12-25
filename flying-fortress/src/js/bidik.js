@@ -9,9 +9,9 @@ function hfCan(){if(!RUT.on||RUT.k>7||state!=='play'||ext||GOFF.has(RUT.k)||NET.
 /* arah laras sebenar di dunia (termasuk skala z kapal), jadi peluru, tanda dan laras segaris */
 const _hfA=new THREE.Vector3();function hfDir(pv,o){o.set(0,0,-100);pv.localToWorld(o);_hfA.set(0,0,0);pv.localToWorld(_hfA);return o.sub(_hfA).normalize();}
 /* had pelekap senapang k; pulangkan [yaw, dongak] yang dibenarkan */
-function hfLim(k,y,p){const L=GLIM[k],b=L[0];if(L[1]<3)y=b+clamp(angD(y,b),-L[1],L[1]);
+function hfLim(k,y,p){const L=GLIM[k],b=!DE&&k===6&&RY.sd>0?-L[0]:L[0];if(L[1]<3)y=b+clamp(angD(y,b),-L[1],L[1]);
   p=clamp(p,gPmin(k,y),gPmax(k,y));return [y,p];}
-function hfTake(from){if(!hfCan())return;const k=RUT.k;if(k===6&&TURRETS[6].side>0&&!from)setCheek(-1);const uy=userYaw,up=userPitch;cheekHold=true;setTurret(k,false);userYaw=userPitch=RUT.uy=RUT.up=0;
+function hfTake(from){if(!hfCan())return;const k=RUT.k;const uy=userYaw,up=userPitch;cheekHold=true;setTurret(k,false);userYaw=userPitch=RUT.uy=RUT.up=0;
   const u=hfPv().userData;if(from){const q=hfLim(k,from[0],from[1]);HPF.y=u.yw=q[0];HPF.p=u.pt=q[1];hfPv().quaternion.setFromEuler(_hfE.set(u.pt,u.yw,0));}else{HPF.y=u.yw||0;HPF.p=u.pt||0;}
   RUT.tk=true;HPF.rdy=false;RUT.gun=true;RUT.hold=false;firing=false;heat=0;over=false;rutTask(krGt(k),RUT);hfUI();if(!from)sfxClunk(.3);}
 function hfDrop(){if(!RUT.tk&&!HPF.ads)return;RUT.tk=false;HPF.ads=false;firing=false;$('fire').classList.remove('on');hfUI();}
@@ -40,7 +40,7 @@ function hfMark(){const h=$('hip');const on=RUT.on&&RUT.tk&&HPF.rdy&&!paused;if(
   const g=13+heat*16+(firing?7:0);h.style.transform=`translate(${((_hfP.x+1)*50).toFixed(2)}vw,${((1-_hfP.y)*.5*innerHeight).toFixed(1)}px)`;h.style.setProperty('--g',g.toFixed(0)+'px');h.style.opacity=_hfP.z<1?.85:0;}
 /* butang dan susunan HUD */
 /* pandangan GUNNER biasa = keadaan AIM: boleh terus UN-AIM ke mata kru atau lepaskan kepada AI */
-function hfGun(){if(RUT.on||state!=='play'||ckOn||ext||walk||GOFF.has(cur)||NET.role==='client'||!KRON.v||(cur===5&&rutBomb())||(cur===6&&TURRETS[6].side>0))return false;const g=CREW[cur],pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[cur];return !!g&&!g.dead&&g.hurt!==2&&!!pv&&!pv.userData.off&&!(HELP&&HELP.go&&HELP.k===cur)&&!kbFire(cur);}
+function hfGun(){if(RUT.on||state!=='play'||ckOn||ext||walk||GOFF.has(cur)||NET.role==='client'||!KRON.v||(cur===5&&rutBomb()))return false;const g=CREW[cur],pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[cur];return !!g&&!g.dead&&g.hurt!==2&&!!pv&&!pv.userData.off&&!(HELP&&HELP.go&&HELP.k===cur)&&!kbFire(cur);}
 function hfUI(){HPF.ads=hfGun();if(HPF.ads&&HPF.k!==cur){HPF.k=cur;HPF.i=RUTA.findIndex(a=>a.k===cur);}if(HPF.i<0)HPF.ads=false;const tk=RUT.on&&!!RUT.tk,can=RUT.on&&!tk&&hfCan(),c=(tk?'t':'')+(can?'c':'')+(HPF.ads?'a':'')+(tk&&!HPF.rdy?'w':'');if(c===HPF.cl)return;HPF.cl=c;const b=document.body.classList;b.toggle('tk',tk);b.toggle('cantk',can);b.toggle('ads',HPF.ads);b.toggle('tkw',tk&&!HPF.rdy);
   $('hfaim').textContent=HPF.ads?'UN-AIM':'AIM';$('hfaim').classList.toggle('act',HPF.ads);}
 $('hftake').addEventListener('click',()=>hfTake());$('hfrel').addEventListener('click',()=>{if(HPF.ads){HPF.ads=false;const i=HPF.i;rutStart(i);hfUI();}else hfDrop();});

@@ -42,6 +42,7 @@ tahap
 duduk
 santai
 bola
+panjat
 cahaya
 cuaca
 lampu

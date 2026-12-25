@@ -17,11 +17,13 @@ function tlInit(){TL.ok=true;if(DE)return;const g=INT.g,I=g.index.array,U=g.attr
   /* bilik radio: kotak peluru dipasang pada senapang, seperti pelekap sebenar */
   const pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[7];if(pv){const c=TL.can=new THREE.Group(),od=new THREE.MeshLambertMaterial({color:0x4a5038});const b=new THREE.Mesh(new THREE.BoxGeometry(.075,.13,.17),od);b.position.set(.105,-.070,-.05);const r=new THREE.Mesh(new THREE.BoxGeometry(.080,.010,.175),st);r.position.set(.105,-.006,-.05);const ar=new THREE.Mesh(new THREE.BoxGeometry(.05,.014,.05),st);ar.position.set(.055,-.055,-.03);c.add(b,r,ar);c.userData.keep=1;c.scale.z=1/BZ;pv.add(c);TL.L.push({k:7,own:1,pl:[V(.118,-.02,-.05),V(.116,.012,-.05),V(.094,.028,-.05),V(.070,.018,-.05),V(.044,.004,-.05)]});}
   TL.L.forEach((b,i)=>{b.ph=0;b.tg=0;b.cv=new THREE.CatmullRomCurve3((b.pl||b.pt).map(p=>p.clone()),false,'centripetal');if(!b.pl&&b.f)b.cv.points.push(V(),V());});}
+/* senapang pipi: tali yang bergerak ikut sisi tempat Ray berada, tali senapang yang ditinggalkan diam di sisi satu lagi */
+function tlFlip(sd){if((TL.sd||-1)===sd)return;TL.sd=sd;const a=TL.L.find(b=>b.k===6),i=TL.L.indexOf(a),b=TL.L[i+1];for(const q of[a,b]){for(const p of q.pt)p.x*=-1;for(const p of q.cv.points)p.x*=-1;q.ax.x*=-1;if(q.f){q.f.x*=-1;q.d.x*=-1;}if(q.a1)q.a1.x*=-1;}TL.key='';}
 /* titik pada pistol/senapang (tempatan) ke meter dalaman */
 function tlLoc(k,v,o){const p=P.m.userData.gunPiv[k];o.copy(v).applyQuaternion(p.quaternion);o.x+=p.position.x;o.y+=p.position.y;o.z=o.z+p.position.z*BZ;return o;}
 function tlShot(k){for(const b of TL.L)if(b.k===k||b.k===-1&&k===4&&b.am)b.tg+=1;}
 function tlStep(dt){if(!INT.g||!KJ.ok||!KJ.root||!KRON.v)return;if(!TL.ok)tlInit();if(!TL.im)return;const gp=P.m.userData.gunPiv;if(!KJ.root.visible||!gp)return;
-  tlFoto();
+  tlFoto();if(!DE&&gp[6])tlFlip(gp[6].position.x<0?-1:1);
   let key='';for(const b of TL.L){if(b.tg>b.ph){b.ph+=Math.min(b.tg-b.ph,Math.max(9,(b.tg-b.ph)*8)*dt);}if(b.k>=0){const q=gp[b.k].quaternion;key+=(q.x*400|0)+','+(q.y*400|0)+','+(q.z*400|0)+';';}key+=(b.ph*24|0)+'|';const S=b.k>=0?STN[b.k]:null;b.c0=0;b.c1=1;if(S&&state==='play'){if(S.rl>0){const u=gnU(S);b.c1=tlU(u);key+='r'+(u*300|0);}else if(b.len&&(S.bl||0)>0){b.c0=clamp(1-(TLB-S.bl)*TLP/b.len,0,1);if(b.c0>0)key+='h'+S.bl;}}}
   if(key===TL.key)return;TL.key=key;let n=0;
   for(const b of TL.L){const C=b.cv,P0=C.points,N=P0.length;

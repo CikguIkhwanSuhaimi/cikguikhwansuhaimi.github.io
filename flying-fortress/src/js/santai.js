@@ -26,12 +26,12 @@ function saPick(k,o){const lo=saLow(),g0=dkGnd(),h=thS(k).sh,P=SAP[k],L=[];if(!P
   if(!lo){add('gosok');add('oksi',3);}add('urut',9,h>.3?3:1);
   if(k===8||k===9){if(!lo||!DE)add('tunjuk');if(!DE)add('regang');}
   else{if(k!==1||!DE)add('foto',1);if(lo){add('roti',1,g0?1:3);add('gula',2);}
-    if(k===1){add('but',1);add('goggle',1);add('riba');if(!DE&&DK.K&&DK.K.ph==='main'){L.length=0;L.push('kad');}if(lo&&!DE&&!g0)add('regang',1,2);}if(k===4)add('kaca',2,2);if(k===5&&!DE)add('goggle',1);if(k===7&&lo&&DK.C[7]&&DK.C[7].st==='home')add('kopi',1,g0?1:4);if(DE&&k===0&&lo)add('lagu',2,4);}
+    if(k===1){add('but',1);add('goggle',1);add('riba');if(!DE&&DK.K&&DK.K.ph==='main'){L.length=0;L.push('kad');}if(lo&&!DE&&!g0)add('regang',1,2);}if(k===4&&!g0)add('kaca',2,2);if(k===4&&g0)add('riba',9,2);if(k===5&&!DE)add('goggle',1);if(k===7&&lo&&DK.C[7]&&DK.C[7].st==='home')add('kopi',1,g0?1:4);if(DE&&k===0&&lo)add('lagu',2,4);}
   const g=o||(L.length?pickQ(L):null);if(!g)return null;n[g]=(n[g]||0)+1;SA.ls[k]=g;const N=SAN[g],hand=!['tunjuk','regang','urut','lagu','riba','kaca','oksi'].includes(g);let st=P[0],lk=hand?P[2]:P[1];
   if(g==='kad')lk=[...DK.K.play];
   if(DE&&k===0&&g==='lagu'){st='set';lk=[-.30,.10,-3.21];}
   if(DE&&k===1&&!g0&&thL(1)>1){st='aft';lk=hand?[0,-.1,.35]:[.3,.2,-.6];}
-  if(g==='tunjuk')lk=!DE&&k===8?[-9,1.2,-14]:[9,1.2,-14];
+  if(!DE&&k===4&&(g0||waOut()&&g!=='kaca')){st='rest';lk=hand?[.10,-.45,4.12]:[.8,.0,3.8];}if(g==='tunjuk')lk=!DE&&k===8?[-9,1.2,-14]:[9,1.2,-14];
   return saMk(k,st,g,N[0],N[2],N[1],lk,DE&&k===8?[-.12,.385,-6.105]:undefined);}
 /* dipanggil dari rutNext. true = tugas sudah ditetapkan */
 function saTask(a,R,pov){const k=a.k;if(k===2||k===3||!DK.ok||!SAP[k])return false;const D=DK.T[k];
@@ -40,10 +40,10 @@ function saTask(a,R,pov){const k=a.k;if(k===2||k===3||!DK.ok||!SAP[k])return fal
   if(D){const dn=D.dn||R.cur===D.T&&R.lk>=D.T[2].length;if(!dn&&may)return set(D);dkEnd(k);}
   if(!DE&&(k===8||k===9)&&state==='play'){const fly=SA.fly===k;if(fly){const T=k===8?a.T[0]:a.T[2];if(Math.random()<.75){rutTask(T,R);return true;}return false;}
     if(may&&Math.random()<.8){const q=saPick(k);if(q)return set(q);}const L=a.T.filter(t=>t[2][0][2]!=='yoke');if(L.length){rutTask(pickQ(L),R);return true;}return false;}
-  if(!DE&&k===1){if(state==='play'&&!saOut()){return false;}}
+  if(!DE&&k===1){if(state==='play'&&!saOut()){return false;}}if(!DE&&k===4&&state==='play'&&!waOut()&&R.cur&&R.cur[0]==='rest'&&!R.gun)return false;
   if(!may)return false;const L=thL(k),lo=saLow(),p=(k===1?(DE?.55:1):dkGnd()?.38:L===0?.5:L===1?.42:.16)*(lo&&!dkGnd()?1.3:1);if(Math.random()>p)return false;
   if(DE&&k===5&&ckOn)return false;const q=saPick(k);if(!q||!pov&&q.T[0]!=='lepak'&&!krFree(R,q.T[0]))return false;return set(q);}
-function saMay(k){if(dkCur(k)||rutBrace())return false;if(dkGnd())return true;if(!saCalm()||thKn(k))return false;const D=DK.T[k];if(D&&['roti','gula','kopi','lagu'].includes(D.g)&&!saLow())return false;if(k===1&&!DE)return saOut();return true;}
+function saMay(k){if(dkCur(k)||rutBrace())return false;if(dkGnd())return true;if(!saCalm()||thKn(k))return false;const D=DK.T[k];if(D&&['roti','gula','kopi','lagu'].includes(D.g)&&!saLow())return false;if(k===1&&!DE)return saOut();if(k===4&&!DE&&D&&D.T[0]==='rest')return waOut();return true;}
 /* ---- tangan tambahan ---- */
 for(const q of['gosok','urut','oksi','foto','kaca','regang','tunjuk','lagu'])KJH[q]=DKH[q]=1;
 for(const q of['foto','kaca'])KJF[q]=1;
