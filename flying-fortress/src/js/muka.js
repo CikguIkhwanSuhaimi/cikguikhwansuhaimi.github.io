@@ -85,13 +85,14 @@ function gnHands(R,pv,k,gR,gL){const S=STN[k],a=gnAct(k),s=gnS(k);R.ga=a;if(!a){
   if(a==='jam'){const c=(t*.95)%1,p=c<.35?c/.35:c<.5?1:c<.58?1-(c-.5)/.08:0,ly=R.st&&R.st.po[0]==='l',z0=DE?(ly?.25:.15):-.07,z1=DE?(ly?.37:.27):.07,tw=pv.userData.mx||0;if(!pv.userData.gn5)set(gR,(tw||.0)+(DE?.045:tw?-.05:.060),.005,z0+(z1-z0)*p);else gR.z+=.10*p;
     if(c>.5&&s.jc!==1){s.jc=1;s.r=Math.max(s.r,.7);if(gnIn(k))sfxClunk(.5);}else if(c<.4)s.jc=0;return;}
   const u=gnU(S),L=(a0,b0)=>clamp((u-a0)/(b0-a0),0,1),e=x=>x*x*(3-2*x);
+  if(!DE&&tlLoad(R,k,u,k===6?gL:gR)){if(k!==6&&R.eyeOk&&Math.abs(R.rls||0)>.10){const y=R.by,q=e(clamp((Math.abs(R.rls)-.10)/.10,0,1));_gnA.set(R.eye.x-Math.sin(y)*.26-Math.cos(y)*.10,R.eye.y-.40,R.eye.z-Math.cos(y)*.26+Math.sin(y)*.10);gL.lerp(_gnA,q);}   /* tangan kiri lepas pemegang: rapat di dada */if(R.hd2)R.hd2.visible=false;const ck=u<.14?0:u<.40?1:u<.84?2:3;if(s.dc!==ck&&ck!==0&&gnIn(k)){sfxClunk(ck===3?.55:.25);if(ck===2)kjRat(9);}s.dc=ck;if(k===6&&u>.90){const c=e(L(.90,.96))-e(L(.96,1));set(gR,.060,.005,-.07+.14*c);}return;}
   const top=DE?[0,.075,.02]:[-.065,.0,-.14];set(gL,...top);_gnB.copy(gL);const lap=_gnA.set(R.p.x-Math.cos(R.by)*.20,R.p.y-(R.st&&R.st.po[0]==='l'?.16:.50),R.p.z+Math.sin(R.by)*.20);lap.x-=Math.sin(R.by)*.16;lap.z-=Math.cos(R.by)*.16;
   const m=u<.15?0:u<.35?e(L(.15,.35)):u<.58?1:u<.80?1-e(L(.58,.80)):0;gL.copy(_gnB).lerp(lap,m);if(m>0&&m<1)gL.y+=Math.sin(m*Math.PI)*.05;
   if(!R.hd2){R.hd2=DE?gnDrum():gnBelt();R.hd2.position.set(-.075,-.315,-.075);R.B[4].add(R.hd2);}
   R.hd2.visible=DE?(u>.13&&u<.44)||(u>.48&&u<.84):u>.48&&u<.86;
   const ck=u<.14?0:u<.45?1:u<.83?2:3;if(s.dc!==ck&&ck!==0){if(gnIn(k))sfxClunk(ck===3?.55:.3);}s.dc=ck;if(u>.9){const c=e(L(.90,.96))-e(L(.96,1));set(gR,DE?.045:.060,.005,(DE?.15:-.07)+(DE?.12:.14)*c);}}
 function gnStep(dt){if(!KRON.v)return;const G=P.m.userData.gunPiv;if(!G)return;
-  if(gnFl&&gnFl.visible&&(gnFl.t-=dt)<0)gnFl.visible=false;if(!DE&&state==='play'&&!ckOn&&!RUT.on)STN[cur].rl=0;   /* pemain ambil senapang: tali peluru sudah dipasang */
+  if(gnFl&&gnFl.visible&&(gnFl.t-=dt)<0)gnFl.visible=false;
   for(let k=0;k<G.length;k++){const pv=G[k];if(!pv||pv.userData.off)continue;if(pv.userData.mt){const[S,Y]=pv.userData.mt;S.visible=pv.visible;S.position.x=pv.position.x;Y.rotation.y=pv.userData.yw||0;}const s=gnS(k);s.h=Math.max(0,s.h-dt*.10);s.r=s.r>.01?s.r*Math.exp(-dt*26):0;const z=s.r*(DE?.012:.020);if(z!==s.z){s.z=z;for(const c of pv.children)c.position.z=(c.userData.z0||0)+z;}
     if(!pv.userData.gp){const g=pv.userData.gp=gnGrip();if(DE||k===2||k===3||k===6||k===7)pv.add(g);gnSight(pv,k);gnMount(pv,k);}
     if(DE&&!pv.userData.dr){const d=gnDrum();d.position.set(0,.028,.02);d.userData.z0=.02;pv.add(d);pv.userData.dr=d;}

@@ -54,11 +54,11 @@ function update(dt){
   if(keys.ArrowLeft)userYaw+=1.3*dt;if(keys.ArrowRight)userYaw-=1.3*dt;if(keys.ArrowUp)userPitch+=1.0*dt;if(keys.ArrowDown)userPitch-=1.0*dt;
   const wash=state==='play'?washAt():0;applyView(dt,time,wash);casStep(dt);
   if(state==='play'){
-    const S=STN[cur];dryT-=dt;
+    const S=STN[cur];dryT-=dt;if(!DE&&S.rl>0&&(!RUT.on||RUT.tk)&&!ckOn){S.rl-=dt;if(S.rl<=0){S.rl=0;sndClick();}}
     if(firing&&!over&&!S.jam&&S.ammo>0&&!(S.rl>0)&&!(RUT.on&&!(RUT.tk&&HPF.rdy))&&!finBlk()){
       fireTimer-=dt;
       while(fireTimer<=0){
-        playerShoot();S.ammo--;fireTimer+=1/ROF;if(NET.role!=='client')heat+=HEAT_SHOT;
+        playerShoot();S.ammo--;fireTimer+=1/ROF;if(!DE&&(cur===2||cur===3||cur===6||cur===7)&&(S.bl=(S.bl||0)+1)>=TLB){S.bl=0;S.rl=5.2;S.r0=undefined;firing=false;$('fire').classList.remove('on');show('LAST ROUND · LOADING A FRESH BELT');break;}if(NET.role!=='client')heat+=HEAT_SHOT;
         const fr=S.ammo/AMCAP[cur];
         if(S.ammo<=0){S.ammo=0;if(DE)show('DRUM EMPTY · RELOAD');else{radio('You: Out of ammo on this turret! Switch turrets.');show('OUT OF AMMO');}break;}
         if(!DE&&fr<.2&&ammoWarn[cur]>0){ammoWarn[cur]=0;radio(`You: ${TNE[cur]} ammo is down to 20%.`);}

@@ -419,7 +419,7 @@ const AMCAP=[1000,900,850,850,1000,600,500,500];
 const STN=AMCAP.map(()=>({ammo:0,jam:0,jamT:0}));
 CREW.forEach((g,i)=>{g.stn=STN[i];g.ti=i;});
 const lvl=k=>camp.up[k]||0;
-function loadAmmo(){STN.forEach((s,i)=>{s.ammo=DE?DRUM:1e9;s.ck=undefined;s.rl=0;s.jam=0;s.jamT=0;});ammoWarn=[1,1,1,1,1,1,1,1];}
+function loadAmmo(){STN.forEach((s,i)=>{s.ammo=DE?DRUM:1e9;s.ck=undefined;s.bl=0;s.rl=0;s.jam=0;s.jamT=0;});ammoWarn=[1,1,1,1,1,1,1,1];}
 const jamMul=()=>(COLD[weather]||1)*(1-0.15*lvl('arm'));
 const jamP=h=>(0.00022+0.0011*h*h)*jamMul()*1.5;
 const sndClick=()=>{noiseBurst(.03,'highpass',3000,3000,.12);tone(900,600,.03,.06,'square');};

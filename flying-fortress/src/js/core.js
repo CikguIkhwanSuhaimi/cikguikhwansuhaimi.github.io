@@ -1,4 +1,5 @@
-const VER=162;let verT=-1e9;
+const VER=163,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

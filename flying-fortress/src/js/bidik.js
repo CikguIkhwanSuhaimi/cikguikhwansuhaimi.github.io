@@ -13,7 +13,7 @@ function hfLim(k,y,p){const L=GLIM[k],b=L[0];if(L[1]<3)y=b+clamp(angD(y,b),-L[1]
   p=clamp(p,gPmin(k,y),gPmax(k,y));return [y,p];}
 function hfTake(from){if(!hfCan())return;const k=RUT.k;if(k===6&&TURRETS[6].side>0&&!from)setCheek(-1);const uy=userYaw,up=userPitch;cheekHold=true;setTurret(k,false);userYaw=userPitch=RUT.uy=RUT.up=0;
   const u=hfPv().userData;if(from){const q=hfLim(k,from[0],from[1]);HPF.y=u.yw=q[0];HPF.p=u.pt=q[1];hfPv().quaternion.setFromEuler(_hfE.set(u.pt,u.yw,0));}else{HPF.y=u.yw||0;HPF.p=u.pt||0;}
-  RUT.tk=true;HPF.rdy=false;RUT.gun=true;RUT.hold=false;firing=false;heat=0;over=false;if(!DE)STN[k].rl=0;rutTask(krGt(k),RUT);hfUI();if(!from)sfxClunk(.3);}
+  RUT.tk=true;HPF.rdy=false;RUT.gun=true;RUT.hold=false;firing=false;heat=0;over=false;rutTask(krGt(k),RUT);hfUI();if(!from)sfxClunk(.3);}
 function hfDrop(){if(!RUT.tk&&!HPF.ads)return;RUT.tk=false;HPF.ads=false;firing=false;$('fire').classList.remove('on');hfUI();}
 /* AIM: ke pandangan turret dengan arah yang sama, dan balik */
 function hfAim(){if(HPF.ads){const i=HPF.i,y=TURRETS[cur].b+userYaw,p=userPitch,f=firing;HPF.ads=false;rutStart(i);if(RUT.on&&!hfCan()){rutEnd();return;}if(RUT.on){const A=krAct(RUT.k);RUT.s=RUT.to=rutCv(RUT.a).d[RUT.a.s[krGt(RUT.k)[0]]];hfTake([y,p]);if(A){A.w=1;A.st=KRST[RUT.k]&&KRST[RUT.k][krGt(RUT.k)[0]]||A.st;}RUT.yaw=y;RUT.pit=p;HPF.rdy=true;firing=f&&HPB.has('fire');}hfFade();return;}

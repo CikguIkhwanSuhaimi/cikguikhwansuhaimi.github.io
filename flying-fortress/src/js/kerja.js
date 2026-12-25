@@ -35,8 +35,7 @@ function kjInit(){KJ.ok=true;const W=ACT[0].W,root=KJ.root=new THREE.Group();W.a
   /* lampu suluh */
   const T=KJ.to=new THREE.Group(),bk=new THREE.MeshLambertMaterial({color:DE?0x2b2d2c:0x4a5034});
   const bd=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.13,12).rotateX(Math.PI/2),bk),hd=new THREE.Mesh(new THREE.CylinderGeometry(.021,.027,.035,14).rotateX(Math.PI/2),bk),gl=new THREE.Mesh(new THREE.CircleGeometry(.022,14).rotateY(Math.PI),new THREE.MeshBasicMaterial({color:0xfff2c8}));bd.position.z=.0;hd.position.z=-.08;gl.position.z=-.0985;T.add(bd,hd,gl);T.visible=false;root.add(T);
-  const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,240,200,.95)');gr.addColorStop(.55,'rgba(255,225,165,.55)');gr.addColorStop(1,'rgba(255,215,150,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
-  KJ.gl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,transparent:true,opacity:.6,depthWrite:false,fog:false}));KJ.gl.scale.setScalar(.42);KJ.gl.visible=false;root.add(KJ.gl);}
+  }   /* cahaya jatuh pada permukaan sebenar dalam shader dalaman (LMU.uTo/uTd, lampu.js), bukan bulatan terapung */
 function KJOX(z){return z<1.7?.600:z<2?.585:.565;}
 /* ---- carta: laluan misi sebenar ---- */
 function kjMapInit(root){
@@ -131,12 +130,13 @@ function kjStep(dt){if(!INT.g||!KRON.v||!ACT.length)return;if(!KJ.ok)kjInit();co
           put(x,yy,z,r,bd?-b.off:0);}}}
     for(const m of b.im){m.count=n;m.instanceMatrix.needsUpdate=true;}}
   for(const k in KJ.D){const d=KJ.D[k];if(t-d.t>.1||!d.on){d.on=false;d.r=(d.r||0)*Math.exp(-6*dt);d.w=(d.w||0)*Math.exp(-6*dt);d.o=(d.o||0)*Math.exp(-6*dt);d.p.lerp(d.c,1-Math.exp(-6*dt));if(d.p.distanceToSquared(d.c)<1e-6)d.p.copy(d.c);}d.g.position.copy(d.p);d.g.rotation.set(0,d.w||0,d.o||0,'ZYX');d.mt.color.copy(INT.m[0].color).multiplyScalar(1+.45*(d.r||0));}
-  {const R=KJ.tR,on=R&&t-R.tch<.1;KJ.to.visible=KJ.gl.visible=!!on;if(on){kbPalm(R,0,_kjA);KJ.to.position.copy(_kjA);_kjC.copy(R.nt);R.W.localToWorld(_kjC);KJ.to.up.set(0,1,0);_kjm.lookAt(_kjA,R.nt,KJ.to.up);KJ.to.quaternion.setFromRotationMatrix(_kjm);KJ.gl.position.copy(R.nt).lerp(_kjA,.14);KJ.gl.material.opacity=.5+.05*Math.sin(t*31);}}}
+  {const R=KJ.tR,on=R&&t-R.tch<.1;KJ.to.visible=!!on;if(on){kbPalm(R,0,_kjA);KJ.to.position.copy(_kjA);_kjC.copy(R.nt);R.W.localToWorld(_kjC);KJ.to.up.set(0,1,0);_kjm.lookAt(_kjA,R.nt,KJ.to.up);KJ.to.quaternion.setFromRotationMatrix(_kjm);KJ.to.updateMatrix();_kjC.copy(R.nt).sub(_kjA).normalize();LMU.uTd.value.copy(_kjC);LMU.uTo.value.set(_kjA.x+_kjC.x*.10,_kjA.y+_kjC.y*.10,_kjA.z+_kjC.z*.10,.95+.05*Math.sin(t*31));}else LMU.uTo.value.w=0;}}
 function kjSay(k,bad){if(DE)return bad?{2:'Zeke: One drum had a stiff spring. I marked it for last.',3:'Eddie: One drum was loose on its spring. Wound it up again.'}[k]:{2:'Zeke: Left drums are full and dry.',3:'Eddie: Right drums are full. Springs are good.'}[k];const w={2:'Zeke',3:'Eddie',4:'Walt'}[k];return bad?{2:'Zeke: Found a bad link in my belt. Fixed it.',3:'Eddie: One round was sitting crooked. It is straight now.',4:'Walt: Had a short round in the tail belt. She will feed now.'}[k]:{2:'Zeke: Left waist belts are clean. No bad links.',3:'Eddie: Right waist ammo checked. Belts are running free.',4:'Walt: Tail ammo checked. Both belts look good.'}[k];}
 /* peluru yang baru diperiksa kurang tersekat (empat minit) */
 const kjJam=s=>s&&s.ck!==undefined&&mt-s.ck<240&&mt>=s.ck?.5:1;
 /* ada orang lalu di lorong sempit: penembak beranjak ke dinding bagi laluan */
-function kjSide(R,dt){const k=R.a.k;if(k!==2&&k!==3)return 0;let w=0;for(const A of ACT){if(A.a.fx||A.a.bl||A.a.k===RUT.k&&RUT.on)continue;if(Math.abs(A.p.z-R.p.z)<.62&&(A.mv||Math.abs(A.p.z-R.p.z)<.40))w=1;}if(RUT.on&&!RUT.a.fx&&!RUT.a.bl&&Math.abs(RUT.p.z-R.p.z)<.62)w=1;if(R.gun)w=0;R.sq=(R.sq||0)+clamp(w-(R.sq||0),-dt*1.6,dt*2.6);const e=R.sq*R.sq*(3-2*R.sq);return (k===2?-1:1)*(DE?.12:.09)*e;}
+function kjSide(R,dt){const k=R.a.k;if(R.tch!==undefined){const w=KRON.t-R.tch<.15&&R.nt?-Math.sign(R.nt.x)*.12:0;R.tqx=(R.tqx||0)+clamp(w-(R.tqx||0),-dt*.35,dt*.35);if(k<2||k>3)return R.tqx;}   /* menyuluh: kepala beralih ke celah supaya tiang tidak menutup rak */
+  if(k!==2&&k!==3)return 0;let w=0;for(const A of ACT){if(A.a.fx||A.a.bl||A.a.k===RUT.k&&RUT.on)continue;if(Math.abs(A.p.z-R.p.z)<.62&&(A.mv||Math.abs(A.p.z-R.p.z)<.40))w=1;}if(RUT.on&&!RUT.a.fx&&!RUT.a.bl&&Math.abs(RUT.p.z-R.p.z)<.62)w=1;if(R.gun)w=0;R.sq=(R.sq||0)+clamp(w-(R.sq||0),-dt*1.6,dt*2.6);const e=R.sq*R.sq*(3-2*R.sq);return (k===2?-1:1)*(DE?.12:.09)*e;}
 /* urusan segera (kawan cedera, api, hantar barang): yang sedang di peti peluru balik ke senapang supaya laluan kosong */
 function kjClear(R){const L=rutCv(R.a),z1=L.cv.getPointAt(clamp(L.tot?R.to/L.tot:0,0,1),_kjA).z,a=Math.min(R.p.z,z1)-.5,b=Math.max(R.p.z,z1)+.5;for(const A of ACT)if(A!==R&&A.a.fx&&(A.a.k===2||A.a.k===3)&&A.cur&&A.cur[0]!=='gun'&&!(RUT.on&&RUT.k===A.a.k)&&A.p.z>a&&A.p.z<b)rutTask(krRest(A.a.k),A);}
 /* baru diperiksa: tidak perlu periksa lagi buat sementara */

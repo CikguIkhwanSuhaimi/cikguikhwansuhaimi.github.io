@@ -405,7 +405,9 @@ function dot(c,R,RANGE,p,color,rad){
   const d=Math.min(Math.hypot(p.x,p.z)/RANGE,1)*(R-6);const b=Math.atan2(p.x,-p.z);
   rctx.fillStyle=color;rctx.beginPath();rctx.arc(c+d*Math.sin(b),c-d*Math.cos(b),rad,0,6.283);rctx.fill();
 }
+const _rdD=new THREE.Vector3();let rdOn=null;
 function drawRadar(){
+  {let n=false;if(state==='play')for(const f of fighters)if(f.state!=='dead'&&f.m.position.lengthSq()<2900*2900){n=true;break;}if(n!==rdOn){rdOn=n;document.body.classList.toggle('bnd',n);}}   /* pandangan kru: radar keluar bila ada musuh sahaja */
   const W=184,c=92,R=84,RANGE=2500;rctx.clearRect(0,0,W,W);
   rctx.fillStyle='rgba(10,14,6,.55)';rctx.beginPath();rctx.arc(c,c,R,0,6.283);rctx.fill();
   rctx.strokeStyle='rgba(255,194,74,.5)';rctx.lineWidth=2;rctx.stroke();
@@ -418,7 +420,7 @@ function drawRadar(){
   {let nb=null,nd=1e9;for(const f of fighters){if(f.state==='dead'||f.net&&f.state!=='fly')continue;const q=f.m.position,d=Math.hypot(q.x,q.z);if(d<nd&&d<RANGE){nd=d;nb=q;}}
    if(nb){let h=Math.round(Math.atan2(nb.x,-nb.z)/6.283*12);h=((h%12)+12)%12||12;const el=Math.atan2(nb.y,Math.hypot(nb.x,nb.z));
      rctx.fillStyle='#ff5a3c';rctx.font='bold 11px monospace';rctx.fillText(`${h} ${el>.17?'HIGH':el<-.17?'LOW':'LEVEL'}`,c,c+R*.62);}}
-  const hf=2*Math.atan(Math.tan(26*D)*camera.aspect);const cb=-camera.rotation.y;
+  const hf=2*Math.atan(Math.tan(26*D)*camera.aspect);camera.getWorldDirection(_rdD);const cb=Math.atan2(_rdD.x,-_rdD.z);
   rctx.fillStyle='rgba(255,194,74,.22)';rctx.beginPath();rctx.moveTo(c,c);rctx.arc(c,c,R,cb-hf/2-Math.PI/2,cb+hf/2-Math.PI/2);rctx.closePath();rctx.fill();
   rctx.fillStyle='#ffc24a';rctx.beginPath();rctx.moveTo(c,c-9);rctx.lineTo(c+6,c+7);rctx.lineTo(c-6,c+7);rctx.closePath();rctx.fill();
   for(const w of wingmen)if(w.ok)dot(c,R,RANGE,w.m.position,'#9ccf6a',4);
