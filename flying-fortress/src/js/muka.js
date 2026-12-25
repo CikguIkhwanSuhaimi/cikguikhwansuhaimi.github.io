@@ -66,7 +66,7 @@ let gnFl=null;function gnFlash(pv,x){if(!gnFl){const c=document.createElement('c
     gnFl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gnFl.userData.dr=1;gnFl.t=0;}
   if(gnFl.parent!==pv)pv.add(gnFl);gnFl.position.set(x,0,pv.userData.mz-.07);gnFl.userData.z0=gnFl.position.z;const w=rnd(.20,.34);gnFl.scale.set(w,w,1);gnFl.material.rotation=rnd(0,6.28);gnFl.material.opacity=rnd(.75,1);gnFl.visible=true;gnFl.t=.042;}
 const _gnA=new THREE.Vector3(),_gnB=new THREE.Vector3(),_gnQ=new THREE.Quaternion(),_gnS=new THREE.Vector3(1,1,1);
-function gnSnd(){if(!AC||muted)return;noiseBurst(.07,'lowpass',DE?2600:1700,DE?500:260,DE?.16:.24);noiseBurst(.12,'lowpass',DE?300:190,60,DE?.16:.30);}
+function gnSnd(){if(!AC||muted)return;if(bkPlay('dalam',AC.currentTime,1,master))return;noiseBurst(.07,'lowpass',DE?2600:1700,DE?500:260,DE?.16:.24);noiseBurst(.12,'lowpass',DE?300:190,60,DE?.16:.30);}
 function gnTing(v){if(!AC||muted)return;noiseBurst(.05,'bandpass',rnd(3800,5600),3000,.035*v);}
 /* apa yang sedang dibuat di senapang: jam / dram / tali peluru */
 function gnAct(k){const S=STN[k];if(!S||state!=='play')return null;return S.jam>0?'jam':S.rl>0?(DE?'drum':'belt'):null;}

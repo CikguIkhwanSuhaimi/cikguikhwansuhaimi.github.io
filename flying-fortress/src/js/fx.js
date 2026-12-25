@@ -78,26 +78,22 @@ function tracerize(b,team){if(team==='e'||team==='c'){b.mesh.scale.set(1,1,1);b.
 const bGeo=new THREE.BoxGeometry(0.2,0.2,12);
 const bullets=[],bpool=[];
 for(let i=0;i<520;i++){const m=new THREE.Mesh(bGeo,bMat.p);m.visible=false;scene.add(m);bpool.push({mesh:m,pos:new V3(),prev:new V3(),vel:new V3(),life:0,team:'p',dmg:1,owner:null});}
-let npcT=0;const _cw=new THREE.Vector3(),_cr=new THREE.Vector3();
+let npcT=0;const NPS={v:[],m:new Map()},NPN=16,_cv=new THREE.Vector3(),_cw=new THREE.Vector3(),_cr=new THREE.Vector3();
 function sndNpc(team,pos,owner){
   if(!AC||muted||owner===YOU||team==='cp'||!shotBus&&!master)return;
-  const t0=AC.currentTime;if(t0-npcT<.04)return;
-  camera.getWorldPosition(_cw);const d=_cw.distanceTo(pos);if(d>650)return;
-  const en=team==='e'||team==='c'||team==='t';
-  npcT=t0;
-  const g=3.5*(en?.55:.8)/(1+d/(en?22:16)),dl=Math.min(d/340,1.6),t=t0+dl;
-  _cr.set(1,0,0).applyQuaternion(camera.quaternion);_cw.copy(pos).sub(camera.getWorldPosition(new THREE.Vector3()));
-  const pan=Math.max(-1,Math.min(1,_cw.dot(_cr)/(d+1)));
-  const out=AC.createGain();out.gain.value=1;let tail=out;
-  if(AC.createStereoPanner){const sp=AC.createStereoPanner();sp.pan.value=pan*.9;out.connect(sp);tail=sp;}
-  tail.connect(master);
-  const cut=Math.max(500,5200/(1+d/70));
-  const sr=AC.createBufferSource();sr.buffer=noiseBuf;sr.playbackRate.value=rnd(.8,1.2);
-  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.7;
-  const ng=AC.createGain();const dur=en?.09:.13;ng.gain.setValueAtTime(g*(en?.7:.9),t);ng.gain.exponentialRampToValueAtTime(.0008,t+dur);
-  sr.connect(f);f.connect(ng);ng.connect(out);sr.start(t,Math.random()*.5,dur+.05);
-  const o=AC.createOscillator();o.type='sine';const k=rnd(.93,1.07),f0=(en?150:110)*k;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.34,t+.1);
-  const og=AC.createGain();og.gain.setValueAtTime(g*.8,t);og.gain.exponentialRampToValueAtTime(.0008,t+.12);o.connect(og);og.connect(out);o.start(t);o.stop(t+.14);
+  const t0=AC.currentTime;camera.getWorldPosition(_cw);const d=_cw.distanceTo(pos);if(d>650)return;
+  const en=team==='e'||team==='c'||team==='t',g=3.5*(en?.55:.8)/(1+d/(en?22:16));
+  /* had suara serentak: yang kuat (dekat) sentiasa dapat tempat, yang jauh mengalah. Dulu satu pagar masa untuk semua, jadi senapang jauh memutuskan rentak senapang dekat */
+  const V=NPS.v;for(let i=V.length-1;i>=0;i--)if(V[i].e<t0)V.splice(i,1);
+  if(V.length>=NPN){let m=0;for(let i=1;i<V.length;i++)if(V[i].g<V[m].g)m=i;if(V[m].g>=g*.8)return;try{V[m].n.gain.setTargetAtTime(0,t0,.008);}catch(e){}V.splice(m,1);}
+  if(d>240){if(t0-npcT<.055)return;npcT=t0;}
+  let at=t0;const per=en?0:DE?.061:TUN.rf;if(owner&&per){let b=NPS.m.get(owner);if(!b)NPS.m.set(owner,b={at:0});at=sfxBeat(b,per);}
+  const dl=Math.min(d/340,1.6),t=at+dl;
+  _cr.set(1,0,0).applyQuaternion(camera.quaternion);_cw.copy(pos).sub(camera.getWorldPosition(_cv));
+  const pan=Math.max(-1,Math.min(1,_cw.dot(_cr)/(d+1)));let out=master;
+  if(AC.createStereoPanner){const sp=AC.createStereoPanner();sp.pan.value=pan*.9;sp.connect(master);out=sp;}
+  const L=d<22?0:d<85?1:d<230?2:3,v=bkPlay('n'+(en?1:0)+L,t,g,out,rnd(.93,1.07));
+  if(v)V.push({e:t+.17,g,n:v});else{const o=AC.createGain();o.gain.value=g;o.connect(out);synN(AC,o,t,en?.09:.13,'lowpass',NPL[L],NPL[L],en?.7:.9);synT(AC,o,t,en?150:110,en?51:37,.12,.8,'sine');V.push({e:t+.17,g,n:o});}
 }
 function spawnBulletV(team,pos,vel,life,dmg,owner){if(DE)dmg*=team==='e'?.78:team==='a'?.88:.5;
   sndNpc(team,pos,owner);

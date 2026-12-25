@@ -69,7 +69,7 @@ function voxSay(sp,t){
   const sh=AC.createWaveShaper();sh.curve=VOX.ws;
   vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(vo);vo.connect(master);
   // dropout / fading seperti sinyal lemah
-  const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.25,t);vg.gain.linearRampToValueAtTime(.3+Math.random()*.35,t+.02);vg.gain.linearRampToValueAtTime(1.25,t+.05+Math.random()*.06);}
+  const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.25,t);vg.gain.linearRampToValueAtTime(.55+Math.random()*.25,t+.02);vg.gain.linearRampToValueAtTime(1.25,t+.05+Math.random()*.06);}
   for(const k of ks){const [o,d]=I[k];const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
   fcTalk(sp,T0,T1,B,ks.map(k=>I[k]),rate);
   VOX.busy=at+.3;

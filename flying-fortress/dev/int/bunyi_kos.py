@@ -1,0 +1,11 @@
+import json
+b=json.load(open('/tmp/bt.json'))[:1]
+b.append(["kos","""window.__n=0;(async()=>{const real=AC,rm=master,rs=S3.on;const run=async(mode)=>{const SR=44100,T=8,oc=new OfflineAudioContext(2,SR*T,SR);AC=oc;if(!noiseBuf||noiseBuf.sampleRate!==SR){noiseBuf=oc.createBuffer(1,SR,SR);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+master=oc.createGain();master.gain.value=.55;master.connect(oc.destination);shotBus=null;npcT=-9;earT=0;earF=0;muted=false;if(typeof NPS!=='undefined'){NPS.v.length=0;NPS.m=new Map();}let n=0;S3.on=false;S3.v=[];if(mode>1)s3Init();const st=setTimeout;const o=camera.getWorldPosition(new THREE.Vector3());const step=.0333;
+const own={},G=[];for(let i=0;i<9;i++)G.push({o:{i},d:[12,18,40,60,90,140,200,300,420][i],t:i*.013,p:i%3?.08:.05,en:i%3===0});let tp=0;
+for(let k=1;k*step<T-.5;k++)oc.suspend(k*step).then(()=>{try{const t=oc.currentTime;if(mode>0){if(t>=tp){tp=t+.0;own.t=(own.t||0);while(own.t<=t){sndShot();own.t+=.08;}}for(const g of G)while(g.t<=t){g.t+=g.p;const p=o.clone();p.x+=g.d;sndNpc(g.en?'e':'a',p,g.o);n++;}if(k%9===0)sndFlak(.6,60+Math.random()*300);if(k%4===0){lastHitM=0;sndHitMe(1);}}}catch(e){window.__r='E '+e.message+(e.stack||'').slice(0,300);}oc.resume();});
+const a=performance.now(),B=await oc.startRendering();const ms=performance.now()-a;let r=0,pk=0;const D=B.getChannelData(0);for(let i=0;i<D.length;i++){r+=D[i]*D[i];pk=Math.max(pk,Math.abs(D[i]));}return [mode,Math.round(ms),(ms/T/10).toFixed(1)+'%','rms '+(Math.sqrt(r/D.length)).toFixed(3),'pk '+pk.toFixed(2)];};
+const L=[];if(typeof bakeSfx==='function'){AC=new OfflineAudioContext(1,44100,44100);noiseBuf=null;const oc=AC;noiseBuf=oc.createBuffer(1,44100,44100);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const a=performance.now();await bakeSfx();L.push('bake '+Math.round(performance.now()-a)+'ms');}
+for(const m of [0,1,2,1,2])L.push((await run(m)).join(' '));AC=real;master=rm;window.__r=L.join(' | ');window.__n=1;})().catch(e=>{window.__r='ERR '+e.message+e.stack;window.__n=1;});"""])
+for i in range(24): b.append(["h","window.__n=1;return window.__r||(AC?AC.state:"+"\"tiadaAC\")"])
+json.dump(b,open('/tmp/au.json','w'))
