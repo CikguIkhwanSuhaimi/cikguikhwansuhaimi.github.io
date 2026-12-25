@@ -116,6 +116,11 @@ function segDist2(a,b,c){
   const t=clamp(((c.x-a.x)*abx+(c.y-a.y)*aby+(c.z-a.z)*abz)/l,0,1);
   const dx=a.x+abx*t-c.x,dy=a.y+aby*t-c.y,dz=a.z+abz*t-c.z;return dx*dx+dy*dy+dz*dz;
 }
+/* bentuk sebenar pejuang untuk tembakan gunner AI: badan, sayap nipis dan ekor (m, hidung +z), bukan bola. b digerakkan ke titik kena */
+const FHBX=[[.95,-1.15,1.2,-4.6,4.8],[5.2,-.75,.45,-1.3,1.4],[1.8,-.1,1.6,-4.8,-3.4]],_fhA=new V3(),_fhB=new V3(),_fhQ=new THREE.Quaternion();
+function figHit(a,b,f){const s=f.r/6.5;_fhQ.copy(f.m.quaternion).invert();_fhA.copy(a).sub(f.m.position).applyQuaternion(_fhQ).divideScalar(s);_fhB.copy(b).sub(f.m.position).applyQuaternion(_fhQ).divideScalar(s);let bt=2;
+  for(const B of FHBX){let t0=0,t1=1;for(let i=0;i<3&&t0<=t1;i++){const lo=i===0?-B[0]:i===1?B[1]:B[3],hi=i===0?B[0]:i===1?B[2]:B[4],p=i===0?_fhA.x:i===1?_fhA.y:_fhA.z,d=(i===0?_fhB.x:i===1?_fhB.y:_fhB.z)-p;if(Math.abs(d)<1e-6){if(p<lo||p>hi)t1=-1;continue;}const u=(lo-p)/d,v=(hi-p)/d;t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v));}if(t0<=t1&&t0<bt)bt=t0;}
+  if(bt>1)return false;b.lerpVectors(a,b,bt);return true;}
 const inBox=(p,c)=>DE?heHit(p.x-c.x,p.y-c.y,p.z-c.z):Math.abs(p.x-c.x)<15.5&&Math.abs(p.y-c.y+0.3)<2.6&&p.z-c.z>-10&&p.z-c.z<13;
 const BDRAG=.25;
 function updateBullets(dt){
@@ -133,8 +138,8 @@ function updateBullets(dt){
       }else if(b.team!=='c'&&b.team!=='cp'&&b.team!=='ca'){
         for(const f of fighters){
           if(f.state!=='fly')continue;
-          const r=f.r*(b.team==='p'||(b.owner&&b.owner.kind==='escort')?1:0.75);
-          if(segDist2(b.prev,b.pos,f.m.position)<r*r){hitFighter(f,b);dead=true;break;}
+          const r=f.r,ai=b.team!=='p'&&!(b.owner&&b.owner.kind==='escort');
+          if(segDist2(b.prev,b.pos,f.m.position)<r*r&&(!ai||figHit(b.prev,b.pos,f))){hitFighter(f,b);dead=true;break;}
         }
         if(!dead&&b.team==='p')dead=ffCheck(b);
       }
