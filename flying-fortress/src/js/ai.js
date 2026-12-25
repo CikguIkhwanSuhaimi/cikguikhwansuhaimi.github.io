@@ -311,7 +311,7 @@ function updateFighter(f,dt){
 }
 /* satu "tembakan" = 0.07 s salvo. Luftwaffe: sebahagian ialah peluru meriam 20 mm (~20 kena dari belakang atau ~5 dari depan menjatuhkan B-17); RAF 1940: lapan .303, tiada meriam.
    Ditala dengan bal2.py ke kadar hilang sebenar (Eighth AF 1943 ~5% setiap sorti, 1944 ~2-3.5%; Black Thursday ~20%). */
-const TUN={op:1.25,bl:1.1,ps:.42,ab:.035,rf:.080,jm:.0004,tw:.6,cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,bb:1.45,ef:DE?.02:.02,dq:DE?1.2:2.6,cr:DE?.09:.013};
+const TUN={op:1.25,bl:1.1,ps:.65,ab:.065,rf:.080,jm:.0004,tw:.6,cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,bb:1.45,ef:DE?.02:.02,dq:DE?1.2:2.6,cr:DE?.09:.013};
 /* cr: jarang, tembakan kena tempat genting (tangki, kabel kawalan, tiang utama): boleh melumpuhkan dengan satu salvo, sebab itu sasaran mudah pun tak pernah 100% selamat */
 function shotDmg(f){if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
   if(DE)return .6*TUN.de*rnd(.6,1.4);const c=Math.random()<TUN.cn;return(c?TUN.dc*rnd(.7,1.3):TUN.mg)*(f.type==='head'?TUN.hd:1);}
@@ -521,14 +521,15 @@ function updateFleet(dt,time,vis){
 }
 
 /* ---------- kru AI ---------- */
-function nearestFor(i,range){
+/* keep = sasaran yang sedang diikut: gunner kekal padanya kecuali ada yang jauh lebih dekat (atau rakan minta lindung) */
+function nearestFor(i,range,keep){
   let best=null,bd=range;
-  for(const f of fighters){if(f.state!=='fly'||!inArc(i,f.m.position))continue;{const q=f.m.position,o=TV[i];if(!wArc(i,q.x-o.x,q.y-o.y,q.z-o.z))continue;}const d=f.m.position.distanceTo(TV[i]);if(d>range)continue;const e=d*btPri(i,f);if(e<bd){bd=e;best=f;}}
+  for(const f of fighters){if(f.state!=='fly'||!inArc(i,f.m.position))continue;{const q=f.m.position,o=TV[i];if(!wArc(i,q.x-o.x,q.y-o.y,q.z-o.z))continue;}const d=f.m.position.distanceTo(TV[i]);if(d>range)continue;const e=d*btPri(i,f)*(f===keep?.6:1);if(e<bd){bd=e;best=f;}}
   return best;
 }
-function nearestAround(pos,range,k){
+function nearestAround(pos,range,k,keep){
   let best=null,bd=range;
-  for(const f of fighters){if(f.state!=='fly')continue;const q=f.m.position,d=q.distanceTo(pos);if(d<bd&&(k===undefined||wArc(k,q.x-pos.x,q.y-pos.y,q.z-pos.z))){bd=d;best=f;}}
+  for(const f of fighters){if(f.state!=='fly')continue;const q=f.m.position,d0=q.distanceTo(pos),d=d0*(f===keep?.6:1);if(d0<range&&d<bd&&(k===undefined||wArc(k,q.x-pos.x,q.y-pos.y,q.z-pos.z))){bd=d;best=f;}}
   return best;
 }
 const gA=new V3(),gD=new V3(),gM=new V3();
@@ -572,10 +573,11 @@ function gunnerTick(g,o,dt,find){
     g.wait-=dt;
     /* jejak sasaran sebelum menembak: gunner ikut pejuang dalam sektornya sejak ~1.5 km, dengan masa reaksi sendiri */
     g.tk=(g.tk||0)-dt;if(g.tk<=0){g.tk=rnd(.25,.45);const tf=find(Math.min(1600,g.sk.range*2));
-      if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm;}}else g.tgt=null;}
+      if(tf){if(!g.tgt||g.tgt!==tf){g.tgt=tf;g.tkd=rnd(g.sk.react[0],g.sk.react[1])*.6*hm*(Math.abs(mt-(g.lt||-99))<6?.4:1);   /* sudah berjaga dalam pertempuran: beralih sasaran lebih cepat daripada terkejut kali pertama */
+      }if(g.tkd<=0)g.lt=mt;}else g.tgt=null;}
     if(g.tgt&&g.tgt.state==='fly'){if(g.tkd>0)g.tkd-=dt;else{const d=o.distanceTo(g.tgt.m.position),tf=d/650;gA.copy(g.tgt.m.position).addScaledVector(g.tgt.vel,tf*g.sk.lead);gD.copy(gA).sub(o).normalize();g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=Math.max(g.aimT||0,.3);}}
     if(g.wait<=0&&g.aimE>.07)g.wait=.12;   /* tunggu laras sampai ke sasaran dahulu */
-    if(g.wait<=0){g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm;const bt=find(opR(g));if(bt&&!ffLine(o,bt.m.position)){const d=bt.m.position.distanceTo(o),cl=clamp((g.sk.range*1.15-d)/(g.sk.range*.6),0,1);if(g.lF===bt)g.wait*=TUN.ps;g.lF=bt;   /* sasaran yang sama: berhenti sekejap sahaja antara burst */
+    if(g.wait<=0){g.wait=.25;const bt=find(opR(g));if(bt&&!ffLine(o,bt.m.position)){const d=bt.m.position.distanceTo(o),cl=clamp((g.sk.range*1.15-d)/(g.sk.range*.6),0,1);g.wait=rnd(g.sk.react[0],g.sk.react[1])*hm*TUN.ps;g.lF=bt;   /* rehat antara burst sahaja; masa reaksi kepada sasaran baru dikira dalam tkd. Belum cukup dekat = jari kekal di picu, cuba lagi segera */
           g.burst=rnd(g.sk.burst[0],g.sk.burst[1])*(DE?1.35:1.45)*(1+TUN.bl*cl+.35*Math.min(1,g.gugup))|0;g.wk=(g.wk||0)*.55;if(g.wk<.1)g.ex=undefined;}}
   }
 }
@@ -624,15 +626,15 @@ function aimGuns(m,gunners,dt){
 const oTmp=new V3();
 function updateCrew(dt){
   aimGuns(P.m,CREW,dt);wingmen.forEach(w=>aimGuns(w.m,w.gunners,dt));crewFollowStep(P.m,dt);wingmen.forEach(w=>crewFollowStep(w.m,dt));
-  CREW.forEach((g,i)=>{if((i===cur&&!ckOn&&!RUT.on)||krAway(i)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r));});
+  CREW.forEach((g,i)=>{if((i===cur&&!ckOn&&!RUT.on)||krAway(i)||NET.occ.has(i)||GOFF.has(i))return;gunnerTick(g,TV[i],dt,r=>nearestFor(i,r,g.tgt));});
   /* kawan yang mengambil alih senapang penembak yang cedera parah */
-  if(SUB&&!(cur===SUB.v&&!ckOn&&!RUT.on)){const R=hdBrain(SUB.k),h=CREW[SUB.k];if(R&&R.gun&&R.cur===SUB.T&&Math.abs(R.s-R.to)<.3&&R.w>.6){gunnerTick(h,TV[SUB.v],dt,r=>nearestFor(SUB.v,r));if(h.aimT>0){const v=CREW[SUB.v];v.aimV=v.aimV||new V3();v.aimV.copy(h.aimV);v.aimT=h.aimT;h.aimT=0;}}}
+  if(SUB&&!(cur===SUB.v&&!ckOn&&!RUT.on)){const R=hdBrain(SUB.k),h=CREW[SUB.k];if(R&&R.gun&&R.cur===SUB.T&&Math.abs(R.s-R.to)<.3&&R.w>.6){gunnerTick(h,TV[SUB.v],dt,r=>nearestFor(SUB.v,r,h.tgt));if(h.aimT>0){const v=CREW[SUB.v];v.aimV=v.aimV||new V3();v.aimV.copy(h.aimV);v.aimT=h.aimT;h.aimT=0;}}}
   for(const w of wingmen){
     if(!w.ok)continue;
     w.gunners.forEach((g,k)=>{
       if(GOFF.has(k))return;const s=GUNPOS[k];oTmp.set(s[0],s[1],s[2]).add(w.m.position);
       g.wi=wingmen.indexOf(w);g.gk=k;
-      gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r,k));
+      gunnerTick(g,oTmp,dt,r=>nearestAround(w.m.position,r,k,g.tgt));
     });
   }
 }
