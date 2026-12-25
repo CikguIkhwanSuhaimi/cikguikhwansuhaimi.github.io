@@ -2,8 +2,8 @@
    belt  = buka tutup peti .50, angkat tali peluru ke mata, betulkan peluru yang senget, simpan, tutup
    drum  = tarik dram MG 15 dari rak, pusing, goncang, ketuk, pulangkan
    count = sentuh satu demi satu; torch = suluh rak bom; dua = dua tangan memegang dua tempat; plot = lukis laluan sebenar pada carta */
-const KJH={dua:1,lap:1,count:1,torch:1,belt:1,drum:1};
-const KJF={plot:1,belt:1,drum:1,count:1,torch:1},KJ={ok:false,B:{},D:{},ch:[]};
+const KJH={dua:1,lap:1,count:1,torch:1,belt:1,drum:1,susur:1};
+const KJF={susur:1,plot:1,belt:1,drum:1,count:1,torch:1},KJ={ok:false,B:{},D:{},ch:[]};
 const _kjM=new THREE.Vector3(),_kjO=new THREE.Vector3(),_kjI=new THREE.Vector3(),_kjA=new THREE.Vector3(),_kjC=new THREE.Vector3(),_kjP=new THREE.Vector3(),_kjm=new THREE.Matrix4(),_kjq=new THREE.Quaternion(),_kjs=new THREE.Vector3(1,1,1),_kje=new THREE.Euler();
 const kjS=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t);};
 /* potong segi tiga pada satah z=c; kekalkan sebelah s (1: z>c, -1: z<c) */
@@ -99,8 +99,9 @@ function kjHands(R,ac,q,dt){if(!KJ.ok)return false;const g=R.lt,H=q[3],k=R.k,pov
     if(g<2.1)kjL(_kjM,hov,inb,kjS(1.75,2.1,g));else if(g<6.8){kjL(_kjM,inb,I,kjS(2.5,3.6,g));if(g>3.6){_kjM.y+=.012*Math.sin(g*2.1);_kjM.z+=.016*Math.sin(g*1.5);}}else if(g<7.9)kjL(_kjM,I,inb,kjS(6.8,7.8,g));else if(g<8.6){_kjM.copy(inb);_kjM.y+=.045*Math.abs(Math.sin((g-7.9)*6.5));_kjM.z+=(g-7.9)*.06*(k===2?1:-1);}else{kjL(_kjM,inb,hov,kjS(8.6,9.0,g));if(g>9.7){_kjP.set(mx,b.y+.004,zM);_kjM.lerp(_kjP,kjS(9.7,10.0,g));}}
     b.on=g>2.35&&g<7.85;if(g>5.2&&g<6.2)b.off=(b.bad?.020:0)*(1-kjS(5.55,5.75,g));
     R.nt.copy(g<2?_kjA.set(lx,ly,zm):g<7.9?(g>3.1&&g<7?_kjA.set(b.P.x-rx,b.P.y-.02,b.P.z-rz):_kjM):g<9.2?_kjA.set(mx,b.y,zm):_kjA.set(lx,ly,zm));
-    snd(1,1.15,()=>noiseBurst(.35,'bandpass',500,260,.09));snd(2,2.6,()=>kjRat(5));snd(4,3.3,()=>kjRat(4));snd(8,5.6,()=>{sfxClunk(b.bad?.16:.07);});snd(16,7.2,()=>kjRat(6));snd(32,9.75,()=>sfxClunk(.35));
+    snd(1,1.15,()=>noiseBurst(.35,'bandpass',500,260,.09));snd(2,2.6,()=>kjRat(5));snd(4,3.3,()=>kjRat(4));snd(8,5.6,()=>{sfxClunk(b.bad?.16:.07);});snd(16,7.2,()=>kjRat(6));snd(32,9.75,()=>sfxClunk(.35));snd(128,10.15,()=>sfxClunk(.12));
     if(g>6.2&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(state==='play')rutSay(kjSay(k,b.bad),pov?6:120);}return true;}
+  if(ac==='susur'){const u=.10+.44*kjS(.3,2.6,g);if(!tlAt(k,u,_kjM))return false;_kjM.y+=.012;R.nt.copy(_kjM);snd(1,.6,()=>kjRat(3));snd(2,1.5,()=>kjRat(4));return 1;}
   if(ac==='drum'){const d=KJ.D[k];if(!d)return false;d.t=KRON.t;const I=kjIns(R,d.c.x,0,d.c.z,.37,.19);I.x=clamp(I.x,-.56,.56);const o=_kjP.copy(d.c);o.x-=d.s*.17;const p=d.q=d.q||new THREE.Vector3();
     if(g<.15)d.bad=Math.random()<.35;
     if(g<1.1)p.copy(d.c);else if(g<1.7)kjL(p,d.c,o,kjS(1.1,1.7,g));else if(g<6.9)kjL(p,o,I,kjS(1.7,2.6,g));else if(g<7.9)kjL(p,I,o,kjS(6.9,7.9,g));else kjL(p,o,d.c,kjS(7.9,8.5,g));
@@ -138,3 +139,5 @@ const kjJam=s=>s&&s.ck!==undefined&&mt-s.ck<240&&mt>=s.ck?.5:1;
 function kjSide(R,dt){const k=R.a.k;if(k!==2&&k!==3)return 0;let w=0;for(const A of ACT){if(A.a.fx||A.a.bl||A.a.k===RUT.k&&RUT.on)continue;if(Math.abs(A.p.z-R.p.z)<.62&&(A.mv||Math.abs(A.p.z-R.p.z)<.40))w=1;}if(RUT.on&&!RUT.a.fx&&!RUT.a.bl&&Math.abs(RUT.p.z-R.p.z)<.62)w=1;if(R.gun)w=0;R.sq=(R.sq||0)+clamp(w-(R.sq||0),-dt*1.6,dt*2.6);const e=R.sq*R.sq*(3-2*R.sq);return (k===2?-1:1)*(DE?.12:.09)*e;}
 /* urusan segera (kawan cedera, api, hantar barang): yang sedang di peti peluru balik ke senapang supaya laluan kosong */
 function kjClear(R){const L=rutCv(R.a),z1=L.cv.getPointAt(clamp(L.tot?R.to/L.tot:0,0,1),_kjA).z,a=Math.min(R.p.z,z1)-.5,b=Math.max(R.p.z,z1)+.5;for(const A of ACT)if(A!==R&&A.a.fx&&(A.a.k===2||A.a.k===3)&&A.cur&&A.cur[0]!=='gun'&&!(RUT.on&&RUT.k===A.a.k)&&A.p.z>a&&A.p.z<b)rutTask(krRest(A.a.k),A);}
+/* baru diperiksa: tidak perlu periksa lagi buat sementara */
+function kjCool(a,L){if(a.k>4||a.k<2)return L;const s=STN[a.k];return s&&s.ck!==undefined&&mt>=s.ck&&mt-s.ck<110?L.filter(t=>t[0]!=='box'):L;}

@@ -35,6 +35,7 @@ hidup
 muka
 kabin
 kerja
+tali
 cahaya
 cuaca
 lampu

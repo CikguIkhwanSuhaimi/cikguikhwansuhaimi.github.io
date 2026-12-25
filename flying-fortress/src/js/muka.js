@@ -55,7 +55,7 @@ function fcBand(o,m,k){const c=CREW[k],w=!!(c&&c.hurt&&c.bd);if(w&&!o.bn&&FC.b){
 const GN={s:[],c:null,n:0,p:[],m4:null,dr:null,bt:null};
 const gnS=k=>GN.s[k]||(GN.s[k]={r:0,h:0,t:0,cy:0});
 const gnIn=k=>REAL.on&&k===cur||RUT.on&&(RUT.k===k||(SUB&&SUB.k===RUT.k&&SUB.v===k));
-function gnFire(k){const s=gnS(k);s.r=1;s.h=Math.min(1,s.h+(DE?.010:.018));if(!KRON.v||!(RUT.on||photo||REAL.on&&k===cur))return;const pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[k];if(!pv||pv.userData.off)return;
+function gnFire(k){if(!DE)tlShot(k);const s=gnS(k);s.r=1;s.h=Math.min(1,s.h+(DE?.010:.018));if(!KRON.v||!(RUT.on||photo||REAL.on&&k===cur))return;const pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[k];if(!pv||pv.userData.off)return;
   if(pv.userData.mz===undefined){const b=new THREE.Box3();pv.traverse(o=>{if(o.geometry&&!o.userData.dr){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox);}});pv.userData.mz=b.min.z;pv.userData.mx=b.max.x>.12?b.max.x-.03:0;}
   const tw=pv.userData.mx,x=tw?(GN.n%2?tw:-tw):0;pv.updateWorldMatrix(true,false);_gnA.set(x,0,pv.userData.mz-.10);pv.localToWorld(_gnA);if(gnIn(k)||photo){gnFlash(pv,x);if(gnIn(k)){RUT.kk=Math.min(1.4,(RUT.kk||0)+.75);if(!RUT.tk&&!REAL.on)gnSnd();}}
   /* kelongsong */
