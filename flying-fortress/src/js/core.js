@@ -1,4 +1,4 @@
-const VER=166,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=167,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);

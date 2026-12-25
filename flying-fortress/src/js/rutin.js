@@ -132,7 +132,7 @@ function sfxKey(){if(!AC||muted)return;let t=AC.currentTime+.02;const g=AC.creat
 function rutThink(R,dt){
   const a=R.a,L=rutCv(a),pov=R===RUT,B=rutBomb();let T=R.cur,md=T[4];
   /* berjalan: mula dan berhenti lembut, laju orang berhati-hati dalam lorong sempit */
-  const dd=R.to-R.s,vm=R.gun||btOn(a.k)?2.3:R.vm||1.05,vt=R.hold?0:Math.sign(dd)*Math.min(vm,Math.sqrt(2*1.5*Math.abs(dd)));R.v+=clamp(vt-R.v,-2.4*dt,2.4*dt);if(Math.abs(dd)<.012&&Math.abs(R.v)<.12){R.s=R.to;R.v=0;}else R.s=clamp(R.s+R.v*dt,0,L.tot);
+  const dd=R.to-R.s,vm=R.gun&&!R.hw||btOn(a.k)?2.3:R.vm||1.05,vt=R.hold?0:Math.sign(dd)*Math.min(vm,Math.sqrt(2*1.5*Math.abs(dd)));R.v+=clamp(vt-R.v,-2.4*dt,2.4*dt);if(Math.abs(dd)<.012&&Math.abs(R.v)<.12){R.s=R.to;R.v=0;}else R.s=clamp(R.s+R.v*dt,0,L.tot);
   const u=L.tot?R.s/L.tot:0,sp=Math.abs(R.v),mv=sp>.25;L.cv.getPointAt(clamp(u,0,1),_rA);
   if(mv){R.h+=dt*sp/.62*Math.PI;const p=Math.floor(R.h/Math.PI);if(p!==R.ph){R.ph=p;if(pov&&AC&&!muted)noiseBurst(.06,'lowpass',400,170,.09);}}
   /* sasaran pandangan */
@@ -143,7 +143,7 @@ function rutThink(R,dt){
     if(md==='drop'){const F=bombs.filter(x=>x.own&&x.rel),b=F.find(x=>x.t<1.7)||F[F.length-1];if(b&&b.pos.y>-1500){_rT.copy(b.pos);P.m.worldToLocal(_rT);_rT.z*=BZ;if(T[0]==='bay')_rT.z=Math.min(_rT.z,_rA.z-.58*Math.abs(_rT.y-_rA.y));}}   /* kekal tengok melalui bukaan, bukan ke lantai bawah kaki */
     if((R.gun||a.bl&&T[0]==='gun')&&(a.bl||T===krGt(a.k))){const f=krFoe();if(f){_rT.copy(f);P.m.worldToLocal(_rT);_rT.z*=BZ;}
       /* mata ikut laras: pandang ke arah senapang, kecuali pejuang berada dekat dengan arah itu */
-      const gp=P.m.userData.gunPiv&&P.m.userData.gunPiv[SUB&&SUB.k===a.k?SUB.v:a.k];if(gp&&!gp.userData.off&&R.eyeOk&&!mv){_rB.set(0,0,-1).applyQuaternion(gp.quaternion);_rB.z*=BZ;_rB.normalize();const e=R.eye,l=Math.hypot(_rT.x-e.x,_rT.y-e.y,_rT.z-e.z)||1,c=((_rT.x-e.x)*_rB.x+(_rT.y-e.y)*_rB.y+(_rT.z-e.z)*_rB.z)/l;if(!f||c<.965||!DE&&a.k<2)_rT.copy(e).addScaledVector(_rB,30);}}
+      const gp=P.m.userData.gunPiv&&P.m.userData.gunPiv[SUB&&SUB.k===a.k?SUB.v:a.k];if(gp&&!gp.userData.off&&R.eyeOk&&!mv){_rB.set(0,0,-1).applyQuaternion(gp.quaternion);_rB.z*=BZ;_rB.normalize();{const q=!f&&wsGl(a.k);if(q){const y=Math.atan2(-_rB.x,-_rB.z)+q.gy,p=Math.asin(clamp(_rB.y,-1,1))+q.gp,c=Math.cos(p);_rB.set(-Math.sin(y)*c,Math.sin(p),-Math.cos(y)*c);}}   /* mata sampai dahulu, laras menyusul */const e=R.eye,l=Math.hypot(_rT.x-e.x,_rT.y-e.y,_rT.z-e.z)||1,c=((_rT.x-e.x)*_rB.x+(_rT.y-e.y)*_rB.y+(_rT.z-e.z)*_rB.z)/l;if(!f||c<.965||!DE&&a.k<2)_rT.copy(e).addScaledVector(_rB,30);}}
     if(R.gun&&!R.tk&&!mv){const S=STN[a.k],o=S&&S.rl>0&&!SUB?krAct(a.k):null;if(o&&o.eyeOk){const u=gnU(S),e=kjS(.16,.30,u)*(1-kjS(.82,.94,u)),h=DE||a.k===6?o.tL:o.tR;if(e>0&&!(DE&&a.k===0)&&!(o.st&&o.st.po[0]==='l'))_rT.lerp(_rB.copy(h).sub(o.eye).multiplyScalar(_rT.distanceTo(o.eye)/Math.max(.2,h.distanceTo(o.eye))).add(o.eye),e*.8);}}   /* tukar tali atau dram: mata turun ke kerja tangan */
     if(a.k===6&&!DE&&T[0]==='gun'&&!(STN[6].rl>0)&&!q[5]&&R.eyeOk&&!mv){   /* navigator tengok melalui tingkap pipi, bukan dinding: titik potong garis pandang dengan satah tingkap */
       if(!R.gun)_rT.set(q[0][0],q[0][1],q[0][2]);const e=R.eye,u2=_rT.x<e.x-.4?(-.96-e.x)/(_rT.x-e.x):1;_rT.set(-.96,clamp(e.y+(_rT.y-e.y)*u2,-.26,.06),clamp(e.z+(_rT.z-e.z)*u2,-9.52,-9.20));}
@@ -164,7 +164,7 @@ function rutThink(R,dt){
 const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rT=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rE=new THREE.Euler(0,0,0,'YXZ');
 function rutStep(dt){
   const R=RUT,a=R.a;dt=Math.min(dt,.05);
-  const B=rutBz(a.k);if(R.tk){R.gun=true;R.al=1;R.fc=true;}else if(!B&&rutNear()&&!(HELP&&HELP.go&&HELP.k===a.k)&&!kbFire(a.k)){R.al+=dt;if(R.al===dt&&a.k<8)show(`FIGHTERS! ${DE?crw(a.k).name.toUpperCase():a.nm} TO THE GUN`);if(a.k>7){R.al=0;if(R.gun){R.gun=false;rutNext();}}else if(R.al>.9&&(SET.crewf==='watch'||R.fc)){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;if(R.gun){R.gun=false;rutNext();}}
+  const B=rutBz(a.k);if(R.tk){R.gun=true;R.al=1;R.fc=true;}else if(!B&&rutNear()&&!(HELP&&HELP.go&&HELP.k===a.k)&&!kbFire(a.k)){R.al+=dt;if(R.al===dt&&a.k<8)show(`FIGHTERS! ${DE?crw(a.k).name.toUpperCase():a.nm} TO THE GUN`);if(a.k>7){R.al=0;if(R.gun){R.gun=false;rutNext();}}else if(R.al>.9&&(SET.crewf==='watch'||R.fc)){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;const h=!R.tk&&wsHold(a.k);R.hw=h;if(R.gun!==h){R.gun=h;rutNext();}}
   {const br=rutBrace();if(br!==R.br){R.br=br;rutNext();}const nf=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;if(camera.fov!==nf||camera.near!==.04){camera.fov=nf;camera.near=.04;camera.updateProjectionMatrix();}}   /* tukar fasa misi menetapkan semula kamera */
   rutThink(R,dt);hfThink(R,dt);
   const body=krPov(R,dt);

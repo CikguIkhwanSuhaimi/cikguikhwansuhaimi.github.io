@@ -86,6 +86,7 @@ function krPose(R,dt){if(!DE&&R.k===1&&R.st)KRSC[1]=R.st.ball?.60:.83;const S=KR
   if(!DE&&R.k===5){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[5],y=R.gun&&u&&!rutBomb()?(u.userData.yw||0):0;R.cy5=(R.cy5||0)+(clamp(y,-.7,.7)*e-(R.cy5||0))*Math.min(1,dt*6);gx+=Math.sin(R.cy5)*.32;gz-=(1-Math.cos(R.cy5))*.32;}
   /* navigator di senapang pipi: naik dari tumit bila laras menunduk supaya mata kekal di belakang sight */
   if(!DE&&R.k===6){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[6],w=(R.gun&&e>.5&&u?clamp(.05-.62*(u.userData.pt||0),-.06,.20):0)*e;R.cr6=(R.cr6||0)+(w-(R.cr6||0))*Math.min(1,dt*7);const c=R.cr6;if(Math.abs(c)>.002){const h=Math.acos(clamp(Math.cos(.98)+c/(.40*S),-.2,1))-.98;o.hl+=h;o.hr+=h;o.kl-=h;o.kr-=h;gy+=c;}const g=R.gun?0:e*(st&&st.gk===6?1:0);gz-=.12*g;}
+  {const w=wsPose(R,o);gx+=Math.cos(ry)*w;gz-=Math.sin(ry)*w;}
   gx+=R.off.x+kjSide(R,dt);gz+=R.off.z+tlShift(R,dt);if(!(o.pr>.5))o.ln+=R.lean||0;
   /* hidung sempit: badan navigator beralas ke belakang, tidak menembusi pengebom (>= .42 m) */
   if(!DE&&R.k===6){const F=krAct(5);if(F&&F!==R&&F.eyeOk){const q=F.G.position,dx=gx-q.x,m=.42*.42-dx*dx;if(m>0)gz=Math.max(gz,q.z+Math.sqrt(m));}}
@@ -95,7 +96,9 @@ function krPose(R,dt){if(!DE&&R.k===1&&R.st)KRSC[1]=R.st.ball?.60:.83;const S=KR
   /* tunduk / terhuyung */
   const x=R.rx,ply=RUT.on&&RUT.tk&&RUT.k===R.k;if(ply){x.dT=0;x.dk=0;x.s=x.sv=x.sx=x.sxv=0;}x.dT-=dt;const wk=x.dT>0?1:0;x.dkv=(x.dkv||0)+((wk-x.dk)*(wk?11:3.2)-(x.dkv||0))*Math.min(1,dt*13);x.dk=clamp(x.dk+x.dkv*dt,0,1);x.sv+=(-x.s*70-x.sv*7.5)*dt;x.s+=x.sv*dt;x.sxv+=(-x.sx*70-x.sxv*7.5)*dt;x.sx+=x.sxv*dt;
   const id=ply?0:KRON.t*.55+R.k*1.9,up=1-o.pr;
-  R.G.position.set(gx,gy-x.dk*.05*S*up,gz);R.G.scale.setScalar(S);R.G.rotation.set(0,ry,x.s*.35*up);
+  /* He 111: bukaan gondola di tengah lantai (x < .28), dengan papan pijak sempit di dua belah (siaga.js, sampai x .13). Kaki penembak beam kekal di situ; jarak selebihnya datang daripada badan atas yang condong */
+  let tl=0;if(DE&&(R.k===2||R.k===3)){const sd=R.k===2?-1:1,lm=.33+.05*Math.abs(Math.cos(ry)),ov=clamp(lm-sd*gx,0,.42),w=kjS(.18,.30,-gz)*(1-kjS(1.42,1.56,-gz));gx+=sd*ov*w;tl=clamp((R.psd||0)*.66+ov*w/1.18,0,.40);}
+  R.G.position.set(gx,gy-x.dk*.05*S*up,gz);R.G.scale.setScalar(S);R.G.rotation.set(0,ry,x.s*.35*up);if(tl>.002)R.G.quaternion.premultiply(_hq.setFromAxisAngle(_hU.set(0,0,1),(R.k===2?-1:1)*tl));
   if(st&&st.ball&&e>.5){const g1=P.m.userData.gunPiv[1];R.G.rotation.order='YXZ';R.G.quaternion.copy(g1.quaternion);_krW.set(0,-.30-.93*S,.17).applyQuaternion(g1.quaternion);R.G.position.set(g1.position.x+_krW.x,g1.position.y+_krW.y,g1.position.z*BZ+_krW.z);}
   const B=R.B;B[0].rotation.set(-o.pr*1.571,0,Math.sin(R.h)*.03*en);B[1].rotation.set(-o.ln-x.dk*.28*up-x.sx*.25+(ply?0:Math.sin(KRON.t*1.5+R.k)*.012),0,Math.sin(id)*.016*up);
   const bl=st&&st.ball&&e>.5,hy=bl?0:clamp(angD(R.yaw,ry),-1.35,1.35)*(1-R.out),hp=clamp((bl?0:R.pit)*(1-R.out)-.75*R.out+(o.pr?1.2*o.pr:0)+o.ln-x.dk*.3,-.75,o.pr>.5?1.35:1.0);const sH=suHead(R,dt);R.hy=(R.hy||0)+(clamp(hy+sH[1],-1.35,1.35)-(R.hy||0))*Math.min(1,dt*8);R.hp=(R.hp||0)+(clamp(hp+sH[0],-.95,o.pr>.5?1.35:1)-(R.hp||0))*Math.min(1,dt*8);
@@ -107,7 +110,7 @@ function krPose(R,dt){if(!DE&&R.k===1&&R.st)KRSC[1]=R.st.ball?.60:.83;const S=KR
   const an=(h,k)=>o.pr>.5?-1.1:clamp(-(h+k),-.5,.6);B[11].rotation.x=an(o.hl,o.kl);B[12].rotation.x=an(o.hr,o.kr);krHands(R,dt,S);}
 function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);KRON.t+=dt;const near=state==='play'&&!!krFoe();
   for(const R of ACT){const pov=RUT.on&&RUT.k===R.k;if(pov)continue;R.G.visible=true;krHd(R,false);
-    const gun=R.k<8&&((near&&!rutBz(R.k)&&!kbFire(R.k))||(cur===R.k&&!RUT.on&&state==='play'));if(gun!==R.gun){R.gun=gun;rutNext(R);}else if(rutBomb()!==R.bb){R.bb=rutBomb();rutNext(R);}else{const z=state+rutBrace()+(ckOn&&DE&&R.k===5);if(z!==R.sst){R.sst=z;rutNext(R);}}
+    const gun=R.k<8&&((near&&!rutBz(R.k)&&!kbFire(R.k))||wsHold(R.k)||(cur===R.k&&!RUT.on&&state==='play'));R.hw=gun&&!near;if(gun!==R.gun){R.gun=gun;rutNext(R);}else if(rutBomb()!==R.bb){R.bb=rutBomb();rutNext(R);}else{const z=state+rutBrace()+(ckOn&&DE&&R.k===5);if(z!==R.sst){R.sst=z;rutNext(R);}}
     if(LK.v===R.k){R.G.visible=false;R.to=R.s;R.v=0;R.gun=false;R.dn=1;continue;}
     if(crw(R.k).dead){R.to=R.s;R.v=0;R.mv=false;R.gun=false;R.dn=Math.min(1,(R.dn||0)+dt/1.4);krPose(R,dt);R.B[2].getWorldPosition(R.eye);R.W.worldToLocal(R.eye);continue;}R.dn=0;
     krStat(R,dt);rutThink(R,dt);krPose(R,dt);if(LK.v===R.k||(R.k>7&&ckOn))R.G.visible=false;
@@ -117,7 +120,7 @@ function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);KRON.t+=dt;co
 
 /* duduk/meniarap di stesen, atau bangun dahulu sebelum berjalan */
 const krLeaving=k=>{if(!KRON.v)return false;const q=R=>R&&R.a&&R.a.k===k&&!R.gun&&R.hold;return RUT.on&&RUT.k===k?q(RUT):q(krAct(k));};
-function krStat(R,dt){const at=Math.abs(R.to-R.s)<.05,ST=KRST[R.k];let st=at&&ST&&ST[R.cur[0]];if(st&&st.g&&!R.gun&&(state==='play'||R.k===2||R.k===3))st=null;const v=R.gun?.6:1.25;
+function krStat(R,dt){const at=Math.abs(R.to-R.s)<.05,ST=KRST[R.k];let st=at&&ST&&ST[R.cur[0]];if(st&&st.g&&!R.gun&&(state==='play'||R.k===2||R.k===3))st=null;const v=R.gun&&!R.hw?.6:1.25;
   if(st&&!(R.w>0&&R.st&&R.st!==st)){R.st=st;R.w=Math.min(1,R.w+dt/v);}else R.w=Math.max(0,R.w-dt/v);R.hold=R.w>.12&&!st;}
 /* ---- tangan: IK dua tulang ke benda sebenar (kunci Morse, buku log, tombol, injap, suis, rangka pintu) ---- */
 const _hT=new THREE.Vector3(),_hS=new THREE.Vector3(),_hE=new THREE.Vector3(),_hD=new THREE.Vector3(),_hP=new THREE.Vector3(),_hU=new THREE.Vector3(),_hF=new THREE.Vector3(),_hq=new THREE.Quaternion(),_hq2=new THREE.Quaternion(),_hq3=new THREE.Quaternion();
@@ -166,8 +169,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   R.iR+=clamp(wR-R.iR,-dt*2.2,dt*2.2);R.iL+=clamp(wL-R.iL,-dt*2.2,dt*2.2);const ss=x=>x*x*(3-2*x);
   R.G.updateMatrixWorld(true);let far=0;if(R.iR>.001)far=krArm(R,1,R.tR,ss(R.iR));if(R.iL>.001)far=Math.max(far,krArm(R,0,R.tL,ss(R.iL)));
   /* tangan pada senapang tak sampai: badan beranjak ke arah pemegang, bukan tangan terapung */
-  if(R.gun&&!(R.ge&&R.ge.k==='fist')){const s=R.gs||(R.gs=new THREE.Vector3()),st=R.st&&R.st.ball?null:R.st;if(krFet(R)&&(R.k===2||R.k===3)){const e=Math.min(1,dt*5);const o=krAct(5-R.k),u=o&&(!o.gun||krFet(o))?.05:.17;s.x+=(Math.sin(R.by)*u-s.x)*e;s.z+=(Math.cos(R.by)*u-s.z)*e;}   /* tunduk ke beg: undur selangkah kecil supaya muka jauh dari popor */
-    if(st&&gg&&!krFet(R)&&!(R.ga==='belt'&&!DE&&(gnU(STN[R.k])>.14&&gnU(STN[R.k])<.68||Math.abs(R.rls||0)>.10))){const lx=DE&&R.k===1?.10:.22;for(const [T,f] of [[R.tL,R.far?R.far[0]:0],[R.tR,R.far?R.far[1]:0]])if(f>.004){_hD.copy(R.G.position);_hD.y=R.eye.y-.12;_hD.subVectors(T,_hD).normalize();s.addScaledVector(_hD,Math.min(f,.12)*Math.min(1,dt*6));}s.multiplyScalar(Math.exp(-.25*dt));s.x=clamp(s.x,-lx,lx);s.z=clamp(s.z,-.22,.22);s.y=clamp(s.y,-.10,.02);}}
+  if(R.gun&&!wsFist(R)){const s=R.gs||(R.gs=new THREE.Vector3()),st=R.st&&R.st.ball?null:R.st;if(st&&gg&&!krFet(R)&&!(R.ga==='belt'&&!DE&&(gnU(STN[R.k])>.14&&gnU(STN[R.k])<.68||Math.abs(R.rls||0)>.10))){const lx=DE&&R.k===1?.10:.22;for(const [T,f] of [[R.tL,R.far?R.far[0]:0],[R.tR,R.far?R.far[1]:0]])if(f>.004){_hD.copy(R.G.position);_hD.y=R.eye.y-.12;_hD.subVectors(T,_hD).normalize();s.addScaledVector(_hD,Math.min(f,.12)*Math.min(1,dt*6));}s.multiplyScalar(Math.exp(-.25*dt));s.x=clamp(s.x,-lx,lx);s.z=clamp(s.z,-.22,.22);s.y=clamp(s.y,-.10,.02);}}
   /* tangan belum sampai: badan condong ke depan sehingga menyentuh */
   {const up=ac==='hold'&&H[1]>R.eye.y+.02&&R.eyeOk,fet=krFet(R),sh=(ac||gg)&&!fet&&!(kj&&R.kl)&&!up&&!(R.ga==='belt'&&!DE)?Math.max(R.iR>.6&&wR?R.far[1]:0,R.iL>.6&&wL?R.far[0]:0):0;const ex=Math.max(wR?R.far[1]:-1,wL?R.far[0]:-1),lv=fet?-Math.min(.9,(R.lean||0)*5):sh>.004?Math.min(.9,(sh-.004)*9):(ac||gg)&&!(kj&&R.kl)&&!up?(ex<-.012&&R.iR+R.iL>.9?-Math.min(.7,(-.012-ex)*9):R.gun&&gg?-(R.lean||0)*.8:0):-Math.min(.9,(R.lean||0)*5);R.lnv=(R.lnv||0)+(lv-(R.lnv||0))*Math.min(1,dt*6);R.lean=clamp((R.lean||0)+R.lnv*dt,0,R.gun&&gg?Math.max(.20,(R.lean||0)-dt):.86);}
   /* jauh sedikit: badan beralih ke arah benda */
@@ -180,7 +182,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
 const krHd=(A,p)=>{if(A.m2.visible===p)return;A.m2.visible=p;A.m.material=p?krNo:A.m2.material;};
 const krNo=new THREE.MeshBasicMaterial({visible:false,skinning:true});
 /* pandangan kru: badan yang sama, kepala dikecilkan supaya topeng dan topi sendiri tidak menutup kamera */
-function krPov(R,dt){const A=KRON.v&&krAct(R.k);if(!A)return null;for(const k of['s','to','v','h','L_','ly','mv','yaw','pit','gun','cur','lk','lt'])A[k]=R[k];A.p.copy(R.p);
+function krPov(R,dt){const A=KRON.v&&krAct(R.k);if(!A)return null;for(const k of['s','to','v','h','L_','ly','mv','yaw','pit','gun','hw','cur','lk','lt'])A[k]=R[k];A.p.copy(R.p);
   A.rx.dT=Math.max(A.rx.dT,R.dT);krStat(A,dt);R.hold=A.hold;krPose(A,dt);krHd(A,true);A.G.visible=true;R.eye=A.eye;R.eyeOk=true;return A;}
 /* kedudukan mata (m) untuk arah tertentu, tanpa menggerakkan kamera */
 function krEyeAt(A,yw,pt,o){const n=pt*.42,dn=Math.max(0,-Math.sin(pt)),f=.085*Math.cos(n)-.135*Math.sin(n)+.075*dn,h=.135*Math.cos(n)+.085*Math.sin(n),S=KRSC[A.k];o.copy(A.pvt);o.x-=Math.sin(yw)*f*S;o.y+=h*S;o.z-=Math.cos(yw)*f*S;return o;}

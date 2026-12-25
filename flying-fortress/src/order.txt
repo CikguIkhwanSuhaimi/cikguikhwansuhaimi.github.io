@@ -37,6 +37,7 @@ kabin
 kerja
 tali
 bantu
+siaga
 cahaya
 cuaca
 lampu
