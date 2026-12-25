@@ -34,6 +34,7 @@ kru
 hidup
 muka
 kabin
+kerja
 cahaya
 cuaca
 lampu

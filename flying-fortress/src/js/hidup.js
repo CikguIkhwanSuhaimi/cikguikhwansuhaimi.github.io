@@ -12,7 +12,7 @@ function hdStart(v){if(!hdCan(v))return false;const w=HDW[v],L=[0,0,0],H=[0,0,0]
   return true;}
 function hdEnd(ok){const H=HELP;if(!H)return;HELP=null;if(H.w){const R=hdBrain(H.k);if(ok)lkDone(H);if(R)rutNext(R);return;}CREW[H.v].ox=0;const R=hdBrain(H.k);if(R)rutNext(R);if(ok&&state==='play'){radio(HDSP[H.k]+': His hose came loose. He is breathing again.');setTimeout(()=>{if(state==='play')radio(`${CREW[H.v].name}: ...what happened? I am back. I am back.`);},3600);}}
 const HD={gap:20,bt:0,bi:0,sp:[],n:0};
-function hdStep(dt){if(!KRON.v)return;hdProps();if(!DE){krCtl();krYoke(dt);}if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[0].rotation.y=-A.val;}
+function hdStep(dt){if(!KRON.v)return;kjStep(dt);hdProps();if(!DE){krCtl();krYoke(dt);}if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[0].rotation.y=-A.val;}
   if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*.86;H.H[1]=q.y-.06;H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);if(DE&&H.v===0&&!H.w){H.H[0]=.13;H.H[1]=.62;H.H[2]=-2.42;}if(DE&&H.v===1){H.H[0]=.10;H.H[1]=-.92;H.H[2]=-.95;}}
     if(!H.go&&H.age>2.3&&state==='play'){H.go=1;radio(HDSP[H.k]+(H.w?': He is hit. I am going to help him.':': He is out cold. I am going to him.'));if(R)rutNext(R);}
     if(state!=='play'||(CREW[H.v].dead&&!H.w)||(H.w&&!CREW[H.v].hurt)||CREW[H.k].dead||CREW[H.k].ox>0||(cur===H.k&&!RUT.on)){hdEnd(false);}

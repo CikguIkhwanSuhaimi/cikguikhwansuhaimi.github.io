@@ -1,0 +1,6 @@
+[["m","camp=newCamp();camp.th=DE?'bob':'eur';launch({t:3,wx:'clear',ty:'std'},0,0);window.__n=5;0"],
+["a","document.getElementById('tfade').style.display='none';const q=renderer.render;renderer.render=()=>{};let i=0;for(;i<30*400&&!(state==='takeoff'&&tkPh==='roll');i++)update(1/30);renderer.render=q;rutStart(RUTA.findIndex(a=>a.k===(DE?1:6)));window.__n=70;return state+' '+(typeof tkPh!=='undefined'?tkPh:'')+' '+i"],
+["b","window.__n=80;return RUT.cur[1]+' '+tkPh"],
+["c","rutStart(RUTA.findIndex(a=>a.k===(DE?5:7)));window.__n=70;"],
+["d","const b=RUT.cur[1];rutStart(RUTA.findIndex(a=>a.k===(DE?0:1)));window.__n=100;return b"],
+["e","const b=RUT.cur[1];rutStart(RUTA.findIndex(a=>a.k===(DE?2:5)));window.__n=70;return b"]]
