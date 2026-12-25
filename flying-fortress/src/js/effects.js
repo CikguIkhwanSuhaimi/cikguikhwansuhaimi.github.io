@@ -106,7 +106,7 @@ function musicTick(dt){
   MUS.ten+=(tg-MUS.ten)*Math.min(1,dt*.6);
   const on=SET.music!==false&&(state==='menu'||state==='end'||state==='base'),base=state==='play'?.03:.018;
   const gt=on?(base*.35+.02*MUS.ten):0;MUS.n.g.gain.setTargetAtTime(gt,AC.currentTime,.8);
-  rdTick(dt,on&&state==='menu'&&PB.on&&!garageOn);{const L=!on?0:state==='menu'?(garageOn?.4:PB.on?0:1):state==='end'||state==='base'?.3:0;scoreTick(dt,L);}
+  rdTick(dt,on&&(state==='menu'&&PB.on&&!garageOn||saRadio()));{const L=!on?0:state==='menu'?(garageOn?.4:PB.on?0:1):state==='end'||state==='base'?.3:0;scoreTick(dt,L);}
   MUS.n.lp.frequency.setTargetAtTime(340+900*MUS.ten,AC.currentTime,.6);
   MUS.cT-=dt;if(MUS.cT<=0){MUS.cT=14+Math.random()*4;MUS.ch=(MUS.ch+1)%MCH.length;const c=MCH[MUS.ch];MUS.n.os.forEach((o,i)=>o.frequency.setTargetAtTime(c[i],AC.currentTime,1.6));MUS.n.o2.frequency.setTargetAtTime(c[2]*2,AC.currentTime,1.6);}
   if(on&&MUS.ten>.35&&state==='play'){MUS.th-=dt;if(MUS.th<=0){MUS.th=1.25-.55*MUS.ten;tone(62,40,.22,.09*MUS.ten+.03,'sine');}}

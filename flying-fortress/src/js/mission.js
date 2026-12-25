@@ -102,7 +102,7 @@ function updateTakeoff(dt){
     if(tkPh==='park'){
       say(1,.8,'Pilot: Crew chief says the bombs are loaded and the pins are in.');
       say(2,3,DE?'Pilot: Starting engines. Left, right.':'Pilot: Starting engines. One, two, three, four.');
-      if(tkT>11){tkPh='taxi';tkT=0;tkMsg=0;tkTx.ts=0;Q.t0=0;AFX.mv.forEach(o=>{if(o.m===AFX.mvT&&o.v0===undefined)o.v=4.2;});
+      if(tkT>17){tkPh='taxi';tkT=0;tkMsg=0;tkTx.ts=0;Q.t0=0;AFX.mv.forEach(o=>{if(o.m===AFX.mvT&&o.v0===undefined)o.v=4.2;});
         radio(DE?'Control: Anton, Control. Taxi to the runway and hold.':'Control: Fortress 1, Control. Taxi to the runway and hold.');setTimeout(()=>{if(state==='takeoff'&&tkPh==='taxi')radio('Pilot: Chocks away. Rolling.');},2600);}
     }else{
       tkTx.ts+=dt;const q=tkPose(Q);tkV=q.v;P.v=q.v;
@@ -582,7 +582,7 @@ function updateRoute(dt){
   mt+=dt;if(rstate==='bomb'&&!bombDropped){bsA+=shake*dt;bsT+=dt;}
   const fl=fighters.some(f=>f.state==='fly'&&f.kind!=='escort');
   const quiet=!queue.length&&!fl&&flakRate<.35&&(rstate==='in'||rstate==='out');
-  ff+=((quiet&&!WS.q.length&&WS.tst!==.5&&!thBusy()?dkFf():1)-ff)*Math.min(1,dt*.8);
+  ff+=((quiet&&!WS.q.length&&WS.tst!==.5&&!thBusy()?dkFf():saF()>saC()-.02&&!fl&&P.sink<.4&&!wingmen.some(w=>w.ok&&w.hp<45)?Math.min(1,saSlow()):1)-ff)*Math.min(1,dt*.8);
   const pos0=routeAt(rs),gs=clamp(1+windV.x*pos0.hx+windV.y*pos0.hy,.6,1.4);
   if(rstate==='form')formStep(dt);
   if(rstate==='in'||rstate==='out'||rstate==='bomb'||rstate==='form'){

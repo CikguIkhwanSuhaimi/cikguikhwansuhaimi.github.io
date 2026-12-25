@@ -108,7 +108,7 @@ function thPose(R,o,dt){const s=TH.k[R.k],L=s?s.L:0,st=R.st&&R.w>.5?R.st.po:'';c
 if(!DE){KRST_ADD();}else KRST_ADD();
 function KRST_ADD(){KRP.sandar={y:.915,ln:-.13,hl:.34,hr:.14,kl:-.18,kr:-.30,sl:.30,sr:.30,sz:-.12,el:.55,er:.55,pr:0};for(const k of[2,3]){const s=k===2?-1:1,a=RUTA.find(q=>q.k===k);if(DE){a.s.sandar=0;}else a.s.peti=2;}}
 /* selepas krInit: stesen duduk/bersandar */
-function thStations(){for(const k of[2,3]){const s=k===2?-1:1;if(!KRST[k])continue;if(DE)KRST[k].sandar={p:[s*.555,-.73,-.26],ry:s*Math.PI/2,po:'sandar',s:KRSC[k]};else KRST[k].peti={p:[s*.555,-.85,k===2?1.50:3.80],ry:s*Math.PI/2,po:'sit',s:KRSC[k]};}dkStations();}
+function thStations(){for(const k of[2,3]){const s=k===2?-1:1;if(!KRST[k])continue;if(DE)KRST[k].sandar={p:[s*.555,-.73,-.26],ry:s*Math.PI/2,po:'sandar',s:KRSC[k]};else KRST[k].peti={p:[s*.555,-.85,k===2?1.50:3.80],ry:s*Math.PI/2,po:'sit',s:KRSC[k]};}dkStations();saStations();}
 
 /* masa tidak dipercepat semasa ada yang sedang memakai helmet sebelum pantai */
 function thBusy(){return rstate==='in'&&(TH.it||[]).some(q=>q&&q.m<1&&(thL(q.k)>0||q.d)&&thNeed(q.k)&&!(crw(q.k)||{dead:1}).dead);}
