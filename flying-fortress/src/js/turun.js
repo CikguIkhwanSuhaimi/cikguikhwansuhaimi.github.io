@@ -6,7 +6,7 @@ function trStart(){if(!trOk()||TR.on)return false;landPh='turun';landT=0;TR.on=t
 function trStop(){if(!TR.on)return;TR.on=false;document.body.classList.remove('turun');pbClear();if(PB.r)PB.r.visible=false;TR.A.length=0;TR.trk=null;if(P.m.userData.crew)P.m.userData.crew.visible=true;camera.up.set(0,1,0);}
 function trStage(){extOff();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();ckView=false;document.body.classList.add('turun');
   const T=LC.txMe,q=taxiPose(T,LCK-LC.tsMe);if(!PB.g)pbPlace(LC.slotMe||0);PB.r.position.set(q.x,.10,q.z+WPIV.z);PB.r.rotation.y=q.psi;PB.g.position.z=-WPIV.z;PB.r.visible=true;airfield.position.set(-q.x,-3.4,-q.z);ground.position.y=-3.4;setTilt(TAIL0,0,q.psi);TILT.updateMatrixWorld(true);
-  pbClear();PB.wet=weather==='fog'||weather==='over';PB.sad=false;pbPad();pbNear({x:q.x,z:q.z+WPIV.z},70);
+  pbClear();PB.wet=weather==='fog'||weather==='over';PB.sad=false;PB.md='norm';PB.wrt=null;pbPad();pbNear({x:q.x,z:q.z+WPIV.z},70);
   const W=PB.g,ob=PB.ob=[],add=(L,x,z,ry,r,sx,sz)=>{const m=obAdd(W,L,x,z,ry,sx,sz);if(r)ob.push([x,z,r]);return m;};for(const [x,z,r] of(DE?[[-2.6,-5,.7],[2.6,-5,.7]]:[[-3.2,-5.45,.8],[3.2,-5.45,.8]]))ob.push([x,z,r]);
   /* siapa pulang dan siapa cedera */
   const K=DE?[0,1,2,3,5,8]:[0,1,2,3,4,5,6,7,8,9],ok=[],hurt=[];for(const k of K){const c=crw(k);if(k<8&&GOFF.has(k))continue;(c.dead||c.hurt===2?hurt:ok).push(k);}TR.ok=ok;TR.hurt=hurt;TR.A=[];const mk=(k,o,w)=>{const a=orMk(w||W,k,o);TR.A.push(a);return a;};

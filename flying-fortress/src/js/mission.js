@@ -582,7 +582,7 @@ function updateRoute(dt){
   mt+=dt;if(rstate==='bomb'&&!bombDropped){bsA+=shake*dt;bsT+=dt;}
   const fl=fighters.some(f=>f.state==='fly'&&f.kind!=='escort');
   const quiet=!queue.length&&!fl&&flakRate<.35&&(rstate==='in'||rstate==='out');
-  ff+=((quiet&&!WS.q.length&&WS.tst!==.5?2.2:1)-ff)*Math.min(1,dt*.8);
+  ff+=((quiet&&!WS.q.length&&WS.tst!==.5&&!thBusy()?2.2:1)-ff)*Math.min(1,dt*.8);
   const pos0=routeAt(rs),gs=clamp(1+windV.x*pos0.hx+windV.y*pos0.hy,.6,1.4);
   if(rstate==='form')formStep(dt);
   if(rstate==='in'||rstate==='out'||rstate==='bomb'||rstate==='form'){

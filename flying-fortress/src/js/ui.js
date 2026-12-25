@@ -293,7 +293,7 @@ function genOffers(){
   let dv=camp.m>=3&&Math.random()<.35?((Math.random()*ids.length)|0):-1;
   const SL=pickSlot(),PO=pickPos();
   camp.offers=ids.map((t,i)=>{let wx=pickWx();if(DE&&camp.date>=D43(1940,9,7)&&/London|Thames|Docks/.test(TGT[t].n)&&Math.random()<(camp.date>=D43(1940,9,20)?.8:.45))wx='night';return{t,wx,wd:mkWind(),fr:mkFronts(wx),ty:i===dv?'div':misType(t),slot:SL,pos:PO};});
-  {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;saveCamp();
+  {const ev=dueEvent();if(ev){const wx=pickWx();camp.offers[0]={t:ev.t,wx,wd:mkWind(),fr:mkFronts(wx),ty:'max',ev:ev.e.nm,slot:SL,pos:PO};}}camp.offersM=camp.m;camp.hard=pbHard(camp.offers)?camp.m:-1;saveCamp();
 }
 function threatEst(t,vi,vo){
   buildRoute(t,vi,vo);const d0=1+0.04*camp.m+(TGT[t].d-1)*(curTh!=='fic'?.75:.35);let tot=0;

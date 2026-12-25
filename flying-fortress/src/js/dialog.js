@@ -52,7 +52,7 @@ const FQ=['Hank: Stay on him! Do not let him slip away!','Zeke: He is turning! W
 let chT=12,chLast='',chKT=0;
 function chatter(dt){
   if(state!=='play')return;
-  chT-=dt;if(chT>0)return;
+  chT-=dt*(TH.av>=2.5?.5:TH.av>=1.6?.62:TH.av>=.7?.9:1.3);if(chT>0)return;
   for(const f of fighters)if(f.state==='fly'&&f.m.position.length()<800){chT=3;if(performance.now()>exBusy&&Math.random()<.18){const L=FQ.filter(lineOk);if(L.length){radio(pick(L));chT=rnd(6,10);}}return;}
   chT=rnd(16,34);
   let pool=CHAT.slice();

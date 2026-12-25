@@ -3,7 +3,7 @@
    PB.g = bingkai kapal di atas tanah: x kanan, y = 0 di tanah, -z ke hidung (meter). */
 const pbReady=()=>orOk()&&INT.ok&&(GLB.on||HE.on)&&airfield&&AFX.slots.length>8&&NET.role!=='client';
 const pbCamp=()=>camp||saved||null;
-const pbKey=()=>{const c=pbCamp();return c?[c.th,c.m,c.date,c.kills,(c.fallen||[]).length,(c.holes||[]).length].join():'x';};
+const pbKey=()=>{const c=pbCamp();return c?[c.th,c.m,c.date,c.kills,(c.fallen||[]).length,(c.holes||[]).length,pbMood(c)].join():'x';};
 function pbWx(){const c=pbCamp(),n=c?(c.m||0)*7+(c.date?Math.floor(c.date/864e5):0):new Date().getDate();const L=['clear','dawn','clear','over','dawn','haze','clear','fog'];return c?L[((n%8)+8)%8]:'dawn';}
 /* bingkai di atas slot: roda utama di (s.x, s.z), kapal menghadap ry */
 function pbPlace(si){const s=AFX.slots[si],a=s.ry,q={x:s.x,z:s.z-WPIV.z};airfield.position.set(-q.x,-3.4,-q.z);setTilt(TAIL0,0,a);
@@ -54,7 +54,7 @@ function pbTally(W){const c=pbCamp();if(PB.tal){PB.tal.parent&&PB.tal.parent.rem
 /* ---- pelakon ---- */
 function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8,6,1,4,9];const ck=k=>c&&c.crew&&k<8?c.crew[k]:null;
   const here=K.filter(k=>{const r=ck(k);return !(r&&r.out>0);}),rook=here.filter(k=>{const r=ck(k);return r&&r.kind==='rook'&&!r.msn;}).slice(0,2),vet=here.filter(k=>!rook.includes(k));
-  const lost=c&&!c.over&&(c.fallen||[]).filter(f=>f.m===c.m)||[];PB.sad=lost.length>0;PB.lost=lost;const V=PB.V=new THREE.Vector3(),ob=PB.ob=[];
+  const lost=c&&!c.over&&(c.fallen||[]).filter(f=>f.m===c.m)||[];PB.sad=lost.length>0;PB.lost=lost;const md=PB.md=PB.sad?'sad':pbMood(c),calm=md==='norm'||md==='warm';PB.wrt=null;const V=PB.V=new THREE.Vector3(),ob=PB.ob=[];
   /* barang */
   const add=(L,x,z,ry,r,sx,sz)=>{const m=obAdd(W,L,x,z,ry,sx,sz);if(r)ob.push([x,z,r]);return m;};
   const C=DE?[-5.2,-13.2]:[-6.0,-17.4];PB.C=C;
@@ -75,6 +75,8 @@ function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8
   /* main bola, atau berdiri diam bila baru kehilangan kawan */
   const b1=DE?[2.2,-15.2]:[2.4,-21.4],b2=DE?[7.0,-11.0]:[7.6,-15.6];
   if(PB.sad){[2,3].forEach((q,i)=>{if(vet[q]===undefined)return;const a=at(mk(vet[q]),C[0]+(i?2.05:-2.05),C[1]+1.75,0);a.tr=a.ry=orFace(a,C[0]+.10,C[1]+1.3);a.act=pbStandSad;});}
+  else if(!calm&&vet[3]!==undefined){const sw=(c.m%2)?[vet[3],vet[2]]:[vet[2],vet[3]],w=DE?[3.1,-13.5]:[3.3,-19.4],s=DE?[5.7,-12.0]:[6.1,-17.6];add(obCrate(.95,.46,.62),w[0],w[1],DE?.25:.35,.6,.75,.55);
+      const a=at(mk(sw[0]),w[0],w[1],0);a.tr=a.ry=orFace(a,w[0]-.45,w[1]-2);a.po='sit';a.q={...ORP.sit};a.act=pbWrite;PB.wrt=a;const b=at(mk(sw[1]),s[0],s[1],0);PB.sq=DE?[0,2.4,-6]:[0,3.1,-9];if(md==='tense'){b.po='kneel';b.q={...ORP.kneel};b.tr=b.ry=orFace(b,s[0]-1.6,s[1]-1.2);b.act=pbPray;}else{b.tr=b.ry=orFace(b,PB.sq[0],PB.sq[2]);b.act=pbStare;}}
   else if(vet[3]!==undefined){const a=at(mk(vet[2]),b1[0],b1[1],0),b=at(mk(vet[3]),b2[0],b2[1],0);ob.splice(-2);a.tr=a.ry=orFace(a,b2[0],b2[1]);b.tr=b.ry=orFace(b,b1[0],b1[1]);a.hm=[...b1];b.hm=[...b2];
       const m=new THREE.Mesh(new THREE.SphereGeometry(DE?.105:.042,16,12),new THREE.MeshLambertMaterial({color:DE?0x8a5a30:0xf0ece0}));W.add(m);const bs=orShade(W,DE?.13:.07,0,.4);PB.ball={m,bs,P:[a,b],i:0,ph:'hold',t:0,n:0,v:new THREE.Vector3(),p:new THREE.Vector3(),miss:3+(Math.random()*3|0)};
       if(!DE)for(const q of[a,b]){const g=new THREE.Mesh(new THREE.SphereGeometry(.095,14,10).scale(1,1.15,.45),new THREE.MeshLambertMaterial({color:0x6a3d1e}));g.position.set(-.072,-.31,-.075);q.B[4].add(g);}a.act=b.act=pbPlay;}
@@ -94,8 +96,8 @@ function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8
 /* ---- kelakuan ---- */
 const _pa=new THREE.Vector3(),_pbC=new THREE.Vector3(),pbHead=(A,o)=>o.set(A.p.x-Math.sin(A.ry)*.06,A.p.y+A.lift+(A.q.y+.68)*A.S,A.p.z-Math.cos(A.ry)*.06);
 const pbLk=(a,x,y,z)=>{(a.lk||(a.lk=new THREE.Vector3())).set(x,y,z);};
-function pbStory(a,dt,t){const B=PB.A[1];a.nod=Math.sin(t*2.2)*.03;if((t*.11%1)<.68&&B){pbHead(B,_pa);pbLk(a,_pa.x,_pa.y,_pa.z);orTalk(a,.98);a.hL=orLoc(a,-.16,.66,.34,a._b||(a._b=new THREE.Vector3()));}else{pbLk(a,PB.rad.position.x,.7,PB.rad.position.z);a.hR=orLoc(a,.16,.66,.34,a._a||(a._a=new THREE.Vector3()));a.hL=orLoc(a,-.16,.66,.34,a._b||(a._b=new THREE.Vector3()));}}
-function pbListen(a,dt,t){const B=PB.A[0],lg=Math.max(0,Math.sin(t*.37)-.72)*3.4;a.le=-.10*lg;a.nod=lg*.16*Math.sin(t*15)*.5+.05*Math.sin(t*1.1);pbHead(B,_pa);pbLk(a,_pa.x,_pa.y,_pa.z);const h=(x,o)=>orLoc(a,x,.67,.33,o);a.hL=h(-.17,a._b||(a._b=new THREE.Vector3()));a.hR=h(.17,a._a||(a._a=new THREE.Vector3()));if(lg>.4)a.hR.y+=Math.abs(Math.sin(t*9))*.05;}
+function pbStory(a,dt,t){const B=PB.A[1];a.nod=Math.sin(t*2.2)*.03;const M=PBM[PB.md]||PBM.norm;if((t*.11%1)<M.tk&&B){pbHead(B,_pa);pbLk(a,_pa.x,_pa.y,_pa.z);orTalk(a,.98);a.hL=orLoc(a,-.16,.66,.34,a._b||(a._b=new THREE.Vector3()));}else{if(M.tk<.5&&t*.05%1<.6)pbLk(a,a.p.x-Math.sin(a.ry)*.8,.05,a.p.z-Math.cos(a.ry)*.8);else pbLk(a,PB.rad.position.x,.7,PB.rad.position.z);a.hR=orLoc(a,.16,.66,.34,a._a||(a._a=new THREE.Vector3()));a.hL=orLoc(a,-.16,.66,.34,a._b||(a._b=new THREE.Vector3()));}}
+function pbListen(a,dt,t){const B=PB.A[0],L0=(PBM[PB.md]||PBM.norm).lg,lg=L0>1?0:Math.max(0,Math.sin(t*.37)-L0)/(1-L0)*.95;a.le=-.10*lg;a.nod=lg*.16*Math.sin(t*15)*.5+.05*Math.sin(t*1.1);pbHead(B,_pa);pbLk(a,_pa.x,_pa.y,_pa.z);const h=(x,o)=>orLoc(a,x,.67,.33,o);a.hL=h(-.17,a._b||(a._b=new THREE.Vector3()));a.hR=h(.17,a._a||(a._a=new THREE.Vector3()));if(lg>.4)a.hR.y+=Math.abs(Math.sin(t*9))*.05;}
 function pbFold(a,dt,t){const w=(t*.045+.2)%1;if(w<.6)orFold(a);else orHip(a);const D=PB.dog,k=(t*.09)%1;if(k<.4&&PB.A[0]){pbHead(PB.A[0],_pa);pbLk(a,_pa.x,_pa.y,_pa.z);}else if(k<.7&&PB.ball)pbLk(a,PB.ball.p.x,PB.ball.p.y,PB.ball.p.z);else a.lk=null;}
 function pbMourn(a,dt,t){a.po='slump';a.nod=.10;pbLk(a,PB.chair.position.x,.45,PB.chair.position.z);const y=.60;a.hR=orLoc(a,.035,y,.42,a._a||(a._a=new THREE.Vector3()));a.hL=orLoc(a,-.035,y,.42,a._b||(a._b=new THREE.Vector3()));}
 function pbStandSad(a,dt,t){a.nod=.05;pbLk(a,PB.chair.position.x,.50,PB.chair.position.z);a.hR=orLoc(a,.03,.86,.19,a._a||(a._a=new THREE.Vector3()));a.hL=orLoc(a,-.03,.88,.20,a._b||(a._b=new THREE.Vector3()));}
@@ -130,9 +132,9 @@ function pbBall(dt){const b=PB.ball;if(!b)return;const [A,B]=[b.P[b.i],b.P[1-b.i
 const pbNearCam=p=>{const o=PB.cp||_pbC;return Math.hypot(p.x-o.x,p.y-o.y,p.z-o.z);};
 /* anjing bila tidak mengejar bola */
 function pbDog(dt){const D=PB.dog,b=PB.ball;if(!D)return;D.ob=PB.ob.filter(q=>q[2]!==.34).concat(PB.A.map(a=>[a.p.x,a.p.z,.26]));if(b&&(b.ph==='roll'||b.ph==='fetch'||b.ph==='give'))return;D.sp=2.1;D.r=.35;if(PB.sad){D.st='lie';D.wag=0;D.lk=null;return;}
-  D.nx-=dt;const C=PB.C;if(D.nx<0&&!D.to){D.nx=rnd(7,15);D.snf=0;const r=Math.random();if(r<.34&&PB.A[0]){D.go='pet';const g=orLoc(PB.A[0],.10,0,.80,_pbP);D.to=[g.x,g.z];}else if(r<.60){D.go='lie';D.to=[C[0]+.9,C[1]-1.55];}else if(r<.8){D.go='sniff';D.to=[rnd(-9,-4.4),rnd(-13.5,-11.5)];if(DE)D.to=[rnd(-9,-6),rnd(-10,-8)];}else{D.go='watch';D.to=b?[(b.P[0].p.x+b.P[1].p.x)/2-1.5,(b.P[0].p.z+b.P[1].p.z)/2-1.0]:[C[0],C[1]-2];}}
+  D.nx-=dt;const C=PB.C;if(D.nx<0&&!D.to){D.nx=rnd(7,15);D.snf=0;const r=Math.random();if(r<.34&&PB.A[0]){D.go='pet';const g=orLoc(PB.A[0],.10,0,.80,_pbP);D.to=[g.x,g.z];}else if(r<.60){D.go='lie';D.to=[C[0]+.9,C[1]-1.55];}else if(r<.8){D.go='sniff';D.to=[rnd(-9,-4.4),rnd(-13.5,-11.5)];if(DE)D.to=[rnd(-9,-6),rnd(-10,-8)];}else{D.go='watch';D.to=b?[(b.P[0].p.x+b.P[1].p.x)/2-1.5,(b.P[0].p.z+b.P[1].p.z)/2-1.0]:PB.wrt?(g=>[g.x,g.z])(orLoc(PB.wrt,.75,0,.55,_pbP)):[C[0],C[1]-2];}}
   if(D.to){D.lk=null;D.snf=0;D.st='stand';D.wag=.3;return;}
-  if(D.go==='pet'&&PB.A[0]){D.st='sit';D.wag=.9;D.lk=pbHead(PB.A[0],_pbC.set(0,0,0));D.fc=Math.atan2(-(PB.A[0].p.x-D.p.x),-(PB.A[0].p.z-D.p.z));}else if(D.go==='lie'){D.st='lie';D.wag=.05;D.lk=null;D.fc=null;}else if(D.go==='sniff'){D.st='stand';D.snf=1;D.wag=.4;}else{D.st='sit';D.wag=.45;D.lk=b?b.p:null;D.fc=b?Math.atan2(-(b.p.x-D.p.x),-(b.p.z-D.p.z)):null;}}
+  if(D.go==='pet'&&PB.A[0]){D.st='sit';D.wag=.9;D.lk=pbHead(PB.A[0],_pbC.set(0,0,0));D.fc=Math.atan2(-(PB.A[0].p.x-D.p.x),-(PB.A[0].p.z-D.p.z));}else if(D.go==='lie'){D.st='lie';D.wag=.05;D.lk=null;D.fc=null;}else if(D.go==='sniff'){D.st='stand';D.snf=1;D.wag=.4;}else{D.st='sit';D.wag=.45;D.lk=b?b.p:PB.wrt?pbHead(PB.wrt,_pbC.set(0,0,0)):null;D.fc=!b&&PB.wrt?Math.atan2(-(PB.wrt.p.x-D.p.x),-(PB.wrt.p.z-D.p.z)):b?Math.atan2(-(b.p.x-D.p.x),-(b.p.z-D.p.z)):null;}}
 let pbDT=null;function pbDot(){if(pbDT)return pbDT;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),q=g.createRadialGradient(16,16,1,16,16,15);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.5,'rgba(255,255,255,.7)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,32,32);return pbDT=new THREE.CanvasTexture(c);}
 /* ---- hujan dan salji di sekeliling kamera ---- */
 function pbFall(dt){const c=pbCamp(),sn=GSN.s.value>.35&&PB.wx!=='clear'&&PB.wx!=='dawn',rn=!sn&&(PB.wx==='over'||PB.wx==='fog'),w=sn?2:rn?1:0;if(PB.fall&&PB.fall.w!==w){PB.g.remove(PB.fall);PB.fall=null;}if(!w)return;const n=sn?1300:520,K=9;
@@ -177,6 +179,6 @@ function rdHat(t,v,d){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),
 function rdStep(s,t,q){const bar=(s>>3)%32,e=s%8,sec=bar>>3,B=sec===2,c=B?RDC[8+(bar&7)]:RDC[bar&7],ch=RDQ[c[1]],bt=e>>1,off=e&1,tt=t+(off?q*.667:0),sad=PB.sad;
   if(!off){const w=[0,ch[1],ch[2],ch[3]][bt];rdTone(tt,c[0]+w-(bt===3&&Math.random()<.4?1:0),q*.86,.30,'triangle');if(bt===1||bt===3){for(let i=1;i<4;i++)rdTone(tt,c[0]+12+ch[i]+(i<2?12:0),.10,.055,'sawtooth');rdHat(tt,.10,.05);}else rdHat(tt,.07,.09);}else if(bt===1||bt===3)rdHat(tt,.055,.05);
   const M=(B?RDB:RDA)[bar&7].find(n=>n[0]===e);if(M){const d=M[2]*q*.5*.95,cl=sec!==1;rdTone(tt,M[1]-(cl?0:12),d,cl?.17:.12,cl?'square':'sawtooth',1);if(sec===1||sec===3)rdTone(tt,M[1]-(cl?9:5),d,.055,'sawtooth',1);if(sec===3)rdTone(tt,M[1]-4,d,.05,'sawtooth',1);}}
-function rdTick(dt,on){if(!AC||!master||AC.state!=='running')return;if(!on&&!RDO.b)return;rdBus();const near=PB.sh===0?1:.62;RDO.o.gain.setTargetAtTime(on&&!muted?(PB.sad?.16:.26)*near:0,AC.currentTime,on?.5:.25);if(!on){RDO.n=0;return;}const q=PB.sad?60/84:60/132,now=AC.currentTime;if(RDO.n<now){RDO.n=now+.12;if(!RDO.tn){RDO.tn=1;const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(2100,now);o.frequency.exponentialRampToValueAtTime(500,now+.7);g.gain.setValueAtTime(.05,now);g.gain.linearRampToValueAtTime(0,now+.75);o.connect(g);g.connect(RDO.b);o.start(now);o.stop(now+.8);RDO.n=now+.8;}}
+function rdTick(dt,on){if(!AC||!master||AC.state!=='running')return;if(!on&&!RDO.b)return;rdBus();const near=PB.sh===0?1:.62;RDO.o.gain.setTargetAtTime(on&&!muted?((PBM[PB.md]||PBM.norm).r)*near:0,AC.currentTime,on?.5:.25);if(!on){RDO.n=0;return;}const q=60/(PBM[PB.md]||PBM.norm).q,now=AC.currentTime;if(RDO.n<now){RDO.n=now+.12;if(!RDO.tn){RDO.tn=1;const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(2100,now);o.frequency.exponentialRampToValueAtTime(500,now+.7);g.gain.setValueAtTime(.05,now);g.gain.linearRampToValueAtTime(0,now+.75);o.connect(g);g.connect(RDO.b);o.start(now);o.stop(now+.8);RDO.n=now+.8;}}
   while(RDO.n<now+.30){rdStep(RDO.s,RDO.n,q);if(RDO.s&1)RDO.n+=q;RDO.s=(RDO.s+1)%256;}}
 PB.up=1;

@@ -38,6 +38,7 @@ kerja
 tali
 bantu
 siaga
+tahap
 cahaya
 cuaca
 lampu
@@ -49,6 +50,7 @@ main
 suasana
 orang
 pangkalan
+semangat
 turun
 photo
 lobi

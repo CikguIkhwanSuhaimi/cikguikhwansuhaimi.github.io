@@ -7,6 +7,7 @@ const ORP={stand:{y:.93,ln:.02,hl:.03,hr:-.02,kl:-.05,kr:-.03,sl:.04,sr:.08,sz:-
   sit:{y:.60,ln:.12,hl:1.44,hr:1.38,kl:-1.40,kr:-1.30,sl:.50,sr:.55,sz:-.20,el:.70,er:.65},
   slump:{y:.60,ln:.42,hl:1.44,hr:1.38,kl:-1.40,kr:-1.30,sl:.75,sr:.75,sz:-.18,el:.60,er:.60},
   heel:{y:.31,ln:.22,hl:1.05,hr:.10,kl:-2.35,kr:-1.75,sl:.95,sr:.95,sz:-.20,el:.60,er:.60},
+  kneel:{y:.52,ln:.10,hl:.02,hr:1.50,kl:-1.62,kr:-1.52,sl:.6,sr:.6,sz:-.12,el:1.3,er:1.3},
   bend:{y:.80,ln:.70,hl:.62,hr:.50,kl:-1.05,kr:-.95,sl:.9,sr:.9,sz:-.15,el:.4,er:.4},
   ready:{y:.86,ln:.22,hl:.46,hr:.40,kl:-.80,kr:-.72,sl:.55,sr:.55,sz:-.12,el:.9,er:.9}};
 function orMk(W,k,o){o=o||{};const s=krW0;krW0=W;const A=krMk({k});krW0=s;A.S=o.S||[.97,1.0,.98,1.02,.96,1.01,.99,.98,1.0,1.03][k%10];A.p=new THREE.Vector3();A.ry=0;A.q={...ORP.stand};A.po='stand';A.h=rnd(0,6);A.v=0;A.path=[];A.sp=o.sp||1.25;A.lk=null;A.hy=A.hp=0;A.tR=new THREE.Vector3();A.tL=new THREE.Vector3();A.hR=null;A.hL=null;A.iR=A.iL=0;A.wr=.068;A.lift=0;A.id=rnd(0,9);A.gl=0;

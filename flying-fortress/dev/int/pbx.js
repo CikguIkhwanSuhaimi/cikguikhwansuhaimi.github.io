@@ -1,7 +1,7 @@
 (()=>{ /* semakan logik pangkalan menu: orang, anjing, barang, kapal */
 const r=renderer.render;renderer.render=()=>{};const o=[],mn={},nm=A=>'k'+A.k+':'+((A.act&&A.act.name)||'');const V=new THREE.Vector3();
 const pt=(A,b)=>{A.B[b].getWorldPosition(V);return PB.g.worldToLocal(V).clone();};
-for(const sad of[0,1]){camp=newCamp();camp.m=6;camp.kills=5;camp.crew[1]=newRook();if(sad)camp.fallen=[{nm:'X',m:6,fate:'kia'}];saved=camp;PB.key='';PB.on=true;showMenu();if(!PB.on)pbOn();const T=sad?300:2400;let pen={},hd={};
+for(const md of[0,1,2,3,4]){camp=newCamp();camp.m=6;camp.kills=5;camp.crew[1]=newRook();const sad=md===1;if(md===2)camp.log=[{m:6,ok:true,l:3,b:60,h:9}];if(md===3){camp.offers=[{t:0}];camp.offersM=6;camp.hard=6;}if(md===4)camp.log=[{m:6,ok:true,l:0,b:80,h:3}];if(sad)camp.fallen=[{nm:'X',m:6,fate:'kia'}];saved=camp;PB.key='';PB.on=true;showMenu();if(!PB.on)pbOn();const T=sad?300:2400;let pen={},hd={};
  for(let i=0;i<T;i++){update(1/30);if(i%6)continue;const L=PB.A;for(let a=0;a<L.length;a++){const A=L[a],h=pt(A,2),c=pt(A,1);
    for(let b=a+1;b<L.length;b++){const B=L[b],d=Math.hypot(A.p.x-B.p.x,A.p.z-B.p.z);const k=nm(A)+'~'+nm(B);if(Math.abs(A.lift-B.lift)<.5&&d<.62)pen[k]=Math.min(pen[k]||9,d);}
    for(const q of PB.ob){const d=Math.hypot(A.p.x-q[0],A.p.z-q[1]);if(A.path.length&&d>.02&&d<q[2]+.12&&!(Math.abs(A.ownx-q[0])<.01))pen[nm(A)+' jalan dekat barang '+q.map(x=>x.toFixed(1))]=d.toFixed(2);}
