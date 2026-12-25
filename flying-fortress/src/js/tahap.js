@@ -8,7 +8,7 @@ function thReset(){for(const s of TH.k)if(s)Object.assign(s,{L:0,kn:0,ht:-1,up:0
 /* tahap asas ikut kawasan. off = beza orang: ada yang bersedia awal, ada yang lewat */
 function thBase(k,o){if(state!=='play')return state==='takeoff'&&rutBrace()?1:0;if(rstate==='form')return 0;if(rstate==='bomb')return 2;let L=0;
   if(rstate==='in'){const f=rs/Math.max(sT,1)+o;L=f<(DE?.05:.14)?0:f<.27?1:2;}else if(rstate==='out'){const f=(rs-sT)/Math.max(routeL-sT,1)+o;L=f<.52?2:f<.74?1:0;}
-  if(flakRate>.6)L=Math.max(L,2);if(TH.wr)L=Math.max(L,2);if(P.hp<35)L=Math.max(L,1);return L;}
+  if(flakRate>.6)L=Math.max(L,2);if(TH.wr)L=Math.max(L,2);if(P.hp<35)L=Math.max(L,1);return DK.who===k?Math.min(L,1):L;}
 function thSees(k){const o=TV[k];if(!o)return k>7;for(const f of fighters){if(f.state!=='fly'||f.kind==='escort')continue;const q=f.m.position;if(q.distanceTo(o)<1600&&(GLIM[k]?wArc(k,q.x-o.x,q.y-o.y,q.z-o.z):true))return true;}return false;}
 function thStep(dt){if(!KRON.v||!ACT.length)return;if(state!=='play'){if(TH.ps==='play')thReset();TH.ps=state;thItems(dt);return;}if(TH.ps!=='play'){thReset();TH.ps='play';}
   TH.near=!!krFoe();TH.wr=false;if(!TH.near)for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<2700*2700){TH.wr=true;break;}
@@ -108,7 +108,7 @@ function thPose(R,o,dt){const s=TH.k[R.k],L=s?s.L:0,st=R.st&&R.w>.5?R.st.po:'';c
 if(!DE){KRST_ADD();}else KRST_ADD();
 function KRST_ADD(){KRP.sandar={y:.915,ln:-.13,hl:.34,hr:.14,kl:-.18,kr:-.30,sl:.30,sr:.30,sz:-.12,el:.55,er:.55,pr:0};for(const k of[2,3]){const s=k===2?-1:1,a=RUTA.find(q=>q.k===k);if(DE){a.s.sandar=0;}else a.s.peti=2;}}
 /* selepas krInit: stesen duduk/bersandar */
-function thStations(){for(const k of[2,3]){const s=k===2?-1:1;if(!KRST[k])continue;if(DE)KRST[k].sandar={p:[s*.555,-.73,-.26],ry:s*Math.PI/2,po:'sandar',s:KRSC[k]};else KRST[k].peti={p:[s*.555,-.85,k===2?1.50:3.80],ry:s*Math.PI/2,po:'sit',s:KRSC[k]};}}
+function thStations(){for(const k of[2,3]){const s=k===2?-1:1;if(!KRST[k])continue;if(DE)KRST[k].sandar={p:[s*.555,-.73,-.26],ry:s*Math.PI/2,po:'sandar',s:KRSC[k]};else KRST[k].peti={p:[s*.555,-.85,k===2?1.50:3.80],ry:s*Math.PI/2,po:'sit',s:KRSC[k]};}dkStations();}
 
 /* masa tidak dipercepat semasa ada yang sedang memakai helmet sebelum pantai */
 function thBusy(){return rstate==='in'&&(TH.it||[]).some(q=>q&&q.m<1&&(thL(q.k)>0||q.d)&&thNeed(q.k)&&!(crw(q.k)||{dead:1}).dead);}

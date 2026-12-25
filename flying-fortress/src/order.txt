@@ -39,6 +39,7 @@ tali
 bantu
 siaga
 tahap
+duduk
 cahaya
 cuaca
 lampu
