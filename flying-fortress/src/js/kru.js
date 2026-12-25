@@ -100,6 +100,7 @@ function krPose(R,dt){if(!DE&&R.k===1&&R.st)KRSC[1]=R.st.ball?.60:.83;const S=KR
   if(o.pr>.5){B[2].rotation.set(R.hp,0,-R.hy*.7);}else B[2].rotation.set(R.hp,R.hy,0);
   /* rotasi z (tangan rapat ke badan) selepas ayunan: urutan ZXY tidak perlu, sudut kecil */
   B[3].rotation.set(o.sl,0,-o.sz);B[5].rotation.set(o.sr,0,o.sz);B[4].rotation.set(o.el,0,0);B[6].rotation.set(o.er,0,0);
+  {const w=btLeg(R);if(w>0){o.hr+=.62*w;o.kr-=.30*w;}}
   B[7].rotation.set(o.hl,0,0);B[9].rotation.set(o.hr,0,0);B[8].rotation.set(o.kl,0,0);B[10].rotation.set(o.kr,0,0);
   const an=(h,k)=>o.pr>.5?-1.1:clamp(-(h+k),-.5,.6);B[11].rotation.x=an(o.hl,o.kl);B[12].rotation.x=an(o.hr,o.kr);krHands(R,dt,S);}
 function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);KRON.t+=dt;const near=state==='play'&&!rutBomb()&&!!krFoe();

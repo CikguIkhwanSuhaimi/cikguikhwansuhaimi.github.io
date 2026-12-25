@@ -71,7 +71,7 @@ function deSetup(){if(!DE)return;
   GINFO[7]='Hawker Hurricane. Eight .303 machine guns. More numerous than the Spitfire and the main bomber killer of the battle, often attacking head-on. (Model: Hurricane IIb as a stand-in for the Mk I.)';
   dispE.userData.rk='spit';dispT.userData.rk='hurri';
 }
-function deReload(){if(!DE||state!=='play')return;const S=STN[cur];if(S.jam>0||S.rl>0||S.ammo>=DRUM)return;S.ammo=0;S.rl=2.6;sndClick();firing=false;$('fire').classList.remove('on');show('Changing drum');}
+function deReload(){if(!DE||state!=='play')return;const S=STN[cur];if(S.jam>0||S.rl>0||S.ammo>=DRUM)return;S.ammo=0;S.rl=btLoad(cur,2.6,1);S.r0=undefined;sndClick();firing=false;$('fire').classList.remove('on');show('Changing drum');}
 /* ---- muat model ---- */
 function deGeo(file,cb){
   const dec=(b,T)=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer);};

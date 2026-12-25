@@ -140,4 +140,4 @@ function kjSide(R,dt){const k=R.a.k;if(R.tch!==undefined){const w=KRON.t-R.tch<.
 /* urusan segera (kawan cedera, api, hantar barang): yang sedang di peti peluru balik ke senapang supaya laluan kosong */
 function kjClear(R){const L=rutCv(R.a),z1=L.cv.getPointAt(clamp(L.tot?R.to/L.tot:0,0,1),_kjA).z,a=Math.min(R.p.z,z1)-.5,b=Math.max(R.p.z,z1)+.5;for(const A of ACT)if(A!==R&&A.a.fx&&(A.a.k===2||A.a.k===3)&&A.cur&&A.cur[0]!=='gun'&&!(RUT.on&&RUT.k===A.a.k)&&A.p.z>a&&A.p.z<b)rutTask(krRest(A.a.k),A);}
 /* baru diperiksa: tidak perlu periksa lagi buat sementara */
-function kjCool(a,L){if(a.k>4||a.k<2)return L;const s=STN[a.k];return s&&s.ck!==undefined&&mt>=s.ck&&mt-s.ck<110?L.filter(t=>t[0]!=='box'):L;}
+function kjCool(a,L){if(a.k>4||a.k<2)return L;if(a.k<4&&L.some(t=>t[5]==='sapu')&&(btBrass(a.k)<14||state!=='play'))L=L.filter(t=>t[5]!=='sapu');const s=STN[a.k];return s&&s.ck!==undefined&&mt>=s.ck&&mt-s.ck<110?L.filter(t=>t[0]!=='box'):L;}

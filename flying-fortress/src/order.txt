@@ -36,6 +36,7 @@ muka
 kabin
 kerja
 tali
+bantu
 cahaya
 cuaca
 lampu
