@@ -887,7 +887,7 @@ function showMenu(){
   $('card').innerHTML=`<div id="mtt">${DE?'<b>BATTLE OF BRITAIN</b><i>HE 111 GUNNER · 1940</i>':'<b>FLYING FORTRESS</b><i>B-17 GUNNER · 1943-44</i>'}</div>${facStrip()}
   <div class="mr">${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
   <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl">ENDLESS${best?` · ${best}`:''}</button><button id="coop"${saved?' style="grid-column:1/-1"':''}>${saved?'CO-OP · PLAY WITH FRIENDS':'CO-OP'}</button></div>
-  <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO</button></div>`;
+  <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO</button></div><div id="ver" style="margin-top:8px;font:600 11px HUD,sans-serif;letter-spacing:.08em;opacity:.62;text-align:center">VERSION ${VER}</div>`;verChk();
   facWire();
   if($('cont'))$('cont').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;showBase();});
   $('nw').addEventListener('click',showTheatrePick);

@@ -324,6 +324,7 @@ body.turun #hud>*:not(#radio):not(#hctx){visibility:hidden!important}body.turun 
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
+const VER=162;let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -4072,7 +4073,7 @@ function showMenu(){
   $('card').innerHTML=`<div id="mtt">${DE?'<b>BATTLE OF BRITAIN</b><i>HE 111 GUNNER · 1940</i>':'<b>FLYING FORTRESS</b><i>B-17 GUNNER · 1943-44</i>'}</div>${facStrip()}
   <div class="mr">${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
   <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl">ENDLESS${best?` · ${best}`:''}</button><button id="coop"${saved?' style="grid-column:1/-1"':''}>${saved?'CO-OP · PLAY WITH FRIENDS':'CO-OP'}</button></div>
-  <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO</button></div>`;
+  <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO</button></div><div id="ver" style="margin-top:8px;font:600 11px HUD,sans-serif;letter-spacing:.08em;opacity:.62;text-align:center">VERSION ${VER}</div>`;verChk();
   facWire();
   if($('cont'))$('cont').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;showBase();});
   $('nw').addEventListener('click',showTheatrePick);
@@ -6509,7 +6510,7 @@ const RUTA=DE?[
  {k:0,nm:'HANK',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.2,-.2,-.2,-.2,-.2,-.2],p:[[0,.76,-6.80],[.12,.74,-6.50],[.22,.70,-6.10],[.20,.74,-5.45],[.03,.62,-4.72],[.04,.46,-4.30]],by:{ck:0},s:{ck:0,aux:4,bay:5},
   T:[['ck','Reading the engine gauges',[[[0,.32,-7.75],2.8,'grip',[.24,.40,-6.86]],[[-4,.5,-9.2],2.2,'grip',[.24,.40,-6.86]],[[4,.5,-9.2],2.2,'grip',[.24,.40,-6.86]],[[.03,.27,-7.42],2.4,'knob',[.025,.290,-7.42]]],'Hank: Engines are running warm but steady.'],
      ['ck','Calling out speed with the pilots',[[[-.19,.27,-7.93],2.0],[[-.3,.80,-9],2.6],[[.19,.27,-7.93],1.6]],'Hank: Oxygen is good up front. Everybody stay on your masks.'],
-     ['aux','Moving the fuel transfer valves',[[[-.47,.20,-4.74],4.2,'val',[-.47,.215,-4.74]],[[.6,.1,-5.2],1.8],[[-.47,.20,-4.74],2.4,'val',[-.47,.215,-4.74]]],'Hank: Fuel looks even on all four. Moving the transfer valves.'],
+     ['aux','Moving the fuel transfer valves',[[[-.47,.20,-4.62],4.2,'val',[-.47,.215,-4.62],0,0],[[-.50,.05,-4.97],2.2,'val',[-.47,.215,-4.62],0,0],[[-.47,.20,-4.82],3.4,'val',[-.47,.215,-4.82],0,1]],'Hank: Fuel looks even on all four. Moving the transfer valves.'],
      ['bay','Checking the bomb bay',[[[.40,.05,-3.2],4.0,'torch',[.275,.30,-4.20]],[[-.40,-.05,-3.2],4.0,'torch',[.275,.30,-4.20]]],'Dan: Racks look good. All bombs secure.']]},
  {k:5,nm:'FRANK',job:'BOMBARDIER',full:'BOMBARDIER',f:[-.72,-.72,-.72,-.72],p:[[0,.08,-9.92],[0,.17,-9.62],[.33,.22,-9.42],[.24,.24,-9.08]],by:{map:1.15},s:{sight:0,seat:1,map:3},
   T:[['seat','Studying the ground',[[[0,-.5,-12],2.6],[[-2,-1.4,-12],2.2],[[2,-1.4,-12],2.2]],'Frank: Visibility is good. I can follow the river.'],
@@ -6623,7 +6624,9 @@ function rutThink(R,dt){
     else if(B&&!a.fx&&T!==krGt(a.k)&&(md===undefined||md==='open'&&bayOpen>.98&&R.lk>0||md!=='gone'&&md!=='drop'&&bombDropped||md==='drop'&&BAY.close<=5.6))rutNext(R);}
   if(!R.hold&&!mv&&R.cur===T&&R.lt>0){const o=krAct(a.k)||R;if(q[2]==='pen'&&PEN.on)_rT.copy(PEN.tip);else if(KJF[q[2]]&&o.nt)_rT.copy(o.nt);}   /* mata ikut mata pensel atau barang di tangan; masa tugas tetap berjalan (dulu tersekat selamanya pada tugas ini) */
   R.p.copy(_rA);R.L_=_rT.distanceTo(_rA);R.ly=_rT.y;R.mv=mv;
-  _rB.copy(_rT).sub(pov&&R.ce&&!mv&&!R.gun?R.ce:R.eye&&R.eyeOk?R.eye:_rA);let ty=Math.atan2(-_rB.x,-_rB.z),tp=Math.atan2(_rB.y,Math.hypot(_rB.x,_rB.z));if(Math.hypot(_rB.x,_rB.z)<(pov?.06:.25)&&R.yaw!==null)ty=R.yaw;const tm=performance.now()/1000+a.k;ty+=Math.sin(tm*.7)*.02+Math.sin(tm*1.9)*.008;tp+=Math.cos(tm*.9)*.014;tp=clamp(tp,-1.25,1.1);
+  const po=krAct(a.k),pv=po&&po.eyeOk?po.pvt:null;_rB.copy(_rT).sub(pov&&R.ce&&!mv&&!R.gun?R.ce:R.eye&&R.eyeOk?R.eye:_rA);let ty=Math.atan2(-_rB.x,-_rB.z),tp=Math.atan2(_rB.y,Math.hypot(_rB.x,_rB.z));
+  /* arah toleh dikira dari paksi leher, bukan dari mata: mata beralih bila kepala menoleh, dan benda hampir di bawah hidung akan membuat badan berpusing mengejar diri sendiri */
+  if(pv&&!mv&&!R.gun){const x=_rT.x-pv.x,z=_rT.z-pv.z,d=Math.hypot(x,z);ty=Math.atan2(-x,-z);if(R.yaw!==null)ty=R.yaw+angD(ty,R.yaw)*kjS(.09,.28,d);}else if(Math.hypot(_rB.x,_rB.z)<(pov?.06:.25)&&R.yaw!==null)ty=R.yaw;const tm=performance.now()/1000+a.k;ty+=Math.sin(tm*.7)*.02+Math.sin(tm*1.9)*.008;tp+=Math.cos(tm*.9)*.014;tp=clamp(tp,-1.25,1.1);
   {const w=rutWin(R,ty,tp);if(w){ty=w[0];tp=w[1];}}
   if(R.yaw===null){R.yaw=ty;R.pit=tp;R.yv=R.pv=0;}if(R.tk){const kk=Math.min(1,dt*7);R.yaw+=clamp(angD(ty,R.yaw)*kk,-2.6*dt,2.6*dt);R.pit+=clamp((tp-R.pit)*kk,-2*dt,2*dt);R.yv=R.pv=0;}
   else{const g=R.gun?7:3.6,ac=(R.gun?34:13)*dt;R.yv=(R.yv||0)+clamp(clamp(angD(ty,R.yaw)*g,-2.6,2.6)-(R.yv||0),-ac,ac);R.pv=(R.pv||0)+clamp(clamp((tp-R.pit)*g,-2,2)-(R.pv||0),-ac,ac);R.yaw+=R.yv*dt;R.pit+=R.pv*dt;}   /* kepala ada berat: mula dan berhenti menoleh dengan lembut, tidak tersentak */
@@ -6645,7 +6648,8 @@ function rutStep(dt){
   if(userYaw!==R.uy||userPitch!==R.up)R.ut=2.5;else if((R.ut-=dt)<0){const c=Math.max(0,1-dt*2);userYaw*=c;userPitch*=c;}userYaw=clamp(userYaw,-1.7,1.7);userPitch=clamp(userPitch,-1.2,1.2);R.uy=userYaw;R.up=userPitch;
   P.m.updateMatrixWorld(true);_rA.y+=bob-R.dk*.16;_rA.x+=sway;const cs=Math.cos(R.yaw),sn=Math.sin(R.yaw);_rA.z/=BZ;camera.position.copy(P.m.localToWorld(_rA));
   const sh=shake*.026;{const e=Math.min(1,dt*20);R.n1=(R.n1||0)+(rnd(-1,1)-(R.n1||0))*e;R.n2=(R.n2||0)+(rnd(-1,1)-(R.n2||0))*e;}camera.quaternion.setFromEuler(_rE.set(clamp(R.pit+userPitch-R.dk*.38+R.n1*sh,-1.5,1.4),R.yaw+userYaw+R.n2*sh,R.sr*.35+Math.sin(R.h)*.010*en)).premultiply(P.m.getWorldQuaternion(_rQ));
-  if(body)krEye(body);{const z=body&&body.sh||0,k=KRON.t;_rB.set(CU.x+Math.sin(k*57)*.0011*z,CU.y+Math.sin(k*49+1)*.0013*z,0).applyQuaternion(P.m.getWorldQuaternion(_rQ));camera.position.add(_rB);}(R.ce=R.ce||new THREE.Vector3()).copy(camera.position);P.m.worldToLocal(R.ce);R.ce.z*=BZ;gnKick();hfMark();}   /* mata sebenar: arah pandang dikira dari sini, bukan dari titik laluan */
+  if(body)krEye(body);{const z=body&&body.sh||0,k=KRON.t;_rB.set(CU.x+Math.sin(k*57)*.0011*z,CU.y+Math.sin(k*49+1)*.0013*z,0).applyQuaternion(P.m.getWorldQuaternion(_rQ));camera.position.add(_rB);}(R.ce=R.ce||new THREE.Vector3()).copy(camera.position);P.m.worldToLocal(R.ce);R.ce.z*=BZ;if(body){krEyeAt(body,RUT.yaw,clamp(RUT.pit,-1.5,1.2),_rB);R.ce.copy(_rB);}   /* tanpa gerakan kepala pemain: pemain menoleh tidak mengubah kerja badan */
+  gnKick();hfMark();}   /* mata sebenar: arah pandang dikira dari sini, bukan dari titik laluan */
 //   /* mata duduk di kepala badan bertulang, bukan kamera terapung */
 /* ---------- KRU YANG BERGERAK: radio, jurutera dan pengebom kapal sendiri buat rutin walaupun tiada siapa tengok melalui mata mereka ----------
    Satu badan bertulang (13 tulang) boleh berjalan, duduk, meniarap, membongkok ikut tinggi lorong. Otak sama dengan pandangan kru (rutThink). */
@@ -6793,7 +6797,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
     else if(ac==='pen'){krPen(R,H,g,t,L);}
     else if(ac==='yoke'||ac==='thr'){ykHand(R,ac,_hP,L);}
     else if(ac==='plot'){kjPlot(R,g,_hP,t);(R.nt=R.nt||new THREE.Vector3()).copy(_hP);penHold(R,false,_hP);}
-    else if(ac==='val'){const c=t*2.1;_hP.x+=Math.cos(c)*.045;_hP.z+=Math.sin(c)*.045;_hP.y+=.02;R.val=c;}
+    else if(ac==='val'){const c=t*2.1;_hP.x+=Math.cos(c)*.045;_hP.z+=Math.sin(c)*.045;_hP.y+=.02;R.val=c;R.vi=q[5]===1?1:0;}
     else if(ac==='knob'){_hP.x+=Math.sin(t*2.3)*.008;_hP.y+=Math.cos(t*2.3)*.008;}
     else if(ac==='sw'){_hP.y+=g>.7&&g<1.0?-.03:.015;}
     else if(ac==='pat'){_hP.y+=Math.abs(Math.sin(g*2.6))*.05;}
@@ -6816,7 +6820,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   /* jauh sedikit: badan beralih ke arah benda */
   const tg=wR?R.tR:R.tL,ov=ac?clamp((far-.60)*S+R.off.length(),0,ac==='hold'&&q[5]?q[5]:R.w>.5?(R.st&&R.st.po[0]==='l'?.12:.14):.34):0;_hP.set(0,0,0);if(ov>.001){_hP.set(tg.x-R.p.x,0,tg.z-R.p.z);const l=_hP.length()||1;_hP.multiplyScalar(Math.min(ov,l*.6)/l);}R.off.lerp(_hP,Math.min(1,dt*3));
   R.pc.visible=R.pl2.visible=false;navPen(R,ac==='plot'&&R.iR>.5);krPenShow(R,ac==='pen',L?R.iL:R.iR,L?0:1);if(kj)kjAfter(R,ac,q);
-  R.B[2].getWorldPosition(R.eye);_hP.set(0,.13,-.09).applyQuaternion(R.B[2].getWorldQuaternion(_hq)).multiplyScalar(S);R.eye.add(_hP);R.W.worldToLocal(R.eye);R.eyeOk=true;
+  R.B[2].getWorldPosition(R.eye);R.W.worldToLocal((R.pvt=R.pvt||new THREE.Vector3()).copy(R.eye));_hP.set(0,.13,-.09).applyQuaternion(R.B[2].getWorldQuaternion(_hq)).multiplyScalar(S);R.eye.add(_hP);R.W.worldToLocal(R.eye);R.eyeOk=true;
   if(DE?R.k<6:R.k===2||R.k===3||R.k===6||R.k===7){const v=R.ev||(R.ev=new THREE.Vector3()),pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[R.st&&R.st.gk!==undefined?R.st.gk:R.k];
     if(R.gun&&gg&&pv){_hD.set(0,0,-1).applyQuaternion(pv.quaternion);_hS.set(R.eye.x-pv.position.x,R.eye.y-pv.position.y,R.eye.z-pv.position.z*BZ);_hS.addScaledVector(_hD,-_hS.dot(_hD));_hE.set(0,DE?(R.k===0?.107:.155):.13,0).applyQuaternion(pv.quaternion).sub(_hS);v.addScaledVector(_hE,Math.min(1,dt*8));{const q=DE?(R.k===1?.10:R.k===0?.13:.32):R.k===7?.26:.16;v.x=clamp(v.x,-q,q);{const z=!DE&&R.k===7?.20:Math.min(q,.26);v.z=clamp(v.z,-z,z);}if(!DE&&R.k===6)v.z=Math.min(v.z,.02);if(!DE&&R.k!==7)v.x=R.k===3?Math.min(v.x,.0):Math.max(v.x,.0);}v.y=clamp(v.y,DE&&R.k===0?-.34:-.15,DE&&R.k===5?.36:DE&&R.k===1?.08:.22);if(DE&&R.k===5)v.z=clamp(v.z,-.05,.10);}else v.multiplyScalar(Math.exp(-3*dt));}}
 /* m ialah induk tulang (pensel, papan nama), jadi disembunyikan melalui bahan, bukan visible */
@@ -6825,6 +6829,8 @@ const krNo=new THREE.MeshBasicMaterial({visible:false,skinning:true});
 /* pandangan kru: badan yang sama, kepala dikecilkan supaya topeng dan topi sendiri tidak menutup kamera */
 function krPov(R,dt){const A=KRON.v&&krAct(R.k);if(!A)return null;for(const k of['s','to','v','h','L_','ly','mv','yaw','pit','gun','cur','lk','lt'])A[k]=R[k];A.p.copy(R.p);
   A.rx.dT=Math.max(A.rx.dT,R.dT);krStat(A,dt);R.hold=A.hold;krPose(A,dt);krHd(A,true);A.G.visible=true;R.eye=A.eye;R.eyeOk=true;return A;}
+/* kedudukan mata (m) untuk arah tertentu, tanpa menggerakkan kamera */
+function krEyeAt(A,yw,pt,o){const n=pt*.42,dn=Math.max(0,-Math.sin(pt)),f=.085*Math.cos(n)-.135*Math.sin(n)+.075*dn,h=.135*Math.cos(n)+.085*Math.sin(n),S=KRSC[A.k];o.copy(A.pvt);o.x-=Math.sin(yw)*f*S;o.y+=h*S;o.z-=Math.cos(yw)*f*S;return o;}
 function krEye(A){A.G.updateMatrixWorld(true);A.B[2].getWorldPosition(camera.position);const yw=RUT.yaw+userYaw,pt=clamp(RUT.pit+userPitch,-1.5,1.2),n=pt*.42,dn=Math.max(0,-Math.sin(pt));   /* leher membongkok sebahagian sahaja: mata ke depan bila tunduk */
   const f=.085*Math.cos(n)-.135*Math.sin(n)+.075*dn,h=.135*Math.cos(n)+.085*Math.sin(n);_hP.set(-Math.sin(yw)*f,h,-Math.cos(yw)*f).multiplyScalar(KRSC[A.k]).applyQuaternion(P.m.getWorldQuaternion(_hq));camera.position.add(_hP);}
 /* ---------- KRU HIDUP BERSAMA: sedar bila ada orang lalu, nafas dalam topeng, dan pergi tolong kawan yang pengsan ---------- */
@@ -6841,7 +6847,7 @@ function hdStart(v){if(!hdCan(v))return false;const w=HDW[v],L=[0,0,0],H=[0,0,0]
   return true;}
 function hdEnd(ok){const H=HELP;if(!H)return;HELP=null;if(H.w){const R=hdBrain(H.k);if(ok)lkDone(H);if(R)rutNext(R);return;}CREW[H.v].ox=0;const R=hdBrain(H.k);if(R)rutNext(R);if(ok&&state==='play'){radio(HDSP[H.k]+': His hose came loose. He is breathing again.');setTimeout(()=>{if(state==='play')radio(`${CREW[H.v].name}: ...what happened? I am back. I am back.`);},3600);}}
 const HD={gap:20,bt:0,bi:0,sp:[],n:0};
-function hdStep(dt){if(!KRON.v)return;kjStep(dt);tlStep(dt);hdProps();if(!DE){krCtl();krYoke(dt);}if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[0].rotation.y=-A.val;}
+function hdStep(dt){if(!KRON.v)return;kjStep(dt);tlStep(dt);hdProps();if(!DE){krCtl();krYoke(dt);}if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[A.vi||0].rotation.y=-A.val;}
   if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*.86;H.H[1]=q.y-.06;H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);if(DE&&H.v===0&&!H.w){H.H[0]=.13;H.H[1]=.62;H.H[2]=-2.42;}if(DE&&H.v===1){H.H[0]=.10;H.H[1]=-.92;H.H[2]=-.95;}}
     if(!H.go&&H.age>2.3&&state==='play'){H.go=1;radio(HDSP[H.k]+(H.w?': He is hit. I am going to help him.':': He is out cold. I am going to him.'));if(R)rutNext(R);}
     if(state!=='play'||(CREW[H.v].dead&&!H.w)||(H.w&&!CREW[H.v].hurt)||CREW[H.k].dead||CREW[H.k].ox>0||(cur===H.k&&!RUT.on)){hdEnd(false);}
@@ -6885,7 +6891,7 @@ let krCt=null;function krCtl(){const p=P.m.userData.gunPiv&&P.m.userData.gunPiv[
     for(const x of[-1,1]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.075,8).rotateZ(Math.PI/2),k);a.position.set(x*.085,0,.01);g.add(a);const h=new THREE.Mesh(new THREE.CylinderGeometry(.0155,.0175,.12,10),b);h.position.set(x*.112,.004,.012);h.rotation.x=-.25;g.add(h);}
     ACT[0].W.add(g);}
   const yw=hs.rotation.y,A=krAct(0),y=(A&&A.eyeOk?A.eye.y:1.23)-.33;krCt.rotation.y=yw;krCt.position.set(-Math.sin(yw)*.40,y,-6.02-Math.cos(yw)*.40);return krCt;}
-let hdVal=null;function hdProps(){if(hdVal||DE||!KRON.v)return;hdVal=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0xa32018}),b=new THREE.MeshLambertMaterial({color:0x8a7a4a});for(const x of[0,.24]){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TorusGeometry(.048,.008,8,20).rotateX(Math.PI/2),m));for(const a of[0,1.571]){const s=new THREE.Mesh(new THREE.BoxGeometry(.092,.007,.012),m);s.rotation.y=a;g.add(s);}const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.011,.07,8),b);st.position.y=-.035;g.add(st);g.position.set(-.47,.215,-4.74-x);hdVal.add(g);}
+let hdVal=null;function hdProps(){if(hdVal||DE||!KRON.v)return;hdVal=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0xa32018}),b=new THREE.MeshLambertMaterial({color:0x8a7a4a});for(const x of[-.12,.08]){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TorusGeometry(.048,.008,8,20).rotateX(Math.PI/2),m));for(const a of[0,1.571]){const s=new THREE.Mesh(new THREE.BoxGeometry(.092,.007,.012),m);s.rotation.y=a;g.add(s);}const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.011,.07,8),b);st.position.y=-.035;g.add(st);g.position.set(-.47,.215,-4.74-x);hdVal.add(g);}
   /* pelantar pijak turret atas: kepala Hank betul-betul dalam kubah */
   {const pm=new THREE.MeshLambertMaterial({color:0x4c5440}),q=new THREE.Mesh(new THREE.CylinderGeometry(.21,.23,.15,24),pm);q.position.set(0,-.125,-6.02);hdVal.add(q);const r=new THREE.Mesh(new THREE.TorusGeometry(.21,.012,6,24).rotateX(Math.PI/2),new THREE.MeshLambertMaterial({color:0x2c3028}));r.position.set(0,-.05,-6.02);hdVal.add(r);}
   /* peti peluru di bawah hatch: operator radio berdiri di atasnya supaya mata lebih tinggi daripada senapang */
@@ -8149,6 +8155,12 @@ function cardTidy(){const c=$('card');if(!c)return;c.classList.toggle('basec',!!
     if(L.length<2||L.some(b=>b.dataset.k!==L[0].dataset.k))continue;p.classList.add('seglb');const d=document.createElement('div');d.className='seg';p.after(d);L.forEach(b=>d.append(b));}
   if($('screen').classList.contains('menu')||$('screen').classList.contains('brief'))return;c.querySelectorAll(':scope>table').forEach(t=>{const d=document.createElement('div');d.className='bx';t.before(d);d.append(t);});}
 new MutationObserver(cardTidy).observe($('card'),{childList:true});cardTidy();
+
+/* nombor versi di menu; kalau tab lama masih terbuka sedangkan versi baru sudah naik, tawarkan muat semula */
+
+function verChk(){if(performance.now()-verT<20000){verShow();return;}verT=performance.now();fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>VER){verChk.n=j.v;verShow();}}).catch(()=>{});}
+function verShow(){const d=$('ver');if(!d||!verChk.n)return;d.style.opacity='1';d.innerHTML='<button id="verb" style="width:100%">UPDATE READY · TAP TO RELOAD</button>';$('verb').addEventListener('click',()=>location.reload());}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ver'))verChk();});
 /* ---------- input ---------- */
 const view=$('view');let aimId=null,lx=0,ly=0;
 const SENS=()=>(camera.fov*D/innerHeight)*2.4*({low:.6,normal:1,high:1.6}[SET.sens]||1);

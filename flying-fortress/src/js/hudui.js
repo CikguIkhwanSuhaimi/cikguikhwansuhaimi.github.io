@@ -14,3 +14,9 @@ function cardTidy(){const c=$('card');if(!c)return;c.classList.toggle('basec',!!
     if(L.length<2||L.some(b=>b.dataset.k!==L[0].dataset.k))continue;p.classList.add('seglb');const d=document.createElement('div');d.className='seg';p.after(d);L.forEach(b=>d.append(b));}
   if($('screen').classList.contains('menu')||$('screen').classList.contains('brief'))return;c.querySelectorAll(':scope>table').forEach(t=>{const d=document.createElement('div');d.className='bx';t.before(d);d.append(t);});}
 new MutationObserver(cardTidy).observe($('card'),{childList:true});cardTidy();
+
+/* nombor versi di menu; kalau tab lama masih terbuka sedangkan versi baru sudah naik, tawarkan muat semula */
+
+function verChk(){if(performance.now()-verT<20000){verShow();return;}verT=performance.now();fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>VER){verChk.n=j.v;verShow();}}).catch(()=>{});}
+function verShow(){const d=$('ver');if(!d||!verChk.n)return;d.style.opacity='1';d.innerHTML='<button id="verb" style="width:100%">UPDATE READY · TAP TO RELOAD</button>';$('verb').addEventListener('click',()=>location.reload());}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ver'))verChk();});

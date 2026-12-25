@@ -144,7 +144,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
     else if(ac==='pen'){krPen(R,H,g,t,L);}
     else if(ac==='yoke'||ac==='thr'){ykHand(R,ac,_hP,L);}
     else if(ac==='plot'){kjPlot(R,g,_hP,t);(R.nt=R.nt||new THREE.Vector3()).copy(_hP);penHold(R,false,_hP);}
-    else if(ac==='val'){const c=t*2.1;_hP.x+=Math.cos(c)*.045;_hP.z+=Math.sin(c)*.045;_hP.y+=.02;R.val=c;}
+    else if(ac==='val'){const c=t*2.1;_hP.x+=Math.cos(c)*.045;_hP.z+=Math.sin(c)*.045;_hP.y+=.02;R.val=c;R.vi=q[5]===1?1:0;}
     else if(ac==='knob'){_hP.x+=Math.sin(t*2.3)*.008;_hP.y+=Math.cos(t*2.3)*.008;}
     else if(ac==='sw'){_hP.y+=g>.7&&g<1.0?-.03:.015;}
     else if(ac==='pat'){_hP.y+=Math.abs(Math.sin(g*2.6))*.05;}
@@ -167,7 +167,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   /* jauh sedikit: badan beralih ke arah benda */
   const tg=wR?R.tR:R.tL,ov=ac?clamp((far-.60)*S+R.off.length(),0,ac==='hold'&&q[5]?q[5]:R.w>.5?(R.st&&R.st.po[0]==='l'?.12:.14):.34):0;_hP.set(0,0,0);if(ov>.001){_hP.set(tg.x-R.p.x,0,tg.z-R.p.z);const l=_hP.length()||1;_hP.multiplyScalar(Math.min(ov,l*.6)/l);}R.off.lerp(_hP,Math.min(1,dt*3));
   R.pc.visible=R.pl2.visible=false;navPen(R,ac==='plot'&&R.iR>.5);krPenShow(R,ac==='pen',L?R.iL:R.iR,L?0:1);if(kj)kjAfter(R,ac,q);
-  R.B[2].getWorldPosition(R.eye);_hP.set(0,.13,-.09).applyQuaternion(R.B[2].getWorldQuaternion(_hq)).multiplyScalar(S);R.eye.add(_hP);R.W.worldToLocal(R.eye);R.eyeOk=true;
+  R.B[2].getWorldPosition(R.eye);R.W.worldToLocal((R.pvt=R.pvt||new THREE.Vector3()).copy(R.eye));_hP.set(0,.13,-.09).applyQuaternion(R.B[2].getWorldQuaternion(_hq)).multiplyScalar(S);R.eye.add(_hP);R.W.worldToLocal(R.eye);R.eyeOk=true;
   if(DE?R.k<6:R.k===2||R.k===3||R.k===6||R.k===7){const v=R.ev||(R.ev=new THREE.Vector3()),pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[R.st&&R.st.gk!==undefined?R.st.gk:R.k];
     if(R.gun&&gg&&pv){_hD.set(0,0,-1).applyQuaternion(pv.quaternion);_hS.set(R.eye.x-pv.position.x,R.eye.y-pv.position.y,R.eye.z-pv.position.z*BZ);_hS.addScaledVector(_hD,-_hS.dot(_hD));_hE.set(0,DE?(R.k===0?.107:.155):.13,0).applyQuaternion(pv.quaternion).sub(_hS);v.addScaledVector(_hE,Math.min(1,dt*8));{const q=DE?(R.k===1?.10:R.k===0?.13:.32):R.k===7?.26:.16;v.x=clamp(v.x,-q,q);{const z=!DE&&R.k===7?.20:Math.min(q,.26);v.z=clamp(v.z,-z,z);}if(!DE&&R.k===6)v.z=Math.min(v.z,.02);if(!DE&&R.k!==7)v.x=R.k===3?Math.min(v.x,.0):Math.max(v.x,.0);}v.y=clamp(v.y,DE&&R.k===0?-.34:-.15,DE&&R.k===5?.36:DE&&R.k===1?.08:.22);if(DE&&R.k===5)v.z=clamp(v.z,-.05,.10);}else v.multiplyScalar(Math.exp(-3*dt));}}
 /* m ialah induk tulang (pensel, papan nama), jadi disembunyikan melalui bahan, bukan visible */
@@ -176,5 +176,7 @@ const krNo=new THREE.MeshBasicMaterial({visible:false,skinning:true});
 /* pandangan kru: badan yang sama, kepala dikecilkan supaya topeng dan topi sendiri tidak menutup kamera */
 function krPov(R,dt){const A=KRON.v&&krAct(R.k);if(!A)return null;for(const k of['s','to','v','h','L_','ly','mv','yaw','pit','gun','cur','lk','lt'])A[k]=R[k];A.p.copy(R.p);
   A.rx.dT=Math.max(A.rx.dT,R.dT);krStat(A,dt);R.hold=A.hold;krPose(A,dt);krHd(A,true);A.G.visible=true;R.eye=A.eye;R.eyeOk=true;return A;}
+/* kedudukan mata (m) untuk arah tertentu, tanpa menggerakkan kamera */
+function krEyeAt(A,yw,pt,o){const n=pt*.42,dn=Math.max(0,-Math.sin(pt)),f=.085*Math.cos(n)-.135*Math.sin(n)+.075*dn,h=.135*Math.cos(n)+.085*Math.sin(n),S=KRSC[A.k];o.copy(A.pvt);o.x-=Math.sin(yw)*f*S;o.y+=h*S;o.z-=Math.cos(yw)*f*S;return o;}
 function krEye(A){A.G.updateMatrixWorld(true);A.B[2].getWorldPosition(camera.position);const yw=RUT.yaw+userYaw,pt=clamp(RUT.pit+userPitch,-1.5,1.2),n=pt*.42,dn=Math.max(0,-Math.sin(pt));   /* leher membongkok sebahagian sahaja: mata ke depan bila tunduk */
   const f=.085*Math.cos(n)-.135*Math.sin(n)+.075*dn,h=.135*Math.cos(n)+.085*Math.sin(n);_hP.set(-Math.sin(yw)*f,h,-Math.cos(yw)*f).multiplyScalar(KRSC[A.k]).applyQuaternion(P.m.getWorldQuaternion(_hq));camera.position.add(_hP);}
