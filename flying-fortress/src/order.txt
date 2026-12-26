@@ -14,6 +14,7 @@ base
 cast
 flak
 target
+bumi
 gcam
 k13
 strag
@@ -50,6 +51,7 @@ satu
 bidik
 ui
 hudui
+sasar
 main
 suasana
 orang

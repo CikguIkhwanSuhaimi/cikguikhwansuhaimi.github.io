@@ -1,4 +1,4 @@
-const VER=176,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=177,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -76,7 +76,7 @@ ground.position.y=-5500;scene.add(ground);let groundTile=3750;
 const GALT={value:0};
 const GSN={s:{value:0},t:{value:new THREE.Color(1,1,1)}};
 function airFog(m,seas){m.onBeforeCompile=sh=>{sh.uniforms.gAlt=GALT;sh.uniforms.gSnow=GSN.s;sh.uniforms.gTint=GSN.t;let fs=sh.fragmentShader;
-  if(seas)fs=fs.replace('#include <map_fragment>','#include <map_fragment>\n float gLm=dot(diffuseColor.rgb,vec3(.33));\n diffuseColor.rgb*=gTint;\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.98)*(.8+.35*gLm)*diffuse,gSnow*.92);');
+  if(seas)fs=fs.replace('#include <map_fragment>','#include <map_fragment>\n float gLm=dot(diffuseColor.rgb,vec3(.33));\n diffuseColor.rgb*=gTint;\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.98)*(.8+.35*gLm)*diffuse,gSnow*'+(seas===1?.92:seas).toFixed(2)+');');
   sh.fragmentShader='uniform float gAlt;uniform float gSnow;uniform vec3 gTint;\n'+fs.replace('#include <fog_fragment>','#ifdef USE_FOG\n float fdA=max(0.0,fogDepth-gAlt);\n #ifdef FOG_EXP2\n float fogFactor=1.0-exp(-fogDensity*fogDensity*fdA*fdA);\n #else\n float fogFactor=smoothstep(fogNear,fogFar,fdA);\n #endif\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif');};m.needsUpdate=true;return m;}
 airFog(ground.material,1);ground.material.depthWrite=false;ground.renderOrder=-10;
 /* ---- tanah terperinci: ladang, hutan, sungai, jalan, kampung, bandar ---- */
@@ -155,7 +155,7 @@ function groundStep(dt){
   if(!cruiseGround){if(GROT.on)groundTex.offset.set(GROT.ox+(GROT.x-GROT.x0)/groundTile,GROT.oy-(GROT.z-GROT.z0)/groundTile);else groundTex.offset.y+=SPEED*dt/groundTile;return;}
   const cs=Math.cos(ASM.psi),sn=-Math.sin(ASM.psi),o=SPEED*dt/groundTile,q2=SPEED*dt/2500;for(const t of[landTexD,landLightsTex]){t.offset.y+=o*cs;t.offset.x+=o*sn;}seaTex.offset.y+=q2*cs;seaTex.offset.x+=q2*sn;   /* arah gerak ikut haluan semasa berpusing */
   let want=1;
-  if(state==='play'&&mis&&LAND&&LAND.length&&(rstate==='in'||rstate==='out'||rstate==='bomb')){const q=routeAt(rs);want=LAND.some(pl=>pip(q.x,q.y,pl))?1:0;}
+  if(state==='play'&&mis&&LAND&&LAND.length&&(rstate==='in'||rstate==='out'||rstate==='bomb')){const q=routeAt(rs);want=LAND.some(pl=>pip(q.x,q.y,pl))?1:0;if(rstate==='bomb'&&tgtG&&tgtG.userData.type==='convoy'){want=0;landF=Math.max(0,landF-dt*.4);}}   /* konvoi sentiasa di laut */
   landF+=(want-landF)*Math.min(1,dt*.35);
   const wx=WX[weather]||WX.clear,vis=weather==='fog'?.18:weather==='over'?.5:weather==='haze'?.75:1;
   ground.material.opacity=clamp(landF,0,1);seaMesh.visible=landF<.98;

@@ -1,0 +1,13 @@
+import json,sys
+exec(open('/tmp/bs.py').read().split("st('btn'")[0])
+def q(n,js,w=1):b.append([n,"window.__n=%d;"%w+js+"const r=e=>{const q=$(e).getBoundingClientRect();return e+' '+[q.left,q.top,q.right,q.bottom].map(Math.round)};return ['bsbtn','fire','radio'].filter(e=>$(e)).map(r).join(' | ')+' '+IS()"])
+q('gun',"if(RUT.on)rutEnd(0,false,true);setTurret(0,false);RUNS(140);")
+q('gun2',"setTurret(1,false);RUNS(20);")
+q('leave0',"bsOpen();RUNS(70);PL(60,.8,10);")
+q('leave1',"$('bsx').click();RUNS(60);")
+q('leave2',"bsOpen();RUNS(15);")
+q('onmode',"$('bsx').click();SET.bcam='on';if(RUT.on)rutEnd(0,false,true);setTurret(0,false);RUNS(480);")
+q('onmode2',"RUNS(60);")
+q('hits',"RUNS(720);")
+q('end',"RUNS(420);")
+json.dump(b,open('/tmp/bg.json','w'))

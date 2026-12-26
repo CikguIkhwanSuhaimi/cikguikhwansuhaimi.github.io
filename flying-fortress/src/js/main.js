@@ -106,5 +106,5 @@ function update(dt){
   ambient(dt);
   for(const c of clouds)cloudMove(c,(GROT.on?0:SPEED)*dt);cloudSync();
   groundStep(dt);ctStep(dt);targetStep(dt);
-  updateHud();drawRadar();drawCompass();drawDmg(time);
+  bumiStep();bsDrift(dt);bsStep(dt);bsView(dt);updateHud();drawRadar();drawCompass();drawDmg(time);
 }

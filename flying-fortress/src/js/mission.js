@@ -518,16 +518,17 @@ const bombs=[];
 const bombGeo=new THREE.CylinderGeometry(0.22,0.22,1.3,8).rotateX(Math.PI/2),bombMat=new THREE.MeshLambertMaterial({color:0x3e4430});
 function dropBombs(){
   const _h=NET.role==='host';
-  const bs=bsT?bsA/bsT:0;bombPct=Math.round(clamp(92-(100-P.hp)*0.45-stats.lost*6-bs*26-Math.abs(windX)*.6+rnd(-4,4),30,98));if(mis&&mis.slot==='lead'&&mis.pos==='lead')bombPct=Math.min(98,bombPct+5);if(mis&&mis.radar)bombPct=Math.round(bombPct*.45);if(tgtG&&tgtG.userData.smk)bombPct=Math.round(bombPct*.82);tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
+  {const pr=bsResult();bombPct=pr===null?BS.G=bsAI():pr;}const usr=BS.res;tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
   const wx=windX*.3,sc=(100-bombPct)*.10,nb=BAY.tot||8,hang=mis&&state==='play'&&!NET.role&&Math.random()<.05;BAY.left=nb;BAY.close=9;
-  for(let i=0;i<nb-(hang?1:0);i++)bayBomb(P.m,i,i*(DE?.20:.17),true,wx+rnd(-1,1)*sc);
+  for(let i=0;i<nb-(hang?1:0);i++)if(usr)bayBomb(P.m,i,i*BSI[BS.tr][2],true,rnd(-1.4,1.4));else bayBomb(P.m,i,i*(DE?.20:.17),true,wx+rnd(-1,1)*sc);
   /* kawan melepaskan bom bila nampak bom ketua jatuh: lewat sedikit, tak serentak */
-  for(const w of wingmen)if(w.ok&&w.state==='form'&&w.m.visible){const d0=rnd(.25,1.1);for(let i=0;i<nb;i++)bayBomb(w.m,i,d0+i*(DE?.20:.17),false,wx+rnd(-2,2));}
+  if(!BS.oth&&(!usr||usr.lead))dropOthers();
   if(NET.role!=='client'&&state==='play'){const say=(t,f)=>setTimeout(()=>{if(state==='play'&&bombDropped)f();},t*1000);
     if(hang){BAY.hung={t:rnd(20,32)};say(4.2,()=>radio('Dan: We have a hung bomb in the bay! I am going to kick it loose.'));tlAdd('One bomb hung in the rack');}
     else{say(4.0,()=>radio('Dan: Bomb bay clear. All of them are gone.'));say(6.8,()=>radio('Pilot: Roger, bay clear. Closing the doors.'));}}
   if(_h)netFx('b',0,0,0,bombPct);
 }
+function dropOthers(){if(BS.oth)return;BS.oth=true;const u=BS.res,iv=u&&u.lead?BSI[BS.tr][2]:DE?.20:.17,wx=windX*.3,nb=BAY.tot||8;for(const w of wingmen)if(w.ok&&w.state==='form'&&w.m.visible){const d0=rnd(.25,1.1);for(let i=0;i<nb;i++)bayBomb(w.m,i,d0+i*iv,false,(u?0:wx)+rnd(-2,2));}}
 let bayOpen=0;
 function updBay(dt){
   bayStep(dt);
@@ -537,16 +538,17 @@ function updateBombs(dt){
     const b=bombs[i];
     if(!b.rel){b.delay-=dt;if(b.delay>0)continue;b.rel=1;b.m.visible=true;bayRel(b);}
     b.t+=dt;b.vel.y-=(9.8+18.2*clamp((b.t-1.2)/1.6,0,1))*dt;{const o=clamp((b.t-.6)/1.4,0,1);if(b.t>.6)b.vel.z+=2.5*dt;b.pos.y+=b.vel.y*dt;b.pos.z+=b.vel.z*dt;b.pos.x+=b.vel.x*o*dt;}   /* dalam ruang bom udara tenang: hanyut bermula selepas keluar dari badan */
-    b.m.position.copy(b.pos);
+    b.m.position.copy(b.pos);if(b.t>2.5&&b.m.parent===scene)WORLD.add(b.m);   /* sudah jauh di bawah: bom milik dunia, tidak ikut condong bila formasi membelok */
     {const th=Math.atan2(-b.vel.y,75);b.m.rotation.x=DE?-(1.571+th)*(t=>1-Math.exp(-1.5*t)*Math.cos(3.1*t))(Math.max(0,b.t-.55)):-th;}   /* sirip menegakkan bom ke arah angin; SC 250 keluar ekor dulu lalu berpusing */
     if(b.pos.y<ground.position.y+120){
-      if(b.own===false||b.junk){spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,420,300,.5,SPEED);if(b.k%2===0)spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,560,420,5,SPEED);scene.remove(b.m);bombs.splice(i,1);continue;}
-      if(tgtG)tgtGroupBombs(b.pos.x-tgtG.position.x,b.pos.z-tgtG.position.z);
-      spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,520,380,.5,SPEED);
+      if(b.own===false||b.junk){spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,420,300,.5,SPEED);if(b.k%2===0)spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,560,420,5,SPEED);b.m.parent&&b.m.parent.remove(b.m);bombs.splice(i,1);continue;}
+      if(tgtG){tgtGroupBombs(b.pos.x-tgtG.position.x,b.pos.z-tgtG.position.z);bsLand(b);}
+      if(BC.on){if(!BS.res&&tgtG)tgtImpact(b.pos.x-tgtG.position.x,b.pos.z-tgtG.position.z,b.k===2);}   /* dilihat dari dekat: letupan milik sasaran, bukan bebola gergasi di udara */
+      else{spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,520,380,.5,SPEED);
       spawnPart('fire',b.pos.x,ground.position.y+60,b.pos.z,0,8,0,380,260,1.6,SPEED);
-      spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,700,520,6,SPEED);
-      scene.remove(b.m);bombs.splice(i,1);
-      if(!bombs.some(q=>q.own&&!q.junk)&&bombDropped){radio(`Bombardier: Good hits on the target! ${bombPct}% on the mark.`);show(`Target bombed! ${bombPct}% accurate`);}
+      spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,700,520,6,SPEED);}
+      b.m.parent&&b.m.parent.remove(b.m);bombs.splice(i,1);
+      if(!bombs.some(q=>q.own&&!q.junk)&&bombDropped){if(!bsEnd()){radio(bombPct>=62?`Bombardier: Good hits on the target! ${bombPct}% on the mark.`:bombPct>=38?'Frank: Some hits. The rest went wide.':'Frank: We missed. Most of it fell in the fields.');show(`Target bombed! ${bombPct}% accurate`);}}
     }
   }
 }
@@ -574,7 +576,7 @@ function beginBomb(){
       else if(Math.random()<.6){mis.sec=1;tlAdd('Primary covered, secondary target');radio('Pilot: Primary is covered solid. Lead is taking us to the secondary.');}
       else{mis.home=1;rstate='out';wstate='fight';tlAdd('Target covered, bombs brought home');radio('Pilot: Cannot see a thing down there. Lead says bring the bombs home.');return;}}}
   if(NET.role==='host')netFx('t',0,0,0,0);
-  bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;placeTarget();if(FLK.tgH>0)flakCloud(Math.min(70,Math.round(FLK.tgH*.35)));
+  bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;placeTarget();bsBegin();if(FLK.tgH>0)flakCloud(Math.min(70,Math.round(FLK.tgH*.35)));
   show('BOMB RUN! Hold it straight and level!');radio('Bombardier: Target in sight! Bomb bay doors open!');RUTSAY(6.5,'Dan: Doors are open. I have eyes on the racks.');radio(pick(['Hank: Heaviest flak yet! Hold her steady!','Hank: You could walk on this flak! Straight and level!','Zeke: Whole sky is exploding! Keep her steady!']));
 }
 function updateRoute(dt){
@@ -652,8 +654,10 @@ function updateRoute(dt){
   if(rstate==='bomb'){
     bombT+=dt;
     $('bombinfo').textContent=bombDropped?'BOMBS AWAY':`BOMB RUN ${Math.ceil(Math.max(0,BOMB_DROP-bombT))}s`;
-    if(!bombDropped&&bombT>=BOMB_DROP){bombDropped=true;dropBombs();radio('Bombardier: BOMBS AWAY!');show('Bombs away!');}
-    if(bombDropped&&bombT>=BOMB_DROP+3){rstate='out';wstate='fight';$('bombinfo').textContent='';show('Bomb run complete. Heading home!');}
+    if(BS.on&&!bombDropped&&!bsLead()&&bombT>=BOMB_DROP&&!BS.oth){dropOthers();radio('Pilot: Lead is dropping. Take your time, bombardier.');}
+    if(!bombDropped&&bombT>=BOMB_DROP+(BS.on?9:0)){if(BS.on){bsRelease();}else{BS.rt=bombT;bombDropped=true;dropBombs();radio('Bombardier: BOMBS AWAY!');show('Bombs away!');if(SET.bcam==='on'&&!rutNear()&&!RUT.tk&&!ckOn&&!ext)BS.bc=.9;}}
+    if(BS.bc>0&&(BS.bc-=dt)<=0)bcStart(false);
+    if(bombDropped&&bombT>=BS.rt+3){rstate='out';wstate='fight';$('bombinfo').textContent='';show('Bomb run complete. Heading home!');}
   }
   if(rstate==='finish'){rTmr+=dt;if((!fl&&!queue.length&&!escorts.length&&rTmr>3)||rTmr>32)startLanding();}
   hudT-=dt;
@@ -676,7 +680,7 @@ function resetFleet(){
   initComp(P);applyP();P.st.fill(0);SPEED=90;bombDropped=false;stats.ek=0;stats.ecl=0;$('bombinfo').textContent='';
   setTilt(0);debrClear();B17S.forEach(glbUnsplit);if(typeof tkLead!=='undefined'&&tkLead&&tkLead.m.parent===TILT)scene.attach(tkLead.m);
   landPh='';GROT.on=false;LB.b=0;tkPh='';climbV=0;if(typeof tkLead!=='undefined'&&tkLead){tkLead.tk=null;tkLead=null;}$('tkskip').style.display='none';ground.position.y=-5500;groundTex.repeat.set(16,16);groundTile=3750;useCruiseGround(true);airfield.visible=false;gearGroup.visible=false;fars.forEach(f=>{f.m.visible=true;});$('fade').style.opacity=0;$('frost').style.opacity=.9;$('fire').style.display='';$('sight').style.display='';$('heatw').style.display='';
-  CLG=0;bombs.splice(0).forEach(b=>scene.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;f.jo=null;});asmEnd();
+  CLG=0;bombs.splice(0).forEach(b=>b.m.parent&&b.m.parent.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;f.jo=null;});asmEnd();
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
   stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.sk=0;stats.enhS=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
@@ -848,7 +852,7 @@ function endMission(kind){
   <tr><td style="white-space:nowrap">· Other ${DE?'Heinkels':'fortresses'}</td><td style="text-align:center">${wc}</td><td>${wk}</td></tr><tr><td style="white-space:nowrap">· ${DE?'Bf 109 escort':escW('Mustang')}</td><td style="text-align:center">${ec}</td><td>${ek}</td></tr>
   <tr><td style="white-space:nowrap"><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
-  <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>
+  <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>${BS.res&&BS.txt&&bombDropped?`<tr><td>Your bombs</td><td><b>${BS.txt.charAt(0)+BS.txt.slice(1).toLowerCase()}</b></td></tr>`:''}
   <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
   ${SQ.lost+SQ.strag+SQ.sea+SQ.late?`<tr><td>Other squadrons</td><td><b>${12-SQ.lost-SQ.strag-SQ.sea}/12</b>${SQ.late?` <small>${SQ.late} late</small>`:''}${SQ.sea?` <small>${SQ.sea} ditched</small>`:''}</td></tr>`:''}
   <tr><td>Your hull</td><td><b>${lostP?0:Math.round(P.hp)}%</b></td></tr>
@@ -953,7 +957,7 @@ function showRecords(){
 }
 function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT+(GLB.on?'':' · (model not loaded yet)');c.appendChild(p);}},0);
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">HOW TO PLAY</div>
-  <p style="font-size:12.5px;line-height:1.5">You are the gunner. Drag the screen to aim, press FIRE. Switch turrets with the buttons below. Guns heat up and can jam (CLEAR JAM). The other gunners shoot on their own. Your ship and the other fortresses can go down if they take enough damage. Only the bomb run and the landing are scripted.</p>
+  <p style="font-size:12.5px;line-height:1.5">You are the gunner. Drag the screen to aim, press FIRE. Switch turrets with the buttons below. Guns heat up and can jam (CLEAR JAM). The other gunners shoot on their own. Your ship and the other fortresses can go down if they take enough damage. </p><p style="font-size:12.5px;line-height:1.5">Bomb run: tap BOMBSIGHT to take the bombardier's place. Drag to hold the cross on the target. Every correction teaches the sight how fast the ground moves, and the bombs drop by themselves when the two pointers meet. If you lead, the others drop on you.</p>
   <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <button id="bk" class="pri">BACK</button>`;
@@ -963,7 +967,7 @@ function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
-  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Crew view when fighters attack</p>${o('crewf','gun','Take his gun')}${o('crewf','watch','Keep watching')}<p style="font-size:12.5px;margin:12px 0 2px">Changing station (tap to skip, instant when fighters are close)</p>${o('walk',true,'Walk')}${o('walk','fast','Quick')}${o('walk',false,'Instant')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">If Fortress 1 goes down (your own fate)</p>${o('fate','real','Realistic (POW or interned ends the tour)')}${o('fate','easy','You always make it back')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
+  <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Bomb camera (follow your bombs down, tap to leave)</p>${o('bcam','sight','After the bombsight')}${o('bcam','on','Every bomb run')}${o('bcam','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Crew view when fighters attack</p>${o('crewf','gun','Take his gun')}${o('crewf','watch','Keep watching')}<p style="font-size:12.5px;margin:12px 0 2px">Changing station (tap to skip, instant when fighters are close)</p>${o('walk',true,'Walk')}${o('walk','fast','Quick')}${o('walk',false,'Instant')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">If Fortress 1 goes down (your own fate)</p>${o('fate','real','Realistic (POW or interned ends the tour)')}${o('fate','easy','You always make it back')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
   <p style="font-size:12.5px;margin:12px 0 2px">Graphics quality</p>${o('gq','auto','Auto')}${o('gq','high','High')}${o('gq','med','Medium')}${o('gq','low','Low')}<p style="font-size:12.5px;margin:12px 0 2px">Show FPS</p>${o('fps',true,'On')}${o('fps',false,'Off')}
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
