@@ -35,7 +35,7 @@ function dkInit(){if(DK.ok||!ACT[0]||!krG)return;DK.ok=true;const W=DK.W=ACT[0].
     /* termos berdiri di lantai, penutupnya ialah cawan */
     b.add(dkCyl(.036,.036,.185,18,DE?0x3f4a4a:0x3d4a33,.0925),dkCyl(.0372,.0372,.012,18,0x8a8d88,.012),dkCyl(.0372,.0372,.010,18,0x8a8d88,.176),dkCyl(.022,.030,.020,16,0x9a9c96,.194),dkCyl(.016,.016,.022,12,0x6b4a2c,.212));
     const wall=new THREE.Mesh(new THREE.CylinderGeometry(.034,.028,.058,16,1,true),new THREE.MeshLambertMaterial({color:0xb4b3a6,side:THREE.DoubleSide}));wall.position.y=.029;const bot=dkCyl(.028,.028,.003,16,0xb4b3a6,.0015),cof=dkCyl(.0305,.0305,.002,16,0x24140a,.036);cof.visible=false;c.add(wall,bot,cof);
-    W.add(b,c);const h=DE?[s*.37,-.72,.94]:[s*.415,-.80,k===2?1.90:3.41];if(!DE)h[1]=k===2?-.80:-.735;DK.C[k]={k,b,c,cof,h,st:'home',v:new THREE.Vector3(),wv:0};
+    W.add(b,c);const h=DE?[s*.37,-.72,.94]:[s*(k===2?.385:.415),-.80,k===2?1.35:3.41];if(!DE)h[1]=k===2?-.80:-.735;DK.C[k]={k,b,c,cof,h,st:'home',v:new THREE.Vector3(),wv:0};
     /* roti / gula getah */
     const r=new THREE.Group(),bun=[[.052,.020,.045,0xc79a5a,.010],[.050,.008,.043,0x7a4a34,.024],[.052,.018,.045,0xc99d5e,.037]];for(const [x,y,z,cl,yy] of bun){const m=new THREE.Mesh(new THREE.BoxGeometry(x*2,y,z*2),dkMat(cl));m.position.y=yy;r.add(m);}
     const pap=new THREE.Mesh(new THREE.BoxGeometry(.050,.054,.096),new THREE.MeshLambertMaterial({color:0xa89d82}));pap.position.set(.034,.023,0);r.add(pap);r.visible=false;r.pap=pap;r.scale.setScalar(.68);const g=new THREE.Group(),gm=new THREE.Mesh(new THREE.BoxGeometry(.074,.0028,.019),dkMat(0xd9cfc0)),gw=new THREE.Mesh(new THREE.BoxGeometry(.050,.0045,.022),dkMat(DE?0x9c2f26:0x2f6a43));gw.position.x=.012;g.add(gm,gw);g.gw=gw;g.visible=false;
