@@ -5127,7 +5127,7 @@ function bmPlan(type,sd){
       if(dn>.45)for(const s of[-1,1])wl(s*44,0,12,26,0);for(let i=0;i<3;i++)if(R()<.6)tree(x+(R()-.5)*76,z+(R()-.5)*16,3.5+R()*2.5);}
   }));
   /* 6: jalan, landasan, tiang telefon, tiang elektrik */
-  S.push(()=>{roads.forEach((P,i)=>{const w=i<3?15:11;P=P.filter(p=>!inC(p[0],p[1],-40));both(g=>{g.strokeStyle='rgba(58,60,42,.75)';g.lineWidth=w+6;line(g,P);g.strokeStyle='#a39b84';g.lineWidth=w;line(g,P);if(g===M&&i<3){g.strokeStyle='rgba(70,68,58,.45)';g.lineWidth=2;line(g,P);}});
+  S.push(()=>{roads.forEach((P,i)=>{const w=i<3?15:11;P=P.filter(p=>!inC(p[0],p[1],-40)&&!(sea&&wet(p[0],p[1],26)));if(P.length<2)return;both(g=>{g.strokeStyle='rgba(58,60,42,.75)';g.lineWidth=w+6;line(g,P);g.strokeStyle='#a39b84';g.lineWidth=w;line(g,P);if(g===M&&i<3){g.strokeStyle='rgba(70,68,58,.45)';g.lineWidth=2;line(g,P);}});
       for(const p of P)if(R()<.5&&!wet(p[0],p[1],20))tree(p[0]+(R()<.5?-1:1)*(w*.5+9),p[1]+(R()-.5)*14,4.5+R()*3);
       if(Math.abs(P[0][0])<4000)for(let q=3;q<P.length-3;q+=9)if(R()<.4&&Math.abs(P[q][0])<1500&&Math.abs(P[q][1])<1500){M.fillStyle='rgba(15,14,10,.55)';M.fillRect(P[q][0]+1,P[q][1]+1,7,3.4);M.fillStyle=R()<.5?'#4a4a3c':'#6b5d46';M.fillRect(P[q][0],P[q][1],7,3.2);}});});
   S.push(()=>{both(g=>{if(g===F){g.strokeStyle='#756c5c';g.lineWidth=15;line(g,rail);g.strokeStyle='rgba(44,38,34,.7)';g.lineWidth=6;line(g,rail);}else{g.strokeStyle='#8a806b';g.lineWidth=19;line(g,rail);for(const o of[-4,4]){g.save();g.translate(0,o);g.strokeStyle='#3a332d';g.lineWidth=3.8;line(g,rail);g.strokeStyle='#82786a';g.lineWidth=1.5;line(g,rail);g.restore();}}});
