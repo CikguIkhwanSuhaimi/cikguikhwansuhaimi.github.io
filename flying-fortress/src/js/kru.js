@@ -66,13 +66,20 @@ function krPose(R,dt){const S=KRSC[R.k],st=R.w>0?R.st:null,e=R.w*R.w*(3-2*R.w),o
   let f=R.fl[0];for(let i=0;i<L.d.length-1;i++)if(R.s>=L.d[i])f=R.fl[i]+(R.fl[i+1]-R.fl[i])*clamp((R.s-L.d[i])/(L.d[i+1]-L.d[i]||1),0,1);R.f=R.f===undefined?f:R.f+(f-R.f)*Math.min(1,dt*6);
   /* membongkok supaya mata tepat pada tinggi laluan */
   const dr=clamp(1.60-(R.p.y-R.f)/S,0,.8),b=Math.min(.75,dr*1.6),rem=Math.max(0,dr-.54*(1-Math.cos(b))-.12*Math.sin(b)),c=Math.acos(clamp(1-rem/.80,.35,1));
-  const sp=Math.abs(R.v),en=Math.min(1,sp/.8),sw=.40*en*Math.sin(R.h),lf=Math.cos(R.h);
+  /* sedang berpusing: langkah pendek, bukan kaki terkangkang ke sisi */
+  let tn=1;if(R.mv&&Math.abs(R.v)>.02&&R.by!==undefined){L.cv.getTangentAt(clamp(L.tot?R.s/L.tot:0,0,1),_krV).multiplyScalar(Math.sign(R.v));tn=clamp((Math.abs(Math.cos(angD(Math.atan2(-_krV.x,-_krV.z),R.by)))-.45)/.45,.12,1);}R.tn=(R.tn===undefined?1:R.tn)+(tn-(R.tn===undefined?1:R.tn))*Math.min(1,dt*10);
+  const sp=Math.abs(R.v),en=Math.min(1,sp/.8)*R.tn,sw=.40*en*Math.sin(R.h),lf=Math.cos(R.h);
   o.ln=b+.05*en;o.hl=c+sw;o.hr=c-sw;o.kl=-(2*c+.12*en+.75*en*Math.max(0,lf));o.kr=-(2*c+.12*en+.75*en*Math.max(0,-lf));o.sl=.10-sw*.65+b*.5;o.sr=.10+sw*.65+b*.5;o.sz=-.17;o.el=.32+en*.18;o.er=.32+en*.18;o.pr=0;o.ab=0;o.ro=0;
   /* arah badan: ikut langkah, atau ikut benda yang dibuat */
   {const z=cuShiver(R,dt);if(z>.01){const k=KRON.t*1;o.ln+=.035*z+Math.sin(k*53+R.k)*.006*z;o.sl+=Math.sin(k*61)*.030*z;o.sr+=Math.sin(k*59+1)*.030*z;o.el+=.25*z;o.er+=.25*z;}}   /* bahu dan lengan rapat, menggeletar */
-  let ty=R.by;if(R.mv&&sp>.2){L.cv.getTangentAt(clamp(L.tot?R.s/L.tot:0,0,1),_krV).multiplyScalar(Math.sign(R.v));ty=Math.atan2(-_krV.x,-_krV.z);}else{const d=angD(R.yaw,R.by);if(Math.abs(d)>.45)ty=R.yaw-Math.sign(d)*.3;const lk=R.a.by&&R.cur&&Math.abs(R.to-R.s)<.05?R.a.by[R.cur[0]]:undefined;if(lk!==undefined)ty=lk;}   /* tempat sempit: badan tidak berpusing ke arah kru sebelah */
+  if(R.mv0!==R.to){R.mv0=R.to;R.md=Math.abs(R.to-R.s);}   /* beralih kurang setengah meter: undur sahaja, tidak berpusing penuh */
+  let ty=R.by;if(R.mv&&sp>.2&&R.md>.55){L.cv.getTangentAt(clamp(L.tot?R.s/L.tot:0,0,1),_krV).multiplyScalar(Math.sign(R.v));ty=Math.atan2(-_krV.x,-_krV.z);}else{const d=angD(R.yaw,R.by);if(Math.abs(d)>.45)ty=R.yaw-Math.sign(d)*.3;const lk=R.a.by&&R.cur&&Math.abs(R.to-R.s)<.05?R.a.by[R.cur[0]]:undefined;if(lk!==undefined)ty=lk;}   /* tempat sempit: badan tidak berpusing ke arah kru sebelah */
+  if(!DE&&R.k===0&&R.p.z>-4.60)ty=Math.PI;   /* mulut bomb bay sempit dan rendah: masuk ke depan, keluar mengundur */
+  if(DE&&R.k===5&&R.p.z<-6.95&&!(R.mv&&R.md>.55))ty=clamp(angD(ty,0),-.30,.30);
   if(!DE&&R.k===1&&state==='play'&&R.s<bolS1(R)+.12)ty=0;if(pjWant(R))ty=Math.PI;   /* di bibir bola: menghadap depan, belakang badan ke arah pintu keluar */
-  if(e>.995&&st)R.by=st.ry;else{const d=angD(ty,R.by);R.by+=clamp(d*Math.min(1,dt*5),-3*dt,3*dt);}
+  const ht=!DE&&R.k===0&&st&&st.hs&&P.m.userData.gunPiv&&P.m.userData.gunPiv[0]&&P.m.userData.gunPiv[0].userData.hs;if(ht)ty=ht.rotation.y;   /* naik turun platform kubah: badan ikut arah kubah */
+  if(e>.995&&st)R.by=ht?ty:st.ry;else{let d=angD(ty,R.by);if((DE?R.k===5:R.k===0&&R.p.z<-5.2)&&Math.abs(d)>1.9){const m=angD(-Math.PI/2,R.by);if(Math.abs(m)>.25)d=m;}   /* Hank di bawah kubah: berpusing dengan punggung ke tengah lorong, bukan ke panel kanan */
+    R.by+=clamp(d*Math.min(1,dt*5),-3*dt,3*dt);}
   const fw=(.11+.54*Math.sin(b))*S,sy=Math.sin(R.by),cy=Math.cos(R.by);let gx=R.p.x+sy*fw,gz=R.p.z+cy*fw,gy=R.f-.80*(1-Math.cos(c))*S,ry=R.by;
   if(st&&e>0){const q=KRP[st.po];for(const k in o)if(q[k]!==undefined)o[k]+=(q[k]-o[k])*e;if(DE&&R.k===5&&q.pr){R.gl=(R.gl||0)+((R.gun?1:0)-(R.gl||0))*Math.min(1,dt*4);o.ln-=.36*R.gl*e;}   /* di senapang: bertongkat siku supaya mata setinggi sight */
     let sr=st.ry;const hs=st.hs&&P.m.userData.gunPiv&&P.m.userData.gunPiv[0]&&P.m.userData.gunPiv[0].userData.hs;if(hs)sr=hs.rotation.y;
@@ -92,7 +99,7 @@ function krPose(R,dt){const S=KRSC[R.k],st=R.w>0?R.st:null,e=R.w*R.w*(3-2*R.w),o
   if(!DE&&R.k===6){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[6],w=(R.gun&&e>.5&&u?clamp(.05-.62*(u.userData.pt||0),-.06,.20):0)*e;R.cr6=(R.cr6||0)+(w-(R.cr6||0))*Math.min(1,dt*7);const c=R.cr6;if(Math.abs(c)>.002){const h=Math.acos(clamp(Math.cos(.98)+c/(.40*S),-.2,1))-.98;o.hl+=h;o.hr+=h;o.kl-=h;o.kr-=h;gy+=c;}const g=R.gun?0:e*(st&&st.gk===6?1:0);gz-=.12*g;}
   gy+=thPose(R,o,dt)*S;o.ln+=dkLn(R,dt);
   {const w=wsPose(R,o);gx+=Math.cos(ry)*w;gz-=Math.sin(ry)*w;}
-  gx+=R.off.x+kjSide(R,dt);gz+=R.off.z+tlShift(R,dt);
+  gx+=R.off.x+kjSide(R,dt);gz+=R.off.z+tlShift(R,dt);if(!DE&&R.k===0&&R.p.z>-4.6)gx=clamp(gx,-.13,.13);   /* antara dua kotak injap */
   /* pintu sekatan sempit (lebar .5 m): badan ke tengah pintu dan bahu diiringkan; kepala kekal memandang ke depan */
   if(!DE&&!(R.k===1&&state==='play')){let q=0;for(const z of KDR){const d=Math.abs(gz-z);q=Math.max(q,1-(z>-1&&gz>z?kjS(.12,.28,d):kjS(.15,.42,d)));}const w=Math.abs(R.v)>.12?1:0;R.dvw=(R.dvw||0)+clamp(w-(R.dvw||0),-dt*2.5,dt*5);q*=R.dvw*(1-e);if(q>.001){gx*=1-q;const t=Math.abs(angD(0,ry))<1.57?0:Math.PI;ry+=(angD(t,ry)+(R.k%2?.62:-.62))*q;}}if(!(o.pr>.5))o.ln+=(R.lean||0)+(st&&st.d?st.d*3*e:0);
   /* hidung sempit: badan navigator beralas ke belakang, tidak menembusi pengebom (>= .42 m) */

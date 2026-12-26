@@ -1,0 +1,5 @@
+import json,sys;sys.path.insert(0,'/tmp');exec(open('/tmp/hs.py').read().split('A=cam')[0])
+A=cam([-.15,.9,-5.6],[.05,.3,-4.4],85)
+b.append(['p',"LN(0,'aux','aux');const R=hdBrain(0);window.TT=RUTA.find(a=>a.k===0).T.find(q=>q[0]==='bay');rutTask(TT,R);window.__n=1;return 1"])
+for i in range(9):b.append(['b%d'%i,A+"const R=hdBrain(0);for(let i=0;i<30;i++){fighters.length=0;queue.length=0;flakRate=0;DK.T[0]=null;R.gun=false;if(R.cur!==TT)rutTask(TT,R);krStep(1/30);pjStep(1/30);}window.__n=1;TK=[0];const X=krAct(0);return 's'+X.s.toFixed(2)+' p'+X.p.x.toFixed(2)+','+X.p.z.toFixed(2)+' by'+X.by.toFixed(2)+' off'+X.off.x.toFixed(2)+','+X.off.z.toFixed(2)+' lean'+(X.lean||0).toFixed(2)+' G'+X.G.position.x.toFixed(2)+' lt'+X.lt.toFixed(1)+TMB()"])
+json.dump(b,open('/tmp/by.json','w'))
