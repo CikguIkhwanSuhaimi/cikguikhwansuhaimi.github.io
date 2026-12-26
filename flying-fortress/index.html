@@ -393,7 +393,7 @@ body.turun #hud>*:not(#radio):not(#hctx){visibility:hidden!important}body.turun 
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=181,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=182,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -10476,13 +10476,13 @@ const KCAM={curt:DE?[[1,[-.02,.34,.35],[.95,-.16,-.92],74],[1,[0,.36,.30],[.05,-
   hang:[[0,DE?[-6.9,1.4,-7.6]:[-8.7,2.7,-10.4],DE?[-3.2,.8,-5.0]:[-4.6,2.5,-7.6],DE?46:42]],hosp:[[3]],tank:[[0,DE?[-15,3.4,-22]:[-19,3.8,-28],DE?[-.6,2.6,-7]:[-1.6,3.3,-9],44]]};
 function stgAim(){const S=STG;let c;if(S.m==='crew'){const a=S.sel>=0?S.A[S.sel]:null,sl=S.sel>=0?STR.find(q=>q[0]===S.sel):null;
     if(sl){const x=sl[1],z=sl[2]?STP.z2:STP.z,h=sl[2]?.98:1.36;c=sl[2]?[0,[x+(x>0?-.45:.45),h+.12,z-1.95],[x,h-.06,z],27]:[0,[x+(DE?(x>0?-.4:.4):0),h+(DE?.10:.42),z-3.6],[x,h+.04,z],15];}
-    else c=DE?[0,[.43,1.75,STP.z-9.4],[.43,1.75,STP.z],36]:[0,[0,2.0,STP.z2-10.2],[0,stgBox()[1]-stgBox()[0]<330?1.12:1.70,STP.z],34];}
+    else c=DE?[0,[.43,1.75,STP.z-9.4],[.43,1.75,STP.z],36]:[0,[0,2.0,STP.z2-10.2],[0,1.70,STP.z],34];}
   else{const u=S.up,q=KCAM[u],l=clamp((lvl(u)<KMX[u]?lvl(u):KMX[u]-1),0,q.length-1);c=q[l];if(c[0]===2){c=l?[0,[.45,1.10,STP.z2-3.0],[1.05,.92,STP.z2],34]:[0,[-.1,1.62,STP.z-3.6],[0,1.24,STP.z],30];}if(c[0]===3)c=[0,[PB.C[0]-3.1,1.55,PB.C[1]-6.3],[PB.C[0]+.9,1.45,PB.C[1]+1.2],42];}
   const p=S.f;S.f=c;S.c0=S.c?[S.c[0].slice(),S.c[1].slice(),S.c[2]]:null;S.u=0;if(!S.c||!p||p[0]!==c[0]||S.m0!==S.m||c[0]===1||Math.hypot(...c[1].map((v,i)=>v-p[1][i]))>14){S.c=[c[1].slice(),c[2].slice(),c[3]];S.c0=null;S.m0=S.m;}}
 /* ruang kelihatan antara kepala dan helaian */
 function stgBox(){const h=document.querySelector('.basec .bh'),s=document.querySelector('.basec .bb');if(!h||!s)return[0,innerHeight,0,innerWidth];const a=h.getBoundingClientRect(),b=s.getBoundingClientRect();return innerWidth>innerHeight?[0,innerHeight,b.right>innerWidth*.6?0:b.right,b.right>innerWidth*.6?b.left:innerWidth]:[a.bottom,b.top,0,innerWidth];}
 function stgCam(dt){const S=STG,f=S.f;if(!f)return;S.t+=dt;S.u=Math.min(1,(S.u||0)+dt/.75);const e=S.u*S.u*(3-2*S.u);if(S.c0){for(let i=0;i<3;i++){S.c[0]=[0,1,2].map(j=>S.c0[0][j]+(f[1][j]-S.c0[0][j])*e);S.c[1]=[0,1,2].map(j=>S.c0[1][j]+(f[2][j]-S.c0[1][j])*e);S.c[2]=S.c0[2]+(f[3]-S.c0[2])*e;break;}}
-  const inn=f[0]===1,sw=inn?.018:.05,W=innerWidth,H=innerHeight,q=S.c;_sgA.set(q[0][0]+Math.sin(S.t*.31)*sw,q[0][1]+Math.sin(S.t*.23)*sw*.5,q[0][2]);_sgB.set(...q[1]);S.bump=Math.max(0,S.bump-dt*2.6);_sgA.y+=Math.sin(S.t*61)*.006*S.bump;
+  const inn=f[0]===1,sw=inn?.018:.05,W=innerWidth,H=innerHeight,q=S.c;_sgA.set(q[0][0]+Math.sin(S.t*.31)*sw,q[0][1]+Math.sin(S.t*.23)*sw*.5,q[0][2]);_sgB.set(...q[1]);if(!DE&&S.m==='crew'&&S.sel<0){const w=stgBox();_sgB.y-=1.0*clamp((400-(w[1]-w[0]))/160,0,1);}S.bump=Math.max(0,S.bump-dt*2.6);_sgA.y+=Math.sin(S.t*61)*.006*S.bump;
   const R=inn?P.m:PB.g;if(inn){P.m.updateMatrixWorld(true);_sgA.z/=BZ;_sgB.z/=BZ;}else{PB.g.updateWorldMatrix(true,false);(PB.cp=PB.cp||new THREE.Vector3()).copy(_sgA);}camera.up.set(0,1,0).transformDirection(PB.g.matrixWorld);camera.position.copy(R.localToWorld(_sgA));camera.lookAt(R.localToWorld(_sgB));
   /* sudut pandang diukur pada ruang yang kelihatan, jadi susunan sama pada semua saiz skrin */
   const b=stgBox(),bh=Math.max(120,b[1]-b[0]),bw=Math.max(160,b[3]-b[2]),need=S.m==='crew'&&S.sel<0?(DE?5.2:4.9)/(DE?9.4:9.8)/2:Math.tan(q[2]*Math.PI/360)*(inn||f[0]===0&&S.m==='up'?.92:.62),tv=Math.max(Math.tan(q[2]*Math.PI/360)*(S.m==='crew'&&S.sel<0?.62:1),need*bh/bw),fv=Math.min(118,2*Math.atan(tv*H/bh)*57.2958),nr=inn?.03:.15;
