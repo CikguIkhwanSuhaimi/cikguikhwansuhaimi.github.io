@@ -5,6 +5,7 @@ const TRC=[
   {k:'gun',n:'GUNNERY',d:'Aim, fire in bursts, lead a moving target, clear a jam. Ends with live fighters.'},
   {k:'crew',n:'CREW AND GUNS',d:'Move between the crew, take over a gun, use the sight, hand it back.'},
   {k:'radio',n:'RADIO OPERATOR',d:'Tune in a station, copy Morse, send your own. Then one signal alone.'},
+  {k:'nav',n:'NAVIGATOR',d:'Find yourself with two radio stations, draw a new heading. Then once alone.'},
   {k:'bomb',n:'BOMBSIGHT',d:'Find the target, teach the sight, let the bombs go. Then one run alone.'}];
 /* ---- sasaran tunda: kain merah putih ditarik kapal terbang, seperti sekolah penembak sebenar ---- */
 function trSleeve(){if(TRN.sl)return TRN.sl;const g=new THREE.Group(),c=document.createElement('canvas');c.width=256;c.height=16;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#e9e2d0':'#d8481f';x.fillRect(i*32,0,32,16);}
@@ -51,6 +52,12 @@ function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
     {t:'GIVE IT BACK',x:'Tap RELEASE GUN. He takes over and shoots for himself.',hi:()=>$('hfrel'),v:C+'Thanks. I have her from here.',s(){},u(){return RUT.on&&!RUT.tk?1:0;}},
     {t:'LOOK OUTSIDE',x:'Tap COCKPIT, then EXTERIOR.',hi:()=>T.n&1?$('extbtn'):$('tlview'),v:C+'Have a look around. We will keep watch.',s(){T.n=0;},u(){if(!RUT.on&&ckView)T.n|=1;if(ext&&T.n&1)T.n|=2;return T.n===3?1:T.n?.5:0;}},
     {t:'BACK TO THE GUN',x:'Tap GUNNER. That is where you fight.',hi:()=>$('sgun'),v:C+'That is all. You know the ship now.',ex:1,s(){T.sc=3;},u(){return !RUT.on&&!ext&&!ckView&&!walk?1:0;}}];
+  if(c==='nav'){const N=NVN+': ',bk=()=>{if(!NV.on)trnGo(0);},put=()=>{NV.off=(Math.random()<.5?-1:1)*rnd(6,11);NV.oe=0;NV.sf=Math.max(0,rs-60);};return[
+    {t:'LOST',x:'You are '+NVN+' now. The wind has pushed us off our line. Tap CHART.',hi:()=>$('nvbtn'),v:N+'I do not know exactly where we are. Nobody does. Let us find out.',s(){if(RUT.k!==NVK||!RUT.on)rutStart(RUTA.findIndex(a=>a.k===NVK));put();NV.strict=true;},u(){return NV.on?1:0;}},
+    {t:'FIRST STATION',x:'Drag the compass strip. The tone and the bar fade when the red line points at us. Then tap MARK.',hi:()=>NV.tn<.2?$('nvgo'):$('nvdial'),v:N+'Turn the loop until the tone dies. That is the direction of the station.',s(){},u(){bk();return NV.st>=2?1:.9*(1-NV.tn);}},
+    {t:'SECOND STATION',x:'Same again. We are somewhere on the first line, the second one shows where.',hi:()=>NV.tn<.2?$('nvgo'):$('nvdial'),v:N+'One line is not enough. Take another one.',s(){},u(){bk();return NV.st>=3?1:.9*(1-NV.tn);}},
+    {t:'NEW HEADING',x:'The lines cross where we are. Put your finger on the ring, the arrow follows. Then GIVE TO PILOT.',hi:()=>$('nvgo'),v:N+'There we are. Now point her at the target.',s(){T.q=0;},u(){if(NV.st>=4&&NV.on){T.q=1;T.no='The ring shows where we really were. Tap DONE.';return .95;}if(T.q)return 1;bk();return clamp(1-Math.abs(angD(NV.h,Math.atan2(NV.wp.x-NV.F.x,NV.wp.y-NV.F.y))),0,.9);}},
+    {t:'ON YOUR OWN',x:'We drifted again. Find us and give a heading, no help.',hi:()=>NV.on?null:$('nvbtn'),v:N+'Your turn. I will check your numbers afterwards.',ex:1,s(){nvOff();put();NV.strict=false;T.n=NV.dn;},u(){if(NV.dn>T.n){if(NV.on)return .95;const k=NV.er*KMU,h=NV.eh*57.3;T.sc=k<8&&h<8?3:k<20&&h<14?2:k<45&&h<25?1:0;T.txt=(k<3?'Perfect fix':'Fix '+nvKm(NV.er)+' out')+', heading '+Math.round(h)+'° out';return 1;}return NV.on?(NV.st-1)/3.2:0;}}];}
   if(c==='radio'){const R=RGN+': ',bk=()=>{if(!RG.on){trnGo(0);T.back=1;}},job=k=>{if(!RG.j)rgNew(k);};return[
     {t:'THE RADIO',x:'You are '+RGN+' now. Tap RADIO SET.',hi:()=>$('rgbtn'),v:R+'Welcome to my office. Sit down at the set.',s(){if(RUT.k!==RGK||!RUT.on)rutStart(RUTA.findIndex(a=>a.k===RGK));if(!T.back)RG.j=null;T.back=0;},u(){return RG.on?1:0;}},
     {t:'TUNE IN',x:'Drag the dial until the amber line is on the number. The whistle drops as you get close. Then let go.',hi:()=>$('rgdial'),v:R+'Find the station. When the whistle goes low, you are on it.',s(){job('warn');},u(){bk();return RG.st===2?1:RG.st===1?.9*RG.lk/.9:0;}},
@@ -68,7 +75,7 @@ function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
     {t:'YOUR RUN',x:'Find it. Stop the drift. Let them go.',ex:1,s(){},u(){back();return bombDropped?1:0;}},see];}
 /* ---- mula, langkah, tamat ---- */
 function trnStart(c){TRN.c=c;TRN.run=0;TRN.acc=0;TRN.res=null;TRN.tm=0;TRN.sc=0;TRN.rt=0;trnFly();}
-function trnFly(){const c=TRN.c;TRN.on=true;TRN.no='';TRN.say=false;trSleeveOff();if(BC.on)bcStop();if(BS.on||BS.wait)bsOut();if(RUT.on)rutEnd(undefined,false,true);applyTheatre(DE?'bob':'eur');if(!realCamp)realCamp=camp;camp=newCamp();camp.th=DE?'bob':'eur';camp.date=DE?Date.UTC(1940,7,20):Date.UTC(1944,5,20);camp.m=3;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
+function trnFly(){const c=TRN.c;TRN.on=true;TRN.no='';TRN.say=false;trSleeveOff();nvOff();NV.strict=false;if(BC.on)bcStop();if(BS.on||BS.wait)bsOut();if(RUT.on)rutEnd(undefined,false,true);applyTheatre(DE?'bob':'eur');if(!realCamp)realCamp=camp;camp=newCamp();camp.th=DE?'bob':'eur';camp.date=DE?Date.UTC(1940,7,20):Date.UTC(1944,5,20);camp.m=3;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
   endless=true;endLeg=0;endBombSum=0;document.body.classList.remove('menu');$('screen').classList.remove('menu');const t=Math.max(0,TGT.findIndex(q=>tgtType(q.n)==='factory'));
   launch({t,wx:'clear'},1,1);if(state==='takeoff')beginForm(true);$('fade').style.opacity=0;
   afs=[];flz=[];mis.rcl=0;mis.fr=[];mis.obs=0;mis.radar=0;mis.sec=0;mis.slot=mis.pos='lead';FLK.tr.length=0;FLK.sh.length=0;FLK.tgH=0;rstate='in';climbV=0;AL=5500;queue=[];windX=TRN.run?6:3.5;mis.t=t;
@@ -98,7 +105,7 @@ function trnFade(f){$('fade').style.opacity=1;TRN.ok=1e9;setTimeout(()=>{if(TRN.
 function trnOff(){TRN.on=false;trSleeveOff();if(TRN.hE)TRN.hE.classList.remove('trhi');TRN.hE=null;TRN.ps=-1;document.body.classList.remove('trn');}
 /* balik ke menu dengan keputusan */
 function trnEnd(quit){const c=TRN.c,r=trnRec();if(!quit&&TRN.sc>0&&(r[c]||0)<TRN.sc){r[c]=TRN.sc;try{localStorage.setItem(TRNK,JSON.stringify(r));}catch(e){}}
-  const res=quit?null:{c,s:TRN.sc,x:TRN.txt};if(BS.on||BS.wait)bsOut();if(BC.on)bcStop();rgOff();RG.j=null;if(RUT.on)rutEnd(undefined,false,true);firing=false;trnOff();radioEl.innerHTML='';$('callout').classList.remove('on');fighters.slice().forEach(removeFighter);
+  const res=quit?null:{c,s:TRN.sc,x:TRN.txt};if(BS.on||BS.wait)bsOut();if(BC.on)bcStop();rgOff();RG.j=null;nvOff();NV.strict=false;if(RUT.on)rutEnd(undefined,false,true);firing=false;trnOff();radioEl.innerHTML='';$('callout').classList.remove('on');fighters.slice().forEach(removeFighter);
   $('clr').style.display='none';castHome();$('fade').style.opacity=0;$('frost').style.opacity=0;menuBoot();setMenuLook(true,false);showBoot(res);}
 const trStars=n=>'<span class="trs">'+[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
 function showBoot(res){const r=trnRec(),nx=res&&res.s>0?TRC[TRC.findIndex(q=>q.k===res.c)+1]:null;

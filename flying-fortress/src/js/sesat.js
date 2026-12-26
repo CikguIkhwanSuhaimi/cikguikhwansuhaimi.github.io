@@ -56,7 +56,7 @@ function egStep(dt){
   for(const e of escorts){if(!e.gd)continue;e.gT-=dt;const T=e.gd,d=T.m.position.length();
     if(e.state!=='fly'||!T.ok||T.state!=='form'||!egLag(T)||d>2300||e.gT<=0){if(e.state==='fly'&&T.ok&&e.gT<=0)radio('Mustang: My fuel is low. He is on his own now.');e.gd=null;e.tgt=null;EG.cool=rnd(25,40);}}
   if(EG.cool>0||!escorts.length||!(rstate==='in'||rstate==='out')||escorts.some(e=>e.gd))return;
-  const q=routeAt(rs);if(Math.hypot(q.x-BASE.x,q.y-BASE.y)>escRange()*.94)return;
+  const q=nvAt();if(Math.hypot(q.x-BASE.x,q.y-BASE.y)>escRange()*.94)return;
   const C=fleet.concat(sqShips).filter(T=>egLag(T)&&T.m.position.length()<1700);if(!C.length)return;
   EG.cool=rnd(18,30);const foes=fighters.filter(f=>f.state==='fly'&&f.mode==='approach').length;if(Math.random()>.8-foes*.05)return;
   const T=C.find(x=>x.isPlayer)||C.sort((a,b)=>a.hp-b.hp)[0],L=escorts.filter(e=>e.state==='fly'&&!e.leak&&!e.tgt),e=L[L.length-1];if(!e)return;

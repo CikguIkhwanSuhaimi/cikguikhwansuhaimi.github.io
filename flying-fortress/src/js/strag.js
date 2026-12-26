@@ -6,17 +6,17 @@ function sgReset(){document.body.classList.remove('bail');Object.assign(SG,{on:f
 const sgSay=(k,a)=>{if(SG.said[k])return;SG.said[k]=1;radio(pick(a));};
 /* di mana kita sekarang (peta): eng / sea / occ / ger / neutral */
 function sgWhere(){
-  if(!mis||!rpts.length)return'eng';const q=routeAt(rs);
+  if(!mis||!rpts.length)return'eng';const q=nvAt();
   const onL=LAND.some(pl=>pip(q.x,q.y,pl));if(!onL)return'sea';
   const home=LAND.find(pl=>pip(BASE.x,BASE.y,pl));if(home&&pip(q.x,q.y,home))return'eng';
   if(curTh!=='eur')return'occ';   /* bob: England = wilayah musuh */
   const lon=q.x/34.3-5,lat=q.y/55.6+47;
   if(lat<47.8&&lon>6&&lon<10.5)return'neutral';
   if(lon>7||(lon>6.1&&lat>49.5&&lat<51.8))return'ger';return'occ';}
-function sgNeutral(){if(curTh!=='eur'||!rpts.length)return null;const q=routeAt(rs);
+function sgNeutral(){if(curTh!=='eur'||!rpts.length)return null;const q=nvAt();
   const N=[{to:'Switzerland',fld:'Dubendorf',x:GLX(8.6),y:GLY(47.4)},{to:'Sweden',fld:'Bulltofta',x:GLX(13),y:GLY(55.6)}];
   let b=null;for(const n of N){const d=Math.hypot(n.x-q.x,n.y-q.y)*KMU;if(!b||d<b.d)b=Object.assign({d},n);}return b;}
-function sgHomeKm(){if(!rpts.length)return 0;const q=routeAt(rs);return Math.hypot(BASE.x-q.x,BASE.y-q.y)*KMU;}
+function sgHomeKm(){if(!rpts.length)return 0;const q=nvAt();return Math.hypot(BASE.x-q.x,BASE.y-q.y)*KMU;}
 function sgStep(dt){
   if(state!=='play'||NET.role==='client'||!(rstate==='in'||rstate==='bomb'||rstate==='out'))return;
   const F=wingmen.filter(w=>w.ok&&w.state==='form'&&!w.jn&&!w.sep);
@@ -46,7 +46,7 @@ function sgStep(dt){
   if(wreck){sgBailOrder(P.spread.some(Boolean)?'fire':'struct');return;}
   if(rstate==='in'&&!SG.sep&&rs<sT*.75&&(eng<=2||P.hp<45)){SG.sep=true;
     radio(pick(['Pilot: We will never catch them. Frank, salvo the bombs. We are turning for home.','Pilot: That is it, we are aborting. Bombs away safe, turning back for England.']));
-    tlAdd('Aborted alone, bombs jettisoned');mis.abortAlone=1;const c=routeAt(rs),c2={x:c.x,y:c.y};rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;rstate='out';wstate='fight';return;}
+    tlAdd('Aborted alone, bombs jettisoned');mis.abortAlone=1;const c=nvAt(),c2={x:c.x,y:c.y};rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;NV.off=NV.oe=NV.c=0;NV.sf=0;NV.lg=4;NV.nf=rnd(20,34);rstate='out';wstate='fight';return;}
   if(nt&&eng<=2&&nt.d<hk*.5&&nt.d<380&&(fuelKm<hk*1.05||P.hp<40)&&where!=='sea'){SG.div={to:nt.to,fld:nt.fld,T:rnd(70,100)};SG.sep=true;
     radio(nt.to==='Switzerland'?pick(['Pilot: We will not make England. Switzerland is closer. Turning south.','Pilot: Not enough fuel or engines to get home. Heading for Switzerland, boys. The war is over for us.'])
       :pick(['Pilot: We will not make it across the North Sea. Sweden it is.','Pilot: Turning for Sweden. Better interned than in the drink.']));

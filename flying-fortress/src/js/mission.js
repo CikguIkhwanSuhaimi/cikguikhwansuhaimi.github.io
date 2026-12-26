@@ -560,8 +560,8 @@ function recallP(o){if(endless)return 0;const mo=camp&&camp.date?new Date(camp.d
   if(o.ev==='Adlertag')p=.3;else if(o.ev)p*=.4;   /* Adlertag: perintah tangguh sampai lewat, sebahagian kumpulan dipanggil balik di udara */
   const L=camp&&camp.log;if(L&&L.length&&L[L.length-1].rc)p*=.3;return Math.min(.25,p);}
 function doRecall(){
-  mis.recalled=1;const cur=routeAt(rs),c2={x:cur.x,y:cur.y};
-  rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;rstate='out';wstate='fight';
+  mis.recalled=1;const cur=nvAt(),c2={x:cur.x,y:cur.y};
+  rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;NV.off=NV.oe=NV.c=0;NV.sf=0;NV.lg=4;NV.nf=rnd(20,34);rstate='out';wstate='fight';
   if(weather!=='fog'&&weather!=='over')mis.fr=[{f:.5,wx:'over'}];
   tlAdd('RECALL: weather closing at base');show('RECALL! Return to base');
   radio('Control: All Fortress groups, Control. Recall, recall, recall. Weather is closing in at base.');
@@ -589,7 +589,7 @@ function updateRoute(dt){
   if(rstate==='form')formStep(dt);
   if(rstate==='in'||rstate==='out'||rstate==='bomb'||rstate==='form'){
     const dead=P.e.filter(v=>v<=0).length,adv=3.6*(SPEED/90)*ff*dt;
-    let burn=rstate==='form'?.0012*dt:adv*KMU/2900*(bombDropped||rstate==='out'?.86:1)*(fl?1.12:1)*(1+.05*dead)*(fuelShort?.93:1)*RG.fix;
+    let burn=rstate==='form'?.0012*dt:adv*KMU/2900*(bombDropped||rstate==='out'?.86:1)*(fl?1.12:1)*(1+.05*dead)*(fuelShort?.93:1);
     burn+=((P.leak[0]?1:0)+(P.leak[1]?1:0))*.0009*ff*dt;
     if(NET.role!=='client')fuel=Math.max(0,fuel-burn);
     const rem=Math.max(0,routeL-rs)*KMU/2900*.86/Math.max(.65,1-Math.hypot(windV.x,windV.y)*.6);
@@ -598,7 +598,7 @@ function updateRoute(dt){
     if(fuel<=0&&NET.role!=='client'){fuelOutT+=dt;if(fuelOutT>6){fuelOutT=0;const live=(DE?[0,2]:[0,1,2,3]).filter(i=>P.e[i]>0);if(live.length){const i=pick(live);P.e[i]=0;radio(`Pilot: ${ENGN(i)} is starving! Out of fuel!`);show(`${ENGU(i)}: out of fuel`);}}}
   }
   if(rstate==='in'||rstate==='out'){
-    {const r0=rs;rs=Math.min(routeL,rs+3.6*(SPEED/90)*ff*dt*gs);tlKm+=(rs-r0)*KMU;}
+    {const r0=rs;rs=Math.min(routeL,rs+nvMove(3.6*(SPEED/90)*ff*dt*gs));tlKm+=(rs-r0)*KMU;}
     if(!mis.recalled){if(!tlCi&&rs>=rcum[1]){tlCi=1;tlAdd(`Crossed the ${COAST[mis.vi].nm}`);}if(!tlCo&&rs>=rcum[3]&&rstate==='out'){tlCo=1;tlAdd(`Out over the ${COAST[mis.vo].nm}`);}}
     if(rstate==='in'&&mis.rcl&&!mis.recalled&&rs>=mis.rcl*sT&&NET.role!=='client')doRecall();
     if(rstate==='in'&&rs>=sT-5){rs=sT;beginBomb();}
@@ -606,7 +606,7 @@ function updateRoute(dt){
       fighters.forEach(f=>{if(f.state==='fly'&&f.kind!=='escort'){f.mode='egress';f.age=99;}});}
   }
   beats();
-  const pos=routeAt(rs);
+  const pos=nvAt();
   if(mis&&mis.fr&&mis.fr.length&&!wxTr&&rs>=mis.fr[0].f*routeL&&rstate!=='finish'&&NET.role!=='client'){const fr=mis.fr.shift();wxTr={t:0,to:fr.wx,f0:scene.fog.density,done:false};
     radio(pick(['Pilot: Cloud bank ahead. Close it up, stay on the lead.','Pilot: Weather front coming. Hold formation in the soup.','Ray: Wall of cloud on the nose. Here we go.']));}
   if(wxTr){wxTr.t+=dt;const T=wxTr.t,PK=.0024;
@@ -703,7 +703,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;
+  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();JB.n={};JB.i='';
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -852,7 +852,7 @@ function endMission(kind){
   <tr><td style="white-space:nowrap">· Other ${DE?'Heinkels':'fortresses'}</td><td style="text-align:center">${wc}</td><td>${wk}</td></tr><tr><td style="white-space:nowrap">· ${DE?'Bf 109 escort':escW('Mustang')}</td><td style="text-align:center">${ec}</td><td>${ek}</td></tr>
   <tr><td style="white-space:nowrap"><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
-  <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>${BS.res&&BS.txt&&bombDropped?`<tr><td>Your bombs</td><td><b>${BS.txt.charAt(0)+BS.txt.slice(1).toLowerCase()}</b></td></tr>`:''}
+  <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>${NV.fx&&NV.fx.length?`<tr><td>Your position fixes</td><td><b>${NV.fx.length}, best ${DE?Math.round(Math.min(...NV.fx))+' km':Math.round(Math.min(...NV.fx)*.621)+' miles'} out</b></td></tr>`:''}${NV.wr*KMU>=6?`<tr><td>Farthest off course</td><td><b>${nvKm(NV.wr)}</b></td></tr>`:''}${BS.res&&BS.txt&&bombDropped?`<tr><td>Your bombs</td><td><b>${BS.txt.charAt(0)+BS.txt.slice(1).toLowerCase()}</b></td></tr>`:''}
   <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
   ${SQ.lost+SQ.strag+SQ.sea+SQ.late?`<tr><td>Other squadrons</td><td><b>${12-SQ.lost-SQ.strag-SQ.sea}/12</b>${SQ.late?` <small>${SQ.late} late</small>`:''}${SQ.sea?` <small>${SQ.sea} ditched</small>`:''}</td></tr>`:''}
   <tr><td>Your hull</td><td><b>${lostP?0:Math.round(P.hp)}%</b></td></tr>
@@ -961,6 +961,7 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early, a late escort can be called in, and a bearing home saves fuel. If you leave it, he tries it himself.</p>
+  <p style="font-size:12.5px;line-height:1.5">Navigation: the forecast wind is never quite right, so the ship drifts off its line. Pick ${NVN.toUpperCase()}, tap CHART, take bearings on two radio stations and give the pilot a new heading. The map in flight shows where he thinks you are.</p>
   <button id="bk" class="pri">BACK</button>`;
   $('bk').addEventListener('click',showMenu);
 }

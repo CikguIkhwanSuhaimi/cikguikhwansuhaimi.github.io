@@ -191,7 +191,7 @@ function drawLive(){
   const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/MW,X=x=>x*k,Y=y=>H-y*k;
   afs.forEach(a=>{if(a.on||a.ret.length){g.fillStyle='rgba(255,90,60,.35)';g.beginPath();g.arc(X(a.x),Y(a.y),a.rad*k,0,6.283);g.fill();}});
   const T=TGT[mis.t];g.strokeStyle='#ffc24a';g.lineWidth=3;g.beginPath();g.arc(X(T.x),Y(T.y),16,0,6.283);g.stroke();g.fillStyle='#ffc24a';g.font='700 22px HUD,sans-serif';{const r=X(T.x)>540;g.textAlign=r?'right':'left';g.fillText('TARGET',X(T.x)+(r?-22:22),Y(T.y)+7);g.textAlign='left';}
-  const q=routeAt(rs);g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
+  const q=nvEst();g.strokeStyle='rgba(140,255,106,.5)';g.lineWidth=2;g.beginPath();g.arc(X(q.x),Y(q.y),clamp((3+(rs-NV.sf)*.07)*k,14,90),0,7);g.stroke();g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
   g.fillStyle='#8cff6a';g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-5,0);g.lineTo(-9,9);g.closePath();g.fill();g.restore();
   const nf=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,fl=fleet.filter(x=>x.ok).length;
   g.fillStyle='rgba(10,12,9,.72)';g.fillRect(0,H-36,g.canvas.width,36);g.fillStyle='#f3ecd8';g.font='700 21px HUD,sans-serif';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  ${DE?'Heinkels':'Fortress'} ${fl}/5  Enemies near ${nf}  ${DE?'Bf 109':escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);

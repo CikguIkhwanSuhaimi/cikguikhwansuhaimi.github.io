@@ -1,4 +1,4 @@
-const VER=179,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=180,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -155,7 +155,7 @@ function groundStep(dt){
   if(!cruiseGround){if(GROT.on)groundTex.offset.set(GROT.ox+(GROT.x-GROT.x0)/groundTile,GROT.oy-(GROT.z-GROT.z0)/groundTile);else groundTex.offset.y+=SPEED*dt/groundTile;return;}
   const cs=Math.cos(ASM.psi),sn=-Math.sin(ASM.psi),o=SPEED*dt/groundTile,q2=SPEED*dt/2500;for(const t of[landTexD,landLightsTex]){t.offset.y+=o*cs;t.offset.x+=o*sn;}seaTex.offset.y+=q2*cs;seaTex.offset.x+=q2*sn;   /* arah gerak ikut haluan semasa berpusing */
   let want=1;
-  if(state==='play'&&mis&&LAND&&LAND.length&&(rstate==='in'||rstate==='out'||rstate==='bomb')){const q=routeAt(rs);want=LAND.some(pl=>pip(q.x,q.y,pl))?1:0;if(rstate==='bomb'&&tgtG&&tgtG.userData.type==='convoy'){want=0;landF=Math.max(0,landF-dt*.4);}}   /* konvoi sentiasa di laut */
+  if(state==='play'&&mis&&LAND&&LAND.length&&(rstate==='in'||rstate==='out'||rstate==='bomb')){const q=nvAt();want=LAND.some(pl=>pip(q.x,q.y,pl))?1:0;if(rstate==='bomb'&&tgtG&&tgtG.userData.type==='convoy'){want=0;landF=Math.max(0,landF-dt*.4);}}   /* konvoi sentiasa di laut */
   landF+=(want-landF)*Math.min(1,dt*.35);
   const wx=WX[weather]||WX.clear,vis=weather==='fog'?.18:weather==='over'?.5:weather==='haze'?.75:1;
   ground.material.opacity=clamp(landF,0,1);seaMesh.visible=landF<.98;

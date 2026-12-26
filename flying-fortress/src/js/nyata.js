@@ -36,7 +36,7 @@ function colStep(dt){if(state!=='play'||NET.role==='client')return;
       break;}}}
 /* 3. bangkai sampai ke darat: letupan, asap yang kekal bergerak bersama tanah; laut = cincin putih */
 const WRK=[];
-const wrkLand=()=>{if(!rpts.length)return true;const q=routeAt(rs);return LAND.some(pl=>pip(q.x,q.y,pl));};
+const wrkLand=()=>{if(!rpts.length)return true;const q=nvAt();return LAND.some(pl=>pip(q.x,q.y,pl));};
 function wrkHit(p,k,ours){if(state!=='play')return;const land=wrkLand(),g=new THREE.Group(),vis=(weather==='fog'?.15:weather==='over'?.35:weather==='haze'?.7:1),L=[];WORLD.updateMatrixWorld(true);_cpt.copy(p);WORLD.worldToLocal(_cpt);g.position.set(_cpt.x,ground.position.y+2,_cpt.z);WORLD.add(g);
   const S=(c,add)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:c,transparent:true,opacity:0,depthWrite:false,fog:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));s.renderOrder=-5;g.add(s);return s;};
   if(land)for(let i=0;i<5;i++)L.push(S(i<2?0x1d1a17:i<3?0x35312d:0x57534e));else for(let i=0;i<2;i++)L.push(S(0xe8f0f2));
