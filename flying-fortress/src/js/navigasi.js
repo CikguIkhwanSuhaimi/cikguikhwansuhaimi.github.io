@@ -26,7 +26,7 @@ function nvPair(P){const L=(curTh==='fic'?AFS.map(a=>[a.nm.toUpperCase(),a.x,a.y
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const v=Math.abs(Math.sin(L[i].b-L[j].b))*1.5-(L[i].d+L[j].d)/260+rnd(0,.12);if(v>bs){bs=v;b=[L[i],L[j]];}}return b;}
 /* ---- buka, langkah, tutup ---- */
 const nvView=()=>RUT.on&&RUT.k===NVK&&!RUT.tk&&!(RUT.gun&&(rutNear()||NV.on&&NV.gt>1.5))&&!ext;
-const nvCan=()=>state==='play'&&NET.role!=='client'&&(rstate==='in'||rstate==='out')&&nvView()&&!NV.on&&!RG.on&&!BS.on&&!BS.wait&&!rutBomb()&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===NVK);
+const nvCan=()=>state==='play'&&NET.role!=='client'&&(rstate==='in'||rstate==='out')&&nvView()&&!stnOn()&&!BS.on&&!BS.wait&&!rutBomb()&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===NVK);
 function nvOpen(){if(!nvCan())return;NV.on=true;NV.P=nvAt();const p=nvPair(NV.P);NV.A=p[0];NV.B=p[1];NV.a=p.map(s=>s.b+(Math.random()<.5?-1:1)*rnd(.5,1.1));NV.F=null;NV.P1=null;NV.hd=0;NV.ns=(weather==='fog'||weather==='night'||weather==='over'?1:.35)*rnd(-1,1)*.017;NV.rs0=rs;NV.bad='';
   const i=nvLeg(rs);NV.wp={x:rpts[i].x,y:rpts[i].y,n:i===2?'TARGET':i===4?'HOME':'TURN'};{const q=routeAt(rs),e=nvEst();NV.E={x:e.x,y:e.y};NV.h=Math.atan2(q.hx,q.hy);NV.lh=NV.h;}document.body.classList.add('rgo','nvo');nvStage(1);sfxClunk(.3);}
 function nvOff(){if(!NV.on)return;NV.on=false;document.body.classList.remove('rgo','nvo');nvHush();if(RUT.on)RUT.lt=1e4;}
@@ -87,10 +87,11 @@ addEventListener('resize',()=>NV.on&&nvSize());
 
 /* ---------- KAD KERJA: beritahu pemain ada sesuatu berlaku pada kru lain, tekan sekali terus ke mata dia ---------- */
 const JB={k:-1,i:'',t:0,n:{},cd:0,go:0};
-function jbFind(){if(RG.j&&!RG.on)return['rg',RGK,'SIGNAL COMING IN'];if(NV.due&&!NV.on)return['nv',NVK,'POSITION CHECK'];for(const o of RIP)if(!o.kb&&o.at&&o.at.length&&!o.seen)return['rip'+o.id,o.at[0][0],'HOLE IN THE SKIN · LOOK OUT'];const nm=k=>CREW[k]&&CREW[k].name;
-  if(HELP&&HELP.t>=0&&HELP.k!==undefined&&nm(HELP.v))return['help'+HELP.v,HELP.k,'HELPING '+nm(HELP.v).toUpperCase()];if(GJ.on)return['gj',1,'HIS GUN IS STUCK'];if(!DE&&BB.cr)return['cr',BB.cr.k,'CRANKING THE BALL TURRET'];if(BT.run)return['bt',BT.run.k,'RUNNING AMMUNITION'];return null;}
-function jbStep(dt){const e=$('jobc');if(JB.go>0){JB.go-=dt;if(JB.o==='rg'&&rgCan()){JB.go=0;rgOpen();}else if(JB.o==='nv'&&nvCan()){JB.go=0;nvOpen();}else if(JB.o&&JB.o.slice(0,3)==='rip'&&loCan()){JB.go=0;loOpen();}}
-  let f=null;if(state==='play'&&NET.role!=='client'&&!TRN.on&&!ext&&!RUT.tk&&!RG.on&&!NV.on&&!BS.on&&!BS.wait&&!BC.on&&!rutBomb()&&!rutNear()&&!paused&&!firing&&!(mt<4)){f=jbFind();if(f&&(RUT.on&&RUT.k===f[1]||RUTA.findIndex(a=>a.k===f[1])<0||crw(f[1]).dead))f=null;}
+function jbFind(){if(RG.j&&!RG.on)return['rg',RGK,'SIGNAL COMING IN'];if(!JU.on){const q=(JU.is||[]).find(q=>q[4]<10&&q[3]);if(q)return['eg'+q[0],EGK,q[3]];}if(NV.due&&!NV.on)return['nv',NVK,'POSITION CHECK'];for(const o of RIP)if(!o.kb&&o.at&&o.at.length&&!o.seen)return['rip'+o.id,o.at[0][0],'HOLE IN THE SKIN · LOOK OUT'];const nm=k=>CREW[k]&&CREW[k].name;
+  if(OV.nw&&!OV.on&&obSee(OV.nw[0]))return['ob'+obKey(OV.nw[0],OV.nw[1]),obBest(OV.nw[0]),OV.nw[1]==='down'?'SHIP GOING DOWN':'SHIP IN TROUBLE'];if(HELP&&HELP.t>=0&&HELP.k!==undefined&&nm(HELP.v))return['help'+HELP.v,HELP.k,'HELPING '+nm(HELP.v).toUpperCase()];if(GJ.on)return['gj',1,'HIS GUN IS STUCK'];if(!DE&&BB.cr)return['cr',BB.cr.k,'CRANKING THE BALL TURRET'];if(BT.run)return['bt',BT.run.k,'RUNNING AMMUNITION'];return null;}
+function jbStep(dt){const e=$('jobc');if(JB.go>0){JB.go-=dt;if(JB.o==='rg'&&rgCan()){JB.go=0;rgOpen();}else if(JB.o==='nv'&&nvCan()){JB.go=0;nvOpen();}else if(JB.o&&JB.o.slice(0,2)==='eg'&&juCan()){JB.go=0;juOpen();}else if(JB.o&&JB.o.slice(0,2)==='ob'&&obCan()){JB.go=0;obOpen();}else if(JB.o&&JB.o.slice(0,3)==='rip'&&loCan()){JB.go=0;loOpen();}}
+  let f=null;if(state==='play'&&NET.role!=='client'&&!TRN.on&&!ext&&!RUT.tk&&!RG.on&&!NV.on&&!JU.on&&!MD.on&&!OV.on&&!BS.on&&!BS.wait&&!BC.on&&!rutBomb()&&!rutNear()&&!paused&&!firing&&!(mt<4)){f=jbFind();if(f&&(RUT.on&&RUT.k===f[1]||RUTA.findIndex(a=>a.k===f[1])<0||crw(f[1]).dead))f=null;}
   if(f&&f[0]!==JB.i){if((JB.n[f[0]]||0)>=(f[0]==='rg'||f[0]==='nv'?9:2))f=null;else{JB.i=f[0];JB.k=f[1];JB.t=0;JB.n[f[0]]=(JB.n[f[0]]||0)+1;e.innerHTML=`<b>${crw(f[1]).name.toUpperCase()}</b><span>${f[2]}</span>`;}}
-  if(!f){JB.i='';}else{JB.t+=dt;if(JB.t>18)f=null;}const v=f?'block':'none';if(e.style.display!==v)e.style.display=v;}
+  if(!f){JB.i='';}else{JB.t+=dt;if(JB.t>18)f=null;}const v=f?'block':'none';if(e.style.display!==v)e.style.display=v;
+  if(f&&!bsLs()){let y=0;for(const i of['rgbtn','nvbtn','egbtn','mdbtn','obbtn','lobtn']){const q=$(i);if(q.style.display==='block')y=Math.max(y,q.offsetTop+q.offsetHeight+8);}const t=y&&RUT.on?y+'px':'';if(e.style.top!==t)e.style.top=t;}else if(e.style.top)e.style.top='';}
 $('jobc').addEventListener('click',()=>{const i=RUTA.findIndex(a=>a.k===JB.k);if(i<0||!rutOk())return;JB.o=JB.i;JB.go=3;sfxClunk(.3);if(RUT.on&&RUT.k===JB.k)return;rutStart(i);});

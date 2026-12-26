@@ -13,10 +13,10 @@ function hdStart(v){if(!hdCan(v))return false;const w=HDW[v],L=[0,0,0],H=[0,0,0]
 function hdEnd(ok){const H=HELP;if(!H)return;HELP=null;if(H.w){const R=hdBrain(H.k);if(ok)lkDone(H);if(R)rutNext(R);return;}CREW[H.v].ox=0;const R=hdBrain(H.k);if(R)rutNext(R);if(ok&&state==='play'){radio(HDSP[H.k]+': His hose came loose. He is breathing again.');setTimeout(()=>{if(state==='play')radio(`${CREW[H.v].name}: ...what happened? I am back. I am back.`);},3600);}}
 const HD={gap:20,bt:0,bi:0,sp:[],n:0};
 function hdStep(dt){if(!KRON.v)return;kjStep(dt);tlStep(dt);btStep(dt);wsStep(dt);hdProps();if(!DE){krCtl();krYoke(dt);}if(hdVal){const A=krAct(0);if(A&&A.val!==undefined)hdVal.children[A.vi||0].rotation.y=-A.val;}
-  if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*.86;H.H[1]=q.y-.06;H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);if(DE&&H.v===0&&!H.w){H.H[0]=.13;H.H[1]=.62;H.H[2]=-2.42;}if(DE&&H.v===1){H.H[0]=.10;H.H[1]=-.92;H.H[2]=-.95;}}
+  if(HELP){const H=HELP,R=hdBrain(H.k),q=hdHead(H.v,_hdV);H.age+=dt;if(q){H.L[0]=q.x;H.L[1]=q.y;H.L[2]=q.z;H.H[0]=q.x*(H.w?.72:.86);H.H[1]=q.y-(H.w?.22:.06);H.H[2]=q.z+(R&&R.p.z>q.z?.07:-.07);if(DE&&H.v===0&&!H.w){H.H[0]=.13;H.H[1]=.62;H.H[2]=-2.42;}if(DE&&H.v===1){H.H[0]=.10;H.H[1]=-.92;H.H[2]=-.95;}}
     if(!H.go&&H.age>2.3&&state==='play'){H.go=1;radio(HDSP[H.k]+(H.w?': He is hit. I am going to help him.':': He is out cold. I am going to him.'));if(R)rutNext(R);}
     if(state!=='play'||(CREW[H.v].dead&&!H.w)||(H.w&&!CREW[H.v].hurt)||CREW[H.k].dead||CREW[H.k].ox>0||(cur===H.k&&!RUT.on)){hdEnd(false);}
-    else if(H.go&&R&&R.cur===H.T&&Math.abs(R.to-R.s)<.05){H.t+=dt;if(H.t>(H.w?8:4.6))hdEnd(true);}else if(H.age>50)hdEnd(false);}
+    else if(H.go&&R&&R.cur===H.T&&Math.abs(R.to-R.s)<.05){if(!mdHold())H.t+=dt;if(H.t>(H.w?8:4.6))hdEnd(true);}else if(H.age>50)hdEnd(false);}
   /* sesiapa yang pengsan terkulai di tempatnya */
   for(const h of CGHD){const c=h.n!==undefined&&h.n<8&&CREW[h.n],w=c?(c.ox>0||c.hurt===2?1:c.hurt===1&&!c.bd?.45:0):0;h.out=(h.out||0)+(w-(h.out||0))*Math.min(1,dt*1.6);}
   for(const A of ACT){const c=crw(A.k),w=c.ox>0||c.hurt===2?1:c.hurt===1&&!c.bd?.4:0;A.out+=(w-A.out)*Math.min(1,dt*1.6);}

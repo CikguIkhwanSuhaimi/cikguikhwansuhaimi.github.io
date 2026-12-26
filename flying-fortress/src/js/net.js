@@ -271,6 +271,7 @@ function frame(now){
   let dt=Math.min(0.05,raw);
   if(hitstop>0){hitstop-=dt;dt*=0.12;}
   if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
+  gpStep(raw);
   if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
   renderMain();gcTick(raw);
 }

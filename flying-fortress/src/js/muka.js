@@ -116,7 +116,7 @@ const LK={R:null,t:0,v:-1};
 const LKS=DE?{2:[-.44,-.74,.62],3:[.44,-.74,.62]}:{2:[-.57,-.79,3.55],3:[.57,-.79,3.55]};
 const krGt=k=>SUB&&SUB.k===k?SUB.T:KRG[k];
 function lkCan(v){const w=HDW[v];return !!w&&KRON.v&&NET.role!=='client'&&!HELP&&state==='play'&&!CREW[w[0]].ox&&!CREW[w[0]].hurt&&!(cur===w[0]&&!RUT.on)&&!(RUT.on&&RUT.k===v)&&!rutBomb();}
-function lkDone(H){const c=CREW[H.v];c.bd=1;const s=HDSP[H.k];if(state!=='play')return;
+function lkDone(H){const c=CREW[H.v];c.bd=1;if(c.bq===undefined)c.bq=rnd(.45,.85)*(CREW[H.k].hurt?.8:1);const s=HDSP[H.k];if(state!=='play')return;
   if(c.hurt===2){radio(s+': He is in bad shape. I bandaged him. Let us get him home.');if(LKS[H.v]&&!SUB){const k=H.k,sd=H.v===2?-1:1,h=CGHD.find(q=>q.n===H.v);SUB={v:H.v,k,T:['sub','At '+c.name+"'s gun",[[[sd*6,.3,DE?-.9:2.3],4],[[sd*6,.5,DE?-3:0],3],[[sd*6,.5,DE?2:5],3]]]};const gp=P.m.userData.gunPiv[H.v].position,y=DE?-.73:-.79;KRST[k].sub={p:[gp.x-sd*WGR,y,gp.z*BZ],ry:-sd*Math.PI/2,po:'gun',s:.83,gk:H.v,mx:.9};
       setTimeout(()=>{if(state==='play'&&SUB)radio(s+': I have his gun now. Covering his side.');},4200);const R=hdBrain(k);if(R)rutNext(R);}}
   else{radio(s+': Bleeding has stopped. He is going to be all right.');const n=c.name;setTimeout(()=>{if(state==='play'&&!c.dead)radio(n+': Thanks. I am patched up. Still in the fight.');},3600);}}

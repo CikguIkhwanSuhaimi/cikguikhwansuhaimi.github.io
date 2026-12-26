@@ -62,8 +62,8 @@ function bsEnd(){const H=BS.hit;if(!BS.res||!H.length||BS.done)return false;BS.d
   const tx=d<100?'ON THE AIMING POINT':lz?bsDist(Math.abs(z))+(z>0?' SHORT':' LONG'):bsDist(Math.abs(x))+(x>0?' RIGHT':' LEFT');BS.txt=tx;show('YOUR BOMBS · '+tx);tlAdd('Your bombs: '+tx.toLowerCase().replace(/ m\b/,' m'));
   radio(d<100?'Frank: Right on the aiming point!':d<240?'Frank: Close. Some of it hit the target.':lz?(z>0?'Frank: Short. We dropped too early.':'Frank: Long. We dropped too late.'):'Frank: Off to the side. I had the drift wrong.');return true;}
 /* ---- paparan ---- */
-const bsRad=()=>Math.min(innerWidth*.455,innerHeight*.232),bsCy=()=>innerHeight*.405;
-function bsHud(R){const s=$('bsui').style,key=innerWidth+'x'+innerHeight;if(BS.key!==key){BS.key=key;s.setProperty('--r',R.toFixed(1)+'px');s.setProperty('--cy',bsCy().toFixed(1)+'px');const d=document.documentElement.style;d.setProperty('--bcy',bsCy().toFixed(1)+'px');d.setProperty('--brr',R.toFixed(1)+'px');}
+const bsLs=()=>innerWidth>innerHeight&&innerHeight<=560,bsRad=()=>bsLs()?Math.min(innerWidth*.27,innerHeight*.445):Math.min(innerWidth*.455,innerHeight*.232),bsCy=()=>innerHeight*(bsLs()?.5:.405),bsCx=()=>innerWidth*(bsLs()?.30:.5);
+function bsHud(R){const s=$('bsui').style,key=innerWidth+'x'+innerHeight;if(BS.key!==key){BS.key=key;s.setProperty('--r',R.toFixed(1)+'px');s.setProperty('--cy',bsCy().toFixed(1)+'px');s.setProperty('--cx',bsCx().toFixed(1)+'px');const d=document.documentElement.style;d.setProperty('--bcy',bsCy().toFixed(1)+'px');d.setProperty('--brr',R.toFixed(1)+'px');}
   const f=a=>clamp(a*180/Math.PI/36*100,0,100).toFixed(1)+'%';$('bsa').style.left=f(BS.ang);$('bsd').style.left=f(BS.drop);
   const L=Math.max(0,BS.left||0),t=bombDropped?'BOMBS AWAY':L>40?'RELEASE IN --':'RELEASE IN '+Math.ceil(L)+' s';if($('bsr').textContent!==t)$('bsr').textContent=t;$('bsr').classList.toggle('hot',!bombDropped&&L<5);
   {const d=Math.atan2(BS.R.x,BS.R.z)*57.3,a=Math.abs(d).toFixed(1),st=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;};st('bsi1','DRIFT '+a+'° '+(a<.1?'':d>0?'R':'L'));st('bsi2',DE?Math.round(BS.R.z*3.6)+' km/h':Math.round(BS.R.z*2.237)+' mph');
@@ -75,7 +75,7 @@ function bsView(dt){bcStep(dt);if(!BS.on)return;if(BS.pend!==null){BS.pend-=dt;i
   GALT.value=Math.max(GALT.value,-ground.position.y*.97);   /* penapis kuning teropong memotong jerebu */
   if(weather!=='over'&&weather!=='fog')for(const im of cloudIM)im.material.uniforms.op.value*=.42;   /* awan cuaca baik nipis dilihat tegak ke bawah: sasaran masih nampak */
   const R=bsRad(),W=innerWidth,H=innerHeight;P.m.updateWorldMatrix(true,false);camera.position.set(BSP[0],BSP[1],BSP[2]);P.m.localToWorld(camera.position);camera.up.set(0,0,-1);camera.lookAt(_bsW.set(BS.A.x,ground.position.y+3,BS.A.z));camera.up.set(0,1,0);
-  camera.fov=2*Math.atan(Math.tan(BSF/2*Math.PI/180)*H/2/R)*180/Math.PI;camera.near=.3;camera.setViewOffset(W,H,0,H/2-bsCy(),W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);}
+  camera.fov=2*Math.atan(Math.tan(BSF/2*Math.PI/180)*H/2/R)*180/Math.PI;camera.near=.3;camera.setViewOffset(W,H,W/2-bsCx(),H/2-bsCy(),W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);}
 /* ================= KAMERA BOM: ikut bom dari ruang bom sampai meletup ================= */
 const BC={on:false,b:null,t:0,sh:0,end:0,ri:-1,imp:0,p:new THREE.Vector3(),g:new THREE.Vector3()};
 function bcStart(sight){if(BC.on||state!=='play'||NET.role==='client'||SG.jump||photo||walk)return;const L=bombs.filter(b=>b.own&&!b.junk);if(!L.length||!tgtG)return;BC.b=L[Math.min(L.length-1,L.length>>1)];BC.ri=RUT.on?RUT.i:-1;BC.f0=camera.fov;if(RUT.on)rutEnd(undefined,false,true);if(ckView)ckView=false;firing=false;$('fire').classList.remove('on');

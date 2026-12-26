@@ -446,7 +446,7 @@ function applyRoster(){
 }
 function applyP(){
   const c=camp.P;P.e=c.e.slice();P.wl=c.wl;P.wr=c.wr;P.hull=c.hull;P.tail=c.tail;
-  P.ok=true;P.state='form';recomputeHp(P);P.xb=lvl('ext');
+  P.ok=true;P.state='form';recomputeHp(P);juReset();obReset();P.xb=lvl('ext');
 }
 /* ---- laluan ---- */
 /* pangkat (XP = misi + kill): USAAF Pvt. > Cpl. > Sgt. > S/Sgt. > T/Sgt.; Luftwaffe Gefr. > Ogefr. > Uffz. > Fw. > Ofw. (pegawai tidak dinaikkan) */
@@ -590,8 +590,7 @@ function updateRoute(dt){
   if(rstate==='in'||rstate==='out'||rstate==='bomb'||rstate==='form'){
     const dead=P.e.filter(v=>v<=0).length,adv=3.6*(SPEED/90)*ff*dt;
     let burn=rstate==='form'?.0012*dt:adv*KMU/2900*(bombDropped||rstate==='out'?.86:1)*(fl?1.12:1)*(1+.05*dead)*(fuelShort?.93:1);
-    burn+=((P.leak[0]?1:0)+(P.leak[1]?1:0))*.0009*ff*dt;
-    if(NET.role!=='client')fuel=Math.max(0,fuel-burn);
+    if(NET.role!=='client')juFuel(burn,ff*dt);
     const rem=Math.max(0,routeL-rs)*KMU/2900*.86/Math.max(.65,1-Math.hypot(windV.x,windV.y)*.6);
     if(!fuelShort&&rs>routeL*.2&&rem>fuel*.97&&fuel>0){fuelShort=true;radio(pick(['Ray: Fuel check. At this burn we will be short getting home.','Pilot: We are burning too much. Leaning out the mixture, every gallon counts.','Ray: Numbers do not add up. We may not make the coast with this fuel.']));}
     for(const [th,msg] of [[50,'Pilot: Half the fuel gone.'],[25,'Pilot: Fuel is down to a quarter. Watch the gauges.'],[10,'Pilot: Fuel is critical. Ten percent left.']])if(fuel*100<=th&&fuelSaid>th){fuelSaid=th;radio(msg);}
@@ -742,7 +741,7 @@ const CASU=.07;
 
 /* ---- tamat misi ---- */
 const ctrF=()=>{const w=weather==='over'?.35:weather==='fog'?.3:weather==='haze'?.7:weather==='night'?.5:1;return w*clamp((AL-3600)/1400,0,1);};
-function endMission(kind){
+function endMission(kind){juHome();
   castHome();
   if(state==='end')return;
   if(NET.role==='client'&&NET.started)return;
@@ -772,8 +771,8 @@ function endMission(kind){
     if(fate!=='ok'){notes.push(`${r.full} ${FATE_TXT[fate]||'missing'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
     else{
       r.msn++;r.xp+=1+lvl('hosp');r.k=(r.k||0)+(g.kills||0);promote(r,notes);
-      if(g.hurt===2){r.out=Math.max(1,3-lvl('hosp'));notes.push(`${r.full} badly wounded, hospital for ${r.out} missions`);}
-      else if(g.hurt===1){r.out=lvl('hosp')>=1?0:1;notes.push(`${r.full} lightly wounded${r.out?', hospital for 1 mission':', recovered at once'}`);}
+      if(g.hurt===2){r.out=mdOut(g,Math.max(1,3-lvl('hosp')));notes.push(`${r.full} badly wounded, hospital for ${r.out} missions`);}
+      else if(g.hurt===1){r.out=mdOut(g,lvl('hosp')>=1?0:1);notes.push(`${r.full} lightly wounded${r.out?', hospital for 1 mission':', recovered at once'}`);}
     }
   });
   {const sc=netScore();if(sc.length>1)notes.push('Co-op scoreboard: '+sc.map(x=>x[0]+' '+x[1]).join(', '));}
@@ -965,21 +964,28 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early, a late escort can be called in, and a bearing home saves fuel. If you leave it, he tries it himself.</p>
   <p style="font-size:12.5px;line-height:1.5">Navigation: the forecast wind is never quite right, so the ship drifts off its line. Pick ${NVN.toUpperCase()}, tap CHART, take bearings on two radio stations and give the pilot a new heading. The map in flight shows where he thinks you are.</p>
   <p style="font-size:12.5px;line-height:1.5">Holes and equipment: a big splinter can tear a real hole in the skin. Go to a man near it and tap LOOK OUT. At the base, UPGRADES shows each item where it sits on the ship, and it only stops splinters that pass through it. If the ship is lost, her equipment goes with her and the depot pays back half.</p>
+  <p style="font-size:12.5px;line-height:1.5">Engines: a hit can cut an oil line. Pick ${EGN.toUpperCase()}, tap ENGINES. Open the cooling flaps, ease the power, and shut an engine down while it still has oil, or its propeller keeps turning and drags the ship. Move fuel away from a leaking tank. If you leave it, he handles it himself.</p>
+  <p style="font-size:12.5px;line-height:1.5">First aid: when a man is hit, go to the man who runs to him and tap HELP HIM. A quick, tight bandage sends him home from hospital sooner.</p>
+  <p style="font-size:12.5px;line-height:1.5">Formation: from ${OBL.toUpperCase()}, tap REPORT when a ship near you is in trouble. The lead slows down more often for a ship he knows about. Wrong reports cost you his trust.</p>
+  <p style="font-size:12.5px;line-height:1.5">Screen and controller: Settings has Auto, Portrait and Landscape, and a CONTROLLER page with rumble and button changes.</p>
   <button id="bk" class="pri">BACK</button>`;
   $('bk').addEventListener('click',showMenu);
 }
 function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
+  <p style="font-size:12.5px;margin:12px 0 2px">Screen</p>${o('ori','auto','Auto')}${o('ori','port','Portrait')}${o('ori','land','Landscape')}
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
   <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Bomb camera (follow your bombs down, tap to leave)</p>${o('bcam','sight','After the bombsight')}${o('bcam','on','Every bomb run')}${o('bcam','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Crew view when fighters attack</p>${o('crewf','gun','Take his gun')}${o('crewf','watch','Keep watching')}<p style="font-size:12.5px;margin:12px 0 2px">Changing station (tap to skip, instant when fighters are close)</p>${o('walk',true,'Walk')}${o('walk','fast','Quick')}${o('walk',false,'Instant')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">If Fortress 1 goes down (your own fate)</p>${o('fate','real','Realistic (POW or interned ends the tour)')}${o('fate','easy','You always make it back')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
   <p style="font-size:12.5px;margin:12px 0 2px">Graphics quality</p>${o('gq','auto','Auto')}${o('gq','high','High')}${o('gq','med','Medium')}${o('gq','low','Low')}<p style="font-size:12.5px;margin:12px 0 2px">Show FPS</p>${o('fps',true,'On')}${o('fps',false,'Off')}
+  <button id="padbtn" class="ghost">CONTROLLER AND RUMBLE</button>
   <p style="font-size:12.5px;margin:12px 0 2px">Sound</p><button class="sm ${muted?'':'sel'}" id="snd">${muted?'Off':'On'}</button>
   <button id="bk" class="pri">BACK</button>`;
-  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();applyFrame();applyFov();if(b.dataset.k==='gq')applyQual();showSettings();}));
+  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();applyFrame();applyFov();if(b.dataset.k==='gq')applyQual();if(b.dataset.k==='ori')oriSet(true);showSettings();}));
   {const vs=$('vstat');if(vs)vs.textContent=VOX.st===2?'AI voices loaded ('+Object.keys(VOX.buf).length+')':VOX.st===1?'Loading voices...':VOX.st===-1?'AI voices failed to load, using phone voice':'Tap anywhere to load voices';
   const vt=$('vtest');if(vt)vt.addEventListener('click',()=>{initAudio();loadVox();VOX.busy=0;if(VOX.st===2){const sp=pick(DE?['Willi','Otto','Hans','Heinz']:['Hank','Eddie','Zeke','Walt','Dan','Frank']);voxSay(sp,pick(['Gun is clear.','Back in business.','Cleared. Firing again.']));}else if(VOX.st===-1)voiceLineTTS('Test: Radio check. Fortress one, loud and clear.');});}
+  $('padbtn').addEventListener('click',showPad);
   $('snd').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:0.55;$('mute').textContent='SOUND: '+(muted?'OFF':'ON');showSettings();});
   $('bk').addEventListener('click',showMenu);
 }
@@ -1020,7 +1026,7 @@ function showGarage(){
     $('gcd').addEventListener('input',e=>{D.code=(e.target.value||'WK').toUpperCase();upd();});
     $('glt').addEventListener('input',e=>{D.letter=(e.target.value||'A').toUpperCase();upd();});}
   $('zi').addEventListener('click',()=>{gZ=Math.max(.35,gZ/1.35);});$('zo').addEventListener('click',()=>{gZ=Math.min(2.4,gZ*1.35);});
-  $('bk').addEventListener('click',()=>{garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;showMenu();});
+  $('bk').addEventListener('click',()=>{garageOn=false;if(menuCamera.g){menuCamera.g=false;camera.clearViewOffset();}dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;showMenu();});
 }
 
 /* hardstand kita: kereta api bom (traktor + 3 treler) diparkir di perimeter, bowser, kru berdiri */

@@ -38,7 +38,7 @@ function frmClose(dt){   /* isi slot kosong, satu pergerakan setiap kali */
   if(e===0){tlAdd(m.isPlayer?'We take over the lead':`${m.name} takes over the lead`);radio(m.isPlayer?'Pilot: Our lead is gone. We have the lead now. Form up on me.':`${m.name}: I have the lead. Form up on me.`);if(m.isPlayer)show('YOU HAVE THE LEAD');}
   else if(m.isPlayer)radio(pick(['Pilot: There is a gap in the box. Moving up to fill it.','Pilot: Closing up. We take the empty slot.']));
   else if(Math.random()<.7)radio(`${m.name}: ${pick(['Closing up. Taking the empty slot.','I see the gap. Moving up.'])}`);}
-const frmCap=T=>.62+.38*T.e.filter(v=>v>0).length/4;
+const frmCap=T=>.62+.38*juPow(T)/4;
 function frmDecide(dt){   /* ketua: perlahankan kumpulan untuk kapal rosak, atau teruskan */
   const M=frmMem().filter(T=>!T.jn||T.sl===0||rstate==='out'),ld=frmLead(),C=M.filter(T=>frmCap(T)<.97).sort((a,b)=>frmCap(a)-frmCap(b)),lag=C.filter(T=>T.fd>70);
   if(!C.length){FRM.pt=1;FRM.s=0;FRM.said.slow=0;return;}
@@ -46,7 +46,7 @@ function frmDecide(dt){   /* ketua: perlahankan kumpulan untuk kapal rosak, atau
   if(!lag.length&&FRM.pt===1)return;
   if(!FRM.dec){FRM.dec=rnd(4,8);return;}FRM.dec-=dt;if(FRM.dec>0)return;FRM.dec=rnd(28,42);if(!ld||!lag.length)return;
   const w=lag[0],cap=Math.min(...lag.map(frmCap)),foes=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,home=routeL-rs<140,esc=escorts.length>0;
-  let p=rstate==='out'?.72:.22;p-=Math.min(.4,foes*.07);if(esc)p+=.15;if(home)p+=.2;if(cap<.75)p-=.35;if(fuel<.25)p-=.2;if(lag.length>1)p+=.12;if(w.fd>330)p-=.15;if(FRM.pt<1)p+=.25;
+  let p=rstate==='out'?.72:.22;p-=Math.min(.4,foes*.07);if(esc)p+=.15;if(home)p+=.2;if(cap<.75)p-=.35;if(fuel<.25)p-=.2;if(lag.length>1)p+=.12;if(w.fd>330)p-=.15;if(FRM.pt<1)p+=.25;if(!w.isPlayer)p+=obLead(w);
   const L=ld.isPlayer?'Pilot':ld.name;
   if(Math.random()<clamp(p,.03,.95)){const nw=Math.max(cap-.012,.79);if(FRM.pt>nw){FRM.pt=nw;if(rstate==='out'&&AL>4300)FRM.s=w.sink>0?Math.min(2.5,w.sink):0;
       if(!FRM.said.slow){FRM.said.slow=1;tlAdd(`Group slows down for ${w.isPlayer?'us':w.name}`);

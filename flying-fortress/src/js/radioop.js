@@ -10,7 +10,7 @@ const RGJ={
   fix:{n:'HOMING STATION',w:'',s:'QDM',d:'Ask for a course home.'},
   strike:{n:'HOME BASE',w:'',s:'HIT',d:'Send the strike report.'}};
 const rgView=()=>RUT.on&&RUT.k===RGK&&!RUT.tk&&!(RUT.gun&&(rutNear()||RG.on&&RG.gt>1.5))&&!ext;
-const rgCan=()=>state==='play'&&NET.role!=='client'&&rgView()&&!RG.on&&!paused&&!rutBomb()&&!(NY.mute>0)&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===RGK);
+const rgCan=()=>state==='play'&&NET.role!=='client'&&rgView()&&!stnOn()&&!paused&&!rutBomb()&&!(NY.mute>0)&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===RGK);
 /* ---- isyarat mana yang masuk akal sekarang ---- */
 function rgFoe(){const p=nvAt();let b=null,bd=1e9;for(const a of afs){if(a.n<=0)continue;const dx=a.x-p.x,dy=a.y-p.y,d=Math.hypot(dx,dy);if(d<a.rad*1.7&&d<bd){bd=d;const f=dx*p.hx+dy*p.hy,r=dx*p.hy-dy*p.hx;b={a,c:((Math.round(Math.atan2(r,f)/(Math.PI/6))+12)%12)||12};}}return b;}
 function rgPick(){const L=[];if(rstate==='in'||rstate==='out'){if(RG.wn<=0&&rgFoe())L.push('warn','warn');const e=escPlan&&(rstate==='out'?escPlan.out:escPlan.in);if(e&&!escOn&&(e.miss||e.d-escWait>25)&&!e.rg)L.push('esc','esc','esc');if(mis.fr&&mis.fr.length&&!mis.fr[0].rg)L.push('wx');}

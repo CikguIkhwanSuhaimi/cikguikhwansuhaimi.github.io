@@ -50,9 +50,9 @@ function wrkStep(dt){for(let i=WRK.length-1;i>=0;i--){const w=WRK[i];w.t+=dt;w.g
 /* 4. payung terjun: kira, tanda, dan nasib setiap krew */
 const NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
 function chuteLog(T,ch){if(NET.role==='client')return;NY.ch.push({n:T.sq?`${SQ.nm[T.q]||'another'} squadron`:T.name,ch,w:sgWhere()});
-  if(ch<1||mt-NY.chT<16||(T.sq&&T.m.position.length()>1500))return;NY.chT=mt;setTimeout(()=>{if(state!=='play')return;radio(`Walt: I count ${NUMW[ch]} chute${ch>1?'s':''}.`);if(Math.random()<.6)setTimeout(()=>{if(state==='play')radio('Pilot: Mark their position on the chart.');},3400);},5200);}
+  if(!T.sq||ch<1||mt-NY.chT<16||(T.sq&&T.m.position.length()>1500))return;NY.chT=mt;setTimeout(()=>{if(state!=='play')return;radio(`Walt: I count ${NUMW[ch]} chute${ch>1?'s':''}.`);if(Math.random()<.6)setTimeout(()=>{if(state==='play')radio('Pilot: Mark their position on the chart.');},3400);},5200);}
 function chuteHTML(){if(!NY.ch.length)return'';const size=DE?5:10,F={back:'back in friendly hands',rescued:'rescued at sea',lost:'lost at sea',interned:'interned',kia:'killed',evade:DE?'captured':'evaded',pow:'captured'};
-  if(!NY.chR)NY.chR=NY.ch;const G=new Map();NY.ch.forEach(c=>{const g=G.get(c.n)||{s:0,ch:0,r:{}};g.s++;g.ch+=c.ch;if(!c.r){c.r=[];for(let i=0;i<c.ch;i++)c.r.push(F[sgFate(c.w)]);}c.r.forEach(x=>g.r[x]=(g.r[x]||0)+1);G.set(c.n,g);});
+  if(!NY.chR)NY.chR=NY.ch;const G=new Map();NY.ch.forEach(c=>{const g=G.get(c.n)||{s:0,ch:0,r:{}};g.s++;g.ch+=c.ch;if(!c.r){c.r=[];for(let i=0;i<c.ch;i++){let f=sgFate(c.w);if(f==='lost'&&c.rep!==undefined&&Math.abs(c.rep-c.ch)<=1)f=sgFate(c.w);c.r.push(F[f]);}}c.r.forEach(x=>g.r[x]=(g.r[x]||0)+1);G.set(c.n,g);});
   return `<details style="text-align:left;font-size:11.5px;margin-top:8px"><summary>${DE?'MISSING CREWS (Vermisste)':'MISSING CREWS'}</summary>${[...G].map(([n,g])=>`<div style="margin:3px 0"><b>${n[0].toUpperCase()+n.slice(1)}</b>${g.s>1?` (${g.s} ships)`:''}: ${g.ch} of ${g.s*size} got out${g.ch?'. '+Object.entries(g.r).map(([k,v])=>v+' '+k).join(', '):''}.</div>`).join('')}</details>`;}
 /* 5. kontrail tebal: formasi nampak dari jauh; mendung menyembunyikan */
 const cvK=()=>.8+.32*ctrF();

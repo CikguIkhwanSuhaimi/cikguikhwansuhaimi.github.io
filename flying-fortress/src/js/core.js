@@ -1,4 +1,4 @@
-const VER=182,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=183,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -14,6 +14,10 @@ const DE=(()=>{try{let f=localStorage.getItem(FACK);
   return f==='de';}catch(e){return false;}})();
 const GOFF=new Set(DE?[4,6,7]:[]);   /* slot turret tiada dalam He 111 */
 const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);
+const EGK=DE?1:0,EGN=DE?'Otto':'Hank',EGR='Hank',EGI=DE?[0,2]:[0,1,2,3];
+const stnOn=()=>RG.on||NV.on||JU.on||MD.on||OV.on;   /* mana-mana panel stesen sedang terbuka */
+const MD={on:false,w:0},OV={on:false,rp:null},OBK=DE?1:4;
+const JU={h:[.3,.3,.3,.3],ol:[1,1,1,1],lk:[0,0,0,0],fl:[0,0,0,0],pw:[1,1,1,1],ft:[0,0,0,0],sv:[0,0,0,0],wm:[0,0,0,0],bn:[0,0,0,0],dry:[0,0,0,0],tk:[1,1],cap:1,xf:0,xa:0,ts:[0,0],r:{},q:null,sel:0,on:false,hs:{},sy:{},ev:null,bot:0,n:{},wk:null,say:-99,cd:0,msg:'',mt:0};
 const V3=THREE.Vector3;
 const tmp=new V3(),tmp2=new V3(),tmp3=new V3();
 let SPEED=90; // laju bomber (m/s): arah angin dan awan

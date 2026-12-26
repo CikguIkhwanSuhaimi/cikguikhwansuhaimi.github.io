@@ -20,3 +20,12 @@ new MutationObserver(cardTidy).observe($('card'),{childList:true});cardTidy();
 function verChk(){if(performance.now()-verT<20000){verShow();return;}verT=performance.now();fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>VER){verChk.n=j.v;verShow();}}).catch(()=>{});}
 function verShow(){const d=$('ver');if(!d||!verChk.n)return;d.style.opacity='1';d.innerHTML='<button id="verb" style="width:100%">UPDATE READY · TAP TO RELOAD</button>';$('verb').addEventListener('click',()=>location.reload());}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ver'))verChk();});
+
+/* arah skrin: pelayar hanya membenarkan kunci arah dalam skrin penuh atau aplikasi terpasang; kalau tidak boleh, minta pemain pusingkan telefon */
+const ORI={t:0,ok:false};
+async function oriSet(tap){const w=SET.ori,so=screen.orientation;try{if(w==='auto'){ORI.ok=false;if(so&&so.unlock)so.unlock();if(tap&&document.fullscreenElement&&ORI.fs){ORI.fs=false;await document.exitFullscreen();}}
+    else if(so&&so.lock){const app=matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;if(!app&&!document.fullscreenElement&&tap&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen({navigationUI:'hide'});ORI.fs=true;}await so.lock(w==='land'?'landscape':'portrait');ORI.ok=true;}}catch(e){ORI.ok=false;}setTimeout(oriHint,500);}
+function oriHint(){const p=innerHeight>innerWidth,w=SET.ori,bad=matchMedia('(pointer:coarse)').matches&&(w==='land'&&p||w==='port'&&!p),e=$('orih');e.classList.toggle('on',bad);if(bad){e.lastChild.textContent=w==='land'?'Turn your phone sideways':'Turn your phone upright';clearTimeout(ORI.t);ORI.t=setTimeout(()=>e.classList.remove('on'),6000);}}
+addEventListener('resize',()=>{if(SET.ori!=='auto')setTimeout(oriHint,300);});
+document.addEventListener('pointerup',()=>{if(SET.ori!=='auto'&&!document.fullscreenElement&&!ORI.tr){ORI.tr=true;oriSet(true);}},true);
+if(SET.ori!=='auto')oriSet(false);
