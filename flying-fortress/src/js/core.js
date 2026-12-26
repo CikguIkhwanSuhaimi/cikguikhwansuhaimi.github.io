@@ -1,4 +1,4 @@
-const VER=177,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=178,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -203,4 +203,8 @@ for(let i=0;i<130;i++){const sp=new THREE.Object3D();sp.material=CLM;sp.userData
 const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion();
 function cloudSync(){const n=[0,0,0];for(const c of clouds){const k=c.userData.k;_cm.compose(c.position,_cq,c.scale);cloudIM[k].setMatrixAt(n[k]++,_cm);}
   cloudIM.forEach((im,k)=>{im.count=n[k];im.instanceMatrix.needsUpdate=true;im.material.uniforms.op.value=CLM.opacity;im.material.uniforms.col.value.copy(CLM.color);});}
+/* boot camp (latih.js) */
+const TRN={on:false,c:'',i:0,t:0,n:0,ok:0,S:[],run:0,res:null,say:false,sl:null,b0:0,msg:'',ps:-1};
+const TRNK='kubuBoot1'+(DE?'DE':'');
+const trnRec=()=>{try{return JSON.parse(localStorage.getItem(TRNK)||'{}');}catch(e){return{};}};
 const PB={on:false,g:null,A:[],t:0,sh:0,st:0,dog:null,ball:null,props:null,sad:false,wx:'',fall:null,tal:null,fade:0};   /* pangkalan hidup di menu (pangkalan.js) */

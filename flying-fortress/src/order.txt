@@ -52,6 +52,7 @@ bidik
 ui
 hudui
 sasar
+latih
 main
 suasana
 orang

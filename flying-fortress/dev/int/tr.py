@@ -1,0 +1,20 @@
+import json,sys
+fac,c=sys.argv[1],sys.argv[2];b=[]
+b.append(['menu',"return ''"])
+b.append(['boot',"window.__n=5;showBoot();return document.querySelectorAll('.trc').length"])
+b.append(['mula',"""window.__n=2;
+window.HID=()=>TRN.hE?(TRN.hE.id||TRN.hE.textContent||'?'):'-';
+window.VISB=()=>{const h=TRN.hE;if(!h)return'';const r=h.getBoundingClientRect(),t=$('trn').getBoundingClientRect();return (r.width<2?'TAK NAMPAK ':'')+(r.left<t.right&&r.right>t.left&&r.top<t.bottom&&r.bottom>t.top?'TINDIH ':'');};
+window.CLK=h=>{if(!h)return;const o={bubbles:true,pointerId:1};try{h.dispatchEvent(new PointerEvent('pointerdown',o));}catch(e){}h.click();h.dispatchEvent(new PointerEvent('pointerup',o));};
+window.AIMB=(lead)=>{const s=TRN.sl;if(!s&&!TRN.f)return;const T=s?s.p.clone():TRN.f.m.position.clone();if(s&&lead){const d=s.q.clone().sub(s.p).normalize();T.addScaledVector(d,(s.rx>5?36:0)*T.length()/720);}else if(!s){T.addScaledVector(TRN.f.vel||TRN.f.v||new THREE.Vector3(),T.length()/720);}const C=camera.position,x=T.x-C.x,y=T.y-C.y,z=T.z-C.z,yw=Math.atan2(-x,-z),p=Math.atan2(y,Math.hypot(x,z))+(T.length()/720)*.007;userYaw=angD(yw,TURRETS[cur].b);userPitch=p;};
+/* pemain tiruan: buat apa yang jurulatih suruh */
+window.BOT=(n)=>{const r=renderer.render;renderer.render=()=>{};let clk=0;const j=TRN.i,run=TRN.run;for(let q=0;q<n;q++){if(!TRN.on)break;const S=TRN.S[TRN.i];clk++;
+ if(!TRN.ok&&S){const id=TRN.hE&&TRN.hE.id;
+  if(TRN.c==='gun'||TRN.c==='crew'){AIMB(1);const f=/FIRE|BURST|LEAD|HIT THE|LIVE/.test(S.t);const want=f&&(!/LIVE/.test(S.t)||TRN.f&&TRN.f.m.position.length()<620)&&(clk%50)<22;if(want!==firing){firing=want;}if((!f||id==='rld'||id==='clr')&&TRN.hE&&id!=='fire'&&clk%25===24)CLK(TRN.hE);}
+  else{if(id==='bsbtn'&&clk%20===19&&$('bsbtn').style.display!=='none')CLK(TRN.hE);if(BS.on&&!bombDropped&&clk%24===0){const F=bsRad(),dep=Math.hypot(BS.A.x,ground.position.y,BS.A.z),mp=2*dep*Math.tan(BSF/2*Math.PI/180)/(2*F),ex=tgtG.position.x-BS.A.x+rnd(-9,9),ez=tgtG.position.z-BS.A.z+rnd(-9,9);window.__d=[ex/mp*SENS()/6,ez/mp*Math.max(.35,Math.cos(BS.ang))*SENS()/6,6];}if(window.__d&&__d[2]-->0){userYaw+=__d[0];userPitch+=__d[1];}}}
+ else firing=false;
+ update(1/30);if(TRN.i!==j&&!window.__run)break;}renderer.render=r;};
+window.ST=()=>TRN.on?'run'+TRN.run+' i'+TRN.i+' '+$('trt').textContent+' | '+$('trx').textContent+' | p'+(TRN.p||0).toFixed(2)+' hi '+HID()+' '+VISB()+' h'+(TRN.h||0)+' shots'+stats.shots+' hits'+stats.hits+' kill'+stats.kills+(TRN.c==='bomb'?' bt'+bombT.toFixed(1)+' '+JSON.stringify(BS.res):''):'TAMAT '+$('card').innerText.slice(0,120).replace(/\\n/g,' / ');
+document.querySelector('.trc[data-c=%s]').click();return ST()""".replace("[data-c=%s]","[data-c="+c+"]")])
+for i in range(int(sys.argv[3])):b.append(['k%d'%i,"window.__n=1;BOT(1500);const o=ST();return o" if i%2 else "window.__n=12;return ST()"])
+json.dump(b,open('/tmp/tr.json','w'))

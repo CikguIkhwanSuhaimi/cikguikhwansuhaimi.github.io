@@ -202,7 +202,7 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&stat
   const solo=NET.role!=='host'&&NET.role!=='client';paused=on&&solo;
   $('pause').classList.toggle('on',on);firing=false;fb.classList.remove('on');
   $('pnote').textContent=solo?'':'Co-op: the battle keeps going while this menu is open.';
-  $('pquit').textContent='QUIT TO MENU';$('pquit').dataset.k='';
+  $('pquit').textContent=TRN.on?'END TRAINING':'QUIT TO MENU';$('pquit').dataset.k='';
   try{if(AC){if(paused)AC.suspend();else AC.resume();}}catch(e){}
   if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
 $('pausebtn').addEventListener('click',()=>setPause(true));
@@ -213,7 +213,7 @@ $('tkskip').addEventListener('click',()=>{if(state==='takeoff'){$('fade').style.
   else if(state==='landing'&&(landPh==='taxi'||landPh==='turun')){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&(landPh==='taxi'||landPh==='turun')){trStop();landPh='done';$('tkskip').style.display='none';endMission();}},500);}
   else if(state==='landing'&&landPh==='peel'){$('fade').style.opacity=1;setTimeout(()=>{if(state==='landing'&&landPh==='peel'){LCK=LC.Dp-.02;$('fade').style.opacity=0;}},400);}});
 $('presume').addEventListener('click',()=>setPause(false));
-$('pquit').addEventListener('click',()=>{const b=$('pquit');if(!b.dataset.k){b.dataset.k='1';b.textContent=NET.role==='client'?'TAP AGAIN: BACK TO LOBBY':coopQ?'TAP AGAIN: CALL OFF MISSION':endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=NET.role==='client'?'The AI crew takes over your gun.':coopQ?'Everyone returns to the lobby.':endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
+$('pquit').addEventListener('click',()=>{const b=$('pquit');if(TRN.on){setPause(false);trnEnd(1);return;}if(!b.dataset.k){b.dataset.k='1';b.textContent=NET.role==='client'?'TAP AGAIN: BACK TO LOBBY':coopQ?'TAP AGAIN: CALL OFF MISSION':endless?'TAP AGAIN: END RUN':'TAP AGAIN: ABANDON MISSION';$('pnote').textContent=NET.role==='client'?'The AI crew takes over your gun.':coopQ?'Everyone returns to the lobby.':endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
   if(NET.role==='client'){setPause(false);NET.out=true;netLeaveMission('You left the flight. Join again any time.');return;}
   if(NET.role==='host'&&coopQ){setPause(false);try{recAdd();}catch(e){}firing=false;lobEnd('abort');return;}
   try{recAdd();}catch(e){}

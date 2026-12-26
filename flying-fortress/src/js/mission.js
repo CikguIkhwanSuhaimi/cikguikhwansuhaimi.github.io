@@ -618,7 +618,7 @@ function updateRoute(dt){
    if(rstate!=='form'&&nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
   // flak ikut zon
   /* flak dari bateri sebenar sahaja (flak.js): tiada flak atas wilayah sendiri */
-  flakRate=rstate==='form'?0:flakSys(dt,pos);
+  flakRate=rstate==='form'||TRN.on?0:flakSys(dt,pos);
   // musuh dari lapangan terbang
   if(rstate!=='finish'&&rstate!=='form'){
     const capE=Math.max(2,Math.round((5+Math.min(4,(camp.m/5)|0))*Math.min(1,lwK()+.2)));
@@ -663,7 +663,7 @@ function updateRoute(dt){
   hudT-=dt;
   if(hudT<=0){hudT=.4;
     const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
-    $('wave').innerHTML=`${NET.role?"CO-OP":"MISSION "+(camp.m+1)}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
+    $('wave').innerHTML=`${NET.role?"CO-OP":TRN.on?"BOOT CAMP":"MISSION "+(camp.m+1)}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
     $('altl').textContent=`ALT ${DE?Math.max(0,Math.round(AL/50)*50).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/100)*100).toLocaleString('en-US')+' ft'} · ${oat()}°C`+(hyp>0?' · O2!':'');
   }
 }
@@ -890,12 +890,12 @@ function showMenu(){
   const sd=saved&&saved.date?new Date(saved.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
   $('card').innerHTML=`<div id="mtt">${DE?'<b>BATTLE OF BRITAIN</b><i>HE 111 GUNNER · 1940</i>':'<b>FLYING FORTRESS</b><i>B-17 GUNNER · 1943-44</i>'}</div>${facStrip()}
   <div class="mr">${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
-  <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl">ENDLESS${best?` · ${best}`:''}</button><button id="coop"${saved?' style="grid-column:1/-1"':''}>${saved?'CO-OP · PLAY WITH FRIENDS':'CO-OP'}</button></div>
-  <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">HOW TO</button></div><div id="ver" style="margin-top:8px;font:600 11px HUD,sans-serif;letter-spacing:.08em;opacity:.62;text-align:center">VERSION ${VER}</div>`;verChk();
+  <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl">ENDLESS${best?` · ${best}`:''}</button><button id="coop">CO-OP</button><button id="boot"${saved?'':' style="grid-column:1/-1"'}>${saved||trnRec().gun?'BOOT CAMP':'BOOT CAMP · START HERE'}</button></div>
+  <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">MANUAL</button></div><div id="ver" style="margin-top:8px;font:600 11px HUD,sans-serif;letter-spacing:.08em;opacity:.62;text-align:center">VERSION ${VER}</div>`;verChk();
   facWire();
   if($('cont'))$('cont').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;showBase();});
   $('nw').addEventListener('click',showTheatrePick);
-  $('coop').addEventListener('click',()=>showCoop(''));$('endl').addEventListener('click',startEndless);$('gar').addEventListener('click',showGarage);$('set').addEventListener('click',showSettings);$('how').addEventListener('click',showHow);$('rec').addEventListener('click',showRecords);
+  $('coop').addEventListener('click',()=>showCoop(''));$('boot').addEventListener('click',()=>showBoot());$('endl').addEventListener('click',startEndless);$('gar').addEventListener('click',showGarage);$('set').addEventListener('click',showSettings);$('how').addEventListener('click',showHow);$('rec').addEventListener('click',showRecords);
 }
 const showIntro=showMenu;
 function showTheatrePick(){
@@ -935,7 +935,7 @@ function facWire(){document.querySelectorAll('#facs .fc').forEach(b=>b.addEventL
 const RECK='kubuTerbangRec1';
 function recGet(){let r={};try{r=JSON.parse(localStorage.getItem(RECK)||'{}')||{};}catch(e){}return Object.assign({sorties:0,landed:0,downed:0,kills:0,mine:0,aces:0,shots:0,hits:0,best:0,coop:0,endless:0},r);}
 let recSent=null;
-function recAdd(kind){
+function recAdd(kind){if(TRN.on)return;
   try{const r=recGet(),o=recSent||{kills:0,mine:0,aces:0,shots:0,hits:0};
     const c={kills:stats.kills|0,mine:YOU.kills|0,aces:stats.aceK|0,shots:stats.shots|0,hits:stats.hits|0};
     for(const k in c){if(c[k]<o[k])o[k]=0;}

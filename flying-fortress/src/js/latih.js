@@ -1,0 +1,101 @@
+/* ---------- BOOT CAMP: latihan sebenar di udara, bukan bacaan ----------
+   Setiap langkah menunggu pemain BUAT perkara itu dengan betul dahulu; markah dikira daripada apa yang dia buat (tepat, masa, tempat bom jatuh). */
+const TRW=DE?{g:'Willi',c:'Hans',b:'Karl',w:2,wn:'HANS',wt:'BEAM L',al:3}:{g:'Hank',c:'Zeke',b:'Frank',w:2,wn:'ZEKE',wt:'WST L',al:1};
+const TRC=[
+  {k:'gun',n:'GUNNERY',d:'Aim, fire in bursts, lead a moving target, clear a jam. Ends with live fighters.'},
+  {k:'crew',n:'CREW AND GUNS',d:'Move between the crew, take over a gun, use the sight, hand it back.'},
+  {k:'bomb',n:'BOMBSIGHT',d:'Find the target, teach the sight, let the bombs go. Then one run alone.'}];
+/* ---- sasaran tunda: kain merah putih ditarik kapal terbang, seperti sekolah penembak sebenar ---- */
+function trSleeve(){if(TRN.sl)return TRN.sl;const g=new THREE.Group(),c=document.createElement('canvas');c.width=256;c.height=16;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#e9e2d0':'#d8481f';x.fillRect(i*32,0,32,16);}
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.25,13,14,1,true).rotateX(Math.PI/2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide,emissive:0x3a1c10}));m.material.map.center.set(.5,.5);m.material.map.rotation=Math.PI/2;g.add(m);
+  const tug=makeFighter('escort'),ln=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3)),new THREE.LineBasicMaterial({color:0x2a2a26}));ln.frustumCulled=false;scene.add(g,tug,ln);
+  return TRN.sl={g,tug,ln,a:0,w:0,cx:0,cy:40,cz:-200,rx:0,rz:0,hd:0,p:new THREE.Vector3(),q:new THREE.Vector3(),hit:0,on:true};}
+function trSleeveOff(){const s=TRN.sl;if(!s)return;scene.remove(s.g,s.tug,s.ln);TRN.sl=null;}
+/* sudut dari hidung (kiri positif), dongak, jarak; r>0 = terbang bujur merentas pandangan */
+function trPlace(y,p,d,r){const s=trSleeve();s.tx=-Math.sin(y)*Math.cos(p)*d;s.ty=Math.sin(p)*d;s.tz=-Math.cos(y)*Math.cos(p)*d;s.r=r||0;s.ty0=y;if(s.cx===0&&s.cz===-200){s.cx=s.tx;s.cy=s.ty;s.cz=s.tz;}}
+function trSleeveStep(dt){const s=TRN.sl;if(!s)return;const e=Math.min(1,dt*1.1);s.cx+=(s.tx-s.cx)*e;s.cy+=(s.ty-s.cy)*e;s.cz+=(s.tz-s.cz)*e;s.rx+=(s.r-s.rx)*e;const w=s.rx>5?36/s.rx:0;s.a+=w*dt;
+  const c=Math.cos(s.ty0),n=Math.sin(s.ty0),at=(a,o)=>{const u=Math.sin(a)*s.rx,v=-Math.cos(a)*s.rx*.22;return o.set(s.cx+u*c+v*-n,s.cy,s.cz-u*n+v*-c);};
+  at(s.a,s.p);if(s.rx>8){at(s.a+48/Math.max(20,s.rx),s.q);}else s.q.set(s.p.x,s.p.y+1.5,s.p.z-48);
+  s.g.position.copy(s.p);s.g.lookAt(s.q);s.tug.position.copy(s.q);if(s.rx>8){at(s.a+60/Math.max(20,s.rx),_trV);s.tug.lookAt(_trV);}else s.tug.lookAt(_trV.set(s.q.x,s.q.y,s.q.z-20));
+  const A=s.ln.geometry.attributes.position;A.setXYZ(0,s.p.x,s.p.y,s.p.z);A.setXYZ(1,s.q.x,s.q.y-.4,s.q.z);A.needsUpdate=true;
+  _trD.subVectors(s.q,s.p).normalize();
+  for(const b of bullets){if(b.team!=='p'||b.life<=0||b.trh)continue;for(let k=-2;k<=2;k++){_trV.copy(s.p).addScaledVector(_trD,k*2.9);if(segDist2(b.prev,b.pos,_trV)<7){b.trh=1;b.life=0;s.hit++;TRN.h++;spawnPart('spark',_trV.x,_trV.y,_trV.z,rnd(-4,4),rnd(-2,5),rnd(-4,4),3,2,.3,0);sfxClunk(.35);break;}}}}
+const _trV=new THREE.Vector3(),_trD=new THREE.Vector3(),_trE=new THREE.Euler(0,0,0,'YXZ');
+/* berapa jauh garis bidik dari sasaran (radian) */
+function trOff(){const s=TRN.sl;if(!s)return 9;camera.getWorldDirection(_trD);return _trD.angleTo(_trV.subVectors(s.p,camera.position));}
+/* ---- langkah: t tajuk, x arahan, hi butang disorot, s mula, u kemas kini -> 0..1 (1 = siap) ---- */
+const trBtn=(sel)=>()=>document.querySelector(sel);
+function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
+  if(c==='gun')return[
+    {t:'LOOK AROUND',x:'Drag the screen until the ring is on the striped target.',v:G+'See that striped sleeve? Put your ring on it.',s(){setTurret(0,false);trPlace(DE?Math.PI-.42:.85,.2,190);T.n=0;T.h=0;},
+      u(dt){const k=T.n;T.w=trOff()<.045?(T.w||0)+dt:0;if(T.w>.7){T.w=0;T.n++;sfxClunk(.4);trPlace(DE?Math.PI+.42:-.7,.14,190);}return T.n>=2?1:(k+Math.min(1,T.w/.7))/2;}},
+    {t:'OPEN FIRE',x:'Hold FIRE. Put 6 rounds into it.',hi:()=>$('fire'),v:G+'Good. Now give it a burst.',s(){T.h=0;},u(){return T.h/6;}},
+    {t:'SHORT BURSTS',x:'The ring around FIRE fills as the gun gets hot. Fire 3 short bursts, let go after about a second.',hi:()=>$('fire'),v:G+'Short bursts. Long ones cook the barrel and it jams.',s(){T.n=0;T.f0=stats.shots;T.fr=false;T.no='';},
+      u(){if(firing&&!T.fr){T.fr=true;T.f0=stats.shots;}else if(!firing&&T.fr){T.fr=false;const n=stats.shots-T.f0;if(n<4)T.no='Too short. Hold it a little longer.';else if(n>30||over)T.no='Too long. Let go sooner.';else{T.n++;T.no='';sfxClunk(.4);}}return T.n/3;}},
+    {t:'LEAD THE TARGET',x:'It flies across you now. Aim one length AHEAD of it so it flies into your rounds. 6 hits.',v:G+'It is moving now. Shoot where it is going, not where it is.',s(){T.h=0;T.f0=stats.shots;trPlace(DE?Math.PI:0,.17,175,DE?80:120);},u(){return T.h/6;}},
+    {t:'CLEAR A JAM',x:'Your gun is jammed. Tap CLEAR JAM until it runs again.',hi:()=>$('clr'),v:G+'Jam! Do not stare at it. Clear it!',s(){setTurret(0,false);STN[0].jam=3;STN[0].rl=0;sndJam();},u(){return 1-STN[0].jam/3;}},
+    DE?{t:'CHANGE THE DRUM',x:'75 rounds and it is empty. Tap RELOAD and wait for the click.',hi:()=>$('rld'),v:G+'Drum is empty. Change it before they come back.',s(){STN[0].ammo=6;STN[0].rl=0;},u(){const S=STN[0];return S.rl>0?.2+.7*gnU(S):S.ammo>=DRUM?1:0;}}:
+      {t:'CHANGE STATION',x:'Tap BALL on the bar below to move to the ball turret.',hi:trBtn('#turrets button[data-i="1"]'),v:G+'Fighters do not wait for one gun. Move to another turret.',s(){},u(){return cur===1&&!walk?1:0;}},
+    {t:'LIVE FIGHTER',x:'He comes from behind. '+(DE?'':'Turn to the tail. ')+'The radar shows him. Hit him '+(DE?3:5)+' times or shoot him down.',v:G+'Here comes the real thing. Wait until he is close.',ex:1,s(){if(cur!==0)setTurret(0,false);trSleeveOff();heat=0;over=false;T.fn=0;T.ht=stats.hits;T.kl=stats.kills;T.f=null;T.fw=1;},
+      u(dt){const nd=DE?3:5;if(!T.f){T.fw-=dt;if(T.fw<=0){T.fn++;const l=fighters.length;spawnFighter('rear');T.f=fighters[l]||fighters[fighters.length-1];if(T.f){T.f.sk=.15;T.f.tgt=P;T.f.m.position.multiplyScalar(.55);}T.ft=0;T.no=T.fn>1?'He got away. Another one is coming.':'';}}
+        else{T.ft+=dt;if(!fighters.includes(T.f)||T.f.state!=='fly'||T.ft>70||T.ft>18&&T.f.m.position.length()>2600){T.f=null;T.fw=2;}}
+        const k=stats.kills>T.kl?1:(stats.hits-T.ht)/nd;if(k>=1)T.sc=T.fn<=1?3:T.fn===2?2:1;return k;}}];
+  if(c==='crew')return[
+    {t:'THE CREW',x:'Tap CREW at the top.',hi:()=>$('crewbtn'),v:C+'You are not stuck behind one gun. Come and see the rest of us.',s(){setTurret(0,false);},u(){return RUT.on?1:0;}},
+    {t:'PICK A MAN',x:'Tap '+TRW.wn+' on the crew bar. You now see through his eyes, and he keeps working.',hi:()=>{const i=RUTA.findIndex(a=>a.k===2);return $('rutbar').querySelectorAll('button')[i];},v:C+'This is me. Left side of the ship.',s(){trPlace(Math.PI/2,.05,170);},u(){return RUT.on&&RUT.k===2?1:0;}},
+    {t:'TAKE GUN',x:'Tap TAKE GUN. He steps up and the gun is yours.',hi:()=>$('hftake'),v:C+'Go on, take it. I will step back.',s(){},u(){return RUT.on&&RUT.k===2&&RUT.tk?(HPF.rdy?1:.5):0;}},
+    {t:'FIRE FROM THE HIP',x:'Hold FIRE. The gun follows your eyes, but it scatters. 12 rounds anywhere.',hi:()=>$('fire'),v:C+'Quick, but not very accurate.',s(){T.f0=stats.shots;},u(){return(stats.shots-T.f0)/12;}},
+    {t:'USE THE SIGHT',x:'Tap AIM to put your eye behind the sight.',hi:()=>$('hfaim'),v:C+'Now get your eye behind the sight.',s(){},u(){return !RUT.on&&cur===2&&HPF.ads?1:0;}},
+    {t:'HIT THE SLEEVE',x:'Through the sight: put 5 rounds into the striped target.',v:C+'Steady. Let it come to you.',s(){T.h=0;T.f0=stats.shots;trPlace(Math.PI/2,.05,170);},u(){return T.h/5;}},
+    {t:'GIVE IT BACK',x:'Tap RELEASE GUN. He takes over and shoots for himself.',hi:()=>$('hfrel'),v:C+'Thanks. I have her from here.',s(){},u(){return RUT.on&&!RUT.tk?1:0;}},
+    {t:'LOOK OUTSIDE',x:'Tap COCKPIT, then EXTERIOR.',hi:()=>T.n&1?$('extbtn'):$('tlview'),v:C+'Have a look around. We will keep watch.',s(){T.n=0;},u(){if(!RUT.on&&ckView)T.n|=1;if(ext&&T.n&1)T.n|=2;return T.n===3?1:T.n?.5:0;}},
+    {t:'BACK TO THE GUN',x:'Tap GUNNER. That is where you fight.',hi:()=>$('sgun'),v:C+'That is all. You know the ship now.',ex:1,s(){T.sc=3;},u(){return !RUT.on&&!ext&&!ckView&&!walk?1:0;}}];
+  const back=()=>{if(!BS.on&&!BS.wait&&!bombDropped)trnGo(0);},mid=()=>Math.hypot(BS.A.x-tgtG.position.x,BS.A.z-tgtG.position.z),rate=()=>Math.hypot(BS.R.x-BS.vx,BS.R.z-SPEED),
+    see={t:'WATCH THEM FALL',x:'Follow your bombs down.',s(){T.w=0;},u(dt){if(!bombs.some(b=>b.own&&!b.junk))T.w+=dt;return Math.min(1,T.w/(BC.on?6:3));}};
+  return T.run<1?[
+    {t:'TAKE THE SIGHT',x:'We are on the bomb run. Tap BOMBSIGHT.',hi:()=>$('bsbtn'),v:B+'Come up front. I will show you the sight.',s(){},u(){return BS.on?1:0;}},
+    {t:'1 · FIND THE TARGET',x:'Drag the ground until the buildings sit under the cross.',v:B+'Find the target and put the cross on it.',s(){T.w=0;},u(dt){back();if(!BS.on)return 0;T.w=mid()<110?(T.w||0)+dt:0;return Math.min(1,T.w/.6);}},
+    {t:'2 · STOP THE DRIFT',x:'It slides away. Pull it back a little, again and again. Each pull teaches the sight.',v:B+'See it slide away? Bring it back. The sight learns every time you do it.',s(){T.w=0;T.r0=Math.max(6,rate());},u(dt){back();if(!BS.on)return 0;const r=rate(),d=mid();T.w=r<3.2&&d<80?(T.w||0)+dt:Math.max(0,(T.w||0)-dt);T.no=d>170?'Too far. Put the cross back on the buildings.':r<4?'Nearly still. Keep it there.':'';return Math.min(1,.6*clamp(1-(r-3)/T.r0,0,1)+.4*Math.min(1,T.w/1.2));}},
+    {t:'3 · HANDS OFF',x:'White meets amber and the bombs go by themselves. Do not touch DROP NOW. Small corrections only.',hi:trBtn('#bspan .bsc'),v:B+'Now wait. When the two pointers meet, they go by themselves.',s(){},u(){back();return bombDropped?1:clamp(1-(BS.left||0)/12,0,.95);}},see]
+   :[{t:'YOUR RUN',x:'No help this time. Tap BOMBSIGHT and take us in.',hi:()=>$('bsbtn'),v:B+'Your turn. I will not say a word.',s(){},u(){return BS.on?1:0;}},
+    {t:'YOUR RUN',x:'Find it. Stop the drift. Let them go.',ex:1,s(){},u(){back();return bombDropped?1:0;}},see];}
+/* ---- mula, langkah, tamat ---- */
+function trnStart(c){TRN.c=c;TRN.run=0;TRN.acc=0;TRN.res=null;TRN.tm=0;TRN.sc=0;TRN.rt=0;trnFly();}
+function trnFly(){const c=TRN.c;TRN.on=true;TRN.no='';TRN.say=false;trSleeveOff();if(BC.on)bcStop();if(BS.on||BS.wait)bsOut();if(RUT.on)rutEnd(undefined,false,true);applyTheatre(DE?'bob':'eur');if(!realCamp)realCamp=camp;camp=newCamp();camp.th=DE?'bob':'eur';camp.date=DE?Date.UTC(1940,7,20):Date.UTC(1944,5,20);camp.m=3;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
+  endless=true;endLeg=0;endBombSum=0;document.body.classList.remove('menu');$('screen').classList.remove('menu');const t=Math.max(0,TGT.findIndex(q=>tgtType(q.n)==='factory'));
+  launch({t,wx:'clear'},1,1);if(state==='takeoff')beginForm(true);$('fade').style.opacity=0;
+  afs=[];flz=[];mis.rcl=0;mis.fr=[];mis.obs=0;mis.radar=0;mis.sec=0;mis.slot=mis.pos='lead';FLK.tr.length=0;FLK.sh.length=0;FLK.tgH=0;rstate='in';climbV=0;AL=5500;queue=[];windX=TRN.run?6:3.5;mis.t=t;
+  TRN.rs=rs=sT*.55;document.body.classList.add('trn');SET.bcam==='off'||(TRN.bc=1);setTurret(0,false);
+  if(c==='bomb'){rs=TRN.rs=sT-6;beginBomb();trnHold(16);if(tgtG&&tgtG.userData.smk){tgtG.userData.smk.forEach(m=>tgtG.remove(m));tgtG.userData.smk=null;}}
+  TRN.S=trnSteps(c);trnGo(0);}
+function trnHold(s){bombT-=s;tgtG.position.z-=SPEED*s;}
+function trnGo(i){TRN.i=i;TRN.t=0;TRN.ok=0;TRN.no='';TRN.p=0;const S=TRN.S[i];S.s();if(S.v&&TRN.ps!==TRN.c+TRN.run+i){TRN.ps=TRN.c+TRN.run+i;TRN.say=true;radio._m&&radio._m.delete(S.v);radio(S.v);TRN.say=false;}trnUi();}
+function trnUi(){const S=TRN.S[TRN.i],s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;};const Q=STN[cur],gun=TRN.c!=='bomb'&&(!RUT.on||RUT.tk)&&!ext&&!ckView&&Q,nd=!gun||TRN.ok?null:Q.jam>0?['clr','Jammed. Tap CLEAR JAM until it runs.']:DE&&Q.ammo<=0&&!(Q.rl>0)?['rld','The drum is empty. Tap RELOAD.']:Q.rl>0?['','Reloading. Wait for the click.']:over?['','Too hot. Let it cool.']:null;s('trt',TRN.ok?(TRN.c==='bomb'&&BS.res&&BS.res.p<60&&TRN.i===TRN.S.length-1?'MISSED':'GOOD'):S.t);s('trx',TRN.ok?'':nd?nd[1]:TRN.no||S.x);s('trn1',(TRN.i+1)+' / '+TRN.S.length);$('trb').firstChild.style.width=(100*(TRN.ok?1:TRN.p)).toFixed(0)+'%';$('trn').classList.toggle('ok',!!TRN.ok);
+  const h=nd?(nd[0]?$(nd[0]):null):!TRN.ok&&S.hi?S.hi():null;if(TRN.hE!==h){if(TRN.hE)TRN.hE.classList.remove('trhi');if(h)h.classList.add('trhi');TRN.hE=h;}}
+function trnStep(dt){if(!TRN.on)return;if(state!=='play'){if(state==='menu'||state==='end')trnOff();return;}
+  /* latihan: kapal tidak rosak, bahan api penuh, laluan ditahan, tiada kejadian rawak */
+  for(const T of[P,...wingmen]){T.hull=T.tail=T.wl=T.wr=100;if(T.e)for(let q=0;q<T.e.length;q++)T.e[q]=100;if(Array.isArray(T.fire))T.fire.fill(0);if(Array.isArray(T.leak))T.leak.fill(0);}fuel=1;hyp=0;o2T=50;escOn=true;queue.length=0;hurtY=0;flakRate=0;if(rstate==='in')rs=TRN.rs;for(const g of CREW)if(!g.off){g.hurt=0;g.dead=false;g.ox=0;}
+  TRN.t+=dt;TRN.tm+=dt;trSleeveStep(dt);const S=TRN.S[TRN.i];if(!S)return;
+  if(TRN.c==='bomb'&&TRN.i===0&&!BS.on&&!bombDropped)trnHold(dt);   /* kapal menunggu sehingga pemain mengambil teropong */
+  if(TRN.ok){TRN.ok-=dt;if(TRN.ok<=0){TRN.ok=0;if(TRN.i+1<TRN.S.length)trnGo(TRN.i+1);else trnNext();return;}trnUi();return;}
+  if(TRN.c==='bomb'&&bombDropped&&TRN.i<TRN.S.length-1){TRN.er=TRN.run<1&&TRN.i<3?TRN.i:-1;TRN.S[TRN.i].ex=0;trnGo(TRN.S.length-1);return;}
+  const j=TRN.i,p=S.u(dt);if(TRN.i!==j)return;TRN.p=clamp(p||0,0,1);if(p>=1){TRN.ok=.85;sfxClunk(.5);}trnUi();}
+function trnNext(){if(TRN.c==='bomb'){const r=BS.res,p=r?r.p:0;
+    if(TRN.run<1){TRN.rt++;const good=TRN.er===-1&&p>=60;TRN.no='';if(!good&&TRN.rt<3){trnFade(()=>{trnFly();TRN.S[0].x=TRN.er>=0?'They went before the sight was ready. Once more: tap BOMBSIGHT.':'Not close enough. Once more: tap BOMBSIGHT.';trnUi();});return;}
+      trnFade(()=>{TRN.run=1;trnFly();});return;}
+    TRN.sc=p>=85?3:p>=60?2:p>=30?1:0;TRN.txt=BS.txt?'Your bombs: '+BS.txt.toLowerCase().replace(/ m\b/,' m'):'';}
+  else if(TRN.c==='gun'){const a=stats.shots?Math.round(100*(stats.hits+(TRN.sh||0))/stats.shots):0;TRN.txt=TRN.fn>1?'Shot down or hit on pass '+TRN.fn:'Hit him on the first pass';}
+  else TRN.txt='Finished in '+Math.round(TRN.tm)+' seconds';
+  trnEnd();}
+function trnFade(f){$('fade').style.opacity=1;TRN.ok=1e9;setTimeout(()=>{if(TRN.on){TRN.ok=0;f();}},650);}
+function trnOff(){TRN.on=false;trSleeveOff();if(TRN.hE)TRN.hE.classList.remove('trhi');TRN.hE=null;TRN.ps=-1;document.body.classList.remove('trn');}
+/* balik ke menu dengan keputusan */
+function trnEnd(quit){const c=TRN.c,r=trnRec();if(!quit&&TRN.sc>0&&(r[c]||0)<TRN.sc){r[c]=TRN.sc;try{localStorage.setItem(TRNK,JSON.stringify(r));}catch(e){}}
+  const res=quit?null:{c,s:TRN.sc,x:TRN.txt};if(BS.on||BS.wait)bsOut();if(BC.on)bcStop();if(RUT.on)rutEnd(undefined,false,true);firing=false;trnOff();radioEl.innerHTML='';$('callout').classList.remove('on');fighters.slice().forEach(removeFighter);
+  $('clr').style.display='none';castHome();$('fade').style.opacity=0;$('frost').style.opacity=0;menuBoot();setMenuLook(true,false);showBoot(res);}
+const trStars=n=>'<span class="trs">'+[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
+function showBoot(res){const r=trnRec(),nx=res&&res.s>0?TRC[TRC.findIndex(q=>q.k===res.c)+1]:null;
+  $('card').innerHTML=`<div class="mtitle" style="font-size:26px">BOOT CAMP</div>${res?`<div class="trr"><b>${res.s?TRC.find(q=>q.k===res.c).n+' PASSED':'NOT THIS TIME'}</b>${trStars(res.s)}<small>${res.x||''}${res.s?'':'. Try it once more.'}</small></div>`:'<p style="font-size:13.5px;line-height:1.45;margin:4px 0 10px">Practice in the air. Nothing can shoot you down here, and nothing counts toward your tour.</p>'}
+  ${TRC.map(q=>`<button class="trc${(res?(res.s?nx&&nx.k===q.k:res.c===q.k):!r[q.k]&&TRC.find(z=>!r[z.k])===q)?' pri':''}" data-c="${q.k}"><span><b>${q.n}</b><small>${q.d}</small></span>${trStars(r[q.k]||0)}</button>`).join('')}
+  <button id="trh" class="ghost">READ THE MANUAL</button><button id="bk" class="ghost">BACK</button>`;
+  document.querySelectorAll('#card .trc').forEach(b=>b.addEventListener('click',()=>{initAudio();trnStart(b.dataset.c);}));$('trh').addEventListener('click',showHow);$('bk').addEventListener('click',showMenu);}

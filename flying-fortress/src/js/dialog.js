@@ -51,7 +51,7 @@ function youKillBeat(){
 const FQ=['Hank: Stay on him! Do not let him slip away!','Zeke: He is turning! Watch your lead!','Walt: That one is smoking, finish him!','Eddie: I cannot hit anything! They move too fast!','Hank: Lead him, Eddie. Aim where he is going, not where he is.','Jack: Tracers everywhere! Keep your head down!','Frank: Nose gun is hot! They keep coming!','Ray: Cheek gun, firing! Got him in my sights!','Dan: Radio room, I see him! Taking the shot!','Zeke: Reloading! Cover me!','Walt: He broke off! Where did he go?','Hank: Do not chase them! Hold your sector!','Pilot: Steady, boys. Short bursts, short bursts.','Jack: He is under us! Coming around!','Frank: That was close. He nearly clipped the wing.','Eddie: I think I hit him! Did you see that?','Hank: Good shooting! Keep the pressure on!','Zeke: Another one coming around, same side!','Walt: They are regrouping. Do not relax.','Hank: Stay sharp. The quiet seconds are the dangerous ones.'];
 let chT=12,chLast='',chKT=0;
 function chatter(dt){
-  if(state!=='play')return;
+  if(state!=='play'||TRN.on)return;
   chT-=dt*(TH.av>=2.5?.5:TH.av>=1.6?.62:TH.av>=.7?.9:1.3);if(chT>0)return;
   for(const f of fighters)if(f.state==='fly'&&f.m.position.length()<800){chT=3;if(performance.now()>exBusy&&Math.random()<.18){const L=FQ.filter(lineOk);if(L.length){radio(pick(L));chT=rnd(6,10);}}return;}
   chT=rnd(16,34);
