@@ -9,8 +9,8 @@ function o2Step(dt){
   if(AL>3050){o2T-=dt;if(o2T<=0&&!o2Busy){o2T=rnd(95,150);o2Check();}}
   const cold=clamp((-oat()-20)/25,0,1);
   if(hyp>0){hyp=Math.min(1,hyp+dt*.028);if(hyp>=1){hyp=0;$('o2btn').style.display='none';$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},2600);radio('Walt: Gunner is out cold! His hose is iced up. Plugging him into a walk-around bottle!');setTimeout(()=>radio('You: ...I am okay. I am okay. Thanks, Walt.'),3200);}}
-  else if(AL>4200&&Math.random()<dt*.0011*(.4+cold)){hyp=.05;$('o2btn').style.display='block';radio(pick(['You: Mask feels... funny. Can not get my breath.','You: Something is wrong with my oxygen...']));}
-  if(!suitOff&&AL>4200&&Math.random()<dt*.00025*(.5+cold)){suitOff=rnd(50,80);radio("You: My heated suit just died. It is freezing back here.");}
+  else if(AL>4200&&!TRN.on&&Math.random()<dt*.0011*(.4+cold)){hyp=.05;$('o2btn').style.display='block';radio(pick(['You: Mask feels... funny. Can not get my breath.','You: Something is wrong with my oxygen...']));}
+  if(!suitOff&&!TRN.on&&AL>4200&&Math.random()<dt*.00025*(.5+cold)){suitOff=rnd(50,80);radio("You: My heated suit just died. It is freezing back here.");}
   if(suitOff>0){suitOff-=dt;if(suitOff<=0){suitOff=0;radio(pick(['Dan: Found the bad plug on your suit. Try it now.','Dan: Swapped your suit lead. You should feel it warming up.']));}}
   {const v=$('view');const f=hyp>0?`brightness(${(1-hyp*.55).toFixed(2)}) saturate(${(1-hyp*.7).toFixed(2)}) blur(${(hyp*1.6).toFixed(1)}px)`:'';if(v.style.filter!==f)v.style.filter=f;}
 }
@@ -589,7 +589,7 @@ function updateRoute(dt){
   if(rstate==='form')formStep(dt);
   if(rstate==='in'||rstate==='out'||rstate==='bomb'||rstate==='form'){
     const dead=P.e.filter(v=>v<=0).length,adv=3.6*(SPEED/90)*ff*dt;
-    let burn=rstate==='form'?.0012*dt:adv*KMU/2900*(bombDropped||rstate==='out'?.86:1)*(fl?1.12:1)*(1+.05*dead)*(fuelShort?.93:1);
+    let burn=rstate==='form'?.0012*dt:adv*KMU/2900*(bombDropped||rstate==='out'?.86:1)*(fl?1.12:1)*(1+.05*dead)*(fuelShort?.93:1)*RG.fix;
     burn+=((P.leak[0]?1:0)+(P.leak[1]?1:0))*.0009*ff*dt;
     if(NET.role!=='client')fuel=Math.max(0,fuel-burn);
     const rem=Math.max(0,routeL-rs)*KMU/2900*.86/Math.max(.65,1-Math.hypot(windV.x,windV.y)*.6);
@@ -703,7 +703,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();nyReset();
+  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -960,6 +960,7 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">You are the gunner. Drag the screen to aim, press FIRE. Switch turrets with the buttons below. Guns heat up and can jam (CLEAR JAM). The other gunners shoot on their own. Your ship and the other fortresses can go down if they take enough damage. </p><p style="font-size:12.5px;line-height:1.5">Bomb run: tap BOMBSIGHT to take the bombardier's place. Drag to hold the cross on the target. Every correction teaches the sight how fast the ground moves, and the bombs drop by themselves when the two pointers meet. If you lead, the others drop on you.</p>
   <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
+  <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early, a late escort can be called in, and a bearing home saves fuel. If you leave it, he tries it himself.</p>
   <button id="bk" class="pri">BACK</button>`;
   $('bk').addEventListener('click',showMenu);
 }

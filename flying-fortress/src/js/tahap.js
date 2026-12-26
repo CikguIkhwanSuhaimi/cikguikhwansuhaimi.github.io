@@ -11,7 +11,7 @@ function thBase(k,o){if(state!=='play')return state==='takeoff'&&rutBrace()?1:0;
   if(flakRate>.6)L=Math.max(L,2);if(TH.wr)L=Math.max(L,2);if(P.hp<35)L=Math.max(L,1);return DK.who===k?Math.min(L,1):L;}
 function thSees(k){const o=TV[k];if(!o)return k>7;for(const f of fighters){if(f.state!=='fly'||f.kind==='escort')continue;const q=f.m.position;if(q.distanceTo(o)<1600&&(GLIM[k]?wArc(k,q.x-o.x,q.y-o.y,q.z-o.z):true))return true;}return false;}
 function thStep(dt){if(!KRON.v||!ACT.length)return;if(state!=='play'){if(TH.ps==='play')thReset();TH.ps=state;thItems(dt);return;}if(TH.ps!=='play'){thReset();TH.ps='play';}
-  TH.near=!!krFoe();TH.wr=false;if(!TH.near)for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<2700*2700){TH.wr=true;break;}
+  TH.near=!!krFoe();TH.wr=RG.wn>0&&rstate!=='finish';if(!TH.near)for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<2700*2700){TH.wr=true;break;}
   const deaf=NY.mute>0;let knew=0,n=0,sum=0;for(const A of ACT)if(thKn(A.k))knew++;
   for(const A of ACT){const k=A.k,s=thS(k),c=crw(k)||{},ld=c.sk?c.sk.lead:.8,nv=c.sk?c.sk.nerve||0:.2;if(c.dead)continue;
     if(TH.near){if(s.kn<=0){const v=thSees(k)&&Math.random()<dt*(.8+1.8*ld)*[.4,.8,2,3][s.L];if(v){s.kn=5;knew++;}

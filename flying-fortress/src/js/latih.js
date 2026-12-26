@@ -4,6 +4,7 @@ const TRW=DE?{g:'Willi',c:'Hans',b:'Karl',w:2,wn:'HANS',wt:'BEAM L',al:3}:{g:'Ha
 const TRC=[
   {k:'gun',n:'GUNNERY',d:'Aim, fire in bursts, lead a moving target, clear a jam. Ends with live fighters.'},
   {k:'crew',n:'CREW AND GUNS',d:'Move between the crew, take over a gun, use the sight, hand it back.'},
+  {k:'radio',n:'RADIO OPERATOR',d:'Tune in a station, copy Morse, send your own. Then one signal alone.'},
   {k:'bomb',n:'BOMBSIGHT',d:'Find the target, teach the sight, let the bombs go. Then one run alone.'}];
 /* ---- sasaran tunda: kain merah putih ditarik kapal terbang, seperti sekolah penembak sebenar ---- */
 function trSleeve(){if(TRN.sl)return TRN.sl;const g=new THREE.Group(),c=document.createElement('canvas');c.width=256;c.height=16;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#e9e2d0':'#d8481f';x.fillRect(i*32,0,32,16);}
@@ -50,6 +51,12 @@ function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
     {t:'GIVE IT BACK',x:'Tap RELEASE GUN. He takes over and shoots for himself.',hi:()=>$('hfrel'),v:C+'Thanks. I have her from here.',s(){},u(){return RUT.on&&!RUT.tk?1:0;}},
     {t:'LOOK OUTSIDE',x:'Tap COCKPIT, then EXTERIOR.',hi:()=>T.n&1?$('extbtn'):$('tlview'),v:C+'Have a look around. We will keep watch.',s(){T.n=0;},u(){if(!RUT.on&&ckView)T.n|=1;if(ext&&T.n&1)T.n|=2;return T.n===3?1:T.n?.5:0;}},
     {t:'BACK TO THE GUN',x:'Tap GUNNER. That is where you fight.',hi:()=>$('sgun'),v:C+'That is all. You know the ship now.',ex:1,s(){T.sc=3;},u(){return !RUT.on&&!ext&&!ckView&&!walk?1:0;}}];
+  if(c==='radio'){const R=RGN+': ',bk=()=>{if(!RG.on){trnGo(0);T.back=1;}},job=k=>{if(!RG.j)rgNew(k);};return[
+    {t:'THE RADIO',x:'You are '+RGN+' now. Tap RADIO SET.',hi:()=>$('rgbtn'),v:R+'Welcome to my office. Sit down at the set.',s(){if(RUT.k!==RGK||!RUT.on)rutStart(RUTA.findIndex(a=>a.k===RGK));if(!T.back)RG.j=null;T.back=0;},u(){return RG.on?1:0;}},
+    {t:'TUNE IN',x:'Drag the dial until the amber line is on the number. The whistle drops as you get close. Then let go.',hi:()=>$('rgdial'),v:R+'Find the station. When the whistle goes low, you are on it.',s(){job('warn');},u(){bk();return RG.st===2?1:RG.st===1?.9*RG.lk/.9:0;}},
+    {t:'COPY THE CODE',x:'Watch the lamp: short is a dot, long is a dash. Tap the letter with the same pattern. 3 letters.',v:R+'Listen to the rhythm. Short, long. Match it.',s(){T.n=RG.dn||0;},u(){bk();return(RG.dn||0)>T.n?1:RG.st===2?RG.pos/3:RG.st===4?.95:0;}},
+    {t:'SEND A MESSAGE',x:'Tune in again. Then use the key: short tap for a dot, hold for a dash, exactly as shown.',v:R+'Now you talk to them. Short tap, long press.',s(){T.n=RG.dn||0;job('fix');},u(){bk();return(RG.dn||0)>T.n?1:RG.st===3?.3+.65*RG.pos/3:.25*Math.min(1,RG.lk);}},
+    {t:'ON YOUR OWN',x:'One signal, no help. Tune in and take it down.',v:R+'You have the set. I will get some coffee.',ex:1,s(){T.n=RG.dn||0;T.t0=T.tm;job('wx');},u(){bk();if((RG.dn||0)>T.n){const b=RG.last?RG.last.bad:3,q=T.tm-T.t0;T.sc=b===0&&q<40?3:b<=1?2:1;T.txt=b===0?'Clean copy in '+Math.round(q)+' seconds':b+(b===1?' letter':' letters')+' misread';return 1;}return RG.st===2?.3+.6*RG.pos/3:.3*Math.min(1,RG.lk);}}];}
   const back=()=>{if(!BS.on&&!BS.wait&&!bombDropped)trnGo(0);},mid=()=>Math.hypot(BS.A.x-tgtG.position.x,BS.A.z-tgtG.position.z),rate=()=>Math.hypot(BS.R.x-BS.vx,BS.R.z-SPEED),
     see={t:'WATCH THEM FALL',x:'Follow your bombs down.',s(){T.w=0;},u(dt){if(!bombs.some(b=>b.own&&!b.junk))T.w+=dt;return Math.min(1,T.w/(BC.on?6:3));}};
   return T.run<1?[
@@ -85,13 +92,13 @@ function trnNext(){if(TRN.c==='bomb'){const r=BS.res,p=r?r.p:0;
       trnFade(()=>{TRN.run=1;trnFly();});return;}
     TRN.sc=p>=85?3:p>=60?2:p>=30?1:0;TRN.txt=BS.txt?'Your bombs: '+BS.txt.toLowerCase().replace(/ m\b/,' m'):'';}
   else if(TRN.c==='gun'){const a=stats.shots?Math.round(100*(stats.hits+(TRN.sh||0))/stats.shots):0;TRN.txt=TRN.fn>1?'Shot down or hit on pass '+TRN.fn:'Hit him on the first pass';}
-  else TRN.txt='Finished in '+Math.round(TRN.tm)+' seconds';
+  else if(TRN.c==='crew')TRN.txt='Finished in '+Math.round(TRN.tm)+' seconds';
   trnEnd();}
 function trnFade(f){$('fade').style.opacity=1;TRN.ok=1e9;setTimeout(()=>{if(TRN.on){TRN.ok=0;f();}},650);}
 function trnOff(){TRN.on=false;trSleeveOff();if(TRN.hE)TRN.hE.classList.remove('trhi');TRN.hE=null;TRN.ps=-1;document.body.classList.remove('trn');}
 /* balik ke menu dengan keputusan */
 function trnEnd(quit){const c=TRN.c,r=trnRec();if(!quit&&TRN.sc>0&&(r[c]||0)<TRN.sc){r[c]=TRN.sc;try{localStorage.setItem(TRNK,JSON.stringify(r));}catch(e){}}
-  const res=quit?null:{c,s:TRN.sc,x:TRN.txt};if(BS.on||BS.wait)bsOut();if(BC.on)bcStop();if(RUT.on)rutEnd(undefined,false,true);firing=false;trnOff();radioEl.innerHTML='';$('callout').classList.remove('on');fighters.slice().forEach(removeFighter);
+  const res=quit?null:{c,s:TRN.sc,x:TRN.txt};if(BS.on||BS.wait)bsOut();if(BC.on)bcStop();rgOff();RG.j=null;if(RUT.on)rutEnd(undefined,false,true);firing=false;trnOff();radioEl.innerHTML='';$('callout').classList.remove('on');fighters.slice().forEach(removeFighter);
   $('clr').style.display='none';castHome();$('fade').style.opacity=0;$('frost').style.opacity=0;menuBoot();setMenuLook(true,false);showBoot(res);}
 const trStars=n=>'<span class="trs">'+[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
 function showBoot(res){const r=trnRec(),nx=res&&res.s>0?TRC[TRC.findIndex(q=>q.k===res.c)+1]:null;

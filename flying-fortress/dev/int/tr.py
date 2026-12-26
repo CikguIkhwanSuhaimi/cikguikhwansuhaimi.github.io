@@ -8,9 +8,11 @@ window.VISB=()=>{const h=TRN.hE;if(!h)return'';const r=h.getBoundingClientRect()
 window.CLK=h=>{if(!h)return;const o={bubbles:true,pointerId:1};try{h.dispatchEvent(new PointerEvent('pointerdown',o));}catch(e){}h.click();h.dispatchEvent(new PointerEvent('pointerup',o));};
 window.AIMB=(lead)=>{const s=TRN.sl;if(!s&&!TRN.f)return;const T=s?s.p.clone():TRN.f.m.position.clone();if(s&&lead){const d=s.q.clone().sub(s.p).normalize();T.addScaledVector(d,(s.rx>5?36:0)*T.length()/720);}else if(!s){T.addScaledVector(TRN.f.vel||TRN.f.v||new THREE.Vector3(),T.length()/720);}const C=camera.position,x=T.x-C.x,y=T.y-C.y,z=T.z-C.z,yw=Math.atan2(-x,-z),p=Math.atan2(y,Math.hypot(x,z))+(T.length()/720)*.007;userYaw=angD(yw,TURRETS[cur].b);userPitch=p;};
 /* pemain tiruan: buat apa yang jurulatih suruh */
-window.BOT=(n)=>{const r=renderer.render;renderer.render=()=>{};let clk=0;const j=TRN.i,run=TRN.run;for(let q=0;q<n;q++){if(!TRN.on)break;const S=TRN.S[TRN.i];clk++;
+window.BOT=(n)=>{const r=renderer.render;renderer.render=()=>{};let clk=0;const j=TRN.i,run=TRN.run;for(let q=0;q<n;q++){if(!TRN.on||window.__st!==undefined&&RG.st===__st)break;const S=TRN.S[TRN.i];clk++;
  if(!TRN.ok&&S){const id=TRN.hE&&TRN.hE.id;
   if(TRN.c==='gun'||TRN.c==='crew'){AIMB(1);const f=/FIRE|BURST|LEAD|HIT THE|LIVE/.test(S.t);const want=f&&(!/LIVE/.test(S.t)||TRN.f&&TRN.f.m.position.length()<620)&&(clk%50)<22;if(want!==firing){firing=want;}if((!f||id==='rld'||id==='clr')&&TRN.hE&&id!=='fire'&&clk%25===24)CLK(TRN.hE);}
+  else if(TRN.c==='radio'){TRN.bot=1;if(id==='rgbtn'&&clk%20===19&&$('rgbtn').style.display!=='none')CLK(TRN.hE);const J=RG.j;if(RG.on&&J){if(RG.st===1){RG.dg=Math.abs(RG.f-J.f)>4;RG.f+=clamp(J.f-RG.f,-14,14);}else if(RG.st===2&&clk%40===39){const B=[...$('rgo').children];CLK(B.find(x=>x.dataset.l===J.w[RG.pos]));}
+     else if(RG.st===3){const m=RGM[J.w[RG.pos]],w=RG.seq.length;window.__kt=(window.__kt||0)+1;if(RG.kd>0){if(RG.kd>(m[w]==='.'?.1:.4)){rgKey(false);__kt=0;}}else if(w<m.length&&__kt>6&&m.startsWith(RG.seq))rgKey(true);}}}
   else{if(id==='bsbtn'&&clk%20===19&&$('bsbtn').style.display!=='none')CLK(TRN.hE);if(BS.on&&!bombDropped&&clk%24===0){const F=bsRad(),dep=Math.hypot(BS.A.x,ground.position.y,BS.A.z),mp=2*dep*Math.tan(BSF/2*Math.PI/180)/(2*F),ex=tgtG.position.x-BS.A.x+rnd(-9,9),ez=tgtG.position.z-BS.A.z+rnd(-9,9);window.__d=[ex/mp*SENS()/6,ez/mp*Math.max(.35,Math.cos(BS.ang))*SENS()/6,6];}if(window.__d&&__d[2]-->0){userYaw+=__d[0];userPitch+=__d[1];}}}
  else firing=false;
  update(1/30);if(TRN.i!==j&&!window.__run)break;}renderer.render=r;};
