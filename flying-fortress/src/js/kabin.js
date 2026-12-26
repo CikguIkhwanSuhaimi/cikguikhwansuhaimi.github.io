@@ -25,7 +25,7 @@ const KBS=DE?[[1,'mid',1,.12,.35],[1,'aft',-1,.40,1.45],[1,'aft',1,.42,1.30],[0,
 const KBF=DE?[[1,'aft',.26,-.71,1.22],[1,'tail',-.24,-.66,2.35]]:[[7,'aft',-.42,-.76,1.10],[7,'help',.30,-.78,2.75],[0,'aux',.36,-.17,-5.05]];
 const kbTask=k=>bbTask(k)&&bbQuiet()?bbTask(k):btOn(k)?BT.run.T:CAB&&CAB.go&&CAB.k===k&&(CAB.fire||!rutNear())?CAB.T:SH&&SH.k===k?SH.T1:SH&&SH.v===k?SH.T2:null;
 const kbFire=k=>btOn(k)||!!(CAB&&CAB.go&&CAB.fire&&CAB.k===k);
-const kbFree=k=>{const c=crw(k);return !c.dead&&!c.hurt&&!(c.ox>0)&&!(HELP&&(HELP.k===k||HELP.v===k))&&!(SUB&&SUB.k===k)&&!(BB.hp&&BB.hp.k===k)&&!(BB.cr&&BB.cr.k===k)&&!(cur===k&&!RUT.on);};
+const kbFree=k=>{const c=crw(k);return !c.dead&&!c.hurt&&!(c.ox>0)&&!(HELP&&(HELP.k===k||HELP.v===k))&&!(SUB&&SUB.k===k)&&!(BB.hp&&BB.hp.k===k)&&!(BB.cr&&BB.cr.k===k)&&!(BB.gj&&BB.gj.k===k)&&!(cur===k&&!RUT.on);};
 function kbHit(a){if(state!=='play'||CAB||KB.cool>0||NET.role==='client'||!KRON.v||rutBomb())return;const r=Math.random();if(r<.035*a)kbStart(true);else if(r<.13*a)kbStart(false);}
 function kbWall(sx,y,z){const o=new THREE.Vector3(0,y,z/BZ),d=new THREE.Vector3(sx,0,0),m=P.m.userData.intM;let x=.70;if(m){P.m.updateMatrixWorld(true);P.m.localToWorld(o);d.transformDirection(P.m.matrixWorld);const R=new THREE.Raycaster(o,d,.1,1.4),h=[];m.raycast(R,h);if(h.length){h.sort((a,b)=>a.distance-b.distance);x=h[0].distance;}}return sx*(x-.012);}
 function kbStart(fire){const L=(fire?KBF:KBS).filter(q=>kbFree(q[0]));if(!L.length)return false;const q=pickQ(L);let p;if(fire)p=[q[2],q[3],q[4]];else p=[kbWall(q[2],q[3],q[4]),q[3],q[4]];

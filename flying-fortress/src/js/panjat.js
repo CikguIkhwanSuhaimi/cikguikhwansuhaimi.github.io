@@ -43,7 +43,7 @@ function pjStat(R,dt){
     if(PJ.cu>0||want&&at){R.st=KRST[1].gon;R.w=kjS(.80,.985,PJ.cu);R.hold=!want&&PJ.cu>0;}}
   if(!DE&&R.k===4)PJ.sg=R.st===KRST[4].gun?R.w:0;}
 const pjWant=R=>DE&&R.k===1&&(PJ.cu>0||R.cur&&R.cur[0]==='gon'&&Math.abs(R.to-R.s)<.05);
-function pjLook(R){if(!DE||R.a.k!==1||PJ.cu<=0||PJ.cu>=.93)return null;return[Math.PI,pjKey(OTK,PJ.cu,_pjO)[3]];}
+function pjLook(R){if(DE&&R.a.k===1&&GJ.on&&PJ.cu>=.93&&!R.tk){const e=R.eye,d=GJ.look,h=Math.hypot(d.x-e.x,d.z-e.z);return[Math.atan2(-(d.x-e.x),-(d.z-e.z)),clamp(Math.atan2(d.y-e.y,h),-1,.75)];}if(!DE||R.a.k!==1||PJ.cu<=0||PJ.cu>=.93)return null;return[Math.PI,pjKey(OTK,PJ.cu,_pjO)[3]];}
 function pjOtto(R,S){const u=PJ.cu;if(u<=0||u>=1)return 0;const K=pjKey(OTK,u,_pjO),w=kjS(0,.07,u)*(1-kjS(.84,1,u)),cr=K[4],hz=K[1];PJ.hw=0;pjBody(R,K[0],hz,K[2],Math.PI,K[3],w,cr*Math.sin(hz/PJL*6.283)*.018);const L=.40*S;
   for(const sd of[0,1]){const X=sd?-1:1,o=sd?8:5,q=pjGait(hz,sd?.5:0),kz=hz+q[0],az=kz-L*.985;_pjK.set(X*(K[o+2]+(.26-K[o+2])*cr),K[o]+(PJF+.062+q[1]-K[o])*cr,K[o+1]+(az-K[o+1])*cr);const kn=kjS(.06,.20,u);_pjF.set(X*.18*kn,-.35*kn,1);pjLeg(R,sd,_pjK,_pjF,w,-1.05*kn);
     const h=pjGait(hz,sd?.06:.56),sh=hz+.43*S*Math.sin(K[2]),z=K[12]+(sh+.06+h[0]-K[12])*cr;_pjU[sd].set(X*K[13],K[11]+(PJF+.026+h[1]*1.3-K[11])*cr,z);}
@@ -65,8 +65,9 @@ const pjVm=(R,a)=>!DE&&a.k===4?(R.p.z>6.7&&R.p.z<9.3?(TH.near||R.gun&&!R.hw?.95:
 
 /* duduk atas tumit: tulang kering dan kaki terletak di atas lantai sebenar, bukan di bawah papan */
 function pjHeel(R,S){const st=R.st;if(!st||st.fl===undefined||R.w<.02)return;const e=kjS(0,.6,R.w),y=st.ly!==undefined?st.ly:R.G.rotation.y,fx=-Math.sin(y),fz=-Math.cos(y);
-  for(const sd of[0,1]){_pjH.copy(R.B[0].position).multiplyScalar(S).applyQuaternion(R.G.quaternion).add(R.G.position);const s=(sd?1:-1)*.125,hi=_pjH.y-st.fl,b=clamp(hi-.17,0,.30)*.9-.02;const d=st.d||0;_pjK.set(_pjH.x-fz*s-fx*b+d,st.fl+.058,_pjH.z+fx*s-fz*b);_pjF.set(fx,-.25-hi,fz);pjLeg(R,sd,_pjK,_pjF,e,-1.05);}}
-function pjPose(R,dt,S){pjHeel(R,S);if(DE&&R.k===1){pjStrad(R,S);return pjOtto(R,S);}return pjWalt(R);}
+  if(st.po==='lie'){for(const sd of[0,1]){_pjH.copy(R.B[0].position).multiplyScalar(S).applyQuaternion(R.G.quaternion).add(R.G.position);const s=(sd?1:-1)*.105;_pjK.set(_pjH.x-fz*s-fx*.70*S/.82,st.fl+.062,_pjH.z+fx*s-fz*.70*S/.82);_pjF.set(-fz*s*2,-1,fx*s*2);pjLeg(R,sd,_pjK,_pjF,e,-1.10);}return;}
+  for(const sd of[0,1]){_pjH.copy(R.B[0].position).multiplyScalar(S).applyQuaternion(R.G.quaternion).add(R.G.position);const s=(sd?1:-1)*(st.sp||.125),hi=_pjH.y-st.fl,b=clamp(hi-.17,0,.30)*.9-.02;const d=st.d||0;_pjK.set(_pjH.x-fz*s-fx*b+d,st.fl+.058+.30*e*(1-e),_pjH.z+fx*s-fz*b);_pjF.set(fx,-.25-hi,fz);pjLeg(R,sd,_pjK,_pjF,e,-1.05);}}
+function pjPose(R,dt,S){pjHeel(R,S);if(DE&&R.k===1){pjStrad(R,S);const o=pjOtto(R,S);if(!o&&GJ.w>0&&PJ.cu>=1&&!R.tk){R.G.position.z+=.20*kjS(0,1,GJ.w)*(R.w>.9?1:0);R.G.updateMatrixWorld(true);}return o;}return pjWalt(R);}
 function pjAfter(R,w){if(PJ.hw>.01)pjArms(R,PJ.hw);}
 
 /* ---- perabot ekor: pelapik lutut dan sadel dialihkan ke bawah badannya; sadel turun bila dia lalu ---- */
@@ -74,15 +75,21 @@ function pjBuild(){const g=INT.g,p=g.attributes.position.array;
   const mv=(b,f)=>{for(let i=0;i<p.length;i+=3){const x=p[i],y=p[i+1],z=p[i+2]*BZ;if(x>=b[0]&&x<=b[1]&&y>=b[2]&&y<=b[3]&&z>=b[4]&&z<=b[5]){const q=f(x,y,z);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]/BZ;}}};
   /* penutup roda ekor direndahkan supaya perut lepas */
   mv([-.075,.075,-.41,-.13,8.31,8.59],(x,y,z)=>[x,-.40+(y+.40)*.30,z]);mv([-.135,.135,-.51,-.255,8.04,8.86],(x,y,z)=>[x,-.50+(y+.50)*.72,z]);
+  /* kerusi Dan: tapaknya berengsel di sandaran dan terlipat naik bila dia bangun */
+  {const dc=potong([[[-.30,.06,-.895,-.445,-1.40,-1.04],[0,0,0]]],[-1.5,-1.0]);PJ.dn=dc.R[0].userData.n;}
   const s=potong([[[-.14,.14,-.41,.07,9.68,9.92],[0,0,0]],[[-.23,.23,-.40,-.08,9.86,10.18],[0,0,0]]],[9.6,10.25]);PJ.sm=s.mt;PJ.nn=s.R.map(q=>q.userData.n);
+  /* kusyen Frank dan juruterbang mampat di bawah berat badan; kerusi Dan: sandaran rendah dan tapak lebih kecil supaya dia boleh bangun tanpa menembusinya */
+  mv([-.195,.195,-.405,-.335,-9.65,-9.27],(x,y,z)=>[x,y-.05,z]);for(const s of[-1,1])mv([s*.4-.185,s*.4+.185,.119,.185,-7.175,-6.805],(x,y,z)=>[x,y-.045,z]);
+  mv([.015,.065,-.455,-.02,-1.39,-1.05],(x,y,z)=>[x+.045,-.45+(y+.45)*.48,-1.22+(z+1.22)*.80]);
   g.attributes.position.needsUpdate=true;
-  const Lm=(c,o)=>new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:10,specular:0x1c1c18},o)),M=(q,m,x,y,z,r)=>{const e=new THREE.Mesh(q,m);e.position.set(x,y,z);r.add(e);return e;},T=PJ.tl=new THREE.Group(),lt=Lm(0x3b3a30),ln=Lm(0x4a3a28),st=Lm(0x565c4c,{shininess:24});
+  const Lm=(c,o)=>new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:10,specular:0x1c1c18},o)),M=(q,m,x,y,z,r)=>{const e=new THREE.Mesh(q,m);e.position.set(x,y,z);r.add(e);return e;},T=PJ.tl=new THREE.Group(),lt=Lm(0x3b3a30),ln=Lm(0x4a3a28),st=Lm(0x565c4c,{shininess:24}),sk=Lm(0x4a4b44,{shininess:20});
+  {const q=PJ.dc=new THREE.Group();q.position.set(.070,-.482,-1.22);M(new THREE.BoxGeometry(.31,.022,.25),sk,-.155,-.011,0,q);M(new THREE.BoxGeometry(.285,.030,.225),ln,-.155,.010,0,q);M(new THREE.CylinderGeometry(.010,.010,.262,10).rotateX(Math.PI/2),sk,0,-.011,0,q);ACT[0].W.add(q);M(new THREE.CylinderGeometry(.020,.022,.40,12),sk,.085,-.68,-1.22,T);M(new THREE.CylinderGeometry(.070,.078,.014,16),sk,.085,-.873,-1.22,T);M(new THREE.BoxGeometry(.018,.10,.12),sk,.092,-.475,-1.22,T);}
   for(const x of[-.115,.115]){M(new THREE.BoxGeometry(.135,.050,.20),ln,x,-.180,10.27,T);M(new THREE.BoxGeometry(.145,.014,.21),st,x,-.211,10.27,T);for(const z of[10.20,10.34])M(new THREE.CylinderGeometry(.010,.010,.17,8),st,x,-.295,z,T);}
   const D=PJ.sd=new THREE.Group();M(new THREE.CylinderGeometry(.115,.105,.040,24),ln,0,0,0,D).scale.z=.80;M(new THREE.CylinderGeometry(.108,.108,.012,24),st,0,-.026,0,D).scale.z=.80;D.position.set(0,.115,10.165);T.add(D);PJ.po=M(new THREE.CylinderGeometry(.017,.017,1,10),st,0,0,10.165,T);M(new THREE.CylinderGeometry(.026,.026,.10,12),st,0,-.335,10.165,T);
   /* sekatan di atas roda ekor: dahulu kelihatan kulit luar sirip */
   const b=M(new THREE.PlaneGeometry(.80,.60),Lm(0x24271c,{side:THREE.DoubleSide}),0,.79,7.735,T);for(const x of[-.22,0,.22])M(new THREE.BoxGeometry(.030,.60,.030),Lm(0x31352a),x,.79,7.755,T);
   ACT[0].W.add(T);}
-function pjStep(dt){if(!INT.g||!KRON.v||!ACT.length)return;if(DE&&!PJ.ok){PJ.ok=true;/* alas dada gondola dikempiskan di bawah berat badan */const q=INT.g.attributes.position,p=q.array;for(let i=0;i<p.length;i+=3){const z=p[i+2]*BZ;if(Math.abs(p[i])<.18&&p[i+1]>-1.19&&p[i+1]<-1.10&&z>-.50&&z<-.29)p[i+1]=-1.20+(p[i+1]+1.20)*.30;}q.needsUpdate=true;}if(!DE){if(!PJ.ok){PJ.ok=true;pjBuild();}
+function pjStep(dt){if(!INT.g||!KRON.v||!ACT.length)return;if(DE&&!PJ.ok){PJ.ok=true;/* alas dada gondola dikempiskan di bawah berat badan */const q=INT.g.attributes.position,p=q.array;for(let i=0;i<p.length;i+=3){const z=p[i+2]*BZ;if(Math.abs(p[i])<.18&&p[i+1]>-1.19&&p[i+1]<-1.10&&z>-.50&&z<-.29)p[i+1]=-1.20+(p[i+1]+1.20)*.30;}q.needsUpdate=true;}if(DE)gjStep(dt);if(!DE){if(!PJ.ok){PJ.ok=true;pjBuild();}{const R=krAct(7),q=PJ.dc;if(q){const sit=R&&R.st&&R.st.po==='desk'?kjS(.50,.92,R.w):0;PJ.df=(PJ.df===undefined?sit:PJ.df)+clamp(sit-(PJ.df||0),-dt*2.6,dt*2.6);q.rotation.z=-(1-PJ.df)*1.45;q.visible=!!(P.m.userData.intM&&P.m.userData.intM.visible);}}
     const R=hdBrain(4),A=krAct(4),v=!!(P.m.userData.intM&&P.m.userData.intM.visible);PJ.tl.visible=v;const u=A.st===KRST[4].gun&&A.w>.97&&!R.mv?1:R.s>1.2&&0?1:0;PJ.seat+=clamp(u-PJ.seat,-dt*4.5,dt*1.6);const e=kjS(0,1,PJ.seat),y=-.265+.385*e+(A.cr4||0)*e;PJ.sd.position.y=y;PJ.po.scale.y=Math.max(.02,y+.36);PJ.po.position.y=(y-.36)/2;
     ryStep(dt);bbStep(dt);}
   if(state==='play'&&NET.role!=='client'){if(PJ.sp!==state){PJ.sp=state;PJ.said={};}const sy=(id,m,d)=>{if(!PJ.said[id]){PJ.said[id]=1;TH.cq.push({t:d||.1,k:-1,m});}};
@@ -112,11 +119,12 @@ const BB={hp:null,cr:null,jam:0,jw:0,jt:0,kt:0,kn:0,wk:0,no:0,ca:0,T:0};
 if(!DE){for(const k of[2,3]){const a=RUTA.find(q=>q.k===k);let i=a.p.findIndex(p=>p[0]>.6&&Math.abs(p[2]+.04)<.03);a.p[i]=[.64,.42,.10];a.s.bola=i;}
   const d=RUTA.find(q=>q.k===7);d.s.engkol=5;}
 function bbStations(){for(const k of[2,3])if(KRST[k])KRST[k].bola={p:[.625,-.80,.25],ry:.90,fl:-.775,po:'heel',s:KRSC[k]};KRST[7].engkol={fl:-.85,p:[-.02,-.87,-.905],ry:Math.PI,po:'heel',s:KRSC[7]};}
-const bbFree=k=>kbFree(k)&&!(RUT.tk&&RUT.k===k)&&!(BB.hp&&BB.hp.k===k)&&!(BB.cr&&BB.cr.k===k)&&krAct(k)&&!hdBrain(k).gun;
+const gjFree=k=>kbFree(k)&&!(RUT.tk&&RUT.k===k)&&krAct(k)&&(!hdBrain(k).gun||!!hdBrain(k).hw);   /* penembak beam yang hanya berjaga boleh melepaskan senapangnya sekejap */
+const bbFree=k=>kbFree(k)&&!(RUT.tk&&RUT.k===k)&&!(BB.hp&&BB.hp.k===k)&&!(BB.cr&&BB.cr.k===k)&&!(BB.gj&&BB.gj.k===k)&&krAct(k)&&!hdBrain(k).gun;
 /* minum dan main kad tidak diganggu; kerja rehat lain boleh ditinggalkan sekejap */
 const bbIdle=k=>{const D=DK.T[k];return!D||!['kopi','kad','roti'].includes(D.g);};
 const bbQuiet=()=>state==='play'&&!TH.near&&!rutNear()&&!rutBomb()&&NET.role!=='client';
-const bbTask=k=>BB.hp&&BB.hp.k===k?BB.hp.T:BB.cr&&BB.cr.k===k?BB.cr.T:null;
+const bbTask=k=>BB.gj&&BB.gj.k===k?BB.gj.T:BB.hp&&BB.hp.k===k?BB.hp.T:BB.cr&&BB.cr.k===k?BB.cr.T:null;
 function bbJam(){if(DE||BB.jam||GOFF.has(1)||crw(1).dead||state!=='play')return;BB.jam=1;BB.jw=0;BB.jt=0;BB.no=0;if(NET.role!=='client'){TH.cq.push({t:2.2,k:-1,m:'Jack: Turret is dead! The ball will not turn!'});show('BALL TURRET STUCK');tlAdd('Ball turret stuck, needs the hand crank');}}
 const bbEnd=w=>{const H=BB[w];if(!H)return;BB[w]=null;const R=hdBrain(H.k);if(R)rutNext(R);};
 function bbCall(w,k,st,nm,ac){const H=[0,-.5,0],L=[0,-.5,-.2];if(KRST[k].bola){KRST[k].bola.d=0;KRST[k].bola.p[0]=.625;}BB[w]={k,H,L,t:0,at:0,T:[st,nm,[[L,99,ac,H]],'']};const R=hdBrain(k);if(R){kjClear(R);dkEnd(k);rutTask(BB[w].T,R);}}
@@ -154,3 +162,44 @@ function sfxKnock(){if(!AC||muted)return;noiseBurst(.045,'bandpass',1150,620,.34
 function bbBuild(){const Lm=(c,s)=>new THREE.MeshPhongMaterial({color:c,shininess:s||16,specular:0x2a2b26}),M=(g,m,x,y,z,r)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);r.add(q);return q;},R=BB.m=new THREE.Group(),a=Lm(0x4b5042),b=Lm(0x74796c,34),c=Lm(0x2a2620);
   M(new THREE.BoxGeometry(.15,.13,.075),a,0,-.665,-.600,R);M(new THREE.BoxGeometry(.19,.022,.10),a,0,-.735,-.597,R);for(const x of[-.058,.058])for(const y of[-.045,.045])M(new THREE.CylinderGeometry(.006,.006,.008,8).rotateX(Math.PI/2),b,x,-.665+y,-.640,R);M(new THREE.CylinderGeometry(.034,.038,.022,20).rotateX(Math.PI/2),b,0,-.650,-.645,R);
   const g=BB.g=new THREE.Group();g.position.set(0,-.650,-.655);M(new THREE.CylinderGeometry(.013,.013,.030,12).rotateX(Math.PI/2),b,0,0,-.012,g);M(new THREE.BoxGeometry(.022,.110,.010),b,0,.042,-.026,g);M(new THREE.CylinderGeometry(.012,.013,.085,12).rotateX(Math.PI/2),c,0,.085,-.072,g);R.add(g);ACT[0].W.add(R);}
+
+/* ================= HE 111: MG gondola tersangkut, kawan hulur alat dari atas =================
+   ph: 0 Otto cuba sendiri, 1 kawan sampai dan hulur, 2 Otto mencungkil kelongsong, 3 kokang dan simpan alat, 4 ambil pisau sendiri */
+const GJ={on:0,ph:0,t:0,wt:0,w:0,no:0,look:new THREE.Vector3(),R:new THREE.Vector3(),L:new THREE.Vector3(),tR:new THREE.Vector3(),tL:new THREE.Vector3(),by:0,kn:0,kt:0,tl:null};
+const _gjA=new THREE.Vector3(),_gjB=new THREE.Vector3(),GJM=new THREE.Vector3(.04,-.60,-.10);
+if(DE)KRST[5].sight.fl=-.47;
+const gjMe=()=>cur===1&&!RUT.on||RUT.tk&&RUT.k===1;
+function gjStart(){if(!DE||GJ.on||GOFF.has(1)||crw(1).dead||crw(1).hurt||state!=='play'||NET.role==='client'||PJ.cu<1||gjMe())return false;GJ.on=1;GJ.ph=0;GJ.t=0;GJ.wt=0;GJ.no=2.5;GJ.kn=0;GJ.by=0;STN[1].jam=1;STN[1].jamT=99;TH.cq.push({t:.3,k:-1,m:'Otto: The case is stuck in the breech! I need the extractor!'});show('GONDOLA GUN STUCK');tlAdd('Gondola gun stuck, needs the extractor');return true;}
+function gjEnd(ok){GJ.on=0;GJ.ph=0;if(BB.gj)bbEnd('gj');if(GJ.tl)GJ.tl.visible=false;const S=STN[1];S.jam=ok||state!=='play'?0:gjMe()?3:1;S.jamT=ok?0:4;}
+/* alat pencungkil: batang keluli berhujung cangkuk dan pemegang kayu */
+function gjTool(){const g=GJ.tl=new THREE.Group(),a=new THREE.MeshPhongMaterial({color:0x8a8f90,shininess:60,specular:0x555a5c}),b=new THREE.MeshPhongMaterial({color:0x6a4424,shininess:12}),M=(q,m,x,y,z)=>{const e=new THREE.Mesh(q,m);e.position.set(x,y,z);g.add(e);return e;};M(new THREE.CylinderGeometry(.013,.015,.095,12),b,0,0,0);M(new THREE.CylinderGeometry(.016,.016,.008,12),a,0,-.050,0);M(new THREE.CylinderGeometry(.0050,.0050,.14,8),a,0,-.118,0);M(new THREE.BoxGeometry(.018,.008,.008),a,.006,-.188,0);g.visible=false;return g;}
+const gjHold=(R,b,x)=>{const T=GJ.tl;if(T.parent!==R.B[b])R.B[b].add(T);T.position.set(x,-.325,-.075);T.rotation.set(-1.15,0,x>0?.15:-.15);};
+const _gjV=new THREE.Vector3();
+function gjStep(dt){if(!KRST[2]||!KRST[2].duduk)return;if(!KRST[2].ulur)for(const k of[2,3]){const s=k===2?-1:1;KRST[k].ulur={p:[s*.03,-.735,.70],ry:0,po:'heel',s:KRSC[k],fl:-.738,sp:.262,ln:.62};RUTA.find(a=>a.k===k).s.ulur=2;}
+  if(!GJ.on){GJ.w=Math.max(0,GJ.w-dt*2.5);return;}const O=krAct(1),pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[1],S=STN[1];if(!O||!pv)return;if(!GJ.tl)gjTool();
+  if(state!=='play'||gjMe()||crw(1).dead||crw(1).hurt||PJ.cu<.9){gjEnd(0);return;}
+  S.jam=1;S.jamT=99;GJ.t+=dt;GJ.w=Math.min(1,GJ.w+dt*2.5);let t=GJ.t;const W=O.W,q=bbQuiet(),lc=(o,x,y,z)=>{o.set(x,y,z);pv.localToWorld(o);return W.worldToLocal(o);};let H=BB.gj;
+  if(GJ.ph===0){GJ.wt+=dt;/* tarik tuil kokang, sekejap-sekejap periksa */const c=(t*.62)%1,p=c<.30?c/.30:c<.62?1+.05*Math.sin(c*70):Math.max(0,1-(c-.62)/.12);lc(GJ.tR,.045,.005,.25+.085*p);lc(GJ.tL,-.030,.060,.22);lc(GJ.look,0,.03,.24);
+    if(c>.30&&GJ.ck!==1){GJ.ck=1;if(gnIn(1))sfxClunk(.45);}else if(c<.25)GJ.ck=0;
+    if(!H&&q&&(GJ.no-=dt)<0){GJ.no=1.5;const v=[2,3].filter(k=>gjFree(k)&&bbIdle(k));if(v.length){const k=RUT.on&&v.includes(RUT.k)?RUT.k:pickQ(v);bbCall('gj',k,'ulur','Passing the extractor down to Otto','help');H=BB.gj;H.h0=0;TH.cq.push({t:.5,k:-1,m:(k===2?'Hans':'Heinz')+': Hold on, Otto. I am coming with the tool.'});}}
+    if(!H&&GJ.wt>24){GJ.ph=4;GJ.t=t=0;GJ.by=1;}}
+  if(H){const A=krAct(H.k),at=bbAt(H),h=H.H;H.t+=dt;if(!q&&GJ.ph<2||crw(H.k).hurt||crw(H.k).dead||H.t>45){if(GJ.ph===1){GJ.ph=0;GJ.t=t=0;}if(GJ.tl.parent===A.B[6])GJ.tl.visible=false;bbEnd('gj');H=null;}
+    else{if(at)H.at+=dt;A.G.updateMatrixWorld(true);W.worldToLocal(A.B[0].localToWorld(_gjA.set(.21,-.03,-.10)));/* pinggang sendiri */
+      if(GJ.ph===0){h[0]=_gjA.x;h[1]=_gjA.y;h[2]=_gjA.z;H.L[0]=0;H.L[1]=-.72;H.L[2]=-.20;if(H.at>.7){gjHold(A,6,.078);GJ.tl.visible=true;}if(H.at>1.1){GJ.ph=1;GJ.t=t=0;}}
+      else if(GJ.ph===1){const e=kjS(0,1.0,t);h[0]=_gjA.x+(GJM.x+.03-_gjA.x)*e;h[1]=_gjA.y+(GJM.y+.04-_gjA.y)*e+.06*Math.sin(e*Math.PI);h[2]=_gjA.z+(GJM.z+.07-_gjA.z)*e;}
+      else{const z0=H.r0===undefined?(H.r0=0):(H.r0+=dt),e=kjS(0,.8,z0);if(GJ.kt>0){GJ.kt-=dt;const g=1.35-GJ.kt;let up=.10;for(const n of[.45,.85])up=Math.min(up,.10*Math.min(1,Math.abs(g-n)/.13));h[0]=.265;h[1]=-.700+up;h[2]=.30;while(GJ.kn<2&&g>[.45,.85][GJ.kn]){GJ.kn++;sfxKnock();}if(GJ.kt<=0){GJ.kt=0;GJ.by=0;gjEnd(1);TH.cq.push({t:.3,k:-1,m:'Otto: There, she is free. The gondola gun is working again.'});gjTest();return;}}
+        else{h[0]=.03+.235*e;h[1]=-.52-.165*e;h[2]=.05+.25*e;}H.L[0]=0;H.L[1]=-.95;H.L[2]=.05;}}}
+  if(GJ.ph===1){const e=kjS(.15,1.1,t);lc(GJ.tR,-.03+.075,.005,.25);lc(GJ.tL,-.030,.060,.22);_gjB.copy(GJM);_gjB.x-=.02;GJ.tL.lerp(_gjB,e);GJ.look.copy(GJM);if(t>1.55){gjHold(O,4,-.078);GJ.tl.visible=true;GJ.ph=2;GJ.t=t=0;TH.cq.push({t:.1,k:-1,m:'Otto: Got it. Give me a moment.'});}}
+  if(GJ.ph===4){const e=kjS(0,.7,t)-kjS(1.1,1.8,t);O.G.updateMatrixWorld(true);W.worldToLocal(O.B[0].localToWorld(_gjB.set(-.20,.06,-.12)));lc(GJ.tR,.045,.005,.25);lc(GJ.tL,-.030,.060,.22);GJ.tL.lerp(_gjB,e);lc(GJ.look,0,.03,.22);if(t>.95){gjHold(O,4,-.078);GJ.tl.visible=true;}if(t>1.8){GJ.ph=2;GJ.t=t=0;}}
+  if(GJ.ph===2){const D=GJ.by?11:6.2,j=Math.sin(t*7.5)*(t%2.2<1.4?1:.15);lc(GJ.tL,-.012+.010*j,0.095+.012*j,.21+.014*Math.sin(t*4.1));lc(GJ.tR,.045,.005,.25+.03*Math.max(0,Math.sin(t*2.8)));lc(GJ.look,0,.05,.22);if(j>.9&&GJ.cj!==1){GJ.cj=1;if(gnIn(1))noiseBurst(.04,'bandpass',1500,900,.10);}else if(j<0)GJ.cj=0;if(t>D){GJ.ph=3;GJ.t=t=0;if(gnIn(1))sfxClunk(.6);gjCase(pv);}}
+  if(GJ.ph===3){const e=kjS(.1,.8,t)-(H?0:kjS(1.2,1.7,t)),c=kjS(.9,1.15,t)-kjS(1.25,1.36,t);O.G.updateMatrixWorld(true);W.worldToLocal(O.B[0].localToWorld(_gjB.set(-.20,.06,-.12)));lc(GJ.tL,-.012,.095,.21);GJ.tL.lerp(_gjB,Math.max(0,e));lc(GJ.tR,.045,.005,.25+.12*c);lc(GJ.look,0,.03,.25);if(t>.85)GJ.tl.visible=false;if(c>.95&&GJ.ck!==2){GJ.ck=2;if(gnIn(1))sfxClunk(.7);}
+    if(t>1.45&&!(GJ.kt>0)){if(H&&bbAt(H)){GJ.kt=1.35;GJ.kn=0;}else{const by=GJ.by;gjEnd(1);TH.cq.push({t:.2,k:-1,m:by?'Otto: I dug it out with my knife. The gun is clear.':'Otto: There, she is free. The gondola gun is working again.'});gjTest();return;}}}
+  const e=Math.min(1,dt*7);GJ.R.lerp(GJ.tR,e);GJ.L.lerp(GJ.tL,e);}
+/* kelongsong yang tersangkut terpelanting keluar */
+function gjCase(pv){if(!GN.c)return;const q=GN.p[GN.n++%GNN];_gjA.set(.04,.05,.06);pv.localToWorld(_gjA);ACT[0].W.worldToLocal(_gjA);q.p.copy(_gjA);q.v.set(.8,1.1,.2);q.w.set(rnd(-14,14),rnd(-14,14),rnd(-14,14));q.r.set(1,2,0);q.k=1;q.o=0;q.b=0;q.f=-1.27;q.on=true;}
+/* cuba tembak beberapa butir ke arah kosong */
+function gjTest(){if(TH.near||rutBomb())return;const s=WS.k[1]=WS.k[1]||{on:false,t:0};s.on=true;s.t=Math.max(s.t||0,12);WS.q.push({k:1,t:mt+1.6,n:rnd(5,8)|0,x:0,say:false});}
+function gjArms(R){if(!DE||R.k!==1||GJ.w<=.01||!GJ.on)return;const w=kjS(0,1,GJ.w)*(R.w>.9?1:0);if(w<=0)return;if(GJ.t<.05&&GJ.ph===0){GJ.R.copy(GJ.tR);GJ.L.copy(GJ.tL);}R.G.updateMatrixWorld(true);const o=R.wr,st=R.st,g=R.gun;R.wr=.060;krArm(R,1,GJ.R,w);krArm(R,0,GJ.L,w);GJ.fr=[...R.far];R.wr=o;
+  /* mata alat sentiasa menghala ke dalam kebuk peluru, bukan ke udara */
+  const T=GJ.tl,pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[1];if(T&&T.visible&&T.parent===R.B[4]&&pv&&GJ.ph!==1){R.B[4].updateWorldMatrix(true,false);_gjA.set(0,.035,.035);pv.localToWorld(_gjA);R.B[4].worldToLocal(_gjA).sub(T.position).normalize();_gjq.setFromUnitVectors(_gjB.set(0,-1,0),_gjA);T.quaternion.slerp(_gjq,GJ.ph===2?kjS(0,.6,GJ.t):1);}}
+const _gjq=new THREE.Quaternion();

@@ -20,6 +20,7 @@ function krFoe(){let b=null,bd=1500*1500;for(const f of fighters){if(f.state!=='
 /* dua kru tidak boleh berselisih dalam lorong sempit: julat z tidak boleh bertindih */
 /* tempat berhenti tidak boleh bertindih dengan orang lain, termasuk penembak yang bangun ke peti peluru */
 const _krQ=new THREE.Vector3();function krSpot(R,st){const q=R.a.p[R.a.s[st]],z0=R.p.z;for(const A of [...ACT,...(RUT.on?[RUT]:[])]){if(A===R||A.a.k===R.a.k||RUT.on&&A!==RUT&&A.a.k===RUT.k||A.a.bl||A.a.k>7||crw(A.a.k).dead||!A.p)continue;
+  if(DE&&A.a.k===1&&PJ.cu>.5)continue;   /* Otto sudah di bawah, dalam gondola */
   const e=rutCv(A.a);e.cv.getPointAt(clamp(e.tot?A.to/e.tot:0,0,1),_krQ);const d=Math.hypot(q[0]-_krQ.x,q[2]-_krQ.z),dy=Math.abs(q[1]-_krQ.y)<.6;
   if(R.a.fx&&A.a.fx){if(d<.6)return false;}
   else if(R.a.fx){if(R.a.k!==6&&q[2]>Math.min(A.p.z,_krQ.z)-.5&&q[2]<Math.max(A.p.z,_krQ.z)+.5)return false;}   /* orang sedang lalu atau berdiri di situ */
@@ -84,6 +85,7 @@ function krPose(R,dt){const S=KRSC[R.k],st=R.w>0?R.st:null,e=R.w*R.w*(3-2*R.w),o
   if(!DE&&R.k===4){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[4],w=(R.gun&&u?-.30*(u.userData.pt||0):0)*e;R.cr4=(R.cr4||0)+(w-(R.cr4||0))*Math.min(1,dt*7);const c=R.cr4;if(c<-.002){const h=Math.acos(clamp(1+c/(.40*S),.4,1));o.hl+=h;o.hr+=h;o.kl-=h;o.kr-=h;}else if(c>.002){const h=Math.asin(Math.min(1,c/(.40*S)));o.kl+=h;o.kr+=h;}gy+=c;}
   /* He 111: kepala mengejar paksi sight senapang sendiri, jadi mata, gelang dan laras segaris pada semua arah */
   if(R.ev){const v=R.ev;gx+=v.x*e;gz+=v.z*e;if(!DE){const y=clamp(v.y,R.k===7?-.125:-.05,.04)*e;gy+=y;if(R.k===7&&y<-.002){const c=Math.acos(clamp(1+y/(.80*S),.3,1));o.hl+=c;o.hr+=c;o.kl-=2*c;o.kr-=2*c;}}else if(o.pr>.5){o.ln-=clamp(v.y/.34,-.35,.60)*e;if(R.k===5)gy+=clamp(v.y-.20,0,.16)*e;}else if(R.k===0){gy+=clamp(v.y,-.12,.10)*e;o.ln+=clamp(-(v.y+.12)/.42,0,.55)*e;}else gy+=clamp(v.y,-.15,.03)*e;}
+  if(DE&&R.k===1&&e>.5)gx=clamp(gx,-.075,.075);   /* gondola sempit: badan tidak menembusi dindingnya */
   /* pengebom di sight dagu: kepala beralih mengelilingi sight supaya mata, sight dan sasaran segaris */
   if(!DE&&R.k===5){const u=P.m.userData.gunPiv&&P.m.userData.gunPiv[5],y=R.gun&&u&&!rutBomb()?(u.userData.yw||0):0;R.cy5=(R.cy5||0)+(clamp(y,-.7,.7)*e-(R.cy5||0))*Math.min(1,dt*6);gx+=Math.sin(R.cy5)*.32;gz-=(1-Math.cos(R.cy5))*.32;}
   /* navigator di senapang pipi: naik dari tumit bila laras menunduk supaya mata kekal di belakang sight */
@@ -114,7 +116,7 @@ function krPose(R,dt){const S=KRSC[R.k],st=R.w>0?R.st:null,e=R.w*R.w*(3-2*R.w),o
   B[3].rotation.set(o.sl,0,-o.sz);B[5].rotation.set(o.sr,0,o.sz);B[4].rotation.set(o.el,0,0);B[6].rotation.set(o.er,0,0);
   {const w=btLeg(R);if(w>0){o.hr+=.62*w;o.kr-=.30*w;}}
   B[7].rotation.set(o.hl,o.ab,0);B[9].rotation.set(o.hr,-o.ab,0);if(o.ro>.01){B[7].quaternion.multiply(_hq.setFromAxisAngle(_hU.set(0,1,0),o.ro));B[9].quaternion.multiply(_hq.setFromAxisAngle(_hU,-o.ro));}if(R.ti){B[1].rotation.z+=R.ti*.16;B[2].rotation.z+=R.ti*.42;}B[8].rotation.set(o.kl,0,0);B[10].rotation.set(o.kr,0,0);
-  const an=(h,k)=>o.pr>.5?-1.1:clamp(-(h+k),-.5,.6);B[11].rotation.x=an(o.hl,o.kl);B[12].rotation.x=an(o.hr,o.kr);const bo=bolPose(R,dt,S);PJ.hw=0;const pj=pjPose(R,dt,S),ph=PJ.hw;krHands(R,dt,S);if(bo)bolArms(R,bo);if(pj){PJ.hw=ph;pjAfter(R,pj);}}
+  const an=(h,k)=>o.pr>.5?-1.1:clamp(-(h+k),-.5,.6);B[11].rotation.x=an(o.hl,o.kl);B[12].rotation.x=an(o.hr,o.kr);const bo=bolPose(R,dt,S);PJ.hw=0;const pj=pjPose(R,dt,S),ph=PJ.hw;krHands(R,dt,S);if(bo)bolArms(R,bo);if(pj){PJ.hw=ph;pjAfter(R,pj);}gjArms(R);}
 /* sembunyi hanya bila kamera betul-betul berada di dalam kepalanya. Dulu jarak titik laluan < .40 m, jadi orang yang duduk di sebelah hilang-hilang */
 const _krI=new THREE.Vector3();function krInHd(R){if(!R.eyeOk)return false;_krI.copy(R.eye);_krI.z/=BZ;P.m.localToWorld(_krI);return _krI.distanceToSquared(camera.position)<.19*.19;}
 function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);KRON.t+=dt;const near=state==='play'&&!!krFoe();
@@ -173,7 +175,10 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   const rb=!ac&&near&&!R.gun&&(R.sh||0)>.30&&R.w<.3&&!R.a.fx&&R.eyeOk;if(rb){const y=R.by,s=Math.sin(t*15)*.022,fx=-Math.sin(y),fz=-Math.cos(y);_hP.set(R.eye.x+fx*.20,R.eye.y-.36,R.eye.z+fz*.20);wR=wL=1;_gpR.copy(_hP);_gpR.x+=-fz*.030+fx*s;_gpR.z+=fx*.030+fz*s;_gpL.copy(_hP);_gpL.x+=fz*.030-fx*s;_gpL.z+=-fx*.030-fz*s;R.tR.lerp(_gpR,R.iR<.05?1:Math.min(1,dt*20));R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*20));}
   /* di senapang: kedua-dua tangan pada pemegang belakang senapang sebenar dan ikut ia bergerak (chin: yoke kawalan jauh) */
   const gg=!ac&&!rb&&(R.gun?R.k<8:(!!R.a.fx&&T[0]==='gun')||DE&&(R.k===0&&T[0]==='seat'||R.k===1&&T[0]==='gon'))&&near&&R.w>.6&&krGrip(R);if(gg){wR=wL=1;const e=Math.min(1,dt*(R.ga?11:30));R.tR.lerp(_gpR,R.iR<.05?1:e);R.tL.lerp(_gpL,R.iL<.05?1:e);}
-  if(!(ac&&(L||both))&&(thHand(R,_gpL)||R.ge&&suHand(R,_gpL))){wL=1;R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*16));}
+  const gjh=DE&&BB.gj&&BB.gj.k===R.k&&near&&R.w>.5;if(gjh){wL=1;_gpL.set(-.275,-.690,.36);R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*10));}   /* kawan di atas gondola: tangan kiri bertongkat pada papan */
+  if(!gjh&&!(ac&&(L||both))&&(thHand(R,_gpL)||R.ge&&suHand(R,_gpL))){wL=1;R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*16));}
+  /* tangan kiri Dan berehat di atas meja radio, bukan di dalamnya */
+  if(!DE&&R.k===7&&near&&R.w>.9&&!wL&&R.st&&R.st.po==='desk'){wL=1;_gpL.set(-.47,-.150,-1.10);R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*8));}
   R.wr=kj&&ac!=='count'?.052:ac==='val'?.092:gg||both||ac==='hold'||ac==='thr'||ac==='give'||ac==='engkol'?.045:.068;
   R.iR+=clamp(wR-R.iR,-dt*2.2,dt*2.2);R.iL+=clamp(wL-R.iL,-dt*2.2,dt*2.2);const ss=x=>x*x*(3-2*x);
   R.G.updateMatrixWorld(true);let far=0;if(R.iR>.001)far=krArm(R,1,thJ(R,R.tR,1),ss(R.iR));if(R.iL>.001)far=Math.max(far,krArm(R,0,thJ(R,R.tL,0),ss(R.iL)));
