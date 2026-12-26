@@ -106,7 +106,7 @@ function rutWin(R,ty,tp){const k=R.a.k;if((k!==2&&k!==3)||R.gun||R.hold||!R.cur|
   _rwO[0]=Math.atan2(-dx,-vz);_rwO[1]=Math.atan2(vy,Math.hypot(dx,vz));return _rwO;}
 function rutTask(T,R){R=R||RUT;R.cur=T;R.lk=0;R.lt=0;R.said=0;R.said2=0;R.to=rutCv(R.a).d[R.a.s[T[0]]];if(R===RUT)$('ruttask').textContent=T[1];}
 function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
-  if(pov&&R.tk){rutTask(krGt(a.k),R);return;}if(pov&&RG.on&&!R.gun){rutTask(rgTask(),R);return;}if(pov&&NV.on&&!R.gun){rutTask(nvTask(),R);return;}
+  if(pov&&R.tk){rutTask(krGt(a.k),R);return;}if(pov&&RG.on&&!R.gun){rutTask(rgTask(),R);return;}if(pov&&NV.on&&!R.gun){rutTask(nvTask(),R);return;}if(pov&&LO.on&&!R.gun){rutTask(LO.T,R);return;}
   if(HELP&&HELP.go&&HELP.k===a.k){rutTask(HELP.T,R);kjClear(R);return;}
   {const X=kbTask(a.k);if(X){rutTask(X,R);kjClear(R);return;}}
   const gnd=state==='takeoff'||state==='landing'&&landPh!=='fadeout';if((a.bl||a.tw)&&gnd){const T=rutBrT(a.k);if(!rutBrace()&&saTask(a,R,pov)){}else if(R.cur!==T)rutTask([T[0],rutBrace()?T[1]:'Riding in the waist',T[2],''],R);if(Math.abs(R.to-R.s)>.05){R.s=R.to;R.v=0;}return;}   /* penembak bola duduk di waist semasa takeoff dan landing, masuk ke bola selepas berlepas */
@@ -182,5 +182,5 @@ function rutStep(dt){
   P.m.updateMatrixWorld(true);_rA.y+=bob-R.dk*.16;_rA.x+=sway;const cs=Math.cos(R.yaw),sn=Math.sin(R.yaw);_rA.z/=BZ;camera.position.copy(P.m.localToWorld(_rA));
   const sh=shake*.026;{const e=Math.min(1,dt*20);R.n1=(R.n1||0)+(rnd(-1,1)-(R.n1||0))*e;R.n2=(R.n2||0)+(rnd(-1,1)-(R.n2||0))*e;}camera.quaternion.setFromEuler(_rE.set(clamp(R.pit+userPitch-R.dk*.38+R.n1*sh,-1.5,1.4),R.yaw+userYaw+R.n2*sh,R.sr*.35+Math.sin(R.h)*.010*en)).premultiply(P.m.getWorldQuaternion(_rQ));
   if(body)krEye(body);{const z=body&&body.sh||0,k=KRON.t;_rB.set(CU.x+Math.sin(k*57)*.0011*z,CU.y+Math.sin(k*49+1)*.0013*z,0).applyQuaternion(P.m.getWorldQuaternion(_rQ));camera.position.add(_rB);}(R.ce=R.ce||new THREE.Vector3()).copy(camera.position);P.m.worldToLocal(R.ce);R.ce.z*=BZ;if(body){krEyeAt(body,RUT.yaw,clamp(RUT.pit,-1.5,1.2),_rB);R.ce.copy(_rB);}   /* tanpa gerakan kepala pemain: pemain menoleh tidak mengubah kerja badan */
-  gnKick();hfMark();}   /* mata sebenar: arah pandang dikira dari sini, bukan dari titik laluan */
+  if(LO.on||LO.w>0)loCam(dt);gnKick();hfMark();}   /* mata sebenar: arah pandang dikira dari sini, bukan dari titik laluan */
 //   /* mata duduk di kepala badan bertulang, bukan kamera terapung */

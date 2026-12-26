@@ -382,8 +382,8 @@ function addHole(local,store){
   const sp=new THREE.Sprite(holeMat);const z=rnd(.28,.5);sp.scale.set(z,z,1);sp.position.copy(local);sp.renderOrder=5;bomber.add(sp);holeS.push(sp);
   if(store){camp.holes=camp.holes||[];camp.holes.push([local.x,local.y,local.z]);if(camp.holes.length>90){camp.holes.shift();const o=holeS.shift();bomber.remove(o);}}
 }
-function holesClear(){holeS.splice(0).forEach(o=>bomber.remove(o));patchS.splice(0).forEach(o=>bomber.remove(o));}
-function holesLoad(){holesClear();(camp.holes||[]).forEach(h=>addHole(new V3(h[0],h[1],h[2]),false));(camp.patches||[]).forEach(h=>{const sp=new THREE.Sprite(patchMat);const z=.34+((h[3]*7)%1)*.26;sp.scale.set(z,z,1);sp.material.rotation=0;sp.position.set(h[0],h[1],h[2]);sp.renderOrder=4;bomber.add(sp);patchS.push(sp);});}
+function holesClear(){holeS.splice(0).forEach(o=>bomber.remove(o));patchS.splice(0).forEach(o=>bomber.remove(o));ripClear();}
+function holesLoad(){holesClear();ripLoad();(camp.holes||[]).forEach(h=>addHole(new V3(h[0],h[1],h[2]),false));(camp.patches||[]).forEach(h=>{const sp=new THREE.Sprite(patchMat);const z=.34+((h[3]*7)%1)*.26;sp.scale.set(z,z,1);sp.material.rotation=0;sp.position.set(h[0],h[1],h[2]);sp.renderOrder=4;bomber.add(sp);patchS.push(sp);});}
 let sndWh=0;
 function sndInside(hull){
   if(!AC||muted)return;
@@ -405,7 +405,7 @@ function hitFleet(T,p,dmg){
     CREW.forEach(g=>{g.gugup=Math.max(g.gugup,2.5*g.sk.nerve);});
     if(Math.random()<0.12){const g=CREW[(Math.random()*CREW.length)|0];if(g.sk.nerve>.5)radio(`${g.full}: ${pick(['I am hit! I am hit!','They got me!','Ugh, I am hit!','Took one in the arm... still shooting!','Hit! Not bad, not good either!'])}`);}
     crewHit(hq,dmg);
-    {const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;if(dmg>=1.6)addFlak(bomber,lp,dmg>=2.2);else addHole(lp,true);}sndInside(Math.abs(hq.x)<2.1&&hq.z<6.5);}
+    {const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;if(dmg>=1.6)addFlak(bomber,lp,dmg>=2.2);else addHole(lp,true);}if(!FLK.in)ripShell(p,dmg);sndInside(Math.abs(hq.x)<2.1&&hq.z<6.5);}
     if(Math.random()<0.25)try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
   }else sndHitMe(clamp(90/camera.position.distanceTo(p),0.05,0.6));
   damageAt(T,hq,dmg*6);
@@ -486,6 +486,7 @@ function updateFleet(dt,time,vis){
       T.fireT[i]-=dt;
       if(T.fireT[i]<=0&&!T.spread[i]){
         if(Math.random()<.65){T.fire[i]=false;try{addSoot(T,i);}catch(e){}radio(T.isPlayer?`Pilot: Fire is out. Feathering ${DE?'the '+(i<2?'left':'right')+' engine':'number '+(i+1)}.`:`${T.name}: Fire is out.`);}
+        else if(T.isPlayer&&P.xb>0){P.xb--;T.fireT[i]=rnd(4,7);radio('Pilot: First bottle did not hold it. Firing the next one.');}
         else{T.spread[i]=true;radio(T.isPlayer?'Pilot: Fire is spreading to the wing!':`${T.name}: Fire is spreading to the wing!`);}
       }
       if(T.spread[i]){
@@ -567,7 +568,7 @@ function gunnerTick(g,o,dt,find){
       const sc=g.sk.scatter*2.1*hm*(1+1.3*Math.min(1.5,g.gugup))*(1-TUN.tw*g.sk.lead*g.sk.lead*Math.min(1,g.wk/.7)*(1-.6*Math.min(1,g.gugup)));
       gD.x+=rnd(-1,1)*sc;gD.y+=rnd(-1,1)*sc;gD.z+=rnd(-1,1)*sc;gD.normalize();if((g.ti===0||g.gk===0)&&finLine(gD.x,gD.y,gD.z))return;
       spawnBullet('a',o,gD,650,Math.min(1.35,Math.max(.95,d/650+.25)),0.6,g);{const dd=o.length();if(dd<2600&&!(g.kind==='crew'&&RUT.on&&RUT.k===g.ti)&&(!DE||(g.mz=(g.mz||0)+1)%2)){spawnPart('flash',o.x+gD.x*1.5,o.y+gD.y*1.5,o.z+gD.z*1.5,0,0,0,dd<500?2.2:dd<1200?4:7,-.5,.065,SPEED);if(dd<700)spawnPart('fire',o.x+gD.x*2.2,o.y+gD.y*2.2,o.z+gD.z*2.2,gD.x*6,gD.y*6,gD.z*6,.7,.5,.09,SPEED);}}if(NET.role==='host'&&g.kind==='wing'&&NET.wf.length<12)NET.wf.push([g.wi,g.gk,q2(gD.x),q2(gD.y),q2(gD.z)]);g.aimV=g.aimV||new V3();g.aimV.copy(gD);g.aimT=.5;g.jl=.09;g.fired=(g.fired||0)+1;S.ammo--;if(g.kind==='crew'){const gk=SUB&&CREW[SUB.k]===g?SUB.v:g.ti;gnFire(gk);if(!DE&&(gk===2||gk===3||gk===6||gk===7)&&(S.bl=(S.bl||0)+1)>=TLB){S.bl=0;S.r0=undefined;S.rl=btLoad(gk,rnd(4.5,6));g.burst=0;}}
-      if(Math.random()<TUN.jm*jamMul()*kjJam(S)){S.jam=1;S.jamT=rnd(4,9);g.burst=0;const gj=DE&&g.kind==='crew'&&g.ti===1&&gjStart();if(g.kind==='crew')BT.cv[g.ti]=mt+(gj?20:S.jamT);if(!gj&&g.kind==='crew'&&Math.random()<.6)radio(`${g.name}: ${pick(['Gun jammed! Clearing it!','Jam! Give me a second!','Stoppage on my gun!','My fifties just quit on me!','Gun is stuck! Cover my sector!'])}`);}
+      if(Math.random()<TUN.jm*jamMul(g.kind==='crew'?g.ti:-1)*kjJam(S)){S.jam=1;S.jamT=rnd(4,9);g.burst=0;const gj=DE&&g.kind==='crew'&&g.ti===1&&gjStart();if(g.kind==='crew')BT.cv[g.ti]=mt+(gj?20:S.jamT);if(!gj&&g.kind==='crew'&&Math.random()<.6)radio(`${g.name}: ${pick(['Gun jammed! Clearing it!','Jam! Give me a second!','Stoppage on my gun!','My fifties just quit on me!','Gun is stuck! Cover my sector!'])}`);}
     }
   }else{
     g.wait-=dt;
@@ -743,7 +744,7 @@ function flakBurst(x,y,z,real){
          9-30 m lubang serpihan sederhana, 30-60 m jarang satu serpihan kecil */
       FLK.nh=(FLK.nh||0)+(dd<30?1:0);const n=dd<9?7:dd<30?Math.ceil((30-dd)/7):(Math.random()<(1-(dd-30)/30)*.12?1:0);
       if(n>0){T.fkm=mt;(FLK.dS||(FLK.dS=new Set())).add(T.m);}
-      for(let k=0;k<n;k++)if(dd<9||Math.random()<.85){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,dd<9?rnd(4,7):dd<30?rnd(1.5,3):rnd(.8,1.4));if(T===P)hitP=true;}
+      FLK.in=1;for(let k=0;k<n;k++)if(dd<9||Math.random()<.85){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,dd<9?rnd(4,7):dd<30?rnd(1.5,3):rnd(.8,1.4));if(T===P)hitP=true;}FLK.in=0;if(T===P&&dd<30)ripFlak(x,y,z,dd);
     }
     for(const e of escorts){const de=Math.hypot(x-e.m.position.x,y-e.m.position.y,z-e.m.position.z);if(de<60&&Math.random()<(1-de/60)*0.7)hitEscort(e,{dmg:rnd(1.5,3),pos:e.m.position});}
     if(d<1200&&mt-FLK.msgT>25&&state==='play'){FLK.msgT=mt;show('Flak! Hold her steady!');radio(pick(['Hank: Thick flak ahead! Brace yourselves!','Zeke: Look at that sky. Black with flak.','Pilot: Flak ahead. Stay in formation!','Walt: Here it comes. Flak, all around.','Ray: Heavy flak over the zone. Hold your course.']));}

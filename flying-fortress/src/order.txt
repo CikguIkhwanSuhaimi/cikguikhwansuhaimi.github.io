@@ -35,6 +35,8 @@ kru
 hidup
 muka
 kabin
+lubang
+perisai
 kerja
 tali
 bantu
@@ -61,6 +63,7 @@ orang
 pangkalan
 semangat
 turun
+pentas
 photo
 lobi
 net

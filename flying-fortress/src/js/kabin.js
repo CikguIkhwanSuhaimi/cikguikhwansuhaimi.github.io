@@ -23,7 +23,7 @@ let CAB=null,SH=null;const KB={gap:0,pt:[],fx:[],ex:null,sg:75,cool:0};
 /* [k kru, hentian, arah dinding x, y, z, tangan kiri?] */
 const KBS=DE?[[1,'mid',1,.12,.35],[1,'aft',-1,.40,1.45],[1,'aft',1,.42,1.30],[0,'aft',1,.42,-2.72]]:[[7,'aft',1,.32,.75],[7,'aft',-1,.30,.55],[7,'help',-1,.36,1.35],[0,'bay',-1,.55,-4.35]];
 const KBF=DE?[[1,'aft',.26,-.71,1.22],[1,'tail',-.24,-.66,2.35]]:[[7,'aft',-.42,-.76,1.10],[7,'help',.30,-.78,2.75],[0,'aux',.36,-.17,-5.05]];
-const kbTask=k=>bbTask(k)&&bbQuiet()?bbTask(k):btOn(k)?BT.run.T:CAB&&CAB.go&&CAB.k===k&&(CAB.fire||!rutNear())?CAB.T:SH&&SH.k===k?SH.T1:SH&&SH.v===k?SH.T2:null;
+const kbTask=k=>bbTask(k)&&bbQuiet()?bbTask(k):btOn(k)?BT.run.T:CAB&&CAB.go&&CAB.k===k&&(CAB.fire||!rutNear())?CAB.T:SH&&SH.k===k?SH.T1:SH&&SH.v===k?SH.T2:ripTk(k);
 const kbFire=k=>btOn(k)||!!(CAB&&CAB.go&&CAB.fire&&CAB.k===k);
 const kbFree=k=>{const c=crw(k);return !c.dead&&!c.hurt&&!(c.ox>0)&&!(HELP&&(HELP.k===k||HELP.v===k))&&!(SUB&&SUB.k===k)&&!(BB.hp&&BB.hp.k===k)&&!(BB.cr&&BB.cr.k===k)&&!(BB.gj&&BB.gj.k===k)&&!(cur===k&&!RUT.on);};
 function kbHit(a){if(state!=='play'||CAB||KB.cool>0||NET.role==='client'||!KRON.v||rutBomb())return;const r=Math.random();if(r<.035*a)kbStart(true);else if(r<.13*a)kbStart(false);}
@@ -37,6 +37,7 @@ let kbTx=null;function kbTex(){if(kbTx)return;const c=document.createElement('ca
   kbTx=[c,h,p].map(q=>new THREE.CanvasTexture(q));}
 function kbMk(){kbTex();const W=ACT[0].W,c=CAB,g=c.g=new THREE.Group();g.position.set(...c.p);W.add(g);
   if(c.fire){c.f=[];for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:kbTx[0],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));s.userData.a=[rnd(-.11,.11),rnd(-.09,.09),rnd(0,6),rnd(.7,1.2)];g.add(s);c.f.push(s);}const q=new THREE.Mesh(new THREE.CircleGeometry(.24,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x0b0a09,transparent:true,opacity:.0,depthWrite:false}));q.position.y=.006;g.add(q);c.sc=q;}
+  else if((c.rp=ripWall(c.p)))c.h=null;
   else{const s=c.p[0]>0?-1:1,h=new THREE.Mesh(new THREE.PlaneGeometry(.24,.24).rotateY(s*Math.PI/2),new THREE.MeshBasicMaterial({map:kbTx[1],transparent:true,alphaTest:.1,fog:false}));g.add(h);c.h=h;}}
 function kbExt(R){if(KB.ex)return KB.ex;const g=KB.ex=new THREE.Group(),r=new THREE.MeshPhongMaterial({color:0xa01c12,specular:0x664444,shininess:40}),b=new THREE.MeshLambertMaterial({color:0x8a7440});const c=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.24,14),r);g.add(c);const t=new THREE.Mesh(new THREE.CylinderGeometry(.020,.036,.05,12),b);t.position.y=.145;g.add(t);const n=new THREE.Mesh(new THREE.CylinderGeometry(.007,.011,.06,8).rotateX(Math.PI/2),b);n.position.set(0,.16,-.045);g.add(n);ACT[0].W.add(g);return g;}
 const kbPalm=(R,sd,o)=>{o.set((sd?1:-1)*.078,-.285,-.062);R.B[sd?6:4].localToWorld(o);return R.W.worldToLocal(o);};
@@ -54,7 +55,7 @@ function cabStep(dt){KB.cool=Math.max(0,KB.cool-dt);const c=CAB;if(!c)return;c.t
   else{if(RUT.on&&!muted&&AC&&(c.st=(c.st||0)-dt)<0){c.st=.22;const d=Math.hypot(RUT.p.x-c.p[0],RUT.p.z-c.p[2]);if(d<4)noiseBurst(.34,'bandpass',900,700,.045*(1-d/4));}
     if(at){c.w+=dt;if(c.w>.5&&!c.pl){c.pl=new THREE.Mesh(new THREE.PlaneGeometry(.30,.30).rotateY((c.p[0]>0?-1:1)*Math.PI/2),new THREE.MeshLambertMaterial({map:kbTx[2],side:THREE.DoubleSide}));ACT[0].W.add(c.pl);sfxClunk(.3);}}
     if(c.pl){const f=clamp((c.w-.5)/1.1,0,1),s=c.p[0]>0?-1:1;c.pl.position.set(c.p[0]+s*(.012+.16*(1-f)),c.p[1]-.10*(1-f),c.p[2]);if(c.w>1.7&&!c.k1){c.k1=1;if(RUT.on)sfxClunk(.5);}if(c.w>3.1&&!c.k2){c.k2=1;if(RUT.on)sfxClunk(.5);}}
-    if(c.w>4.4){radio(HDSP[c.k]+': Covered. That wind can stay outside.');c.g.remove(c.h);c.g.position.set(0,0,0);c.g.add(c.pl);c.go=0;const Q=hdBrain(c.k);CAB=null;KB.cool=55;KB.pt.push(c.g);kbTrim();if(Q)rutNext(Q);return;}}}
+    if(c.w>4.4){radio(HDSP[c.k]+': Covered. That wind can stay outside.');if(c.h)c.g.remove(c.h);if(c.rp)c.rp.cv=1;c.g.position.set(0,0,0);c.g.add(c.pl);c.go=0;const Q=hdBrain(c.k);CAB=null;KB.cool=55;KB.pt.push(c.g);kbTrim();if(Q)rutNext(Q);return;}}}
 function kbTrim(){while(KB.pt.length>7){const g=KB.pt.shift();ACT[0].W.remove(g);}}
 function kbEnd(){const c=CAB;if(!c)return;if(c.pl)ACT[0].W.remove(c.pl);ACT[0].W.remove(c.g);CAB=null;KB.cool=20;if(KB.ex)KB.ex.visible=false;const Q=hdBrain(c.k);if(Q)rutNext(Q);}
 /* pemadam di tangan kanan kru yang bertugas */

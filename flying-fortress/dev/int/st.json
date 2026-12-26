@@ -1,0 +1,5 @@
+[["wide","window.__n=20;camp=newCamp();camp.th=DE?'bob':'eur';camp.m=9;camp.cr=300;camp.kills=14;camp.up.arm=1;ensureCamp();camp.crew.forEach((r,i)=>{r.msn=9;r.k=i;r.xp=12;r.st=i*9});menuBoot();document.body.classList.remove('menu');$('screen').classList.remove('menu');BSU.tab='crew';showBase()"],
+["zeke","stgSel(2)"],["frank","stgSel(5)"],["pilot","stgSel(8)"],["hank","stgSel(0)"],
+["curt","BSU.tab='up';STG.up='curt';showBase()"],["curt1","camp.up.curt=1;showBase()"],["curt2","camp.up.curt=2;showBase()"],["armr","STG.up='armr';showBase()"],["armr2","camp.up.armr=1;showBase()"],["armr3","camp.up.armr=2;showBase()"],
+["ext","STG.up='ext';showBase()"],["ext1","camp.up.ext=1;showBase()"],["ext2","camp.up.ext=2;showBase()"],["arm0","camp.up.arm=0;STG.up='arm';showBase()"],["arm1","camp.up.arm=1;showBase()"],["arm2","camp.up.arm=2;showBase()"],["arm3","camp.up.arm=3;showBase()"],
+["hang","STG.up='hang';showBase()"],["hosp","STG.up='hosp';showBase()"],["tank","STG.up='tank';showBase()"],["ship","BSU.tab='ship';showBase()"],["menu","stgOff();saved=camp;showMenu()"]]

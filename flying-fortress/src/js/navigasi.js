@@ -87,9 +87,9 @@ addEventListener('resize',()=>NV.on&&nvSize());
 
 /* ---------- KAD KERJA: beritahu pemain ada sesuatu berlaku pada kru lain, tekan sekali terus ke mata dia ---------- */
 const JB={k:-1,i:'',t:0,n:{},cd:0,go:0};
-function jbFind(){if(RG.j&&!RG.on)return['rg',RGK,'SIGNAL COMING IN'];if(NV.due&&!NV.on)return['nv',NVK,'POSITION CHECK'];const nm=k=>CREW[k]&&CREW[k].name;
+function jbFind(){if(RG.j&&!RG.on)return['rg',RGK,'SIGNAL COMING IN'];if(NV.due&&!NV.on)return['nv',NVK,'POSITION CHECK'];for(const o of RIP)if(!o.kb&&o.at&&o.at.length&&!o.seen)return['rip'+o.id,o.at[0][0],'HOLE IN THE SKIN · LOOK OUT'];const nm=k=>CREW[k]&&CREW[k].name;
   if(HELP&&HELP.t>=0&&HELP.k!==undefined&&nm(HELP.v))return['help'+HELP.v,HELP.k,'HELPING '+nm(HELP.v).toUpperCase()];if(GJ.on)return['gj',1,'HIS GUN IS STUCK'];if(!DE&&BB.cr)return['cr',BB.cr.k,'CRANKING THE BALL TURRET'];if(BT.run)return['bt',BT.run.k,'RUNNING AMMUNITION'];return null;}
-function jbStep(dt){const e=$('jobc');if(JB.go>0){JB.go-=dt;if(JB.o==='rg'&&rgCan()){JB.go=0;rgOpen();}else if(JB.o==='nv'&&nvCan()){JB.go=0;nvOpen();}}
+function jbStep(dt){const e=$('jobc');if(JB.go>0){JB.go-=dt;if(JB.o==='rg'&&rgCan()){JB.go=0;rgOpen();}else if(JB.o==='nv'&&nvCan()){JB.go=0;nvOpen();}else if(JB.o&&JB.o.slice(0,3)==='rip'&&loCan()){JB.go=0;loOpen();}}
   let f=null;if(state==='play'&&NET.role!=='client'&&!TRN.on&&!ext&&!RUT.tk&&!RG.on&&!NV.on&&!BS.on&&!BS.wait&&!BC.on&&!rutBomb()&&!rutNear()&&!paused&&!firing&&!(mt<4)){f=jbFind();if(f&&(RUT.on&&RUT.k===f[1]||RUTA.findIndex(a=>a.k===f[1])<0||crw(f[1]).dead))f=null;}
   if(f&&f[0]!==JB.i){if((JB.n[f[0]]||0)>=(f[0]==='rg'||f[0]==='nv'?9:2))f=null;else{JB.i=f[0];JB.k=f[1];JB.t=0;JB.n[f[0]]=(JB.n[f[0]]||0)+1;e.innerHTML=`<b>${crw(f[1]).name.toUpperCase()}</b><span>${f[2]}</span>`;}}
   if(!f){JB.i='';}else{JB.t+=dt;if(JB.t>18)f=null;}const v=f?'block':'none';if(e.style.display!==v)e.style.display=v;}

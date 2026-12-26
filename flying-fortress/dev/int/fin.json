@@ -1,0 +1,2 @@
+[["crew","window.__n=40;camp=newCamp();camp.th=DE?'bob':'eur';camp.m=9;camp.cr=300;ensureCamp();camp.crew.forEach((r,i)=>{r.msn=9;r.k=i;r.xp=12;r.st=i*9});camp.crew[3].out=2;menuBoot();document.body.classList.remove('menu');$('screen').classList.remove('menu');BSU.tab='crew';showBase()"],
+["rest","stgSel(DE?5:7)"],["hosp","stgSel(3)"],["front","stgSel(8)"],["buy0","BSU.tab='up';STG.up='curt';showBase();return camp.cr"],["buy1","window.__n=70;$('ubuy').click();return camp.cr+' '+camp.up.curt"],["arm","window.__n=40;STG.up='arm';showBase()"]]

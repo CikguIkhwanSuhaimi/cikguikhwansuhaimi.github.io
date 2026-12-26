@@ -167,6 +167,7 @@ function netFxPlay(x){
   if(x[1]==='e')explode(p,x[5]||1,false);
   else if(x[1]==='b'){bombPct=x[5]|0;dropBombs();}
   else if(x[1]==='t'){placeTarget();}
+  else if(x[1]==='r'){const k=1/(Math.hypot(x[2],x[3])||1),u=new V3(x[2]*k*4,x[3]*k*4,x[4]/BZ),v=new V3(0,x[3]*.3,x[4]/BZ);P.m.updateMatrixWorld(true);P.m.localToWorld(u);P.m.localToWorld(v);ripNew(ripTry(u,v,x[5]));}
   else if(x[1]==='h'){{const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;addHole(lp,false);}}sparks(p,3,0);sndHitMe(1);shake=Math.max(shake,.35);if(x[5]>=1.3)hurtFlash=Math.max(hurtFlash,.6);}
 }
 function netClientStart(h){

@@ -6,7 +6,7 @@ function wsReset(){WS.lv=WS.hot=WS.fat=0;WS.k.length=WS.q.length=WS.wq.length=0;
 /* di atas kawasan musuh: dari pantai masuk hingga pantai keluar */
 function wsHostile(){if(state!=='play')return false;if(rstate==='bomb')return true;if(rstate==='in')return rs/Math.max(sT,1)>.28;if(rstate==='out')return(rs-sT)/Math.max(routeL-sT,1)<.5;return false;}
 function wsCan(k){return state==='play'&&KRON.v&&WSD[k]!==undefined&&!GOFF.has(k)&&!!CREW[k]&&kbFree(k)&&!rutBz(k)&&!(rutBomb()&&!(RUTA.find(a=>a.k===k)||{}).fx)&&!(BT.run&&BT.run.k===k)&&!(SH&&(SH.k===k||SH.v===k))&&!(CAB&&CAB.k===k)&&!(HELP&&HELP.k===k);}
-const wsHold=k=>!(k===(DE?0:7)&&(RG.on||RG.j||TRN.on))&&!(k===(DE?5:6)&&(NV.on||NV.due||TRN.on&&TRN.c==='nav'))&&!(BB.gj&&BB.gj.k===k)&&!(BB.cr&&BB.cr.k===k)&&!(BB.hp&&BB.hp.k===k)&&!!(WS.k[k]&&WS.k[k].on);
+const wsHold=k=>!(LO.on&&LO.k===k)&&!(RPX.job&&RPX.job.k===k)&&!(k===(DE?0:7)&&(RG.on||RG.j||TRN.on))&&!(k===(DE?5:6)&&(NV.on||NV.due||TRN.on&&TRN.c==='nav'))&&!(BB.gj&&BB.gj.k===k)&&!(BB.cr&&BB.cr.k===k)&&!(BB.hp&&BB.hp.k===k)&&!!(WS.k[k]&&WS.k[k].on);
 /* arah sekarang yang laras sepatutnya tuju, dan jelingan mata yang mendahului laras */
 function wsDir(k,o){const s=WS.k[k];if(!s||s.y===undefined)return null;const c=Math.cos(s.p);return o.set(-Math.sin(s.y)*c,Math.sin(s.p),-Math.cos(s.y)*c);}
 const _wsD=new THREE.Vector3(),_wsE=new THREE.Vector3();

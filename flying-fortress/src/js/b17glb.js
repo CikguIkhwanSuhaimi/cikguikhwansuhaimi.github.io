@@ -30,6 +30,12 @@ vec2 cuDrop(vec2 u,float k,float t){vec2 r=vec2(0.0);for(int L=0;L<2;L++){float 
 const GLDK={value:DE?1:0};
 /* bahan: cat olive (OD) diwarna semula dari logam kosong, ikut arah permukaan; versi kapal sendiri ada potongan NEARU */
 const GLFP={value:0},BAYU={value:0};   /* 1 = pandangan gunner sendiri: kaca kapal sendiri hampir jernih (tak kabur) */
+/* lubang koyak pada kapal sendiri: 6 paling banyak; garis koyak sama untuk kulit luar, dinding dalam dan bibir logam (lubang.js) */
+const RIPU={uRp:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4())},uRn:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,1,0,0))},uRc:{value:0}};
+const ripGLSL=()=>`uniform vec4 uRp[6];uniform vec4 uRn[6];uniform float uRc;
+bool ripCut(vec3 p){p.z*=${BZ.toFixed(6)};for(int i=0;i<6;i++){if(float(i)>=uRc)break;vec3 d=p-uRp[i].xyz;float r=uRp[i].w;if(dot(d,d)>r*r*2.0+.06)continue;vec3 n=uRn[i].xyz;float h=dot(d,n);if(h>.10||h<-.24)continue;vec3 a=normalize(vec3(n.y,-n.x,0.0)),b=cross(n,a);vec2 q=vec2(dot(d,a),dot(d,b));float s=uRn[i].w,t=atan(q.y,q.x);if(length(q)<r*(.80+.14*sin(t*2.0+s)+.09*sin(t*5.0+s*1.3)+.055*sin(t*8.0+s*2.1)+.05*sin(t*13.0+s*3.7)))return true;}return false;}
+`;
+function ripSh(sh){Object.assign(sh.uniforms,RIPU);sh.fragmentShader=sh.fragmentShader.replace('void main() {',ripGLSL()+'void main() {\nif(uRc>.5&&ripCut(vOP))discard;');}
 /* sempadan lubang pintu bom (bingkai badan) */
 function bayGLSL(inn){return DE?`vOP.z>-5.14&&vOP.z<-3.80&&abs(vOP.x)>.385&&abs(vOP.x)<.74&&vOP.y<${inn?'(abs(vOP.x)>.70?-.79:-.875)':'-.62'}`:`vOP.z>-4.34&&vOP.z<-2.12&&abs(vOP.x)<.64&&vOP.y<${inn?'-1.085':'-.95'}`;}
 function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.mats[key])return GLB.mats[key];
@@ -55,7 +61,7 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
       ${own?CUA:''}
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
     if(own&&glass)f=f.replace('void main() {',CUG+'void main() {');
-    sh.fragmentShader=f;};
+    sh.fragmentShader=f;if(own&&!glass)ripSh(sh);};
   m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'')+(glass?'gl':'');
   return GLB.mats[key]=m;}
 const CUA=`{vec3 q=vOP;q.z*=.942;vec3 an=abs(vON);vec2 u=an.x>max(an.y,an.z)?q.zy:an.y>an.z?q.zx:vec2(q.x*sign(q.x+.0001),q.y);

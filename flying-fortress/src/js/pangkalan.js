@@ -21,7 +21,7 @@ function pbOn(){if(!pbReady())return false;const kc=camp;camp=pbCamp();
   gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(62.5,62.5);groundTile=960;ground.position.y=-3.4;GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x=GROT.x0=GROT.z=GROT.z0=0;
   const si=pbSlot();AFX.rsv=[si];afSetup('land');AFX.rsv=null;pbPlace(si);pbNear(AFX.slots[si],75);
   try{if(camp){holesLoad();refreshLivery();}}catch(e){}
-  PB.wet=weather==='fog'||weather==='over';pbClear();pbPad();pbCast();pbTally(PB.g);camp=kc;$('frost').style.opacity=0;PB.on=true;PB.key=pbKey();PB.t=0;PB.sh=0;PB.st=0;pbShot(0);return true;}
+  PB.wet=weather==='fog'||weather==='over';pbClear();STG.cast='work';pbPad();pbCast();pbTally(PB.g);camp=kc;$('frost').style.opacity=0;PB.on=true;PB.key=pbKey();PB.t=0;PB.sh=0;PB.st=0;pbShot(0);return true;}
 const pbSlot=()=>{let b=0,bd=1e9;AFX.slots.forEach((s,i)=>{const d=Math.hypot(s.x-(DE?-330:-520),s.z-(DE?-700:-760));if(d<bd){bd=d;b=i;}});return b;};
 /* keluar: garaj dan permulaan misi memanggil resetFleet, jadi di sini hanya barang menu sendiri */
 function pbOff(){if(!PB.on)return;PB.on=false;PB.g&&(PB.r.visible=false);pbClear();P.cut=false;if(PB.fall)PB.fall.visible=false;camera.up.set(0,1,0);GROT.on=false;if(P.m.userData.crew)P.m.userData.crew.visible=true;}
@@ -154,13 +154,13 @@ function pbShots(){const C=PB.C,D=PB.dog;return DE?[
    {a:[-9.6,1.9,-13.2],b:[-8.6,2.3,-14.2],l:[-1.7,3.5,-7.4],f:46,T:10}];}
 function pbShot(i){const L=pbShots();PB.sh=i%L.length;PB.S=L[PB.sh];PB.st=0;}
 const _pc=new THREE.Vector3(),_pd=new THREE.Vector3(),_pq=new THREE.Quaternion();
-function pbCam(dt){const S=PB.S;if(!S)return;PB.st+=dt;if(PB.st>S.T-.45&&!PB.cut){PB.cut=1;const f=$('fade');f.style.opacity=.96;setTimeout(()=>{if(PB.on)pbShot(PB.sh+1);PB.cut=0;f.style.opacity=0;},430);}
+function pbCam(dt){if(STG.on){stgCam(dt);return;}const S=PB.S;if(!S)return;PB.st+=dt;if(PB.st>S.T-.45&&!PB.cut){PB.cut=1;const f=$('fade');f.style.opacity=.96;setTimeout(()=>{if(PB.on)pbShot(PB.sh+1);PB.cut=0;f.style.opacity=0;},430);}
   const u=sstep(0,S.T,PB.st),k=.5*u+.5*Math.min(1,PB.st/S.T);_pc.set(S.a[0]+(S.b[0]-S.a[0])*k,S.a[1]+(S.b[1]-S.a[1])*k,S.a[2]+(S.b[2]-S.a[2])*k);(PB.cp=PB.cp||new THREE.Vector3()).copy(_pc);const m=S.m||S.l;_pd.set(S.l[0]+(m[0]-S.l[0])*k,S.l[1]+(m[1]-S.l[1])*k,S.l[2]+(m[2]-S.l[2])*k);
   PB.g.updateWorldMatrix(true,false);camera.up.set(0,1,0).transformDirection(PB.g.matrixWorld);camera.position.copy(PB.g.localToWorld(_pc));camera.lookAt(PB.g.localToWorld(_pd));const W=innerWidth,H=innerHeight,pt=H>W;if(Math.abs(camera.fov-S.f)>.01||camera.near!==.15){camera.fov=S.f;camera.near=.15;camera.updateProjectionMatrix();}camera.setViewOffset(W,H,pt?0:-W*.17,pt?H*.09:0,W,H);}
 /* ---- setiap bingkai ---- */
 function pbStep(dt){if(state!=='menu'){if(PB.on)pbOff();return;}if(garageOn){return;}if(!PB.on){if(pbReady()&&!PB.w){PB.w=1;const f=$('fade');f.style.opacity=1;setTimeout(()=>{PB.w=0;if(state==='menu'&&!garageOn&&!PB.on)pbOn();f.style.opacity=0;},420);}return;}
   dt=Math.min(dt,.05);PB.t+=dt;ORG.T+=dt;P.m.rotation.set(0,0,0);P.m.position.set(0,0,0);P.cut=true;if(P.m.userData.crew)P.m.userData.crew.visible=false;if(P.m.userData.crewT)P.m.userData.crewT.visible=false;if(P.m.userData.crewB)P.m.userData.crewB.visible=false;
-  pbBall(dt);for(const A of PB.A){if(A.act)A.act(A,dt,PB.t+A.id*3);orStep(A,dt);}pbDog(dt);if(PB.dog)dogStep(PB.dog,dt);pbFall(dt);afStep(dt,time);pbSnd(dt);}
+  pbBall(dt);for(const A of PB.A){if(A.act)A.act(A,dt,PB.t+A.id*3);orStep(A,dt);}ripStep(dt);kitStep();if(STG.cast!=='line')pbDog(dt);else if(PB.dog){const D=PB.dog;D.st='sit';D.wag=.4;D.lk=PB.cp||null;D.fc=.12;}if(PB.dog)dogStep(PB.dog,dt);pbFall(dt);afStep(dt,time);pbSnd(dt);}
 /* bunyi pangkalan: burung, angin, enjin jauh */
 function pbSnd(dt){if(!AC||muted||AC.state!=='running')return;PB.bz=(PB.bz===undefined?2:PB.bz)-dt;if(PB.bz<0){PB.bz=rnd(2.5,8);if(PB.wx!=='over'&&PB.wx!=='fog'&&GSN.s.value<.4){const t0=AC.currentTime,f0=rnd(2600,4200),n=2+(Math.random()*5|0);for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*rnd(.09,.16);o.frequency.setValueAtTime(f0*rnd(.9,1.1),t);o.frequency.exponentialRampToValueAtTime(f0*rnd(1.1,1.5),t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.010,t+.01);g.gain.exponentialRampToValueAtTime(.0002,t+.07);o.connect(g);g.connect(master);o.start(t);o.stop(t+.09);}}else noiseBurst(1.4,'lowpass',500,260,.03);}
   if(PB.S&&PB.sh===2&&!DE){PB.wz=(PB.wz||1)-dt;if(PB.wz<0){PB.wz=rnd(.5,1.6);noiseBurst(.03,'bandpass',rnd(2400,3400),1800,.030);}}}

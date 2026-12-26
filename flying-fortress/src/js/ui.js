@@ -162,26 +162,26 @@ function showBase(){$('screen').classList.remove('brief');
   T.ship=(BSU.let?`<div class="blet"><b>LETTER FOR ${BSU.let.nm.toUpperCase()}</b>${BSU.let.t}</div>`:'')
     +sec('Our aircraft',(DE?[['Left engine',p.e[0]],['Right engine',p.e[2]]]:p.e.map((v,i)=>['Engine '+(i+1),v])).concat([['Left wing',p.wl],['Right wing',p.wr],['Hull',p.hull],['Tail',p.tail]]).map(x=>cond(x[0],x[1])).join(''))
     +sec(DE?'The Kette':'The squadron',c.fort.map(f=>`<div class="br"><span>${fname(f)}</span><em style="color:${f.out>0?'#ffb04a':'#8fd06a'}">${f.out>0?`back in ${f.out} mission${f.out>1?'s':''}`:'ready'}</em></div>`).join(''));
-  T.crew=`<div class="bp">${c.crew.map((r,i)=>GOFF.has(i)?'':`<div class="bw"><div class="bwn"><small>${TN[i]}</small><span>${r.full}${(r.k||0)>=5?' ★':''}</span></div><div class="bws"><em style="color:${stc(r.st||0)}">${r.out>0?'resting':STN_(r.st||0)}</em>${(r.st||0)>=55&&!(r.out>0)?`<button class="sm" data-rest="${i}">REST</button>`:''}</div><div class="bwk"><span><b>${r.msn||0}</b> missions</span><span><b>${r.k||0}</b> kills</span><span><b>${r.xp}</b> XP</span></div></div>`).join('')}</div>`;
-  T.up=`<div class="bp">${Object.keys(UPN).map(k=>{const L=lvl(k),mx=L>=3,no=c.cr<upCost(k);return `<div class="bu"><div><span>${UPN[k][0]}</span><s>${[0,1,2].map(n=>`<i class="${n<L?'on':''}"></i>`).join('')}</s><p>${UPN[k][1]}</p></div>${mx?'<em>MAX</em>':`<button class="sm" data-u="${k}" ${no?'disabled':''}>${upCost(k)}<small>${no?'need '+(upCost(k)-c.cr)+' more':'credit'}</small></button>`}</div>`;}).join('')}</div>`;
+  if((q==='crew'||q==='up')&&!stgOpen(q)){T.crew=T.up='<div class="bn">Loading the base...</div>';setTimeout(()=>{if(BSU.tab===q&&document.querySelector('#card.basec'))showBase();},900);}
+  else if(q==='crew')T.crew=stgCrewH();else if(q==='up')T.up=stgUpH();else stgOff();
   const J=c.log.filter(l=>l.d),jl=J[J.length-1],log=c.log.slice().reverse();
   T.rec=`<div class="bst"><div><b>${c.m}</b>missions</div><div><b>${c.yk}</b>your kills</div><div><b>${c.med.length}</b>medals</div></div>`
     +(jl?`<div class="bq">"${jl.d.split('. ')[0].replace(/\.$/,'')}."<small>${jl.by||''}, chapter ${jl.m}</small><button id="book">OPEN CREW JOURNAL</button></div>`:'')
     +sec('Mission log',log.map(l=>`<div class="bl"><b>${l.m}</b><div><span>${TGT[l.t]?TGT[l.t].n:'Target'}</span><p>${l.ok?(l.ab?'Aborted':`Bombs ${l.b<0?'not dropped':l.b+'%'}`):'Your ship was lost'} · kills ${l.k} · lost ${l.l}</p></div></div>`).join('')||none)
     +sec('Wall of honour',(c.fallen||[]).slice().reverse().map(x=>`<div class="br"><span>${x.nm}</span><em>mission ${x.m}, ${x.fate==='kia'?'killed':'missing'}</em></div>`).join('')||none)
     +sec('Lost ships',c.mem.slice().reverse().map(x=>`<div class="br"><span>${x.n}</span><em>mission ${x.m}, ${x.why}</em></div>`).join('')||none);
-  const tired=c.crew.some((r,i)=>!GOFF.has(i)&&(r.st||0)>=55&&!(r.out>0)),buy=Object.keys(UPN).some(k=>lvl(k)<3&&c.cr>=upCost(k));
-  $('card').className='card basec';
+  const tired=c.crew.some((r,i)=>!GOFF.has(i)&&(r.st||0)>=55&&!(r.out>0)),buy=Object.keys(UPN).some(k=>lvl(k)<KMX[k]&&c.cr>=upCost(k));
+  const sg=STG.on;$('card').className='card basec'+(sg?' sg':'');
   $('card').innerHTML=`<div class="bh"><div class="bht"><div><h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1} of ${tourN()}</p></div><div class="bcr"><b>${c.cr}</b>credit</div></div>
   <div class="btb">${[['ship','SHIP',0],['crew','CREW',tired],['up','UPGRADES',buy],['rec','RECORDS',0]].map(t=>`<button data-bt="${t[0]}" class="${q===t[0]?'on':''}">${t[1]}${t[2]?'<i></i>':''}</button>`).join('')}</div></div>
-  <div class="bb">${T[q]}</div>
+  ${sg?`<div id="stgv"></div>${q==='crew'?`<div id="stgn">${STR.filter(z=>!GOFF.has(z[0])).map(z=>`<b data-k="${z[0]}">${stgRec(z[0])?stgNm(z[0]).split(' ').pop():z[0]===8?'Pilot':'Co-pilot'}</b>`).join('')}</div>`:''}`:''}<div class="bb">${T[q]}</div>
   <div class="bf"><button id="tomenu" class="ghost">MENU</button>${NET.role==='host'?'<button id="tolob" class="ghost">LOBBY</button>':''}<button id="tomap" class="pri">PICK MISSION</button></div>`;
   $('screen').scrollTop=BSU.same?keep:0;BSU.same=0;const re=()=>{BSU.same=1;showBase();};
   document.querySelectorAll('#card [data-bt]').forEach(b=>b.addEventListener('click',()=>{BSU.tab=b.dataset.bt;showBase();}));
   if($('tolob'))$('tolob').addEventListener('click',()=>{for(const p in NET.rem)NET.rem[p].rd=0;menuBoot();setMenuLook(true,false);showCoop('');});
-  document.querySelectorAll('#card button[data-u]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.u;if(c.cr>=upCost(k)&&lvl(k)<3){c.cr-=upCost(k);c.up[k]++;saveCamp();re();}}));
-  $('tomap').addEventListener('click',()=>{BSU.tab='ship';showWake();});
-  $('tomenu').addEventListener('click',()=>{saved=camp;showMenu();});
+  if(sg)stgWire();
+  $('tomap').addEventListener('click',()=>{BSU.tab='ship';stgOff();showWake();});
+  $('tomenu').addEventListener('click',()=>{stgOff();saved=camp;showMenu();});
   if($('book'))$('book').addEventListener('click',()=>showBook());
   document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;saveCamp();re();}));
 }
@@ -218,7 +218,7 @@ $('pquit').addEventListener('click',()=>{const b=$('pquit');if(TRN.on){setPause(
   if(NET.role==='host'&&coopQ){setPause(false);try{recAdd();}catch(e){}firing=false;lobEnd('abort');return;}
   try{recAdd();}catch(e){}
   try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
-    camp.P={e:P.e.map(R),wl:R(P.wl),wr:R(P.wr),hull:R(P.hull),tail:R(P.tail)};camp.aborts=(camp.aborts||0)+1;
+    camp.P={e:P.e.map(R),wl:R(P.wl),wr:R(P.wr),hull:R(P.hull),tail:R(P.tail)};camp.aborts=(camp.aborts||0)+1;ripFix(false,rp);
     camp.log=camp.log||[];camp.log.push({m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:-1,k:stats.kills,l:stats.lost,ok:true,ab:1,yk:YOU.kills,h:holeS.length});if(camp.log.length>25)camp.log.shift();
     camp.offers=null;saveCamp();}}catch(e){}
   location.reload();});

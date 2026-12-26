@@ -402,7 +402,7 @@ const WXN={clear:'clear',over:'overcast',haze:'haze',fog:'dense fog (enemies see
 const rookNm=()=>{const used=new Set([...camp.crew.map(c=>c.nm),...CREW.map(g=>g.name)]);const pool=ROOKNM.filter(n=>!used.has(n));const a=pool.length?pool:ROOKNM;return a[(Math.random()*a.length)|0];};
 const newRook=()=>{const n=rookNm();return{full:(DE?'Gefr. ':'Pvt. ')+n,nm:n,kind:'rook',base:-1,xp:0,out:0,msn:0};};
 function newCamp(){
-  return{th:curTh,m:0,cr:50,up:{hang:0,hosp:0,arm:0,tank:0},kills:0,lost:0,yk:0,med:[],fort:WNAMES.map(n=>({n,out:0,gen:1})),mem:[],log:[],tg:{},
+  return{th:curTh,m:0,cr:50,up:{curt:0,armr:0,ext:0,arm:0,hang:0,hosp:0,tank:0},kills:0,lost:0,yk:0,med:[],fort:WNAMES.map(n=>({n,out:0,gen:1})),mem:[],log:[],tg:{},
     crew:VET.map((v,i)=>({full:v[0],nm:v[1],kind:'vet',base:i,xp:0,out:0,msn:0})),
     P:{e:[100,100,100,100],wl:100,wr:100,hull:100,tail:100},offers:null,offersM:-1};
 }
@@ -420,8 +420,8 @@ const STN=AMCAP.map(()=>({ammo:0,jam:0,jamT:0}));
 CREW.forEach((g,i)=>{g.stn=STN[i];g.ti=i;});
 const lvl=k=>camp.up[k]||0;
 function loadAmmo(){btReset();STN.forEach((s,i)=>{s.ammo=DE?DRUM:1e9;s.ck=undefined;s.bl=0;s.rl=0;s.jam=0;s.jamT=0;});ammoWarn=[1,1,1,1,1,1,1,1];}
-const jamMul=()=>(COLD[weather]||1)*(1-0.15*lvl('arm'));
-const jamP=h=>(0.00022+0.0011*h*h)*jamMul()*1.5;
+const jamMul=k=>kitHot(k)?1+((COLD[weather]||1)-1)*.25-.40:(COLD[weather]||1);   /* pemanas: hanya senapang yang ada pad */
+const jamP=h=>(0.00022+0.0011*h*h)*jamMul(cur)*1.5;
 const sndClick=()=>{noiseBurst(.03,'highpass',3000,3000,.12);tone(900,600,.03,.06,'square');};
 const sndJam=()=>{noiseBurst(.14,'bandpass',900,300,.3);tone(240,90,.1,.15,'sawtooth');};
 function skOf(r){
@@ -446,7 +446,7 @@ function applyRoster(){
 }
 function applyP(){
   const c=camp.P;P.e=c.e.slice();P.wl=c.wl;P.wr=c.wr;P.hull=c.hull;P.tail=c.tail;
-  P.ok=true;P.state='form';recomputeHp(P);
+  P.ok=true;P.state='form';recomputeHp(P);P.xb=lvl('ext');
 }
 /* ---- laluan ---- */
 /* pangkat (XP = misi + kill): USAAF Pvt. > Cpl. > Sgt. > S/Sgt. > T/Sgt.; Luftwaffe Gefr. > Ogefr. > Uffz. > Fw. > Ofw. (pegawai tidak dinaikkan) */
@@ -683,7 +683,7 @@ function resetFleet(){
   CLG=0;bombs.splice(0).forEach(b=>b.m.parent&&b.m.parent.remove(b.m));clouds.forEach(c=>placeCloud(c,false));fars.forEach(f=>{f.m.position.y=f.oy;f.jo=null;});asmEnd();
   const FS=formSlots();placeSquadrons();wingmen.forEach((w,wi)=>{w.base.set(FS[wi][0],FS[wi][1],FS[wi][2]);initComp(w);w.ok=true;w.sayT=0;w.state='form';w.t=0;w.vel.set(0,0,0);w.m.rotation.set(0,0,0);w.m.position.copy(w.base);w.m.visible=true;if(!w.m.parent)scene.add(w.m);w.gunners.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;g.stn=null;});});
   CREW.forEach(g=>{g.kills=0;g.claims=0;g.burst=0;g.gugup=0;});YOU.kills=0;YOU.claims=0;
-  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.sk=0;stats.enhS=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
+  stats.shots=stats.hits=stats.kills=stats.lost=0;stats.clk={};stats.spawned=0;stats.efired=0;stats.ehit=0;stats.esc=0;stats.elost=0;stats.sk=0;stats.enhS=0;stats.rip=0;stats.kst=0;stats.cs={};chT=12;heat=0;over=false;firing=false;flakRate=0.12;
 }
 
 function launch(o,vi,vo){
@@ -727,6 +727,7 @@ function crewHit(q,dmg){
   for(let i=0;i<GUNPOS.length;i++){const s=GUNPOS[i],d=Math.hypot(q.x-s[0],q.y-s[1],q.z-s[2]);if(d<bd){bd=d;bi=i;}}
   if(bi<0)return;
   if(Math.random()>CASU*clamp(dmg/0.6,1,4)*(1-bd/3.6))return;
+  {const w=kitShield(bi,q,dmg);if(w){kitSaved(bi,w);return;}}
   const r=Math.random(),lv=r<.85?1:2; /* versi ringan: tiada kematian kru */
   if(cur===bi){
     hurtY=Math.max(hurtY,lv>1?2:1);hurtFlash=1;show(lv>1?'You are badly hurt!':'You are hurt!');
@@ -784,6 +785,7 @@ function endMission(kind){
   const dmgNow={e:P.e.slice(),wl:P.wl,wr:P.wr,hull:P.hull,tail:P.tail};
   const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
   camp.P=lostP?{e:[100,100,100,100],wl:100,wr:100,hull:100,tail:100}:{e:dmgNow.e.map(R),wl:R(dmgNow.wl),wr:R(dmgNow.wr),hull:R(dmgNow.hull),tail:R(dmgNow.tail)};
+  try{ripFix(lostP,rp);if(lostP)kitLost(notes);}catch(e){}
   if(lostP){camp.holes=[];camp.patches=[];}else if(camp.holes&&camp.holes.length){const rem=camp.holes.splice(0,Math.ceil(camp.holes.length*Math.min(1,(rp+10)/100)));camp.patches=camp.patches||[];rem.forEach(h=>{if(Math.random()<.5)camp.patches.push([h[0],h[1],h[2],Math.random()*6.28]);});if(camp.patches.length>40)camp.patches.splice(0,camp.patches.length-40);}
   ensureCamp();
   const tg0=(mis&&camp.tg[mis.t])||0;
@@ -852,7 +854,7 @@ function endMission(kind){
   <tr><td style="white-space:nowrap">· Other ${DE?'Heinkels':'fortresses'}</td><td style="text-align:center">${wc}</td><td>${wk}</td></tr><tr><td style="white-space:nowrap">· ${DE?'Bf 109 escort':escW('Mustang')}</td><td style="text-align:center">${ec}</td><td>${ek}</td></tr>
   <tr><td style="white-space:nowrap"><b>Enemies downed</b></td><td></td><td><b>${stats.kills}</b></td></tr></table>
   <p style="font-size:11px;opacity:.7;margin:2px 0">Claimed = gunners who scored hits. Confirmed = the one who brought it down.</p>
-  <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>${NV.fx&&NV.fx.length?`<tr><td>Your position fixes</td><td><b>${NV.fx.length}, best ${DE?Math.round(Math.min(...NV.fx))+' km':Math.round(Math.min(...NV.fx)*.621)+' miles'} out</b></td></tr>`:''}${NV.wr*KMU>=6?`<tr><td>Farthest off course</td><td><b>${nvKm(NV.wr)}</b></td></tr>`:''}${BS.res&&BS.txt&&bombDropped?`<tr><td>Your bombs</td><td><b>${BS.txt.charAt(0)+BS.txt.slice(1).toLowerCase()}</b></td></tr>`:''}
+  <table><tr><td>Bombs on target</td><td><b>${bombPct}%</b></td></tr>${stats.rip?`<tr><td>Flak holes in the skin</td><td><b>${stats.rip}${(camp.rips||[]).length&&!lostP?`, ${camp.rips.length} still open`:''}</b></td></tr>`:''}${stats.kst?`<tr><td>Splinters stopped by armour</td><td><b>${stats.kst}</b></td></tr>`:''}${NV.fx&&NV.fx.length?`<tr><td>Your position fixes</td><td><b>${NV.fx.length}, best ${DE?Math.round(Math.min(...NV.fx))+' km':Math.round(Math.min(...NV.fx)*.621)+' miles'} out</b></td></tr>`:''}${NV.wr*KMU>=6?`<tr><td>Farthest off course</td><td><b>${nvKm(NV.wr)}</b></td></tr>`:''}${BS.res&&BS.txt&&bombDropped?`<tr><td>Your bombs</td><td><b>${BS.txt.charAt(0)+BS.txt.slice(1).toLowerCase()}</b></td></tr>`:''}
   <tr><td>${DE?'Heinkels':'Fortresses'} safe</td><td><b>${alive}/5</b></td></tr>
   ${SQ.lost+SQ.strag+SQ.sea+SQ.late?`<tr><td>Other squadrons</td><td><b>${12-SQ.lost-SQ.strag-SQ.sea}/12</b>${SQ.late?` <small>${SQ.late} late</small>`:''}${SQ.sea?` <small>${SQ.sea} ditched</small>`:''}</td></tr>`:''}
   <tr><td>Your hull</td><td><b>${lostP?0:Math.round(P.hp)}%</b></td></tr>
@@ -868,7 +870,7 @@ function endMission(kind){
 }
 /* ---- skrin: pengenalan, pangkalan, peta ---- */
 let selO=0,selIn=1,selOut=1;
-const UPN={hang:['Hangar','repairs more of the ship each mission'],hosp:['Crew training','crew gain skill faster, wounded recover sooner'],arm:['Armoury','guns jam less'],tank:DE?['Escort fuel','Bf 109 escort flies +25 km']:['Mustang tanks','escort flies +130 km']};
+const UPN={curt:DE?['Beam armour','Stops most splinters that come through the plates']:['Flak curtains','Stops most splinters that come through the curtain'],armr:DE?['Rear armour','Protects the cabin from fire dead astern']:['Flak vests','Stops most splinters that hit the chest or back. The waist gunners already have theirs'],ext:['Engine fire bottles','One more try when the first bottle fails'],arm:['Gun heaters','Heated guns jam far less in the cold'],hang:['Hangar','More of the ship repaired after each mission'],hosp:['Crew training','Skill grows faster, wounded men return sooner'],tank:DE?['Escort fuel','Bf 109 escort flies 25 km farther']:['Mustang tanks','Escort flies 130 km farther']};
 const upCost=k=>50*(lvl(k)+1);
 function setMenuLook(on,gar){
   document.body.classList.toggle('menu',on);
@@ -962,6 +964,7 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early, a late escort can be called in, and a bearing home saves fuel. If you leave it, he tries it himself.</p>
   <p style="font-size:12.5px;line-height:1.5">Navigation: the forecast wind is never quite right, so the ship drifts off its line. Pick ${NVN.toUpperCase()}, tap CHART, take bearings on two radio stations and give the pilot a new heading. The map in flight shows where he thinks you are.</p>
+  <p style="font-size:12.5px;line-height:1.5">Holes and equipment: a big splinter can tear a real hole in the skin. Go to a man near it and tap LOOK OUT. At the base, UPGRADES shows each item where it sits on the ship, and it only stops splinters that pass through it. If the ship is lost, her equipment goes with her and the depot pays back half.</p>
   <button id="bk" class="pri">BACK</button>`;
   $('bk').addEventListener('click',showMenu);
 }
