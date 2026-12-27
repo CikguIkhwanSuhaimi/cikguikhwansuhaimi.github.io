@@ -1,0 +1,6 @@
+exec(open('/tmp/nat.py').read().replace("json.dump(","0 and json.dump("))
+a=[]
+for i in range(4):
+  r=run(i,1);r[1]=r[1].replace("const n=UP(16000,BOT);","UP(30);DTS.w={ss:['exact','off','none','exact'][%d],self:1,er:3};if(%d===3){CREW[2].hurt=2;CREW[2].dead=true;}loseP('ditch');const n=UP(16000,BOT);"%(i,i));a.append(r)
+c="window.__n=1;"+SH+"menuBoot();showBoot();document.querySelector('.trc[data-c=ditch]').click();document.querySelector('#card .trw.on .trgo').click();UP(40);const T=[];let lp='',ck=0;const BOT=()=>{ck++;if(!TRN.on)return ck>60;const id=TRN.hE&&TRN.hE.id,S=TRN.S[TRN.i];const g=TRN.i+(WD.on?WD.ph:'');if(g!==lp){lp=g;T.push(g+' '+$('trt').textContent+'@'+Math.round(ck/30));}if(WD.on){if(WD.ph==='final'){const tt=(WD.k1?10.7:9)-WD.t;if(tt<.3)wdBrace();}if(WD.ph==='out'){const q=WD.L.find(z=>!z.end&&wdCan(z));WD.hold=q?q.id:WD.ab>=WD.n-1?'cut':'';}if(WD.ph==='sea'&&WD.bd<WD.d0*1.12)wdFlare();return false;}if(id==='wtbtn'&&ck%20===19)TRN.hE.click();if(WT.on&&!WT.j&&ck%30===29){const q=WTI.find(z=>!WT.out[z[0]]);wtStart(q[0],2,0);}if(WT.j&&WT.j.ph==='swing'&&wtGood())wtHeave();return false;};const n=UP(9000,BOT);return Math.round(n/30)+'s '+T.join(' | ')+' >> '+$('card').innerText.slice(0,160).replace(/\\n+/g,' / ')"
+a.append(["kursus",c]);json.dump(a,open('/tmp/nat2.json','w'))

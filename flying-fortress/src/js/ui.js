@@ -12,7 +12,7 @@ function nextLeg(){bt={};fuel=1;fuelSaid=100;fuelShort=false;
   const df=dif();
   afs=AFS.map(a=>({nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s)}));
   flz=[...COAST.map(c=>({x:c.x,y:c.y,r:COR,k:.8})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[t].x,y:TGT[t].y,r:65,k:TGT[t].flak*.55}];flakBuild(t);
-  rs=0;cdReset();rstate='in';wstate='fight';bombDropped=false;bombPct=0;ff=1;
+  rs=0;cdReset();ebReset();wtReset();rstate='in';wstate='fight';bombDropped=false;bombPct=0;ff=1;
   show(`LEG ${endLeg+1}: ${TGT[t].n}`);radio('Navigator: Next leg. New target selected, we are not going home.');
 }
 /* Endless = shuttle run (gaya Operation Frantic): mendarat di pangkalan hadapan, isi minyak dan peluru, baiki sedikit, berlepas semula. Kerosakan terkumpul sampai jatuh. */
@@ -69,7 +69,7 @@ function endlessDebrief(kind){
   let best=0;try{best=+localStorage.getItem(ENDK)||0;if(score>best){localStorage.setItem(ENDK,String(score));}}catch(e){}
   const nb=score>best;
   $('card').className='card';
-  $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?(DE?'ANTON IS DOWN':'FORTRESS 1 IS DOWN'):'Mission over'}</p>
+  $('card').innerHTML=`<h1>ENDLESS OVER</h1><p class="sub">${kind==='down'?(DE?'ANTON IS DOWN':'FORTRESS 1 IS DOWN'):'Mission over'}</p>${WD.res?`<p class="sub">${WD.res.t}</p>`:''}
   <table><tr><td>Legs flown</td><td><b>${endLeg}</b></td></tr><tr><td>Enemies downed</td><td><b>${stats.kills}</b></td></tr><tr><td>${DE?'Heinkels':'Fortresses'} lost</td><td><b>${stats.lost}</b></td></tr><tr><td>Flight time</td><td><b>${Math.round(mt/60)} min</b></td></tr><tr><td>Score</td><td><b>${score}</b></td></tr><tr><td>Best</td><td><b>${Math.max(best,score)}${nb?' (NEW!)':''}</b></td></tr></table>
   ${gcHTML()}<button id="again">AGAIN</button><br><button id="bk" class="ghost">MENU</button>`;
   $('screen').classList.remove('off');gcPlay();

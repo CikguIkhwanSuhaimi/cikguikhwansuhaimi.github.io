@@ -116,7 +116,7 @@ function escW(s){s=String(s);if(typeof escP47!=='function'||!escP47())return s;r
 const SUBPROP=/^(I|I’[a-z]+|I'[a-z]+|Berlin|Biggin|Bremen|Cologne|Dover|Emden|England|Filton|Gelsenkirchen|Hamburg|Hawkinge|Hornchurch|Kenley|Kiel|Leuna|London|Lorient|Manston|Normandy|North|Portland|Regensburg|Saint-Nazaire|Schweinfurt|Thames|Willi|Karl|Woolston|Wilhelmshaven|Control|Pilot|Navigator|Fortress|Mustang|Spitfire|Hurricane|Germany|American|British|English|God|Lord|Heinz)$/;
 function subFix(t){if(DE)return t;return t.replace(/\b(By my figures|Just so you know|So I was thinking|According to my map|Down here in the bathtub|For the record|If you ask me|In Spain we used to say|Get this|Hey, fellas|Gentlemen|Listen up|Alright, boys),\s+([A-Z][A-Za-z’']*)/g,(m,a,w)=>SUBPROP.test(w)?m:a+', '+w[0].toLowerCase()+w.slice(1));}
 function radio(msg){
-  if(TRN.on&&!TRN.say)return;
+  if(TRN.on&&!TRN.say&&!WD.on)return;
   if(state==='play'&&Math.abs(NV.off)*KMU>12&&/(You are|exactly|:) on course/i.test(msg))return;   /* jangan kata di laluan bila sebenarnya tersasar */
   if(state==='menu'||SQ.mute||(NY.mute>0&&state==='play')||lpMute(String(msg)))return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}

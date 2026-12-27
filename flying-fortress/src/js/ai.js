@@ -343,7 +343,7 @@ function damageAt(T,q,amt){
     const was=T.e[ei];T.e[ei]=Math.max(0,was-amt);if(T.e[ei]>0&&Math.random()<amt*TUN.ef)T.e[ei]=0;   /* minyak, kawalan kipas atau penyejuk kena: enjin mati terus */
     
     if(was>0&&T.e[ei]<=0){if(pl){show(`${ENGU(ei)} out!`);radio(`Pilot: ${ENGN(ei)} is out. ${DE?'We cannot hold height on one engine.':'We are slowing down.'}`);}else radio(`${T.name}: ${ENGN(ei)} is out!`);}
-    if(pl)juHit(ei,amt);if(!T.fire[ei]&&T.e[ei]<60&&Math.random()<0.12*Math.min(2.5,amt/3))ignite(T,ei);
+    if(was>0&&T.e[ei]<=0&&!TRN.on&&Math.random()<(amt>=2?.16:.05)){if(pl){T.e[ei]=1;ebBlow(ei,'hit');}else{ebShow(T,ei);if(Math.random()<.5)ebTear(T,ei);}}if(pl)juHit(ei,amt);if(!T.fire[ei]&&T.e[ei]<60&&Math.random()<0.12*Math.min(2.5,amt/3))ignite(T,ei);
   }else if(Math.abs(q.x)>(DE?1.05:2.1)){
     const k=q.x<0?'wl':'wr',li=q.x<0?0:1,was=T[k];
     T[k]=Math.max(0,was-amt*0.8);
@@ -461,7 +461,7 @@ function updateFleet(dt,time,vis){
     }
     const work=T.e.filter(v=>v>0).length;
     if(!vis){const cp=.62+.38*juPow(T)/4;T.v+=(90*(FRM.on?Math.min(cp+(work===4?.05:0),FRM.p+clamp((T.fd||0)/250,-.03,.06)):cp)-T.v)*Math.min(1,dt*0.25);if(FRM.on)T.fd=(T.fd||0)+(90*FRM.p-T.v)*dt;
-    T.sink=work>=3?0:(work===2?2.5:work===1?5:8);
+    T.sink=work>=3?0:(work===2?2.5:work===1?5:8);if(T.isPlayer)T.sink*=wtK();
     if(climbV>0)T.sink-=climbV*(work/4);
     else if(FRM.on){if(work>=3)T.sink+=FRM.s;T.fy=(T.fy||0)+(T.sink-FRM.s)*dt;if(work>=3){if(T.fy>3&&(!T.isPlayer||AL<5490)){T.sink-=1.6;T.fy-=1.6*dt;}else if(T.fy<-3){T.sink+=1.2;T.fy+=1.2*dt;}}}}
     if(!T.isPlayer){if(!vis){
@@ -497,7 +497,7 @@ function updateFleet(dt,time,vis){
     engStatus(T);
     if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140&&!(m===bomber&&FPV&&!(DE&&ckOn));m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.crewB)m.userData.crewB.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
     m.userData.props.forEach((pg,i)=>{const run=T.e[i]>0&&!T.cut&&!(T.cutE&&T.cutE[i]);let sp=pg.userData.sp;if(sp===undefined)sp=run?40:0;
-      const tg=run?40:T.isPlayer&&JU.wm[i]&&!T.cut?13:0;sp+=(tg-sp)*Math.min(1,dt*(tg>sp?3:(T.cut?.55:1.6)));if(!run&&sp<.4)sp=0;pg.userData.sp=sp;pg.rotation.z+=sp*dt;   /* cakera kabur bila laju; perlahan = bilah nampak */
+      const tg=run?40:T.isPlayer&&JU.wm[i]&&!T.cut?13+26*EB.rp[i]:0;sp+=(tg-sp)*Math.min(1,dt*(tg>sp?3:(T.cut?.55:1.6)));if(!run&&sp<.4)sp=0;pg.userData.sp=sp;pg.rotation.z+=sp*dt;   /* cakera kabur bila laju; perlahan = bilah nampak */
       const on=sp>14;pg.children.forEach(c=>{c.visible=c.userData.hub||(c.material.isDisc?on:!on);});});
     m.updateMatrixWorld(true);
     if(Math.random()<dt*20){

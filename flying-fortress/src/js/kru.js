@@ -29,7 +29,7 @@ function krFree(R,st){if(st!==(KRG[R.a.k]||[])[0]&&st!==(KRR[R.a.k]||[])[0]&&!kr
 const krAct=k=>ACT.find(A=>A.a.k===k);
 const krGS=A=>rutCv(A.a).d[A.a.s[KRG[A.a.k][0]]];   /* senapang sendiri */
 /* gunner tidak menembak selagi dia belum sampai ke senapang */
-function krAway(i){if(SUB&&SUB.k===i)return true;if(DE&&i===1&&KRON.v&&PJ.cu<.95&&!(cur===1&&!RUT.on))return true;if(RUT.on&&i===RUT.k)return !!RUT.tk||!RUT.gun||Math.abs(RUT.s-rutCv(RUT.a).d[RUT.a.s[KRG[i][0]]])>.3;if(!KRON.v)return false;if(i===1&&!DE&&BO.dn)return true;if(i===1&&DE&&PJ.cu<.95)return true;const A=krAct(i);return !!A&&(Math.abs(A.s-krGS(A))>.3||A.w<.6);}
+function krAway(i){if(WT.gn&&(i===2||i===3))return true;if(SUB&&SUB.k===i)return true;if(DE&&i===1&&KRON.v&&PJ.cu<.95&&!(cur===1&&!RUT.on))return true;if(RUT.on&&i===RUT.k)return !!RUT.tk||!RUT.gun||Math.abs(RUT.s-rutCv(RUT.a).d[RUT.a.s[KRG[i][0]]])>.3;if(!KRON.v)return false;if(i===1&&!DE&&BO.dn)return true;if(i===1&&DE&&PJ.cu<.95)return true;const A=krAct(i);return !!A&&(Math.abs(A.s-krGS(A))>.3||A.w<.6);}
 const krS=(i,d)=>{const A=krAct(RUTA[i].k);return A?A.s:d;};
 function krBack(){const A=krAct(RUT.k);if(!A)return;A.s=RUT.s;A.v=0;A.yaw=RUT.yaw;A.pit=RUT.pit;A.p.copy(RUT.p);krHd(A,false);rutNext(A);}
 let krG=null,krG2=null;

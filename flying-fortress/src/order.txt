@@ -64,6 +64,7 @@ sasar
 radioop
 navigasi
 jurutera
+letup
 isyarat
 perawat
 pemerhati
@@ -77,6 +78,7 @@ semangat
 lagu
 kesan
 turun
+ditch
 pentas
 photo
 lobi

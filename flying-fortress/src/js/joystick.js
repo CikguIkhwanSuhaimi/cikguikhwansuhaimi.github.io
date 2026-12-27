@@ -23,7 +23,7 @@ addEventListener('gamepadconnected',()=>{gpFind();});addEventListener('gamepaddi
 /* ---- tekan butang skrin ---- */
 const gpVis=e=>{if(!e||e.disabled)return false;const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;const c=getComputedStyle(e);return c.visibility!=='hidden'&&c.display!=='none'&&c.pointerEvents!=='none'&&+c.opacity>.05;};
 function gpTap(e){if(!e)return false;const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:77,pointerType:'gamepad',clientX:r.left+r.width/2,clientY:r.top+r.height/2};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o));if(e.isConnected)e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:o.clientX,clientY:o.clientY}));return true;}
-const GPU=['bailbtn','o2btn','bsbtn','rgbtn','nvbtn','egbtn','mdbtn','obbtn','cdbtn','lobtn','jobc','tkskip'];
+const GPU=['bailbtn','o2btn','bsbtn','rgbtn','nvbtn','egbtn','mdbtn','obbtn','cdbtn','wtbtn','lobtn','jobc','tkskip'];
 const gpFirst=L=>{for(const i of L){const e=$(i);if(e&&gpVis(e))return e;}return null;};
 /* arahan ikut peranti: skrin sentuh kekal, controller sebut stick dan butang */
 function gpTx(t){if(!GP.on||!t)return t;const g=k=>gpGl(GP.bnd[k]);for(const[a,b]of[[/Hold your finger on the wound/g,'Keep the right stick on the wound and hold '+g('use')],[/Put your finger on the ring, the arrow follows/g,'Point the right stick and the arrow follows'],[/Circle around his arm/g,'Circle the right stick around his arm'],[/Turn the valve around twice/g,'Circle the right stick twice to open the valve'],[/Drag right to pull the knot, let go in the green/g,'Push the right stick right to pull the knot, press '+g('use')+' in the green'],[/Drag right and let go in the green/g,'Push the right stick right and press '+g('use')+' in the green'],[/Drag the screen/g,'Move the right stick'],[/Drag the (compass strip|dial|ground|arrow|hose)/g,'Move the $1 with the right stick'],[/Turn until the tone/g,'Turn with the right stick until the tone'],[/Drag to look around/g,'Look around with the right stick'],[/Drag to look/g,'Look with the right stick'],[/DRAG TO HOLD/g,'RIGHT STICK: HOLD'],
@@ -73,7 +73,7 @@ function gpMenu(R,hit,rep,dt){if(photo&&R.id==='phui'){if(R.classList.contains('
   if(photo){PH.jx=GP.lx;PH.jy=GP.ly;gpLook(dt);}else if(garageOn)gpLook(dt);}
 const gpKey=e=>e.id||[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+a.value).join()+'|'+(e.dataset.k||e.dataset.uk||e.dataset.ck?'':e.textContent.trim().slice(0,24));
 /* ---- panel stesen ---- */
-function gpPanel(hit,rep,dt,down){const X=GP.sx+GP.lx*.35;if(PIL.on){if(hit('take')){pilGo();return true;}if(hit('gun'))pilFin();}
+function gpPanel(hit,rep,dt,down){if(WD.on)return wdPad(hit,rep,dt,down);const X=GP.sx+GP.lx*.35;if(PIL.on){if(hit('take')){pilGo();return true;}if(hit('gun'))pilFin();}
   if(RG.on){if(RG.st<=1){const v=X*620*dt;if(v){RG.dg=true;RG.f=clamp(RG.f+v,3000,6200);GP.rg=1;}else if(GP.rg){GP.rg=0;RG.dg=false;}}
     else if(RG.st===2){const L=[...$('rgo').querySelectorAll('button')].filter(b=>!b.disabled);if(L.length){if(!L.includes(GP.foc))gpFocus(L[0],false);const i=L.indexOf(GP.foc);if(rep('vgun')||rep('lx-'))gpFocus(L[(i+L.length-1)%L.length],false);else if(rep('vcrew')||rep('lx+'))gpFocus(L[(i+1)%L.length],false);if(hit('use'))gpTap(GP.foc);}}
     else if(RG.st===3){const k=down('use')||down('fire');if(k!==!!GP.kd){GP.kd=k;rgKey(k);}}

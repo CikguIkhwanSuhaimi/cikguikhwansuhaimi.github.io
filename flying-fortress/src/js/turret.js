@@ -781,7 +781,7 @@ function goTurret(i,auto){
   if(!walk){if(i!==cur&&state==='play'){const f=$('tfade');if(f){f.style.transition='none';f.style.opacity='.75';void f.offsetWidth;f.style.transition='opacity .22s ease-out';f.style.opacity='0';}}setTurret(i,auto);}
 }
 function applyView(dt,time,wash){
-  if(SG.jump&&sgCam(time))return;
+  if(WD.on&&wdCam())return;if(SG.jump&&sgCam(time))return;
   const T=TURRETS[cur];
   if(RUT.on){if(ext||!rutOk()){rutEnd();}}
   if(RUT.on){}else if(T.yl<Math.PI)userYaw=clamp(userYaw,-T.yl,T.yl);else{while(userYaw>Math.PI)userYaw-=2*Math.PI;while(userYaw<-Math.PI)userYaw+=2*Math.PI;}

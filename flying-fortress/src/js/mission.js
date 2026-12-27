@@ -702,7 +702,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();JB.n={};JB.i='';
+  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();ebReset(1);wtReset();JB.n={};JB.i='';
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -714,7 +714,7 @@ function startGame(){
 function loseP(cause){
   if(state!=='play')return;
   state='down';downT=0;firing=false;P.ok=false;P.state='lost';dnCause=cause;downSign=Math.random()<.5?-1:1;SG.res={kind:'down',where:cause==='ditch'?'sea':sgWhere()};SG.wantJump=false;
-  tlAdd(cause==='ditch'?'Fortress 1 ditched':'Fortress 1 shot down');
+  tlAdd(cause==='ditch'?'Fortress 1 ditched':SG.low?'Fortress 1 abandoned, too low to go on':'Fortress 1 shot down');if(cause==='ditch'&&wdOk()){WD.pend=1;firing=false;$('fade').style.opacity=1;setTimeout(()=>{WD.pend=0;if(state!=='down')return;try{wdStart();}catch(e){console.warn('ditch',e);wdOff();endMission('down');}$('fade').style.opacity=0;},650);return;}
   if(cause==='sayap'||cause==='ekor')glbSplit(bomber,P.brk||(cause==='ekor'?'tail':'wl'));
   show('FORTRESS 1 IS DOWN!');
   if(!SG.bailSaid)radio(cause==='ditch'?'Pilot: No power left. Ditching! Brace!':'Pilot: Lost control! Everybody out! BAIL OUT!');SG.bailSaid=0;
@@ -754,7 +754,7 @@ function endMission(kind){juHome();
   if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down'||kind==='neut')endlessDebrief('down');else showShuttle(kind);return;}
   $('clr').style.display='none';$('hurt').style.opacity=0;
   const lostP=kind==='down'||kind==='neut',WH=(SG.res&&SG.res.where)||'occ',ditch=lostP&&dnCause==='ditch'&&kind!=='neut';
-  const cFate=()=>kind==='neut'?'interned':ditch?(Math.random()<.8?'rescued':'lost'):sgFate(WH);
+  const wr=ditch?WD.res:null;WD.res=null;const cFate=i=>kind==='neut'?'interned':wr?wr.f(i):ditch?(Math.random()<.8?'rescued':'lost'):sgFate(WH);
   const acc=stats.shots?Math.round(100*stats.hits/stats.shots):0;
   const wk=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+g.kills,0),0);
   const wc=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+(g.claims||0),0),0);
@@ -766,9 +766,9 @@ function endMission(kind){juHome();
   const notes=[];
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];if(g.off)return;
-    if(g.sub){r.out=Math.max(0,r.out-1);if(r.out===0)r.bk=camp.m+1;if(lostP){const f=cFate();if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${FATE_TXT[f]}`);}return;}
+    if(g.sub){r.out=Math.max(0,r.out-1);if(r.out===0)r.bk=camp.m+1;if(lostP){const f=cFate(i);if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${FATE_TXT[f]}`);}return;}
     let fate='ok';
-    if(g.hurt===3)fate='kia';else if(lostP){const f=cFate();fate=f==='back'||f==='rescued'?'ok':f;if(fate==='ok'&&f==='rescued')notes.push(`${r.full} ${FATE_TXT.rescued}`);}
+    if(g.hurt===3)fate='kia';else if(lostP){const f=cFate(i);fate=f==='back'||f==='rescued'?'ok':f;if(fate==='ok'&&f==='rescued')notes.push(`${r.full} ${FATE_TXT.rescued}`);}
     if(fate!=='ok'){notes.push(`${r.full} ${FATE_TXT[fate]||'missing'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
     else{
       if(g.hurt)r.hw=camp.m+1;r.msn++;r.xp+=1+lvl('hosp');r.k=(r.k||0)+(g.kills||0);promote(r,notes);
@@ -777,9 +777,9 @@ function endMission(kind){juHome();
     }
   });
   {const sc=netScore();if(sc.length>1)notes.push('Co-op scoreboard: '+sc.map(x=>x[0]+' '+x[1]).join(', '));}
-  if(lostP){const yf=kind==='neut'?'interned':ditch?(Math.random()<.85?'rescued':'lost'):sgFate(WH,1);
-    notes.unshift(`You ${FATE_TXT[yf].replace(/^was /,'were ')}${kind==='neut'?' in '+SG.res.to:''}.`);
-    if(yf!=='back'&&yf!=='rescued'){if(SET.fate==='easy'){const dd=Math.round(rnd(20,60));camp.date=(camp.date||0)+dd*864e5;notes.push(yf==='pow'||yf==='interned'?`You escaped and reached England after ${dd} days.`:`You turned up in England ${dd} days later.`);}
+  if(lostP){const yf=kind==='neut'?'interned':wr?wr.you:ditch?(Math.random()<.85?'rescued':'lost'):sgFate(WH,1);
+    if(wr)notes.push(wr.t);notes.unshift(`You ${FATE_TXT[yf].replace(/^was /,'were ')}${kind==='neut'?' in '+SG.res.to:''}.`);
+    if(yf!=='back'&&yf!=='rescued'){if(SET.fate==='easy'){const dd=Math.round(rnd(20,60));camp.date=(camp.date||0)+dd*864e5;notes.push(yf==='pow'||yf==='interned'?`You escaped and reached ${DE?'France':'England'} after ${dd} days.`:`You turned up in ${DE?'France':'England'} ${dd} days later.`);}
       else camp.over={f:yf,m:camp.m+1,d:camp.date,to:SG.res&&SG.res.to||'',k:(camp.kills||0)};}}
   if(hurtY)notes.push(hurtY>1?'You were badly hurt but recovered in hospital':'You were lightly hurt');
   const dmgNow={e:P.e.slice(),wl:P.wl,wr:P.wr,hull:P.hull,tail:P.tail};
@@ -963,6 +963,7 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early, a late escort can be called in, and a bearing home saves fuel. If you leave it, he tries it himself.</p>
+  <p style="font-size:12.5px;line-height:1.5">Engines: an engine that runs dry of oil can blow up, and its propeller can run away and tear off. Open ENGINES, slow the ship down, then stop the propeller. With too few engines we sink: pick a ${DE?"side":"waist"} gunner and tap LIGHTEN SHIP. If we go into the sea, hold on, get everybody out, and fire a flare when the rescue boat is close.</p>
   <p style="font-size:12.5px;line-height:1.5">Navigation: the forecast wind is never quite right, so the ship drifts off its line. Pick ${NVN.toUpperCase()}, tap CHART, take bearings on two radio stations and give the pilot a new heading. The map in flight shows where he thinks you are.</p>
   <p style="font-size:12.5px;line-height:1.5">Fighters while someone works: a bar offers FINISH or TO GUNS. FINISH leaves his gun empty for a moment. TO GUNS puts you on it and leaves the work undone.</p>
   <p style="font-size:12.5px;line-height:1.5">Coming home: ${RGN.toUpperCase()} must fire the two colors that belong to the hour before you cross your own coast, or your own flak opens up. In formation the lead ship usually does it.</p>

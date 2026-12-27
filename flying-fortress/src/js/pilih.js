@@ -1,19 +1,20 @@
 /* ---------- FINISH atau TO GUNS: musuh datang semasa seseorang sedang membuat tugas di stesennya ----------
    Pemain: jalur kecil di atas panel, game tidak berhenti. Terus bekerja = FINISH. Kru komputer memilih sendiri ikut skill dan gugup. Senapang yang kosong betul-betul tidak menembak. */
 const PIL={on:false,dec:'',t:0,sv:false,cl:0,id:'',w:null,h:'',a:{},sv2:false,u:0,dn:0};
-const pilId=()=>RG.on?'rg':NV.on?'nv':JU.on?'eg':MD.on?'md':OV.on?'ob':CDF.on?'cd':'';
+const pilId=()=>RG.on?'rg':NV.on?'nv':JU.on?'eg':MD.on?'md':OV.on?'ob':CDF.on?'cd':WT.on?'wt':'';
 const PILG=DE?{0:'top gun',1:'belly gun',2:'left side gun',3:'right side gun',5:'nose gun'}:{0:'top turret',1:'ball turret',2:'left waist gun',3:'right waist gun',4:'tail gun',5:'chin turret',6:'cheek gun',7:'roof gun'};
 /* kerja yang belum siap: [apa yang tinggal, apa yang hilang kalau ditinggalkan] */
 function pilWork(id){if(id==='rg'){const J=RG.j;if(!J||RG.st===4)return null;const n=J.w.length-RG.pos;return[RG.st<2?'tune in, '+J.w.length+' letters':n+(n===1?' letter left':' letters left'),J.k==='sos'?'help comes late':J.k==='warn'?'warning lost':'message lost'];}
   if(id==='nv')return NV.st<3?[(3-NV.st)+(NV.st===2?' bearing left':' bearings left'),'stay off course']:NV.st===3?['draw the heading','stay off course']:null;
-  if(id==='eg'){const q=(JU.is||[]).find(q=>q[4]<10&&q[1]);if(!q)return JU.q?['one moment','engine may fail']:null;const a=q[1];return a==='fire'?['put the fire out','the fire may spread']:a==='ft'?['stop the engine','propeller runs loose']:a==='xf'?['save the fuel','fuel runs out']:['cool the engine','engine may fail'];}
+  if(id==='eg'){const q=(JU.is||[]).find(q=>q[4]<10&&q[1]);if(!q)return JU.q?['one moment','engine may fail']:null;const a=q[1];return a==='fire'?['put the fire out','the fire may spread']:a==='sl'?['slow the ship','the propeller tears off']:a==='ft'?['stop the engine','propeller runs loose']:a==='xf'?['save the fuel','fuel runs out']:['cool the engine','engine may fail'];}
   if(id==='md')return MD.H&&MD.H.w?[['stop the bleeding','wrap the bandage','tie it off'][MD.ph]||'almost done','he keeps bleeding']:['give him air','he stays out cold'];
   if(id==='ob')return OV.nw?['send the report','lead never knows']:null;
+  if(id==='wt')return WTI.every(q=>WT.out[q[0]])?null:['throw it out','we sink faster'];
   if(id==='cd')return CDF.due?['fire the flares','our own flak may fire']:null;return null;}
 function pilFoe(){let b=null,bd=2600*2600;for(const f of fighters){if(f.state!=='fly'||f.kind==='escort')continue;const d=f.m.position.lengthSq();if(d<bd){bd=d;b=f;}}return b?{p:b.m.position,d:Math.sqrt(bd)}:null;}
 /* kru k kekal pada kerjanya walaupun musuh dekat */
-const pilHold=k=>RUT.on&&RUT.k===k&&PIL.on&&PIL.dec!=='go'||pilAI(k);
-const pilAI=k=>{const a=PIL.a[k];return !!a&&a.t>0&&!(RUT.on&&RUT.k===k);};
+const pilHold=k=>WT.on&&RUT.k===k&&!(PIL.on&&PIL.dec==='go')||RUT.on&&RUT.k===k&&PIL.on&&PIL.dec!=='go'||pilAI(k);
+const pilAI=k=>{const a=PIL.a[k];return(!!a&&a.t>0||!!WT.j&&WT.j.ai&&WT.j.k===k)&&!(RUT.on&&RUT.k===k);};
 /* "tutup sisi saya": jiran mengutamakan sektor yang kosong itu */
 function pilCover(k,first){BT.cv[k]=mt+2.5;if(!first)return;radio(crw(k).name+': I need one more minute! Cover my gun!');const f=btFoe(k,1500);if(!f)return;const J=CREW.map((c,i)=>i).filter(i=>i!==k&&!GOFF.has(i)&&!CREW[i].dead&&!(i===cur&&!RUT.on)&&!STN[i].jam&&!krAway(i)&&inArc(i,f.m.position));if(J.length){const i=pick(J);setTimeout(()=>{if(state==='play')radio(CREW[i].name+': I have your side.');},1900);}}
 /* ---- keputusan pemain ---- */
@@ -21,7 +22,7 @@ function pilFin(){if(!PIL.on||PIL.dec)return;PIL.dec='fin';PIL.h='';pilCover(RUT
 function pilGo(){if(!PIL.on||PIL.dec==='go')return;const id=pilId(),dn=PIL.dec==='done';PIL.dec='go';
   if(!dn){if(id==='rg'&&RG.j){const j=RG.j.k;RG.j=null;RG.nx=rnd(18,34);if(j==='sos')SOS.t=Math.max(SOS.t,45);else if(j!=='strike')tlAdd('Radio message lost');}
     if(id==='md'&&HELP){const H=HELP;HELP=null;if(H.w)CREW[H.v].wt=-16;else CREW[H.v].ox=Math.min(CREW[H.v].ox,24);}}
-  rgOff();nvOff();juOff();mdOff();obOff();cdOff();pilEnd();if(hfCan())hfTake();else if(RUT.on){RUT.fc=true;RUT.gun=true;rutNext();}}
+  rgOff();nvOff();juOff();mdOff();obOff();cdOff();wtOff();pilEnd();if(hfCan())hfTake();else if(RUT.on){RUT.fc=true;RUT.gun=true;rutNext();}}
 function pilEnd(){PIL.on=false;PIL.h='';$('ftg').style.display='none';document.body.classList.remove('fg');}
 /* ---- kru komputer ---- */
 function pilJob(k){if(k===RGK){if(RG.j&&!RG.on)return'rg';if(CDF.due&&!CDF.on&&CDF.ai<6)return'cd';}if(k===NVK&&NV.due&&!NV.on)return'nv';if(k===EGK&&!JU.on){const q=(JU.is||[]).find(q=>q[4]<6&&q[1]&&q[1]!=='fire');if(q)return'eg';}return'';}

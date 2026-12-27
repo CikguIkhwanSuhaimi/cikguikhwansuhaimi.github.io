@@ -23,7 +23,7 @@ const _cdV=new THREE.Vector3(),_cdD=new THREE.Vector3();
 function cdHeld(){const R=hdBrain(RGK),A=krAct(RGK);return R&&A&&R.cur===CDT&&Math.abs(R.to-R.s)<.05&&(A.iR||0)>.9?A:null;}
 /* dua bola warna keluar dari satu titik di dunia */
 function cdShoot(o,code,big){[...code].forEach((k,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:cdOf(k)[2],blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.position.copy(o);s.scale.set(1,1,1);scene.add(s);CDF.fl.push({s,v:new V3(rnd(-2,2)+(i?5:-5),rnd(24,29),rnd(2,6)),t:-i*.35,b:big||1});});dlAdd(o,1.4,30,3200,.5);if(AC&&!muted){noiseBurst(.22,'lowpass',900,220,.16);}}
-function cdFx(dt){for(let i=CDF.fl.length-1;i>=0;i--){const f=CDF.fl[i];f.t+=dt;if(f.t<0){f.s.visible=false;continue;}f.s.visible=true;f.v.y-=9.8*dt*.75;f.v.z+=(34-f.v.z)*dt*.45;f.s.position.addScaledVector(f.v,dt);const q=(1.5+Math.min(1.6,f.t*1.4)+Math.sin(f.t*31)*.2)*f.b;f.s.scale.set(q,q,1);f.s.material.opacity=clamp(1.3-f.t/5.5,0,1);if(f.t>7){scene.remove(f.s);f.s.material.dispose();CDF.fl.splice(i,1);}}}
+function cdFx(dt){for(let i=CDF.fl.length-1;i>=0;i--){const f=CDF.fl[i];f.t+=dt;if(f.t<0){f.s.visible=false;continue;}f.s.visible=true;f.v.y-=9.8*dt*.75;f.v.z+=((WD.on?0:34)-f.v.z)*dt*(WD.on?.1:.45);f.s.position.addScaledVector(f.v,dt);const q=(1.5+Math.min(1.6,f.t*1.4)+Math.sin(f.t*31)*.2)*f.b;f.s.scale.set(q,q,1);f.s.material.opacity=clamp(1.3-f.t/5.5,0,1);if(f.t>7){scene.remove(f.s);f.s.material.dispose();CDF.fl.splice(i,1);}}}
 const cdRight=c=>c===CDF.rows[CDF.at].c;
 /* kesan satu tembakan */
 function cdFire(code,ai){const A=cdHeld();if(A&&CDF.pst){CDF.pst.localToWorld(_cdV.set(0,.17,-.03));}else{_cdV.set(0,1.6,DE?-2.4:-1.4);P.m.localToWorld(_cdV);}cdShoot(_cdV,code);if(!ai&&RUT.on){shake=Math.max(shake,.10);vib(30);}CDF.fire=.25;
@@ -32,7 +32,7 @@ function cdFire(code,ai){const A=cdHeld();if(A&&CDF.pst){CDF.pst.localToWorld(_c
 /* ---- setiap bingkai ---- */
 function cdStep(dt){const b=$('cdbtn'),v=cdCan()?'block':'none';if(b.style.display!==v)b.style.display=v;b.classList.toggle('sig',CDF.due);cdFx(dt);cdPistol();
   if(CDF.pst){const A=cdHeld(),on=!!A;CDF.pst.visible=on&&!(HELP&&HELP.go&&HELP.k===RGK);if(on){A.G.updateMatrixWorld(true);kbPalm(A,1,_cdD);CDF.pst.position.copy(_cdD);CDF.fire=Math.max(0,CDF.fire-dt);CDF.pst.rotation.set(DE?.80:.06,0,DE?.10:-.05);CDF.pst.position.y+=.012;CDF.pst.rotation.x+=CDF.fire*1.1;}}
-  if(state!=='play'){if(CDF.on)cdOff();if(state!=='landing'&&(CDF.rows.length||SOS.q||CDF.fl.length))cdReset();return;}
+  if(state!=='play'){if(CDF.on)cdOff();if(state!=='landing'&&!WD.on&&(CDF.rows.length||SOS.q||CDF.fl.length))cdReset();return;}
   ssStep(dt);if(NET.role==='client')return;
   if(!TRN.on&&rstate==='out'&&!CDF.done){if(!CDF.sC){CDF.sC=cdCoast();CDF.say=0;}
     if(!CDF.due&&!CDF.ok&&rs>=CDF.sC-Math.min(75,(CDF.sC-sT)*.9)){cdMake();CDF.due=true;CDF.t=0;const c=crw(RGK),sk=c&&c.sk?c.sk.lead:.6;CDF.ai=rnd(9,15)+9*(1-sk);CDF.ld=!nvLead()&&Math.random()<.86?rnd(6,13):0;if(c&&!c.dead)radio(RGN+': Our coast is ahead. I need the flares for this hour.');}
@@ -64,7 +64,8 @@ const SOS={q:null,t:0};
 /* baru jatuh: peluang diselamatkan asal rendah, sehingga kedudukan dihantar */
 function ssNew(w){const bad=weather==='fog'||weather==='night';w.sv=clamp(rnd(.10,.28)-(bad?.06:0),.05,.3);w.ss='none';if(NET.role==='client'||TRN.on)return;SOS.q=w;SOS.t=0;setTimeout(()=>{if(state==='play'&&SOS.q===w)radio('Pilot: Radio, send their position!');},4200);}
 function ssStep(dt){const w=SOS.q;if(!w||NET.role==='client')return;SOS.t+=dt;const c=crw(RGK);if(!RG.j&&!rutBomb()&&SOS.t>3.5&&c&&!c.dead&&!(NY.mute>0))rgNew('sos');if(SOS.t>150)ssLost();}
-function ssLost(){const w=SOS.q;SOS.q=null;if(RG.j&&RG.j.k==='sos')RG.j=null;if(!w)return;tlAdd('No position sent for '+w.name);radio('Pilot: Did anybody get their position out?');}
+function ssLost(){const w=SOS.q;SOS.q=null;if(RG.j&&RG.j.k==='sos')RG.j=null;if(!w||w.self)return;tlAdd('No position sent for '+w.name);radio('Pilot: Did anybody get their position out?');}
 /* q = mutu Morse; ralat = beza anggaran navigator dengan kedudukan sebenar */
 function ssSent(q){const w=SOS.q;SOS.q=null;if(!w)return;const a=nvEst(),b=nvAt(),e=Math.hypot(a.x-b.x,a.y-b.y)*KMU+(1-q)*9,bad=weather==='fog'||weather==='night',ok=e<11;w.er=e;w.ss=ok?'exact':'off';w.sv=clamp(w.sv+(ok?.62-.022*e:.16)*(bad?.72:1)-(SOS.t>60?.12:0),.08,.95);
+  if(w.self){radio(RGN+': Our position is out. They answered.');tlAdd('Our own position sent');return;}
   radio(RGN+': I have sent their position. The rescue boat is on its way.');tlAdd('Position of '+w.name+' sent');setTimeout(()=>{if(state==='play')radio(ok?'Control: We have them. The boat is picking them up now.':'Control: The boat is at your position. There is nothing there.');},15000);}

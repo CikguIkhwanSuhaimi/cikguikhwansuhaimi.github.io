@@ -53,14 +53,14 @@ function sgStep(dt){
     setTimeout(()=>{if(state==='play')radio(pick(['Zeke: Switzerland? Chocolate and no flak. I can live with that.','Jack: Interned... my mother will not even know where I am.','Hank: Keep shooting till we are over the border. They do not care where we are going.']));},4000);return;}
   if(cloudy&&SG.cloudT<=0&&Math.random()<.6){SG.cloudT=rnd(60,110);AL=Math.max(1500,AL-rnd(250,450));
     radio(pick(['Pilot: Diving for that cloud deck. Hold on to something.','Pilot: Going down into the clouds. Let them try to find us in there.']));return;}
-  if(where==='sea'&&eng<=1){radio('Pilot: We are not going to make it. Prepare to ditch. Radio, send our position.');return;}
+  if(where==='sea'&&eng<=1)return;
   sgSay('alone',['Pilot: We are going home alone. Gunners, they will come in close. Make every burst count.','Pilot: Just us now. Keep calling them out, I will turn into their attacks.']);
 }
 /* pengurangan serangan semasa dalam awan: dipakai oleh pemilihan sasaran / pelancaran */
 function sgTargetW(){return SG.cloudT>0?.35:VG.in?1.15:(SG.on||SG.lone)?2.1:1;}
 /* ---- bail out: loceng, kau tekan JUMP (auto selepas 8 s) ---- */
 function sgBailOrder(why){if(state!=='play')return;dnCause=why==='fire'?'api':'badan';
-  SG.bailSaid=1;radio(why==='fire'?'Pilot: The wing is burning, she is going to blow! Bail out! Bail out!':'Pilot: She is coming apart! Bail out! Everybody out!');loseP(dnCause);}
+  SG.bailSaid=1;radio(why==='low'?'Pilot: We are too low to go on. Everybody out! Jump!':why==='fire'?'Pilot: The wing is burning, she is going to blow! Bail out! Bail out!':'Pilot: She is coming apart! Bail out! Everybody out!');SG.low=why==='low';loseP(dnCause);SG.low=false;}
 function sgBellTick(dt){if(!AC||muted)return;SG.bell-=dt;if(SG.bell>0)return;SG.bell=.11;const t=AC.currentTime;
   const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1180;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1);}
 function sgDownStep(dt){
@@ -98,4 +98,4 @@ function sgFate(where,isYou){const r=Math.random(),bad=weather==='fog'||weather=
   if(where==='neutral')return'interned';
   if(where==='ger')return r<.04?'kia':r<.07?'evade':'pow';
   return r<.05?'kia':r<.24?'evade':'pow';}
-const FATE_TXT={back:'came down over England and made it back to base',rescued:'was pulled out of the sea by Air-Sea Rescue',lost:'was lost at sea',interned:'was interned',kia:'did not survive the jump',evade:'evaded capture with help from the Resistance',pow:'was captured and sent to a prison camp'};
+const FATE_TXT={back:'came down over '+(DE?'France':'England')+' and made it back to base',rescued:DE?'was pulled out of the sea by a rescue boat':'was pulled out of the sea by Air-Sea Rescue',lost:'was lost at sea',interned:'was interned',kia:'did not survive the jump',evade:DE?'evaded capture and got across the Channel in a fishing boat':'evaded capture with help from the Resistance',pow:'was captured and sent to a prison camp'};
