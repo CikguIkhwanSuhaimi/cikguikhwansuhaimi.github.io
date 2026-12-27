@@ -6,7 +6,7 @@ function fmLoad(M,file){
   const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap(b));
   return fetch(file).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.json();}).then(J=>CREWP.then(()=>J)).then(J=>{
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
-    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.encoding=renderer.outputEncoding;t.needsUpdate=true;T[f]=t;});
+    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;if(M===KI43)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=renderer.outputEncoding;t.needsUpdate=true;T[f]=t;});
       const Mt={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;const pb=!gl&&renderer.capabilities.isWebGL2,kd=M===FMOD.escort?'metal':'paint',cl=gl?0x7f9498:d.tex?0xffffff:(d.col?new THREE.Color(d.col).getHex():0x8fa2a8);Mt[k]=pb?gxStd({map:d.tex?T[d.tex]:null,color:cl,side:THREE.DoubleSide},kd):new THREE.MeshPhongMaterial({map:d.tex?T[d.tex]:null,color:cl,shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.5:1,depthWrite:!gl,side:THREE.DoubleSide});if(pb){Mt[k].onBeforeCompile=s=>{s.fragmentShader=gxPbr(s.fragmentShader,kd,false);};Mt[k].customProgramCacheKey=()=>'gxf'+kd;}}
       if(M.nopilot)for(const k in Mt)if(J.mats[k].tex&&!J.mats[k].blend)Mt[k].alphaTest=.45;
       /* kamuflaj 1940 untuk tekstur kelabu FG: atas RLM 71 hijau gelap berbintik 02, bawah RLM 65 biru muda; tanda hitam/putih kekal */
@@ -27,7 +27,7 @@ function fmLoad(M,file){
 }
 /* kipas kedua (pejuang enjin berkembar): ikut putaran dan keadaan kipas pertama */
 function fmP2(m){const p2=m.userData.prop2;if(!p2)return;const p=m.userData.prop;p2.rotation.z=-p.rotation.z*1.03;p2.children.forEach((c,i)=>{const s=p.children[i];if(s)c.visible=s.visible;});}
-function p51Load(){if(JV){fmLoad(A6M,'zerogeo.json').then(jvKi);return;}fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P47,'p47geo.json');}
+function p51Load(){if(JV){fmLoad(A6M,'zerogeo.json');fmLoad(KI43,'ki43geo.json');return;}fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P47,'p47geo.json');}
 /* escort sebelum 1 Dis 1943 (kempen Eropah) ialah P-47 */
 const escP47=()=>P47.on&&typeof escName==='function'&&escName().indexOf('P-47')===0;
 function fmApply(g,style){
@@ -42,7 +42,7 @@ function fmApply(g,style){
   if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=M.hub.y;});
   if(M.nopilot)return;
   if(!M.pilot&&style==='zE'){M.pilot=crewGeo([[mkFig('sit',0x6e6650,0,'de'),0,-.22,3.25,Math.PI,.8],[mkFig('sit',0x635c48,0,'de'),0,-.22,1.75,0,.8]],1);}
-  if(!M.pilot){const P=style==='bfE'?[0,-.72,.47,.8]:style==='escort'?[0,-.4,.05,.8]:style==='p47'?[0,-.15,.5,.8]:[0,-.72,.47,.8];M.pilot=crewGeo([[mkFig('sit',style==='enemy'||style==='bfE'?0x3a3630:0x5b4a32,0),P[0],P[1],P[2],Math.PI,P[3]]],1);}
+  if(!M.pilot){const P=style==='bfE'?[0,-.72,.47,.8]:style==='escort'?[0,-.4,.05,.8]:style==='p47'?[0,-.15,.5,.8]:style==='ki43'?[0,-.08,1.36,.70]:[0,-.72,.47,.8];M.pilot=crewGeo([[mkFig('sit',style==='enemy'||style==='bfE'?0x3a3630:0x5b4a32,0),P[0],P[1],P[2],Math.PI,P[3]]],1);}
   const pl=new THREE.Mesh(M.pilot,CREWM);g.add(pl);g.userData.pilotM=pl;
 }
 const p51Apply=g=>fmApply(g,'escort');

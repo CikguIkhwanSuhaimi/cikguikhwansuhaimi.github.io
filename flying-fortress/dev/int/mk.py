@@ -3,7 +3,7 @@ L=json.load(open('/home/claude/jawa/land.json'))
 S=r'''/* ---------- MALAYA & BORNEO 1942: B-17E 19th / 7th Bomb Group dari Jawa ----------
    Kempen USAAF kedua dengan simpanan sendiri (JV, ditetapkan semasa boot seperti fraksi). Sejarah: pangkalan Singosari (Malang), persinggahan Palembang dan Samarinda.
    Serangan yang direkodkan: Tarakan 11 Jan, Sungei Patani 15 Jan, Jolo 19 Jan, Balikpapan 25 Jan, Kuala Lumpur 28 Jan, Kuantan 29 Jan, Kendari 8 Feb. Tiada escort. Sasaran lain ditanda "not a recorded raid".
-   Model: Zero FlightGear A6M2 (Syd Adams, Tatsuhiro Nishioka, GPL v2+); Ki-43 guna badan yang sama dengan cat tentera darat. */
+   Model: Zero FlightGear A6M2 (Syd Adams, Tatsuhiro Nishioka, GPL v2+); Ki-43-I oleh 42manako (Sketchfab, CC BY 4.0), penjana dev/int/ki43geo.py. */
 const JVN=[97,-10.5,37.1];   /* asal peta (bujur, lintang) dan unit setiap darjah: 3 km seunit */
 const JVLAND=__LAND__;
 const JVB={sing:['SINGOSARI',112.65,-7.90],pal:['PALEMBANG',104.70,-2.90],sam:['SAMARINDA',116.60,-.60]};
@@ -120,9 +120,6 @@ function jvBelly(H){const g=H.g,p=g.attributes.position,I=g.index.array;
   {const c=[];for(let k=0;k<28;k++){const h=at(k/28*6.2832,.98);if(h)c.push(h);}if(c.length>12)L.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c,true),56,.0125,6,true));}
   const M=mergeGeos(L.map(q=>({g:q,c:[.30,.32,.24]})));M.scale(1,1,1/BZ);GLB.rib=M;}
 const jvRibM=()=>GLB.ribM||(GLB.ribM=new THREE.MeshLambertMaterial({vertexColors:true}));
-/* Ki-43: badan sama, cat tentera darat */
-function jvKi(){return fetch('zero_army.png').then(r=>r.blob()).then(b=>createImageBitmap(b)).then(im=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.encoding=renderer.outputEncoding;t.needsUpdate=true;const src=A6M.mats.find(m=>m.map&&m.map.image&&m.map.image.width===1024),mp=new Map(),cv=m=>{if(!m.map||m.map!==src.map)return m;if(!mp.has(m)){const c=m.clone();c.map=t;c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;mp.set(m,c);}return mp.get(m);};
-  for(const k of['hi','lo','prop'])KI43[k]=A6M[k];KI43.mats=A6M.mats.map(cv);KI43.lmats=A6M.lmats.map(cv);KI43.pmats=A6M.pmats;KI43.hub.copy(A6M.hub);KI43.on=true;fmAll();}).catch(e=>{LD.fail.push('zero_army.png');LD.err=String(e&&e.message||e);});}
 /* satu salvo 0.07 s: Zero 2 x 20 mm (60 butir setiap laras, laju peluru rendah) + 2 x 7.7 mm; Ki-43-I 2 mesingan sahaja */
 function jvDmg(f){const h=f.type==='head'?TUN.hd:1;if(f.m.userData.fm==='ki43')return Math.random()<.007?rnd(8,18):(Math.random()<.45?TUN.mg*2.1*rnd(.7,1.3):TUN.mg*.9)*h;
   if(f.cn===undefined)f.cn=95;if(f.cn>0)f.cn--;if(f.cn>0&&Math.random()<TUN.cr)return rnd(10,26);return(f.cn>0&&Math.random()<TUN.cn*.9?TUN.dc*.92*rnd(.7,1.3):TUN.mg*.9)*h;}
@@ -151,7 +148,7 @@ function jvPeaks(G){for(const[x,z,h,r,sd]of[[-11500,-9500,3100,6800,5],[13500,-1
 if(JV){const X={"home": "My mother thinks I am in Australia. I let her think so.", "fear": "No spare parts and no spare crews. We are all there is.", "tired": "It rains every afternoon here. You can set your watch by it.", "luck": "A fortune teller in Malang says I will get old. I paid her twice.", "ship": "There are ants in this ship. They came with the lunch.", "home2": "I keep thinking about the people down there. They did not ask for any of this."};for(const k in X)C2.body[k].push(X[k]);
   GINFO[0]='Boeing B-17E. The first Fortress with a tail gun, a power top turret and the big fin. The 7th and 19th Bomb Groups flew them from Java in early 1942, five or six at a time and without escort. (Model: a B-17G without its chin turret, repainted. The first E models had a remote belly turret; ours has the later ball.)';
   GINFO[5]='Mitsubishi A6M2 Zero. Two 20 mm cannon with 60 rounds each and two 7.7 mm guns. It turns inside anything we have, but it has no armour and its fuel tanks do not seal themselves.';
-  GINFO[6]='Nakajima Ki-43-I Hayabusa, the fighter of the Japanese army over Malaya. Two machine guns only, but it is even lighter than the Zero. Our crews called every one of them a Zero. (Model: an A6M2 in army paint.)';
+  GINFO[6]='Nakajima Ki-43-I Hayabusa, the fighter of the Japanese army over Malaya. Two machine guns only, but it is even lighter than the Zero. Our crews called every one of them a Zero. ';
   for(const f of fars)if(f.far)f.m.scale.setScalar(1e-5);   /* tiada formasi lain di langit Jawa */
   TURRETS[5].n='NOSE';const b=document.querySelector('#turrets button[data-i="5"]');if(b)b.innerHTML='<i>6</i>NOSE';
   GREST[5]=[0,-.05,-1];}

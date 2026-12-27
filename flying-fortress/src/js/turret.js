@@ -352,7 +352,7 @@ function menuCamera(dt){
   if(PB.on&&!garageOn){pbCam(dt);return;}
   mT+=dt;
   let o,R,pit,ang;
-  if(garageOn){const L=garageList(),it=L[gSel];o=it.o.position;R=it.k*gZ;pit=extPitch;ang=extYaw+mT*.14;}
+  if(garageOn){const L=garageList(),it=L[gSel];o=it.o.position;R=it.k*gZ*(gSel>=5&&innerHeight>innerWidth?Math.min(1.9,Math.max(1,innerHeight/innerWidth*.85)):1);pit=extPitch;ang=extYaw+mT*.14;}
   else{
     const seq=[[P.m,.85,.18],[wingmen[0].m,1.0,.22],[P.m,3.2,.1],[wingmen[2].m,1.0,.15],[wingmen[1].m,.9,.26]];
     const near=fighters.filter(f=>f.state==='fly'&&f.m.position.length()<1500);
@@ -383,7 +383,7 @@ function menuCamera(dt){
     const q=seq[mI];o=q[0].position;R=46*q[1]*(1+.06*Math.sin(time*.4));pit=q[2];ang=mA+mT*.1;
   }
   camera.position.set(o.x+R*Math.sin(ang)*Math.cos(pit),o.y+R*Math.sin(pit),o.z+R*Math.cos(ang)*Math.cos(pit));camera.lookAt(o.x,o.y+.6,o.z);
-  const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,garageOn?0:-W*.17,garageOn?H*.2:0,W,H);
+  const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,garageOn?(W>H?Math.min(W*.23,innerWidth*.23):0):-W*.17,garageOn&&W<=H?H*.2:0,W,H);
 }
 const _extV=new THREE.Vector3(),_extL=new THREE.Vector3(),_gN=new THREE.Vector3(0,1,0),_gO=new THREE.Vector3(),_gQ=new THREE.Quaternion();
 /* satah tanah dalam bingkai kamera (TILT/WORLD boleh condong): _gN = normal, _gO = titik pada tanah */
