@@ -25,7 +25,7 @@ async def m():
             await ev(f"MLD.sad={k};state='end';0");await st('debrief '+('hilang' if k else 'semua balik'),6);await ev(tm);await st('  radio sayup',9);await ev("state='play';0");await st('  terbang',3)
         await ev("window.__sr=1;0")
         if fac=='de':
-await ev("(()=>{const r=renderer.render;renderer.render=()=>{};startEndless();if(state==='takeoff')beginForm(true);extOff();rutStart(0);for(let i=0;i<60;i++)update(1/30);renderer.render=r;const R=hdBrain(0);DK.T[0]={g:'lagu',T:R.cur};R.to=R.s;return saRadio()})()");await st('Willi menala radio (terbang)',4);await ev("DK.T[0]=null;0");await st('Willi berhenti',2)
+            await ev("(()=>{const r=renderer.render;renderer.render=()=>{};startEndless();if(state==='takeoff')beginForm(true);extOff();rutStart(0);for(let i=0;i<60;i++)update(1/30);renderer.render=r;const R=hdBrain(0);DK.T[0]={g:'lagu',T:R.cur};R.to=R.s;return saRadio()})()");await st('Willi menala radio (terbang)',4);await ev("DK.T[0]=null;0");await st('Willi berhenti',2)
         await ev("state='menu';SET.music=false;0");await st('muzik OFF',3);await ev("SET.music=true;PB.md='sad';0");await st('pangkalan berkabung',4);await ev(tm);await st('  tiada radio',7)
         await ev("MLD.raw={};MLD.buf={};window.__f=window.fetch;window.fetch=(u,o)=>String(u).startsWith('music/')?Promise.reject(0):__f(u,o);state='play';0");await st('x',2.5);await ev("state='end';0");await st('fail gagal dimuat',4)
         # hujung ke hujung: endMission menetapkan mood

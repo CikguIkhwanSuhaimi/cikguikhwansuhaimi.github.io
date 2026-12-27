@@ -1,0 +1,6 @@
+[["senarai","window.__n=1;menuBoot();showBoot(null);const S=document.getElementById('screen');S.scrollTop=0;0"],
+["pilih nav","window.__n=1;document.querySelector('.trc[data-c=nav]').click();return JSON.stringify({mula:TRN.on,terbuka:[...document.querySelectorAll('.trw.on')].map(e=>e.dataset.c)})"],
+["pilih bomb","window.__n=1;document.querySelector('.trc[data-c=bomb]').click();const L=[...document.querySelectorAll('#card *')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.className||e.tagName);return JSON.stringify(L)"],
+["lulus","window.__n=1;showBoot({c:'gun',s:2,x:'Hit him on the first pass'});0"],
+["pad","window.__n=1;showBoot(null);const c=document.getElementById('card'),b=c.querySelector('.trc[data-c=med]');gpFocus(b);const o=TRN.sel;b.click();const f=GP.foc.className;return JSON.stringify([o,f,TRN.on])"],
+["mula","window.__n=20;document.querySelector('.trw.on .trgo').click();return TRN.c"]]
