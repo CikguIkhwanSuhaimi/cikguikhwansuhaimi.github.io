@@ -108,9 +108,9 @@ function rutWin(R,ty,tp){const k=R.a.k;if((k!==2&&k!==3)||R.gun||R.hold||!R.cur|
   _rwO[0]=Math.atan2(-dx,-vz);_rwO[1]=Math.atan2(vy,Math.hypot(dx,vz));return _rwO;}
 function rutTask(T,R){R=R||RUT;R.cur=T;R.lk=0;R.lt=0;R.said=0;R.said2=0;R.to=rutCv(R.a).d[R.a.s[T[0]]];if(R===RUT)$('ruttask').textContent=T[1];}
 function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
-  if(pov&&R.tk){rutTask(krGt(a.k),R);return;}if(pov&&RG.on&&!R.gun){rutTask(rgTask(),R);return;}if(pov&&NV.on&&!R.gun){rutTask(nvTask(),R);return;}if(pov&&OV.on){rutTask(obTask(),R);return;}if(pov&&JU.on&&!R.gun){rutTask(juTask(),R);return;}if(pov&&LO.on&&!R.gun){rutTask(LO.T,R);return;}
+  if(pov&&R.tk){rutTask(krGt(a.k),R);return;}if(pov&&RG.on&&!R.gun){rutTask(rgTask(),R);return;}if(pov&&NV.on&&!R.gun){rutTask(nvTask(),R);return;}if(pov&&OV.on){rutTask(obTask(),R);return;}if(pov&&CDF.on&&!R.gun){rutTask(cdTask(),R);return;}if(pov&&JU.on&&!R.gun){rutTask(juTask(),R);return;}if(pov&&LO.on&&!R.gun){rutTask(LO.T,R);return;}
   if(HELP&&HELP.go&&HELP.k===a.k){rutTask(HELP.T,R);kjClear(R);return;}
-  {const X=kbTask(a.k)||!R.gun&&juWork(a.k);if(X){rutTask(X,R);kjClear(R);return;}}
+  {const X=kbTask(a.k)||!R.gun&&(juWork(a.k)||cdWork(a.k)||pilAI(a.k)&&pilTask(a.k));if(X){rutTask(X,R);kjClear(R);return;}}
   const gnd=state==='takeoff'||state==='landing'&&landPh!=='fadeout';if((a.bl||a.tw)&&gnd){const T=rutBrT(a.k);if(!rutBrace()&&saTask(a,R,pov)){}else if(R.cur!==T)rutTask([T[0],rutBrace()?T[1]:'Riding in the waist',T[2],''],R);if(Math.abs(R.to-R.s)>.05){R.s=R.to;R.v=0;}return;}   /* penembak bola duduk di waist semasa takeoff dan landing, masuk ke bola selepas berlepas */
   if(!R.gun&&rutBrace()){rutTask(rutBrT(a.k),R);return;}
   if(R.gun||(!pov&&((state!=='play'&&!gnd)||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(state==='play'&&cur===a.k&&!RUT.on)))){rutTask(krGt(a.k),R);return;}   /* di senapang sendiri */
@@ -169,7 +169,7 @@ function rutThink(R,dt){
 const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rT=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rE=new THREE.Euler(0,0,0,'YXZ');
 function rutStep(dt){
   const R=RUT,a=R.a;dt=Math.min(dt,.05);
-  const B=rutBz(a.k);if(R.tk){R.gun=true;R.al=1;R.fc=true;}else if(!B&&rutNear()&&thKn(a.k)&&!(HELP&&HELP.go&&HELP.k===a.k)&&!kbFire(a.k)){R.al+=dt;if(R.al===dt&&a.k<8)show(`FIGHTERS! ${DE?crw(a.k).name.toUpperCase():a.nm} TO THE GUN`);if(a.k>7){R.al=0;if(R.gun){R.gun=false;rutNext();}}else if(R.al>.9&&(SET.crewf==='watch'||R.fc)){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;const h=!R.tk&&wsHold(a.k);R.hw=h;if(R.gun!==h){R.gun=h;rutNext();}}
+  const B=rutBz(a.k);if(R.tk){R.gun=true;R.al=1;R.fc=true;}else if(!B&&rutNear()&&thKn(a.k)&&!(HELP&&HELP.go&&HELP.k===a.k)&&!kbFire(a.k)&&!pilHold(a.k)){R.al+=dt;if(R.al===dt&&a.k<8)show(`FIGHTERS! ${DE?crw(a.k).name.toUpperCase():a.nm} TO THE GUN`);if(a.k>7){R.al=0;if(R.gun){R.gun=false;rutNext();}}else if(R.al>.9&&(SET.crewf==='watch'||R.fc)){if(!R.gun){R.gun=true;rutNext();}R.al=1;}else if(R.al>.9){const k=a.k;if(NET.role&&k!==cur){krBack();R.on=false;document.body.classList.remove('rut','walk');rutUI();camera.near=.3;goTurret(k);}else rutEnd(k);return;}}else{R.al=0;const h=!R.tk&&wsHold(a.k)&&!pilHold(a.k)&&!CDF.on;R.hw=h;if(R.gun!==h){R.gun=h;rutNext();}}
   {const br=rutBrace();if(br!==R.br){R.br=br;rutNext();}const nf=innerHeight>innerWidth?92:(FOVV[SET.fov]||68)+4;if(camera.fov!==nf||camera.near!==.04){camera.fov=nf;camera.near=.04;camera.updateProjectionMatrix();}}   /* tukar fasa misi menetapkan semula kamera */
   rutThink(R,dt);hfThink(R,dt);
   const body=krPov(R,dt);

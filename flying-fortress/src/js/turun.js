@@ -3,7 +3,7 @@
 const TR={on:false,t:0,sh:0,st:0,A:[],S:null,trk:null,v:0,hole:null,cut:0};
 const trOk=()=>pbReady()&&!NET.role&&landGear&&!LC.over&&P.ok!==false&&!(SG.res&&SG.res.kind==='neut');
 function trStart(){if(!trOk()||TR.on)return false;landPh='turun';landT=0;TR.on=true;TR.cut=1;$('fade').style.opacity=1;firing=false;setTimeout(()=>{if(state!=='landing'||!TR.on)return;try{trStage();}catch(e){console.warn('turun',e);trStop();landPh='done';endMission();return;}$('fade').style.opacity=0;TR.cut=0;},520);return true;}
-function trStop(){if(!TR.on)return;TR.on=false;document.body.classList.remove('turun');pbClear();if(PB.r)PB.r.visible=false;TR.A.length=0;TR.trk=null;if(P.m.userData.crew)P.m.userData.crew.visible=true;camera.up.set(0,1,0);}
+function trStop(){if(!TR.on)return;TR.on=false;document.body.classList.remove('turun');KE.st=null;pbClear();if(PB.r)PB.r.visible=false;TR.A.length=0;TR.trk=null;if(P.m.userData.crew)P.m.userData.crew.visible=true;camera.up.set(0,1,0);}
 function trStage(){extOff();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();ckView=false;document.body.classList.add('turun');
   const T=LC.txMe,q=taxiPose(T,LCK-LC.tsMe);if(!PB.g)pbPlace(LC.slotMe||0);PB.r.position.set(q.x,.10,q.z+WPIV.z);PB.r.rotation.y=q.psi;PB.g.position.z=-WPIV.z;PB.r.visible=true;airfield.position.set(-q.x,-3.4,-q.z);ground.position.y=-3.4;setTilt(TAIL0,0,q.psi);TILT.updateMatrixWorld(true);
   pbClear();PB.wet=weather==='fog'||weather==='over';PB.sad=false;PB.md='norm';PB.wrt=null;pbPad();pbNear({x:q.x,z:q.z+WPIV.z},70);
@@ -27,10 +27,10 @@ function trStage(){extOff();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWa
   for(const a of TR.A){trAct(a,.03,0);a.q={...(ORP[a.po]||ORP.stand)};a.dy=a.dly||0;}
   /* trak menunggu */
   const G=TR.trk=new THREE.Group();G.add(new THREE.Mesh(mergeGeos(obTruck()),obM()));G.wh=obTruckW().map(([R,w,x,z])=>{const m=new THREE.Mesh(mergeGeos(obWheel(R,w,0,0,0)),obM());m.position.set(x,R,z);G.add(m);return m;});W.add(G);const s=orShade(G,1.5,3.6,.5);s.position.set(0,.02,0);TR.tx=DE?-9.2:-10.6;TR.tz=DE?-11:-13.5;G.position.set(TR.tx,0,TR.tz);G.rotation.y=.10;TR.v=0;
-  TR.t=0;TR.k=[];TR.L=TR.am?[3,1,2]:[1,2];trShot(0);LC.said=0;
-  {const L=stats.lost>0&&Math.random()<.6?['Pilot: Count the trucks. Count the men. Then we talk.']:holeS.length>5?['Pilot: Look at those holes. She brought us home anyway.']:holeS.length===0?['Hank: Not a scratch on her. I do not believe it.']:['Zeke: I am going to kiss the ground.'];TR.k=[[.8,pickQ(L.filter(lineOk).length?L.filter(lineOk):L)],[5.2,'Eddie: Hey boy! Did you miss us?'],[12.2,'Dan: The truck is here. Debrief, then food.']].filter(x=>lineOk(x[1]));}}
+  TR.t=0;TR.k=[];TR.L=[...keList(),1,2];const kL=keSay();trShot(0);LC.said=0;
+  {const L=stats.lost>0&&Math.random()<.6?['Pilot: Count the trucks. Count the men. Then we talk.']:holeS.length>5?['Pilot: Look at those holes. She brought us home anyway.']:holeS.length===0?['Hank: Not a scratch on her. I do not believe it.']:['Zeke: I am going to kiss the ground.'];const x0=7.4,x1=kL.length?(TR.L.includes(4)?10.6:0)+(TR.L.includes(5)?6.4:0):0;TR.k=[...kL.map(q=>[q[0]+x0,q[1]]),...(hurt.length?[]:[[.8,pickQ(L.filter(lineOk).length?L.filter(lineOk):L)],[5.2,'Eddie: Hey boy! Did you miss us?']]),[12.2+x1,'Dan: The truck is here. Debrief, then food.']].filter(x=>lineOk(x[1])).sort((a,b)=>a[0]-b[0]);}}
 /* syot 3: semua duduk di bangku trak; tempat yang cedera kosong */
-function trBoard(){const W=PB.g,G=TR.trk;for(const a of TR.A.filter(a=>a.role!=='cedera'&&a.role!=='medik')){W.remove(a.G);if(a.sh)W.remove(a.sh);}TR.A=TR.A.filter(a=>a.role==='cedera'||a.role==='medik');const kos=TR.hurt.slice();let L=TR.ok.map(k=>[k,1]);if(kos.length)L.splice(Math.min(3,L.length),0,[kos[0],0]);
+function trBoard(){const W=PB.g,G=TR.trk;for(const a of TR.A.filter(a=>a.role!=='cedera'&&a.role!=='medik'&&a.role!=='tunggu')){W.remove(a.G);if(a.sh)W.remove(a.sh);}TR.A=TR.A.filter(a=>a.role==='cedera'||a.role==='medik'||a.role==='tunggu');const kos=TR.hurt.slice();let L=TR.ok.map(k=>[k,1]);if(kos.length)L.splice(Math.min(3,L.length),0,[kos[0],0]);
   L.slice(0,10).forEach(([k,on],i)=>{if(!on)return;const s=i%2?1:-1,z=2.78-(i>>1)*.66,a=orMk(G,k);a.role='duduk';a.p.set(s*.74,0,z);a.lift=TRK.fl;a.ry=a.tr=s*Math.PI/2;a.po='sit';a.q={...ORP.sit};if(a.sh)a.sh.visible=false,a.sh=null;a.sd=i;TR.A.push(a);});
   const d=orMk(G,DE?1:4,{tint:DE?[.42,.44,.46]:[.62,.66,.52]});d.role='pandu';d.p.set(-.42,0,-1.12);d.lift=.93;d.po='sit';d.q={...ORP.sit};d.ry=d.tr=0;if(d.sh){d.sh.visible=false;d.sh=null;}TR.A.push(d);
   const D=PB.dog;D.p.set(TR.tx+2.4,0,TR.tz+3.2);D.ry=.1;D.to=null;D.v=0;D.st='stand';D.wag=.8;}
@@ -43,14 +43,17 @@ function trAct(a,dt,t){a._a=a._a||new THREE.Vector3();a._b=a._b||new THREE.Vecto
   else if(r==='cedera'){a.po='slump';a.hR=orLoc(a,.10,.72,.36,a._a);a.hL=orLoc(a,-.02,.98,.20,a._b);a.nod=.06;}
   else if(r==='medik'){a.po='heel';const c=TR.A.find(x=>x.role==='cedera');if(c){orLoc(c,.10,.76,.38,a._a);a.hR=a._a;a.hL=orLoc(c,.16,.62,.34,a._b);pbLk(a,a._a.x,a._a.y+.1,a._a.z);}}
   else if(r==='duduk'){const s=a.p.x<0?1:-1,w=(t*.09+a.id)%1;if(w<.5)pbLk(a,s*.8,2.15,a.p.z+Math.sin(a.id*7)*.9);else if(w<.75)pbLk(a,Math.sin(a.id)*3,1.9,9);else pbLk(a,s*.4,1.35,a.p.z);const h=x=>orLoc(a,x,.64,.36,x>0?a._a:a._b);a.hR=h(.15);a.hL=h(-.15);if(a.sd%4===2&&w<.35)orTalk(a,1.0);a.le=.03*Math.sin(t*2.3+a.id)*Math.min(1,TR.v);a.tilt=.05*Math.sin(t*2.9+a.id);}
+  else if(r==='tunggu')keWaitAct(a,dt,t);
+  else if(r==='pikul'||r==='usung'||r==='teman'){}
   else if(r==='pandu'){a.hR=orLoc(a,.13,1.02,.60,a._a);a.hL=orLoc(a,-.13,1.02,.60,a._b);pbLk(a,-.5,2.0,-20);}}
-function trShot(i){TR.sh=i;TR.st=0;const H=TR.hole,g=TR.g0;if(i===2)trBoard();
+function trShot(i){keCarryEnd();TR.sh=i;TR.st=0;if(i===4){TR.S=keCarry();return;}if(i===5){TR.S=keWait();return;}const H=TR.hole,g=TR.g0;if(i===2)trBoard();
   TR.S=[{a:[g[0]-3.0,1.45,g[1]-5.0],b:[g[0]-2.2,1.60,g[1]-5.4],l:[g[0]+.7,1.35,g[1]+1.2],f:50,T:7.4},{a:[H.x-3.25,1.58,H.z-.35],b:[H.x-2.85,1.62,H.z-.20],l:[H.x,Math.min(1.55,H.y+.05),H.z-.05],f:50,T:4.8},{a:[TR.tx+1.9,2.25,TR.tz+8.2],b:[TR.tx+1.5,2.45,TR.tz+7.6],l:[TR.tx-.2,1.5,TR.tz],f:46,T:8.2},TR.am&&{a:[TR.am[0]+2.6,1.35,TR.am[1]+4.4],b:[TR.am[0]+2.1,1.45,TR.am[1]+4.0],l:[TR.am[0]+.3,1.15,TR.am[1]+.2],f:48,T:4.4}][i];}
 function trCam(){if(!TR.S||!PB.g)return;const S=TR.S,k=sstep(0,S.T,TR.st)*.6+.4*Math.min(1,TR.st/S.T);_pc.set(S.a[0]+(S.b[0]-S.a[0])*k,S.a[1]+(S.b[1]-S.a[1])*k,S.a[2]+(S.b[2]-S.a[2])*k);(PB.cp=PB.cp||new THREE.Vector3()).copy(_pc);_pd.set(...S.l);if(TR.sh===2&&TR.trk){_pd.x+=(TR.trk.position.x-TR.tx)*.8;_pd.z+=(TR.trk.position.z-TR.tz)*.8;}
   PB.g.updateWorldMatrix(true,false);camera.up.set(0,1,0).transformDirection(PB.g.matrixWorld);camera.position.copy(PB.g.localToWorld(_pc));camera.lookAt(PB.g.localToWorld(_pd));if(Math.abs(camera.fov-S.f)>.01||camera.near!==.15){camera.fov=S.f;camera.near=.15;camera.updateProjectionMatrix();}}
 /* dipanggil setiap bingkai semasa landPh === 'turun' */
 function trStep(dt){if(!TR.on)return;if(state!=='landing'){trStop();return;}if(!TR.S||TR.cut===1&&!TR.trk)return;dt=Math.min(dt,.05);TR.t+=dt;TR.st+=dt;ORG.T+=dt;P.m.rotation.set(0,0,0);P.m.position.set(0,0,0);for(const c of['crew','crewT','crewB'])if(P.m.userData[c])P.m.userData[c].visible=false;
   while(TR.k.length&&TR.t>TR.k[0][0])radio(TR.k.shift()[1]);
+  keAct(dt,TR.t);
   for(const a of TR.A){if(a.dy>0){a.dy-=dt;const p=a.path;a.path=[];trAct(a,dt,TR.t);orStep(a,dt);a.path=p;continue;}trAct(a,dt,TR.t+(a.role==='duduk'?a.id*3:0));orStep(a,dt);}
   const D=PB.dog,G=TR.trk;if(D){D.ob=PB.ob.concat(TR.A.filter(a=>a.role!=='anjing'&&a.role!=='duduk'&&a.role!=='pandu').map(a=>[a.p.x,a.p.z,.26]));if(TR.sh===2){if(TR.st>1.1){D.to=[G.position.x+.9,G.position.z+5.2];D.r=.2;D.sp=Math.min(5.4,TR.v+1.2);D.wag=.6;if(!D.b2&&TR.st>1.6){D.b2=1;dogBark(D,.8);}}}else if(TR.ka){D.lk=pbHead(TR.ka,_pbC);if(!D.to){D.st='sit';D.wag=1;D.fc=Math.atan2(-(TR.ka.p.x-D.p.x),-(TR.ka.p.z-D.p.z));if(!D.b1){D.b1=1;dogBark(D,.8);}}}dogStep(D,dt);}
   if(TR.sh===2&&G){TR.v+=((TR.st>.9?5.2:0)-TR.v)*Math.min(1,dt*.55);const y=G.rotation.y;G.position.x-=Math.sin(y)*TR.v*dt;G.position.z-=Math.cos(y)*TR.v*dt;G.position.y=Math.abs(Math.sin(TR.t*7))*.012*Math.min(1,TR.v);G.rotation.x=-.012*Math.max(0,5.2-TR.v)*Math.min(1,TR.v);G.wh.forEach(w=>{w.rotation.x-=TR.v*dt/.46;});

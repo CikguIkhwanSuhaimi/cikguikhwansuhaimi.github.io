@@ -122,5 +122,5 @@ addEventListener('resize',()=>JU.on&&juSize());
 function juHome(){for(const i of EGI)if(P.e[i]<=0&&JU.sv[i]>0&&!JU.bn[i]){juPair(P.e,i,JU.sv[i]);JU.sv[i]=0;}}
 /* panel terbuka: pusat pandangan dialih ke ruang yang masih nampak, supaya benda yang dipegangnya tidak tersorok di belakang panel */
 const PNV={k:0,on:false};
-function pnView(dt){const o=(RG.on||NV.on||JU.on||MD.on||OV.on)&&RUT.on&&!BS.on;PNV.k+=clamp((o?1:0)-PNV.k,-dt*4,dt*4);if(PNV.k<=.001){if(PNV.on){PNV.on=false;PNV.k=0;if(camera.view&&camera.view.enabled&&!BS.on)camera.clearViewOffset();}return;}if(BS.on||!RUT.on){PNV.k=0;return;}
-  const W=innerWidth,H=innerHeight,e=PNV.k*PNV.k*(3-2*PNV.k),L=bsLs(),U=$(RG.on?'rgui':NV.on?'nvui':JU.on?'egui':MD.on?'mdui':OV.on?'obui':PNV.id||'rgui');if(o){PNV.id=U.id;PNV.w=U.offsetWidth;PNV.h=U.offsetHeight;}camera.setViewOffset(W,H,L?(PNV.w||0)/2*e:0,L?0:(PNV.h||0)/2*e,W,H);PNV.on=true;}
+function pnView(dt){const o=(RG.on||NV.on||JU.on||MD.on||OV.on||CDF.on)&&RUT.on&&!BS.on;PNV.k+=clamp((o?1:0)-PNV.k,-dt*4,dt*4);if(PNV.k<=.001){if(PNV.on){PNV.on=false;PNV.k=0;if(camera.view&&camera.view.enabled&&!BS.on)camera.clearViewOffset();}return;}if(BS.on||!RUT.on){PNV.k=0;return;}
+  const W=innerWidth,H=innerHeight,e=PNV.k*PNV.k*(3-2*PNV.k),L=bsLs(),U=$(RG.on?'rgui':NV.on?'nvui':JU.on?'egui':MD.on?'mdui':OV.on?'obui':CDF.on?'cdui':PNV.id||'rgui');if(o){PNV.id=U.id;PNV.w=U.offsetWidth;PNV.h=U.offsetHeight;}camera.setViewOffset(W,H,L?(PNV.w||0)/2*e:0,L?0:(PNV.h||0)/2*e,W,H);PNV.on=true;}

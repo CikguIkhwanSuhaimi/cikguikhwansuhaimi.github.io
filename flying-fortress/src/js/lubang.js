@@ -66,7 +66,7 @@ function ripShell(p,dmg){if(NET.role==='client'||RIP.length>=5||dmg<1.6||Math.ra
 function ripWall(p){const s=p[0]<0?-1:1;_rpA.set(s*3,p[1],p[2]/BZ);_rpB.set(0,p[1],p[2]/BZ);P.m.updateMatrixWorld(true);P.m.localToWorld(_rpA);P.m.localToWorld(_rpB);const o=ripTry(_rpA.clone(),_rpB.clone(),.095);if(o)o.kb=1;return o;}
 /* ---- tengok luar: badan berjalan ke hentian terdekat, kemudian mata dirapatkan ke lubang ---- */
 const loFor=k=>{let b=null;for(const o of RIP)if(!o.kb&&o.at)for(const a of o.at)if(a[0]===k&&(!b||a[2]<b[1][2]))b=[o,a];return b;};
-const loCan=()=>state==='play'&&RUT.on&&!RUT.tk&&!(RUT.gun&&!RUT.hw)&&!ext&&!LO.on&&!RG.on&&!NV.on&&!JU.on&&!MD.on&&!OV.on&&!BS.on&&!BS.wait&&!rutBomb()&&!rutNear()&&!TRN.on&&!(HELP&&HELP.go&&HELP.k===RUT.k)&&!kbFire(RUT.k)&&!!loFor(RUT.k);
+const loCan=()=>state==='play'&&RUT.on&&!RUT.tk&&!(RUT.gun&&!RUT.hw)&&!ext&&!LO.on&&!RG.on&&!NV.on&&!JU.on&&!MD.on&&!OV.on&&!CDF.on&&!BS.on&&!BS.wait&&!rutBomb()&&!rutNear()&&!TRN.on&&!(HELP&&HELP.go&&HELP.k===RUT.k)&&!kbFire(RUT.k)&&!!loFor(RUT.k);
 function loTask(o,st,s){const e=new THREE.Vector3(...o.p).addScaledVector(_rpC.set(...o.n),4);return[st,'Looking out through the flak hole',[[[e.x,e.y,e.z],s]],''];}
 function loOpen(){if(!loCan())return;const b=loFor(RUT.k);LO.on=true;LO.r=b[0];LO.k=RUT.k;LO.w=0;LO.T=loTask(b[0],b[1][1],999);b[0].seen=1;RUT.gun=false;userYaw=userPitch=0;document.body.classList.add('loo');rutNext(RUT);sfxClunk(.15);}
 function loOff(){if(!LO.on)return;LO.on=false;document.body.classList.remove('loo');userYaw=userPitch=0;if(RUT.on)rutNext(RUT);}

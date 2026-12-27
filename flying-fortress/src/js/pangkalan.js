@@ -54,7 +54,7 @@ function pbTally(W){const c=pbCamp();if(PB.tal){PB.tal.parent&&PB.tal.parent.rem
 /* ---- pelakon ---- */
 function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8,6,1,4,9];const ck=k=>c&&c.crew&&k<8?c.crew[k]:null;
   const here=K.filter(k=>{const r=ck(k);return !(r&&r.out>0);}),rook=here.filter(k=>{const r=ck(k);return r&&r.kind==='rook'&&!r.msn;}).slice(0,2),vet=here.filter(k=>!rook.includes(k));
-  const lost=c&&!c.over&&(c.fallen||[]).filter(f=>f.m===c.m)||[];PB.sad=lost.length>0;PB.lost=lost;const md=PB.md=PB.sad?'sad':pbMood(c),calm=md==='norm'||md==='warm';PB.wrt=null;const V=PB.V=new THREE.Vector3(),ob=PB.ob=[];
+  const lost=c&&!c.over&&(c.fallen||[]).filter(f=>f.m===c.m)||[];PB.sad=lost.length>0;PB.gr=null;const gq=keWho(c,here);if(gq)for(const k of[gq.k,gq.v]){const i=vet.indexOf(k);if(i>=0)vet.splice(i,1);}if(gq&&gq.sea){gq.K=vet.filter(k=>FC.g[k]).slice(-2);for(const k of gq.K)vet.splice(vet.indexOf(k),1);}PB.lost=lost;const md=PB.md=PB.sad?'sad':pbMood(c),calm=md==='norm'||md==='warm';PB.wrt=null;const V=PB.V=new THREE.Vector3(),ob=PB.ob=[];
   /* barang */
   const add=(L,x,z,ry,r,sx,sz)=>{const m=obAdd(W,L,x,z,ry,sx,sz);if(r)ob.push([x,z,r]);return m;};
   const C=DE?[-5.2,-13.2]:[-6.0,-17.4];PB.C=C;
@@ -68,7 +68,7 @@ function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8
   PB.jp=add(obJeep(),DE?8.8:9.6,DE?-15.6:-20.5,.65,1.7,1.2,2.2);
   if(!DE){PB.stand=add(obStand(1.15),-5.02,-7.75,0,.8,.75,.6);}
   for(const [x,z,r] of(DE?[[-2.6,-5,.7],[2.6,-5,.7]]:[[-3.2,-5.45,.8],[3.2,-5.45,.8]]))ob.push([x,z,r]);
-  const mk=(k,o)=>{const a=orMk(W,k,o);A.push(a);return a;},at=(a,x,z,ry)=>{a.p.set(x,0,z);a.ry=ry;a.tr=ry;ob.push([x,z,.34]);return a;};
+  const mk=(k,o)=>{const a=orMk(W,k,o);A.push(a);const r=ck(k);if(r&&r.hw===c.m)keBand(a);return a;},at=(a,x,z,ry)=>{a.p.set(x,0,z);a.ry=ry;a.tr=ry;ob.push([x,z,.34]);return a;};
   /* duduk dekat radio */
   if(vet[0]!==undefined){const a=at(mk(vet[0]),C[0]-1.25,C[1]+.55,0);a.tr=a.ry=orFace(a,C[0]+.4,C[1]-.2);a.po='sit';a.lift=0;a.act=PB.sad?pbMourn:pbStory;a.q={...ORP.sit};}
   if(vet[1]!==undefined){const a=at(mk(vet[1]),C[0]+1.35,C[1]+.40,0);a.tr=a.ry=orFace(a,C[0]-.6,C[1]+.1);a.po='sit';a.act=PB.sad?pbMourn:pbListen;a.lift=.04;a.q={...ORP.sit};}
@@ -90,6 +90,7 @@ function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8
     if(vet[7]!==undefined){const a=at(mk(vet[7],{tint:tm}),-4.42,-5.40,-Math.PI/2);a.act=pbWheel;}}
   /* orang baru: berdiri sendiri dengan beg */
   rook.forEach((k,i)=>{const x=C[0]-3.4+i*.95,z=C[1]-1.3-i*.35,a=at(mk(k),x,z,0);a.tr=a.ry=orFace(a,C[0],C[1]);a.act=pbRook;add(obBag(),x-.42,z-.12,0,.2,.2);});
+  if(gq)keGreet(gq);
   /* anjing */
   const D=PB.dog=dogMk(W);D.ob=ob;D.p.set(C[0]+.7,0,C[1]-1.5);D.ry=2.2;D.st='sit';D.nx=rnd(4,9);if(PB.sad){D.p.set(C[0]-.45,0,C[1]+1.05);D.ry=-2.2;D.st='lie';}
   for(const a of A){if(a.act)a.act(a,.03,0);a.q={...(ORP[a.po]||ORP.stand)};}}
@@ -152,7 +153,7 @@ function pbShots(){const C=PB.C,D=PB.dog;return DE?[
    {a:[-8.6,2.6,-10.6],b:[-8.8,2.8,-9.6],l:[-4.6,2.55,-7.6],f:44,T:10},
    {a:[.9,1.55,-25.6],b:[1.4,1.7,-25.9],l:[4.5,1.3,-18.5],m:[4.4,1.35,-18.5],f:52,T:12},
    {a:[-9.6,1.9,-13.2],b:[-8.6,2.3,-14.2],l:[-1.7,3.5,-7.4],f:46,T:10}];}
-function pbShot(i){const L=pbShots();PB.sh=i%L.length;PB.S=L[PB.sh];PB.st=0;}
+function pbShot(i){const L=pbShots(),K=keShot();if(K)L.splice(1,0,K);PB.sh=i%L.length;PB.S=L[PB.sh];PB.shn=K&&PB.sh===1?9:K&&PB.sh>1?PB.sh-1:PB.sh;PB.st=0;}
 const _pc=new THREE.Vector3(),_pd=new THREE.Vector3(),_pq=new THREE.Quaternion();
 function pbCam(dt){if(STG.on){stgCam(dt);return;}const S=PB.S;if(!S)return;PB.st+=dt;if(PB.st>S.T-.45&&!PB.cut){PB.cut=1;const f=$('fade');f.style.opacity=.96;setTimeout(()=>{if(PB.on)pbShot(PB.sh+1);PB.cut=0;f.style.opacity=0;},430);}
   const u=sstep(0,S.T,PB.st),k=.5*u+.5*Math.min(1,PB.st/S.T);_pc.set(S.a[0]+(S.b[0]-S.a[0])*k,S.a[1]+(S.b[1]-S.a[1])*k,S.a[2]+(S.b[2]-S.a[2])*k);(PB.cp=PB.cp||new THREE.Vector3()).copy(_pc);const m=S.m||S.l;_pd.set(S.l[0]+(m[0]-S.l[0])*k,S.l[1]+(m[1]-S.l[1])*k,S.l[2]+(m[2]-S.l[2])*k);
@@ -163,7 +164,7 @@ function pbStep(dt){if(state!=='menu'){if(PB.on)pbOff();return;}if(garageOn){ret
   pbBall(dt);for(const A of PB.A){if(A.act)A.act(A,dt,PB.t+A.id*3);orStep(A,dt);}ripStep(dt);kitStep();if(STG.cast!=='line')pbDog(dt);else if(PB.dog){const D=PB.dog;D.st='sit';D.wag=.4;D.lk=PB.cp||null;D.fc=.12;}if(PB.dog)dogStep(PB.dog,dt);pbFall(dt);afStep(dt,time);pbSnd(dt);}
 /* bunyi pangkalan: burung, angin, enjin jauh */
 function pbSnd(dt){if(!AC||muted||AC.state!=='running')return;PB.bz=(PB.bz===undefined?2:PB.bz)-dt;if(PB.bz<0){PB.bz=rnd(2.5,8);if(PB.wx!=='over'&&PB.wx!=='fog'&&GSN.s.value<.4){const t0=AC.currentTime,f0=rnd(2600,4200),n=2+(Math.random()*5|0);for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*rnd(.09,.16);o.frequency.setValueAtTime(f0*rnd(.9,1.1),t);o.frequency.exponentialRampToValueAtTime(f0*rnd(1.1,1.5),t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.010,t+.01);g.gain.exponentialRampToValueAtTime(.0002,t+.07);o.connect(g);g.connect(master);o.start(t);o.stop(t+.09);}}else noiseBurst(1.4,'lowpass',500,260,.03);}
-  if(PB.S&&PB.sh===2&&!DE){PB.wz=(PB.wz||1)-dt;if(PB.wz<0){PB.wz=rnd(.5,1.6);noiseBurst(.03,'bandpass',rnd(2400,3400),1800,.030);}}}
+  if(PB.S&&PB.shn===2&&!DE){PB.wz=(PB.wz||1)-dt;if(PB.wz<0){PB.wz=rnd(.5,1.6);noiseBurst(.03,'bandpass',rnd(2400,3400),1800,.030);}}}
 
 /* ---------- RADIO LAPANGAN: lagu dari lagu.js, melalui pembesar suara kecil (US) atau gramofon (DE) berkeresek ---------- */
 const RDO={b:null,o:null,tn:0,k:0};

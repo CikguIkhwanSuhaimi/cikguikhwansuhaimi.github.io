@@ -1,0 +1,9 @@
+import json,re
+src=open('/tmp/gp.py').read();m=re.search(r'window\.RL=\[\].*?(?=gpStep\(1/60\);PR\(13\))',src,re.S).group(0)
+exec(open('/tmp/pil.py').read().split('c=[["x"')[0])
+c=[["x",st+m+"gpStep(1/60);return typeof PR"],
+["suar",go('RGK')+"CREW[2].hurt=0;HELP=null;RG.j=null;cdReset();cdMake();CDF.sC=rs+99;rstate='out';CDF.due=true;CDF.ai=99;"+L(10)+"gpStep(1/60);PR(0);const o=['A buka',CDF.on];"+L(120)+"const w=CDF.rows[CDF.at].c;for(const k of w){for(let z=0;z<8&&!(GP.foc&&GP.foc.dataset.k===k);z++)PR(GP.foc&&GP.foc.parentNode.id==='cdc'?(['R','G','Y','W'].indexOf(GP.foc.dataset.k)<0?15:15):13);o.push(k+':'+(GP.foc&&(GP.foc.dataset.k||GP.foc.id)));PR(0);gpStep(1/60);}o.push('muat '+CDF.s.join(''));for(let z=0;z<5&&GP.foc&&GP.foc.id!=='cdgo';z++)PR(13);o.push(GP.foc&&GP.foc.id);PR(0);o.push('ok '+CDF.ok);gpMarks&&gpMarks();return o.join(' ')"],
+["bar X",go('RGK')+"RG.j=null;rgNew('warn');rgOpen();"+L(20)+"rgStage(2);__fo(-300,60,1500);TH.k[RGK]&&(TH.k[RGK].kn=5);"+hold(8)+"gpStep(1/60);const a=PIL.on;PR(2);gpMarks();return a+' X→ '+PIL.dec"],
+["bar Y",go('RGK')+"RG.j=null;rgNew('warn');rgOpen();"+L(20)+"rgStage(2);__fo(-300,60,1500);TH.k[RGK]&&(TH.k[RGK].kn=5);"+hold(8)+"gpStep(1/60);const a=PIL.on;gpMarks();PR(3);const d=PIL.dec;"+hold(60)+"return a+' Y→ '+d+' gun '+RUT.gun+' tk '+RUT.tk"],
+["luar",go('RGK')+"RG.j=null;cdReset();cdMake();CDF.sC=rs+99;rstate='out';CDF.due=true;CDF.ai=99;"+L(4)+"cdOpen();"+L(130)+"cdOff;extOff();window.__n='0';window.__cam=()=>{const q=P.m,v=DE?[-2.2,2.4,-3.6]:[-2.6,2.9,-3.0];const t=DE?[-.25,1.05,-2.1]:[.13,1.0,-1.4];for(const id of['crew','crewT'])if(q.userData[id])q.userData[id].visible=true;camera.position.copy(q.localToWorld(new THREE.Vector3(v[0],v[1],v[2]/BZ)));camera.up.set(0,1,0);camera.lookAt(q.localToWorld(new THREE.Vector3(t[0],t[1],t[2]/BZ)));camera.fov=40;camera.updateProjectionMatrix();}"]]
+json.dump(c,open('/tmp/gp8.json','w'))

@@ -54,12 +54,12 @@ function obSize(){document.documentElement.style.setProperty('--rgh',$('obui').o
 $('obs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){OV.sel=+b.dataset.s;sfxClunk(.2);obUi();}});$('obw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){OV.wh=b.dataset.w;sfxClunk(.2);obUi();requestAnimationFrame(obSize);}});
 $('obm').addEventListener('click',()=>{OV.ch=Math.max(0,OV.ch-1);obUi();});$('obp').addEventListener('click',()=>{OV.ch=Math.min(DE?5:10,OV.ch+1);obUi();});$('obgo').addEventListener('click',obGo);$('obx').addEventListener('click',obOff);$('obbtn').addEventListener('click',obOpen);addEventListener('resize',()=>OV.on&&obSize());
 /* controller untuk panel jurutera, perawat dan pemerhati */
-function gpExtra(hit,rep,dt,down){const id=JU.on?'egui':OV.on?'obui':'';
+function gpExtra(hit,rep,dt,down){const id=JU.on?'egui':OV.on?'obui':CDF.on?'cdui':'';
   if(MD.on){GP.ma=down('use')||down('fire');if(hit('back'))mdOff();return true;}
   if(!id)return false;const R=$(id);if(GP.foc&&(!GP.foc.isConnected||!R.contains(GP.foc))){const o=GP.fk;GP.foc=null;const m=o&&gpItems(R).find(e=>gpKey(e)===o);if(m)gpFocus(m,false);}
   if(!GP.foc){const L=gpItems(R).filter(e=>!/x$/.test(e.id));if(L[0])gpFocus(L[0],false);}
   if(rep('vext')||rep('ly-'))gpMove(R,0,-1);else if(rep('vck')||rep('ly+'))gpMove(R,0,1);else if(rep('vgun')||rep('lx-'))gpMove(R,-1,0);else if(rep('vcrew')||rep('lx+'))gpMove(R,1,0);
   if(JU.on)for(const[k,d]of[['prev',-1],['next',1]])if(hit(k)){const n=EGI.length,i=EGI.indexOf(JU.sel);JU.sel=EGI[(i+d+n)%n];JU.msg='';juUi();}
   if(OV.on){const lx=GP.lx,ly=GP.ly;GP.lx=GP.ly=0;gpLook(dt);GP.lx=lx;GP.ly=ly;}
-  if(hit('use')&&GP.foc){GP.fk=gpKey(GP.foc);gpTap(GP.foc);gpBuzz(.15,.35,45);}if(hit('back')){gpFocus(null);if(JU.on)juOff();else obOff();}return true;}
-function gpExtraM(p){if(MD.on){p($('mdx'),'back');return true;}if(JU.on){p($('egx'),'back');const B=$('egd').children;p(B[0],'prev');p(B[B.length-1],'next');return true;}if(OV.on){p($('obx'),'back');return true;}return false;}
+  if(hit('use')&&GP.foc){GP.fk=gpKey(GP.foc);gpTap(GP.foc);gpBuzz(.15,.35,45);}if(hit('back')){gpFocus(null);if(JU.on)juOff();else if(CDF.on)cdOff();else obOff();}return true;}
+function gpExtraM(p){if(MD.on){p($('mdx'),'back');return true;}if(JU.on){p($('egx'),'back');const B=$('egd').children;p(B[0],'prev');p(B[B.length-1],'next');return true;}if(OV.on){p($('obx'),'back');return true;}if(CDF.on){p($('cdx'),'back');if(GP.foc)p(GP.foc,'use');return true;}return false;}

@@ -702,7 +702,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();JB.n={};JB.i='';
+  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();JB.n={};JB.i='';
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -766,12 +766,12 @@ function endMission(kind){juHome();
   const notes=[];
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];if(g.off)return;
-    if(g.sub){r.out=Math.max(0,r.out-1);if(lostP){const f=cFate();if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${FATE_TXT[f]}`);}return;}
+    if(g.sub){r.out=Math.max(0,r.out-1);if(r.out===0)r.bk=camp.m+1;if(lostP){const f=cFate();if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${FATE_TXT[f]}`);}return;}
     let fate='ok';
     if(g.hurt===3)fate='kia';else if(lostP){const f=cFate();fate=f==='back'||f==='rescued'?'ok':f;if(fate==='ok'&&f==='rescued')notes.push(`${r.full} ${FATE_TXT.rescued}`);}
     if(fate!=='ok'){notes.push(`${r.full} ${FATE_TXT[fate]||'missing'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
     else{
-      r.msn++;r.xp+=1+lvl('hosp');r.k=(r.k||0)+(g.kills||0);promote(r,notes);
+      if(g.hurt)r.hw=camp.m+1;r.msn++;r.xp+=1+lvl('hosp');r.k=(r.k||0)+(g.kills||0);promote(r,notes);
       if(g.hurt===2){r.out=mdOut(g,Math.max(1,3-lvl('hosp')));notes.push(`${r.full} badly wounded, hospital for ${r.out} missions`);}
       else if(g.hurt===1){r.out=mdOut(g,lvl('hosp')>=1?0:1);notes.push(`${r.full} lightly wounded${r.out?', hospital for 1 mission':', recovered at once'}`);}
     }
@@ -800,7 +800,7 @@ function endMission(kind){juHome();
     if(!w.ok&&w.state!=='form'){
       const nm=fname(f),k=w.endk||'shot';
       if(k==='base'){f.out=1;notes.push(`${nm} made an emergency landing, repairs take 1 mission`);}
-      else if(k==='ditch'){f.out=2;const sv=Math.round((w.sv||rnd(.4,.75))*10);notes.push(`${nm} ditched at sea, ${sv}/10 crew rescued`);camp.mem.push({n:nm,m:camp.m+1,why:`at sea, ${sv}/10 rescued`});}
+      else if(k==='ditch'){f.out=2;const N=DE?5:10,sv=Math.round((w.sv||rnd(.4,.75))*N);notes.push(`${nm} ditched at sea, ${sv}/${N} crew rescued${w.ss==='exact'?'. Your position was right':w.ss==='off'?'. The boat searched in the wrong place':w.ss==='none'?'. Nobody sent their position':''}`);if(w.ss==='exact'&&sv>=N*.4)camp.sea={m:camp.m+1,n:nm};camp.mem.push({n:nm,m:camp.m+1,why:`at sea, ${sv}/${N} rescued`});}
       else if(k==='neut'){f.out=3;notes.push(`${nm} landed in a neutral country, crew interned`);camp.mem.push({n:nm,m:camp.m+1,why:'interned in a neutral country'});}
       else if(k==='pow'){f.out=2;notes.push(`${nm} lost in enemy territory`);camp.mem.push({n:nm,m:camp.m+1,why:'lost in enemy territory'});}
       else{f.out=2;notes.push(`${nm} shot down (${CAUSEN[w.cause]||'fuselage'})`);camp.mem.push({n:nm,m:camp.m+1,why:'shot down: '+(CAUSEN[w.cause]||'fuselage')});}
@@ -964,6 +964,8 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early, a late escort can be called in, and a bearing home saves fuel. If you leave it, he tries it himself.</p>
   <p style="font-size:12.5px;line-height:1.5">Navigation: the forecast wind is never quite right, so the ship drifts off its line. Pick ${NVN.toUpperCase()}, tap CHART, take bearings on two radio stations and give the pilot a new heading. The map in flight shows where he thinks you are.</p>
+  <p style="font-size:12.5px;line-height:1.5">Fighters while someone works: a bar offers FINISH or TO GUNS. FINISH leaves his gun empty for a moment. TO GUNS puts you on it and leaves the work undone.</p>
+  <p style="font-size:12.5px;line-height:1.5">Coming home: ${RGN.toUpperCase()} must fire the two colors that belong to the hour before you cross your own coast, or your own flak opens up. In formation the lead ship usually does it.</p>
   <p style="font-size:12.5px;line-height:1.5">Holes and equipment: a big splinter can tear a real hole in the skin. Go to a man near it and tap LOOK OUT. At the base, UPGRADES shows each item where it sits on the ship, and it only stops splinters that pass through it. If the ship is lost, her equipment goes with her and the depot pays back half.</p>
   <p style="font-size:12.5px;line-height:1.5">Engines: a hit can cut an oil line. Pick ${EGN.toUpperCase()}, tap ENGINES. Open the cooling flaps, ease the power, and shut an engine down while it still has oil, or its propeller keeps turning and drags the ship. Move fuel away from a leaking tank. If you leave it, he handles it himself.</p>
   <p style="font-size:12.5px;line-height:1.5">First aid: when a man is hit, go to the man who runs to him and tap HELP HIM. A quick, tight bandage sends him home from hospital sooner.</p>

@@ -64,8 +64,10 @@ sasar
 radioop
 navigasi
 jurutera
+isyarat
 perawat
 pemerhati
+pilih
 latih
 main
 suasana
@@ -73,6 +75,7 @@ orang
 pangkalan
 semangat
 lagu
+kesan
 turun
 pentas
 photo

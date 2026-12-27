@@ -1,0 +1,56 @@
+/* ---------- SEBAB DAN AKIBAT DI PANGKALAN ----------
+   Selepas mendarat: yang parah diusung ke ambulans dengan seorang kawan di sisinya; kalau ada kapal kumpulan yang tidak balik, kru daratnya menunggu di tempat parkir yang kosong.
+   Di pangkalan (menu): yang luka ringan masih berbalut, yang keluar hospital disambut, dan kru yang diselamatkan dari laut datang mencari orang yang memberi kedudukan mereka. */
+const KE={st:null,A:[],w:null,g:null};
+const KEC=()=>({kn:DE?[.36,.40,.36]:[.50,.48,.36],ky:[.46,.31,.17],sl:DE?[.44,.46,.44]:[.42,.40,.27]});
+/* ================= PENGUSUNG ================= */
+function keStretcher(k,W){const c=KEC(),G=new THREE.Group(),L=[];for(const s of[-1,1]){L.push(oC(.021,2.44,s*.275,0,0,c.ky,'z'));for(const e of[-1,1])L.push(oC(.024,.17,s*.275,0,e*1.14,[.20,.14,.10],'z'));L.push(oB(.03,.10,.03,s*.275,-.06,.66,[.30,.31,.30]),oB(.03,.10,.03,s*.275,-.06,-.66,[.30,.31,.30]));}L.push(oB(.53,.014,1.90,0,.012,0,c.kn),oB(.50,.085,.30,0,.062,.74,[.80,.77,.68]));
+  G.add(new THREE.Mesh(mergeGeos(L),obM()));
+  /* selimut: dari kaki hingga dada, turun di kedua-dua tepi */
+  const Z=[.34,.26,.12,-.05,-.25,-.45,-.62,-.76,-.86,-.97,-1.01,-1.015],H=[.338,.345,.336,.322,.312,.300,.296,.335,.408,.400,.26,.03],nx=22,vp=[],ix=[];
+  for(let r=0;r<Z.length;r++)for(let q=0;q<=nx;q++){const u=q/nx*2-1,au=Math.abs(u),lg=clamp((-Z[r]-.05)/.4,0,1)*(Z[r]>-.96?1:0),top=.70,y0=-.055+.012*Math.sin(q*2.1+r*.9);let x,y;if(au<top){const e=au/top;x=.225*e;y=H[r]-.085*e*e*e-.030*lg*Math.exp(-e*e*18)+.004*Math.sin(r*2.3+q*1.7);}else{const e=(au-top)/(1-top);x=.225+.092*Math.sin(Math.min(1,e*1.6)*1.57);y=(H[r]-.085)*(1-e)+y0*e;}vp.push(Math.sign(u)*x,Math.max(y,-.07),Z[r]);if(r&&q){const a=(r-1)*(nx+1)+q-1,b=a+1,c=a+nx+1,d=c+1;ix.push(a,b,c,b,d,c);}}
+  const bl=new THREE.BufferGeometry();bl.setAttribute('position',new THREE.Float32BufferAttribute(vp,3));bl.setIndex(ix);bl.computeVertexNormals();bl.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vp.length/3*2),2));const bm=new THREE.Mesh(mergeGeos([{g:bl,c:c.sl}]),obM());bm.material=bm.material.clone();bm.material.side=THREE.DoubleSide;bm.castShadow=true;bm.userData.byX=1;G.add(bm);
+  const pv=new THREE.Group();pv.rotation.x=Math.PI/2;pv.position.set(0,.165,-.90);G.add(pv);const a=orMk(pv,k);a.S=1;if(a.sh){pv.remove(a.sh);a.sh=null;}a.role='usung';a.q={...ORP.stand};if(FC.b&&a.fh){a.bn=new THREE.Mesh(FC.b,CREWM);a.fh.add(a.bn);}
+  W.add(G);return{G,a};}
+/* dari ekor kapal ke belakang ambulans: dua pengusung serentak, usungan di antara mereka */
+function keCarry(){const W=PB.g,E=[TR.am[0],TR.am[1]],S=DE?[E[0]+5.8,E[1]+4.6]:[E[0]+6.6,E[1]+5.0],L=Math.hypot(E[0]-S[0],E[1]-S[1]),d=[(E[0]-S[0])/L,(E[1]-S[1])/L],ry=Math.atan2(-d[0],-d[1]),X=keStretcher(TR.hurt[0],W),t=DE?[.72,.72,.70]:[.66,.70,.56],ks=[1,DE?3:4].map(k=>FC.g[k]?k:0);
+  const B=ks.map((k,i)=>{const a=orMk(W,k,{tint:t});a.S=1;a.role='pikul';const o=(i?-1:1)*1.36;a.p.set(S[0]+d[0]*o,0,S[1]+d[1]*o);a.ry=ry;a.tr=ry;a.end=[S[0]+d[0]*(o+L-2.6),S[1]+d[1]*(o+L-2.6)];a.q={...ORP.stand};TR.A.push(a);return a;});TR.A.push(X.a);
+  /* kawan berjalan di sisi: orang yang sama yang keluar dari kapal, bukan orang tambahan */
+  const f=TR.A.filter(a=>a.role==='jalan').pop();let F=null;if(f){F=f;f.r0=f.role;f.p0=[f.p.x,f.p.z,f.ry,f.path,f.sp,f.dy];f.role='teman';const r=[d[1],-d[0]];f.p.set(S[0]+r[0]*.66-d[0]*.42,0,S[1]+r[1]*.66-d[1]*.42);f.ry=f.tr=ry;f.dy=0;f.lk=null;orFree(f);f.end=[f.p.x+d[0]*(L-2.6),f.p.z+d[1]*(L-2.6)];}
+  for(const a of[...B,F])if(a){a.path=[[...a.end]];a.sp=.92;a.v=.8;}
+  KE.st={G:X.G,a:X.a,B,F,d,ry,S,L};keAct(.02,0);
+  /* yang menunggu di ambulans belum ada orangnya: dia masih di atas usungan */
+  for(const a of TR.A)if(a.role==='cedera'||a.role==='medik'){a.G.visible=false;a.hid=1;}
+  const m=[S[0]+d[0]*(L*.46),S[1]+d[1]*(L*.46)],r=[-d[1],d[0]],s=(r[0]*(0-m[0])+r[1]*(-2-m[1]))>0?-1:1;
+  return{a:[m[0]+r[0]*s*3.1+d[0]*1.7,1.42,m[1]+r[1]*s*3.1+d[1]*1.7],b:[m[0]+r[0]*s*2.7+d[0]*2.3,1.50,m[1]+r[1]*s*2.7+d[1]*2.3],l:[m[0]-d[0]*.4,1.0,m[1]-d[1]*.4],f:50,T:6.2};}
+function keAct(dt,t){const C=KE.st;if(!C)return;const[f,b]=C.B,mx=(f.p.x+b.p.x)/2,mz=(f.p.z+b.p.z)/2,h=.795+.010*Math.sin(f.h*2);C.G.position.set(mx,h,mz);C.G.rotation.set(0,C.ry,.012*Math.sin(f.h));C.G.updateMatrixWorld(true);
+  for(const[a,e]of[[f,-1],[b,1]]){a._a=a._a||new THREE.Vector3();a._b=a._b||new THREE.Vector3();const p=(s,o)=>{o.set(s*.275,.0,e*1.17);C.G.localToWorld(o);return PB.g.worldToLocal(o);};a.hR=p(1,a._a);a.hL=p(-1,a._b);a.wr=.05;a.hs=40;a.le=.04;if(e>0)pbLk(a,mx,h,mz);}
+  C.a.nod=.10;C.a.lk=null;C.a.hR=orLoc(C.a,.07,1.06,.225,C.a._a||(C.a._a=new THREE.Vector3()));C.a.hL=orLoc(C.a,-.06,1.13,.215,C.a._b||(C.a._b=new THREE.Vector3()));const F=C.F;if(F){pbLk(F,mx-C.d[0]*.75,h+.2,mz-C.d[1]*.75);F._a=F._a||new THREE.Vector3();const s0=(F.p.x-mx)*Math.cos(C.ry)-(F.p.z-mz)*Math.sin(C.ry)>0?1:-1;F._a.set(s0*.17,.285,.46);C.G.localToWorld(F._a);PB.g.worldToLocal(F._a);const L=orLoc(F,.24,0,0,_pa),s=(C.G.position.x-F.p.x)*(Math.cos(F.ry))+(C.G.position.z-F.p.z)*(-Math.sin(F.ry))>0;F.hR=s?F._a:null;F.hL=s?null:F._a;}}
+function keCarryEnd(){const C=KE.st;if(!C)return;KE.st=null;const W=PB.g;W.remove(C.G);for(const a of C.B){W.remove(a.G);if(a.sh)W.remove(a.sh);}TR.A=TR.A.filter(a=>a!==C.a&&!C.B.includes(a));const f=C.F;if(f){f.role=f.r0;[f.p.x,f.p.z,f.ry,f.path,f.sp,f.dy]=f.p0;f.hR=f.hL=null;f.lk=null;f.v=0;}for(const a of TR.A)if(a.hid){a.G.visible=true;a.hid=0;}}
+/* ================= TEMPAT PARKIR KOSONG ================= */
+function keWait(){const W=PB.g,o=DE?[13.5,8.5]:[16.5,10.5],t=DE?[.29,.29,.33]:[.52,.58,.44],K=DE?[1,5,3]:[3,7,1];KE.w=[];const ck=(x,z,r)=>{const m=obAdd(W,[oB(.16,.15,.44,0,.075,0,[.66,.52,.22]),oB(.10,.10,.44,.10,.05,0,[.58,.45,.18])],x,z,r,.2,.3);KE.w.push(m);};
+  ck(o[0]+2.4,o[1]+1.2,.1);ck(o[0]+3.1,o[1]+1.3,Math.PI+.1);const cr=obAdd(W,obCrate(.95,.46,.62),o[0]-1.0,o[1]-.35,.5,.75,.55);KE.w.push(cr);
+  const P=[[o[0]-1.0,o[1]-.35,'sit'],[o[0]+.35,o[1]+.25,'stand'],[o[0]+1.45,o[1]-.25,'stand']];P.forEach(([x,z,po],i)=>{const a=orMk(W,FC.g[K[i]]?K[i]:0,{tint:t});a.role='tunggu';a.wi=i;a.p.set(x,0,z);a.ry=a.tr=Math.PI+(i-1)*.12;a.po=po;a.q={...ORP[po]};TR.A.push(a);trAct(a,.03,0);});
+  return{a:[o[0]+3.6,1.35,o[1]+4.9],b:[o[0]+2.7,1.45,o[1]+5.3],l:[o[0]+.1,1.42,o[1]],f:46,T:6.4};}
+function keWaitAct(a,dt,t){const w=TR.st+a.wi*.5,dn=clamp((w-3.6)/1.2,0,1),x=a.p.x+Math.sin(w*.35+a.wi)*9,z=a.p.z+60;pbLk(a,x,dn>.5&&a.wi!==1?.1:14,dn>.5&&a.wi!==1?a.p.z+1.4:z);if(a.wi===0){a.hR=orLoc(a,.16,.66,.34,a._a);a.hL=orLoc(a,-.16,.66,.34,a._b);}
+  else if(a.wi===1){a.hR=orLoc(a,.05,1.60,.17,a._a);a.hL=orLoc(a,-.215,1.02,0,a._b);}else if(dn<.5)orFold(a);else{a.hR=orLoc(a,.10,1.60,.12,a._a);a.hL=orLoc(a,-.215,1.02,0,a._b);}a.nod=a.wi===2?.12*dn:.02;}
+/* syot tambahan ikut apa yang berlaku */
+const keList=()=>{const L=[];if(TR.am)L.push(4,3);if(stats.lost>0&&wingmen.some(w=>!w.ok&&!w.abs&&!w.abt&&w.endk!=='base'))L.push(5);return L;};
+function keSay(){const L=[];let t=.8;if(TR.am){L.push([t,'Pilot: Easy with him. Watch his arm.']);t+=6.2+4.4;}if(TR.L.includes(5)||TR.sh===5){const w=wingmen.find(w=>w.endk==='ditch'&&w.ss==='exact');L.push([t+.6,w?'Pilot: The boat has them. Cold and wet, but they are alive.':'Pilot: They are still waiting for the others. Somebody has to tell them.']);}return L;}
+/* ================= PANGKALAN: SAMBUTAN ================= */
+function keBand(a){if(FC.b&&a.fh&&!a.bn){a.bn=new THREE.Mesh(FC.b,CREWM);a.fh.add(a.bn);}}
+/* selimut di bahu: kolar di tengkuk, rebah atas bahu, longgar di siku, terbuka di depan (tangan memegang tepinya) */
+function keBlanket(a){const c=KEC().sl,sy=a.B[3].position.y,R=[[.115,.115,.120,.35],[.095,.180,.150,.42],[.070,.262,.172,.50],[.02,.322,.190,.56],[-.07,.365,.210,.60],[-.20,.405,.235,.62],[-.34,.420,.250,.62],[-.50,.415,.250,.60],[-.62,.405,.245,.60]],nx=30,vp=[],ix=[];
+  R.forEach(([y,rx,rz,op],r)=>{const dr=clamp((-y)/.5,0,1);for(let q=0;q<=nx;q++){const g=op+(Math.PI*2-op*2)*q/nx,f=1+dr*.045*Math.sin(q*1.55+Math.sin(q*.7)*1.2),X=Math.sin(g)*rx*f,Z=-Math.cos(g)*rz*f;vp.push(X,sy+y+(r===R.length-1?.018*Math.sin(q*.9):0),Z+(y>0?.022:.012));if(r&&q){const m=(r-1)*(nx+1)+q-1,n=m+1,o=m+nx+1,p=o+1;ix.push(m,o,n,n,o,p);}}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vp,3));g.setIndex(ix);g.computeVertexNormals();g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vp.length/3*2),2));const m=new THREE.Mesh(mergeGeos([{g,c}]),obM().clone());m.material.side=THREE.DoubleSide;m.receiveShadow=false;m.castShadow=true;m.userData.byX=1;a.B[1].add(m);a.bk=m;}
+/* siapa patut disambut: dari laut dahulu, kemudian yang baru keluar hospital */
+function keWho(c,here){if(!c||PB.sad||c.over)return null;if(c.sea&&c.sea.m===c.m){const k=here.includes(NVK0)?NVK0:here.includes(RGK)?RGK:here[0];return k===undefined?null:{k,sea:1};}const b=here.find(k=>k<8&&c.crew[k]&&c.crew[k].bk===c.m);if(b===undefined)return null;const k=here.find(q=>q!==b);return k===undefined?null:{k,v:b};}
+/* q = {k tuan rumah, v tetamu}; dipanggil dalam pbCast; pulang senarai kru yang sudah dipakai */
+function keGreet(q){const W=PB.g,C=PB.C,o=DE?[C[0]+3.4,C[1]-3.2]:[C[0]+4.2,C[1]-3.4],r=.55,s=.40,A=PB.A,mk=(k,x,z,op)=>{const a=orMk(W,k,op);a.p.set(x,0,z);A.push(a);PB.ob.push([x,z,.34]);return a;};
+  const h=mk(q.k,o[0]-Math.cos(r)*s,o[1]+Math.sin(r)*s),K=q.K&&q.K.length>1?q.K:[3,2],v=q.v!==undefined?mk(q.v,o[0]+Math.cos(r)*s,o[1]-Math.sin(r)*s):mk(FC.g[K[0]]?K[0]:0,o[0]+Math.cos(r)*s,o[1]-Math.sin(r)*s,{tint:DE?[.50,.53,.50]:[.62,.56,.42]});h.ry=h.tr=orFace(h,v.p.x,v.p.z);v.ry=v.tr=orFace(v,h.p.x,h.p.z);h.gr=v;v.gr=h;h.act=v.act=keHand;v.vis=1;PB.gr=[h,v];
+  if(q.sea){keBlanket(v);const w=mk(FC.g[K[1]]?K[1]:0,v.p.x+.55,v.p.z-.75,{tint:DE?[.46,.50,.48]:[.56,.52,.42]});w.ry=w.tr=orFace(w,h.p.x,h.p.z);keBlanket(w);w.act=keWrap;w.gr=h;}else{const b=obAdd(W,obBag(),v.p.x+.40,v.p.z+.35,0,.2,.2);PB.ob.push([v.p.x+.40,v.p.z+.35,.25]);}}
+/* berjabat tangan, kemudian bercakap; tangan kedua-duanya bertemu pada satu titik */
+function keHand(a,dt,t){const b=a.gr,T=PB.t,u=T%16,sh=u<6.5;pbHead(b,_pa);pbLk(a,_pa.x,_pa.y,_pa.z);a._a=a._a||new THREE.Vector3();a._b=a._b||new THREE.Vector3();if(sh){const y=1.06+.028*Math.sin(T*8.5)*clamp((u-.8)*2,0,1)*clamp((5.2-u)*2,0,1);a._a.set((a.p.x+b.p.x)/2,y,(a.p.z+b.p.z)/2);const d=Math.hypot(b.p.x-a.p.x,b.p.z-a.p.z);a._a.x-=(b.p.x-a.p.x)/d*-.022;a._a.z-=(b.p.z-a.p.z)/d*-.022;a.hR=a._a;a.hL=a.vis?a.bk?orLoc(a,-.06,1.22,.23,a._b):null:null;a.nod=.03*Math.sin(T*2.4+(a.vis?1:0));a.le=.03;}
+  else{a.le=0;const me=(Math.floor((u-6.5)/4.8)%2)===(a.vis?1:0);if(me&&!a.bk)orTalk(a,1.05);else if(a.bk){a.hR=orLoc(a,.06,1.20,.23,a._a);a.hL=orLoc(a,-.06,1.22,.23,a._b);}else orHip(a);a.nod=.05*Math.sin(T*2.0+a.id);}}
+function keWrap(a,dt,t){const w=(t*.08)%1;if(w<.6){pbHead(a.gr,_pa);pbLk(a,_pa.x,_pa.y,_pa.z);}else pbLk(a,PB.C[0],1.1,PB.C[1]);a.hR=orLoc(a,.06,1.20,.23,a._a||(a._a=new THREE.Vector3()));a.hL=orLoc(a,-.06,1.23,.23,a._b||(a._b=new THREE.Vector3()));a.nod=.03*Math.sin(t*1.6);}
+const keShot=()=>{if(!PB.gr)return null;const[h,v]=PB.gr,x=(h.p.x+v.p.x)/2,z=(h.p.z+v.p.z)/2;return{a:[x-1.7,1.50,z-3.6],b:[x-1.1,1.58,z-3.7],l:[x+.1,1.30,z],f:44,T:12};};

@@ -403,7 +403,6 @@ function hitFleet(T,p,dmg){
     vib(dmg>=1.3?[70,30,50]:30);
     sndHitMe(1);shake=Math.max(shake,0.35);cgKick(0,1);rutHit(dmg);if(dmg>=1.3)bigHit(dmg);
     CREW.forEach(g=>{g.gugup=Math.max(g.gugup,2.5*g.sk.nerve);});
-    if(Math.random()<0.12){const g=CREW[(Math.random()*CREW.length)|0];if(g.sk.nerve>.5)radio(`${g.full}: ${pick(['I am hit! I am hit!','They got me!','Ugh, I am hit!','Took one in the arm... still shooting!','Hit! Not bad, not good either!'])}`);}
     crewHit(hq,dmg);
     {const sp=surfPt(p);if(sp&&Math.random()<.8){const lp=bomber.worldToLocal(sp);lp.y+=lp.y>0?.04:-.04;if(dmg>=1.6)addFlak(bomber,lp,dmg>=2.2);else addHole(lp,true);}if(!FLK.in)ripShell(p,dmg);sndInside(Math.abs(hq.x)<2.1&&hq.z<6.5);}
     if(Math.random()<0.25)try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
@@ -418,7 +417,7 @@ function ditchWingman(w){
   else{k='pow';txt=`${w.name}: We cannot go on! Landing in enemy territory!`;rd='landed in enemy territory';}
   w.endk=k;w.cause=rd;w.ok=false;w.state='lost';w.soft=true;w.t=0;w.vel.set(rnd(-2,2),-5,12);w.spin=rnd(-.15,.15);
   if(k!=='base')stats.lost++;tlAdd(`${w.name} ${rd}`);
-  if(k==='ditch'){w.sv=clamp(rnd(.4,.75)+(weather==='clear'?.1:0)-(weather==='fog'?.15:weather==='night'?.1:0),.2,.9);const bad=weather==='fog'||weather==='night';if(DE&&!bad)setTimeout(()=>radio('Pilot: They are in the water. I can see the yellow dye in the sea.'),6000);setTimeout(()=>radio(DE?(bad?'Control: Seenotdienst is searching. The weather is bad, the He 59 cannot see anything.':'Control: Seenotdienst informed. A He 59 is landing beside the dinghy.'):(bad?'Air-Sea Rescue: Searching. Weather is bad, I cannot see anything.':'Air-Sea Rescue: Boat is on the way. We see the dinghy!')),14000);}
+  if(k==='ditch'){ssNew(w);const bad=weather==='fog'||weather==='night';if(DE&&!bad)setTimeout(()=>radio('Pilot: They are in the water. I can see the yellow dye in the sea.'),6000);}
   radio(txt);show(`${w.name} ${rd}.`);
 }
 function loseWingman(w,cause){
