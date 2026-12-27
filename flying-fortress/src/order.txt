@@ -73,6 +73,7 @@ pilih
 latih
 main
 suasana
+liberator
 kenderaan
 orang
 pangkalan

@@ -320,7 +320,7 @@ if(DE){dispM.userData.rk='bfE';dispE.userData.rk='spit';dispT.userData.rk='hurri
 [dispM,dispE,dispT,dispZ].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
 function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.name,o:w.m,k:34})),{n:'Bf 109',o:dispM,k:15},{n:'Bf 110',o:dispZ,k:25},{n:'Spitfire',o:dispE,k:15},{n:'Hurricane',o:dispT,k:15}]:[
   {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
-  ...(JV?[{n:'Zero',o:dispE,k:15},{n:'Ki-43',o:dispT,k:15}]:[{n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15}])];}
+  ...(JV?[{n:'Zero',o:dispE,k:15},{n:'Ki-43',o:dispT,k:15},{n:'B-24D',o:LIB.o,k:29,lib:1}]:[{n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15},{n:'B-24D',o:LIB.o,k:29,lib:1}])];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
 function menuBattle(dt){
   if(garageOn||PB.on){if(fighters.length)fighters.slice().forEach(removeFighter);return;}
@@ -347,7 +347,7 @@ function camFix(own){
   for(const f of [...fighters,...escorts]){if(f===own||!f.m.visible)continue;_cd.copy(camera.position).sub(f.m.position);const d=_cd.length();if(d<5.5){camera.position.copy(f.m.position).addScaledVector(_cd.normalize(),5.5);}}
   camera.lookAt(_cf);
 }
-function menuCamera(dt){
+function menuCamera(dt){libStep(dt);
   {const g=garageOn&&bsLs();if(g)camera.setViewOffset(innerWidth,innerHeight,Math.min(innerWidth*.23,210),0,innerWidth,innerHeight);else if(menuCamera.g)camera.clearViewOffset();menuCamera.g=g;}   /* melintang: kapal di tengah ruang di sebelah panel */
   if(PB.on&&!garageOn){pbCam(dt);return;}
   mT+=dt;
