@@ -327,11 +327,12 @@ function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,t
   const others=['lead','high','low'].filter(x=>x!==sl);let k=0;
   others.forEach(o=>{const so=SQOFF[o];SQSLOT.forEach(s=>{const f=sqShips[k++];const x=so[0]-my[0]+s[0]-me[0],y=so[1]-my[1]+s[1]-me[1],z=so[2]-my[2]+s[2]-me[2];
     f.m.position.set(x,y,z);f.oy=y;f.bx=x;f.bz=z;f.m.rotation.set(0,0,0);f.placed=1;});});sqInit();}
-/* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan */
+/* aliran pengebom jauh (hiasan sahaja, satu mesh): kotak tempur berbaris di kiri dan kanan. FARP = kedudukan setiap kapal, dipakai jejak.js */
+const FARP=[];
 {
   const pos=[],nor=[],idx=[];
   const addBox=(w,h,d,x,y,z,ox,oy,oz)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x+ox,y+oy,z+oz);const b=pos.length/3;const pa=g.attributes.position.array,na=g.attributes.normal.array;for(let i=0;i<pa.length;i++){pos.push(pa[i]);nor.push(na[i]);}for(const j of g.index.array)idx.push(b+j);};
-  const bomber1=(ox,oy,oz)=>{addBox(2.6,2.8,22,0,0,0,ox,oy,oz);addBox(31.6,.7,4.6,0,.2,-1,ox,oy,oz);addBox(9,.5,3,0,.6,10,ox,oy,oz);addBox(.6,5.5,4,0,3,10.4,ox,oy,oz);
+  const bomber1=(ox,oy,oz)=>{FARP.push([ox,oy,oz]);addBox(2.6,2.8,22,0,0,0,ox,oy,oz);addBox(31.6,.7,4.6,0,.2,-1,ox,oy,oz);addBox(9,.5,3,0,.6,10,ox,oy,oz);addBox(.6,5.5,4,0,3,10.4,ox,oy,oz);
     ENGX.forEach(x=>addBox(1.7,1.7,4.6,x,-.2,-3.3,ox,oy,oz));};
   const boxes=[[-1500,60,500,18],[1250,-20,-250,18],[-2300,130,-600,12],[2100,90,700,12],[-780,-40,-900,6]];
   boxes.forEach(([cx,cy,cz,n])=>{
