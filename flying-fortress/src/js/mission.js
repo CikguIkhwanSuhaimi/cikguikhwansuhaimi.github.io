@@ -208,7 +208,7 @@ function formStep(dt){
 function startLanding(){
   state='landing';landPh='fadeout';landT=0;landMsg=0;firing=false;sqSettle();
   $('fade').style.opacity=1;$('fire').style.display='none';$('sight').style.display='none';$('heatw').style.display='none';
-  radio(SG.res&&SG.res.kind==='neut'?(SG.res.to==='Switzerland'?'Pilot: Swiss field ahead. Gear down. For us the war is over.':'Pilot: Swedish field ahead. Gear down. We made it, boys.'):'Pilot: Field in sight. We are going home.');
+  radio(SG.res&&SG.res.kind==='neut'?(SG.res.to==='Switzerland'?'Pilot: Swiss field ahead. Gear down. For us the war is over.':'Pilot: Swedish field ahead. Gear down. We made it, boys.'):rbAway()?'Pilot: Strange field, but it has a runway. Gear down soon.':'Pilot: Field in sight. We are going home.');
   flakRate=0;
 }
 function beginApproach(){
@@ -222,13 +222,14 @@ function beginApproach(){
   ground.position.y=-105;airfield.position.set(0,-105,-(67*TA-280));AFX.rsv=null;CLG=1;clouds.forEach(c=>placeCloud(c,false));afSetup("land");castLanding();
   landPh=LC.peel?'peel':'approach';gearGroup.visible=landGear&&!LC.peel;
   if(LC.peel){GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;{const p=lcMe();GROT.x0=GROT.x=p.x;GROT.z0=GROT.z=p.z;}landV=LC.vin;lcApplyMe(0);lcRadio.i=0;$('tkskip').textContent='SKIP TO FINAL';$('tkskip').style.display='';}
+  rbArrive();
   LC.dusk=(weather==='clear'||weather==='haze')&&Math.random()<.25;if(LC.dusk){applyWeather('dawn');radio('Control: Sun is low, Fortress group. Runway lights are on.');}
   setTurret(2,false);userPitch=-10*D;$('fade').style.opacity=0;$('frost').style.opacity=0;
   bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
 }
 function touchdown(){
   afServe(LC.slotMe);
-  tlKm+=0;tlAdd(landQ==='lembut'?'Landed':landQ==='kasar'?'Hard landing':'Belly landing');
+  tlKm+=0;tlAdd(rbAway()?(landQ==='perut'?'Belly landing at ':'Landed at ')+RB.C.nm+', home was closed':landQ==='lembut'?'Landed':landQ==='kasar'?'Hard landing':'Belly landing');
   const pw=landQ==='perut'?1:landQ==='kasar'?.8:.4;
   shake=Math.max(shake,pw);sndBoom(.25);noiseBurst(.5,'lowpass',500,60,.5*pw);
   radio(landQ==='lembut'?'Pilot: Touchdown. Good landing.':landQ==='kasar'?'Pilot: Hard! Hold on!':'Pilot: Belly landing! Brace!');
@@ -519,12 +520,12 @@ const bombGeo=new THREE.CylinderGeometry(0.22,0.22,1.3,8).rotateX(Math.PI/2),bom
 function dropBombs(){
   const _h=NET.role==='host';
   {const pr=bsResult();bombPct=pr===null?BS.G=bsAI():pr;}const usr=BS.res;tlAdd(`Bombs away, ${bombPct}% on target${mis&&mis.sec?' (secondary)':''}`);
-  const wx=windX*.3,sc=(100-bombPct)*.10,nb=BAY.tot||8,hang=mis&&state==='play'&&!NET.role&&Math.random()<.05;BAY.left=nb;BAY.close=9;
-  for(let i=0;i<nb-(hang?1:0);i++)if(usr)bayBomb(P.m,i,i*BSI[BS.tr][2],true,rnd(-1.4,1.4));else bayBomb(P.m,i,i*(DE?.20:.17),true,wx+rnd(-1,1)*sc);
+  const wx=windX*.3,sc=(100-bombPct)*.10,nb=BAY.tot||8,hang=hbHang();BAY.left=nb;BAY.close=9;
+  for(let i=0;i<nb;i++)if(hang&&i===HBI)continue;else if(usr)bayBomb(P.m,i,i*BSI[BS.tr][2],true,rnd(-1.4,1.4));else bayBomb(P.m,i,i*(DE?.20:.17),true,wx+rnd(-1,1)*sc);
   /* kawan melepaskan bom bila nampak bom ketua jatuh: lewat sedikit, tak serentak */
   if(!BS.oth&&(!usr||usr.lead))dropOthers();
   if(NET.role!=='client'&&state==='play'){const say=(t,f)=>setTimeout(()=>{if(state==='play'&&bombDropped)f();},t*1000);
-    if(hang){BAY.hung={t:rnd(20,32)};say(4.2,()=>radio('Dan: We have a hung bomb in the bay! I am going to kick it loose.'));tlAdd('One bomb hung in the rack');}
+    if(hang){BAY.hung={t:1e9};say(3.4,hbStart);}
     else{say(4.0,()=>radio('Dan: Bomb bay clear. All of them are gone.'));say(6.8,()=>radio('Pilot: Roger, bay clear. Closing the doors.'));}}
   if(_h)netFx('b',0,0,0,bombPct);
 }
@@ -541,7 +542,7 @@ function updateBombs(dt){
     b.m.position.copy(b.pos);if(b.t>2.5&&b.m.parent===scene)WORLD.add(b.m);   /* sudah jauh di bawah: bom milik dunia, tidak ikut condong bila formasi membelok */
     {const th=Math.atan2(-b.vel.y,75);b.m.rotation.x=DE?-(1.571+th)*(t=>1-Math.exp(-1.5*t)*Math.cos(3.1*t))(Math.max(0,b.t-.55)):-th;}   /* sirip menegakkan bom ke arah angin; SC 250 keluar ekor dulu lalu berpusing */
     if(b.pos.y<ground.position.y+120){
-      if(b.own===false||b.junk){spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,420,300,.5,SPEED);if(b.k%2===0)spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,560,420,5,SPEED);b.m.parent&&b.m.parent.remove(b.m);bombs.splice(i,1);continue;}
+      if(b.own===false||b.junk){if(b.dud){spawnPart('smoke',b.pos.x,ground.position.y+50,b.pos.z,0,9,0,120,220,3,SPEED);b.m.parent&&b.m.parent.remove(b.m);bombs.splice(i,1);continue;}spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,420,300,.5,SPEED);if(b.k%2===0)spawnPart('smoke',b.pos.x,ground.position.y+70,b.pos.z,0,18,0,560,420,5,SPEED);b.m.parent&&b.m.parent.remove(b.m);bombs.splice(i,1);continue;}
       if(tgtG){tgtGroupBombs(b.pos.x-tgtG.position.x,b.pos.z-tgtG.position.z);bsLand(b);}
       if(BC.on){if(!BS.res&&tgtG)tgtImpact(b.pos.x-tgtG.position.x,b.pos.z-tgtG.position.z,b.k===2);}   /* dilihat dari dekat: letupan milik sasaran, bukan bebola gergasi di udara */
       else{spawnPart('flash',b.pos.x,ground.position.y+60,b.pos.z,0,0,0,520,380,.5,SPEED);
@@ -601,7 +602,7 @@ function updateRoute(dt){
     if(!mis.recalled){if(!tlCi&&rs>=rcum[1]){tlCi=1;tlAdd(`Crossed the ${COAST[mis.vi].nm}`);}if(!tlCo&&rs>=rcum[3]&&rstate==='out'){tlCo=1;tlAdd(`Out over the ${COAST[mis.vo].nm}`);}}
     if(rstate==='in'&&mis.rcl&&!mis.recalled&&rs>=mis.rcl*sT&&NET.role!=='client')doRecall();
     if(rstate==='in'&&rs>=sT-5){rs=sT;beginBomb();}
-    else if(rstate==='out'&&rs>=routeL-5){rstate='finish';wstate='finish';rTmr=0;show('Home field in sight.');radio('Navigator: Home field ahead. Almost there.');
+    else if(rstate==='out'&&rs>=routeL-5){rstate='finish';wstate='finish';rTmr=0;if(rbAway()){show(RB.C.nm+' in sight.');radio('Navigator: That is the field they gave us. Lights ahead.');}else{show('Home field in sight.');radio('Navigator: Home field ahead. Almost there.');}
       fighters.forEach(f=>{if(f.state==='fly'&&f.kind!=='escort'){f.mode='egress';f.age=99;}});}
   }
   beats();
@@ -617,7 +618,7 @@ function updateRoute(dt){
    if(rstate!=='form'&&nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
   // flak ikut zon
   /* flak dari bateri sebenar sahaja (flak.js): tiada flak atas wilayah sendiri */
-  flakRate=rstate==='form'||TRN.on?0:flakSys(dt,pos);
+  flakRate=rstate==='form'||TRN.on?0:flakSys(dt,pos)*(1-.7*RB.k);
   // musuh dari lapangan terbang
   if(rstate!=='finish'&&rstate!=='form'){
     const capE=Math.max(2,Math.round((5+Math.min(4,(camp.m/5)|0))*Math.min(1,lwK()+.2)));
@@ -627,7 +628,7 @@ function updateRoute(dt){
       if(d>a.rad){a.on=false;continue;}
       if(!a.on){a.on=true;a.t=Math.max(a.t,rnd(5,12));if(!a.said){a.said=true;const n=a.nm,sp=pick(['Navigator','Ray','Dan','Pilot']);radio(`${sp}: `+pick([`Entering the ${n} zone. Enemy radar is active.`,`We are over the ${n} sector now. They know we are here.`,`${n} area ahead. Their fighter field is close.`,`Crossing into ${n}. Expect company.`,`Radar has us by now. ${n} fighters will be climbing.`,`${n} zone. That is a fighter base down there.`,`Coming up on ${n}. Keep your eyes open, they will scramble.`,`Over ${n}. Their controllers are counting us right now.`,`This is ${n} territory. Guns ready.`,`Passing ${n}. Last time they came up fast here.`,`${n} below us. Somebody down there is already on the phone.`,`Entering ${n} airspace. Watch high and low.`]));}}
       a.t-=dt;
-      if(a.t<=0&&a.n>0&&activeE()<Math.round(capE*sqMul()*bbK())&&flakRate<1.2){
+      if(a.t<=0&&a.n>0&&RB.k<.25&&activeE()<Math.round(capE*sqMul()*bbK())&&flakRate<1.2){
         const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0));a.n-=k;
         a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()/bbK()/cvK()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
@@ -658,7 +659,7 @@ function updateRoute(dt){
     if(BS.bc>0&&(BS.bc-=dt)<=0)bcStart(false);
     if(bombDropped&&bombT>=BS.rt+3){rstate='out';wstate='fight';$('bombinfo').textContent='';show('Bomb run complete. Heading home!');}
   }
-  if(rstate==='finish'){rTmr+=dt;if((!fl&&!queue.length&&!escorts.length&&rTmr>3)||rTmr>32)startLanding();}
+  if(rstate==='finish'){rTmr+=dt;if(hbHome(dt)){}else if((!fl&&!queue.length&&!escorts.length&&rTmr>3)||rTmr>32)startLanding();}
   hudT-=dt;
   if(hudT<=0){hudT=.4;
     const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
@@ -702,7 +703,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();ebReset(1);wtReset();JB.n={};JB.i='';
+  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();ebReset(1);wtReset();hbReset();rbPlan();JB.n={};JB.i='';
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=5500;alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -963,6 +964,7 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. Mustangs only fly as far as their fuel allows. The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early, a late escort can be called in, and a bearing home saves fuel. If you leave it, he tries it himself.</p>
+  <p style="font-size:12.5px;line-height:1.5">Weather: before a storm the radio operator must reel in the long antenna, or lightning can burn out his set. If home is closed, the navigator picks another field: ask first, and watch the fuel. A bomb can also stay in the rack. Make the fuse safe, free the hook, and drop it where nobody lives, or the pilot will not land.</p>
   <p style="font-size:12.5px;line-height:1.5">Engines: an engine that runs dry of oil can blow up, and its propeller can run away and tear off. Open ENGINES, slow the ship down, then stop the propeller. With too few engines we sink: pick a ${DE?"side":"waist"} gunner and tap LIGHTEN SHIP. If we go into the sea, hold on, get everybody out, and fire a flare when the rescue boat is close.</p>
   <p style="font-size:12.5px;line-height:1.5">Navigation: the forecast wind is never quite right, so the ship drifts off its line. Pick ${NVN.toUpperCase()}, tap CHART, take bearings on two radio stations and give the pilot a new heading. The map in flight shows where he thinks you are.</p>
   <p style="font-size:12.5px;line-height:1.5">Fighters while someone works: a bar offers FINISH or TO GUNS. FINISH leaves his gun empty for a moment. TO GUNS puts you on it and leaves the work undone.</p>

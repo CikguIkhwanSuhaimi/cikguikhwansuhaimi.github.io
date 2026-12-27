@@ -1,7 +1,7 @@
 /* ---------- LAMPU KAPAL IKUT FASA, SUBUH, DAN LAMPU KABIN ----------
    Navigasi (merah kiri, hijau kanan, putih ekor): menyala masa taxi, takeoff, berkumpul dan balik dekat pangkalan; dipadam sebelum pantai.
    Formasi biru malap (B-17) masa berkumpul. Lampu mendarat putih masa roll dan final. Elektrik rosak = gelap. */
-const dkF=()=>clamp(1-(hemi.intensity-.25)/.40,0,1);   /* 1 = malam, 0 = siang */
+const dkF=()=>Math.max(clamp(1-(hemi.intensity-.25)/.40,0,1),RB.g*.55);   /* 1 = malam, 0 = siang */
 const LP={n:0,on:false,said:0,g:null,geo:null,max:420,cone:[],pool:[],a:0,qt:0,dkS:0};
 /* subuh: 0 gelap -> 1 fajar -> 2 siang (cuaca mis.dl.end) */
 WX.pre={fog:.00034,fogc:0x272c44,hemi:.30,hc:0x8090bc,hg:0x1c2030,sun:.10,sc:0xc09a90,spc:0xffa070,sunS:30,cm:1.3,co:.85,cc:0x50586f,gl:.1,sd:[.25,.03,-.95],gnd:0x2a3040,rl:1,sky:['#050a1c','#141c3c','#74505a','#3c3a4e','#1c2236']};

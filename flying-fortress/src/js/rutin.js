@@ -73,8 +73,8 @@ function RUTSAY(t,m){if(NET.role==='client')return;setTimeout(()=>{if(state==='p
 function rutSay(m,gap){if(!m||NET.role==='client'||mt-RUT.sayT<(gap||0))return;RUT.sayT=mt;radio(m);}
 const rutNear=()=>{for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<1500*1500)return true;return false;};
 /* semasa bomb run hanya bombardier (dan orang yang menendang bom tersangkut) terikat pada kerja bom; semua gunner lain kekal di senapang bila ada pejuang */
-const rutBz=k=>rutBomb()&&(k===5||!DE&&k===7&&!!BAY.hung);
-const rutBomb=()=>state==='play'&&(rstate==='bomb'||bombDropped&&(BAY.close>0||!!BAY.hung));
+const rutBz=k=>rutBomb()&&k===5;
+const rutBomb=()=>state==='play'&&(rstate==='bomb'||bombDropped&&BAY.close>0);
 /* boleh dibuka bila-bila dalam misi: parkir, taxi, takeoff, berkumpul, terbang, landing, taxi balik */
 const rutOk=()=>INT.ok&&!!KRON.v&&(state==='play'||state==='takeoff'||(state==='landing'&&landPh!=='done'));
 /* masa laju di landasan semua orang pegang tempat masing-masing */
@@ -110,7 +110,7 @@ function rutTask(T,R){R=R||RUT;R.cur=T;R.lk=0;R.lt=0;R.said=0;R.said2=0;R.to=rut
 function rutNext(R){R=R||RUT;const a=R.a,B=rutBomb(),pov=R===RUT;
   if(pov&&R.tk){rutTask(krGt(a.k),R);return;}if(pov&&RG.on&&!R.gun){rutTask(rgTask(),R);return;}if(pov&&NV.on&&!R.gun){rutTask(nvTask(),R);return;}if(pov&&OV.on){rutTask(obTask(),R);return;}if(pov&&CDF.on&&!R.gun){rutTask(cdTask(),R);return;}if(pov&&JU.on&&!R.gun){rutTask(juTask(),R);return;}if(pov&&LO.on&&!R.gun){rutTask(LO.T,R);return;}
   if(HELP&&HELP.go&&HELP.k===a.k){rutTask(HELP.T,R);kjClear(R);return;}
-  {const X=kbTask(a.k)||!R.gun&&(juWork(a.k)||cdWork(a.k)||pilAI(a.k)&&pilTask(a.k));if(X){rutTask(X,R);kjClear(R);return;}}
+  {const X=R===RUT&&utTask(a.k)||kbTask(a.k)||!R.gun&&(juWork(a.k)||cdWork(a.k)||rbAW(a.k)||hbWork(a.k)||pilAI(a.k)&&pilTask(a.k));if(X){rutTask(X,R);kjClear(R);return;}}
   const gnd=state==='takeoff'||state==='landing'&&landPh!=='fadeout';if((a.bl||a.tw)&&gnd){const T=rutBrT(a.k);if(!rutBrace()&&saTask(a,R,pov)){}else if(R.cur!==T)rutTask([T[0],rutBrace()?T[1]:'Riding in the waist',T[2],''],R);if(Math.abs(R.to-R.s)>.05){R.s=R.to;R.v=0;}return;}   /* penembak bola duduk di waist semasa takeoff dan landing, masuk ke bola selepas berlepas */
   if(!R.gun&&rutBrace()){rutTask(rutBrT(a.k),R);return;}
   if(R.gun||(!pov&&((state!=='play'&&!gnd)||(B&&a.k===0&&!DE)||(B&&a.k===1&&DE)||(state==='play'&&cur===a.k&&!RUT.on)))){rutTask(krGt(a.k),R);return;}   /* di senapang sendiri */

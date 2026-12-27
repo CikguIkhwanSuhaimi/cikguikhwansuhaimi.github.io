@@ -11,7 +11,7 @@ function cdMake(){const b=Math.floor(cdMin()/180)*180,P=[];for(const x of CDC)fo
 function cdCoast(){let P=null;const e=routeAt(routeL-.1);for(const p of LAND)if(pip(e.x,e.y,p)){P=p;break;}if(!P)return routeL-30;for(let s=routeL-1;s>sT;s-=1){const q=routeAt(s);if(!pip(q.x,q.y,P))return s+1;}return routeL-30;}
 function cdReset(){for(const f of CDF.fl){scene.remove(f.s);f.s.material.dispose();}Object.assign(CDF,{due:false,ok:false,done:false,t:0,ai:0,ld:0,fk:0,fT:0,nx:0,s:[],rows:[],sC:0,fl:[],wk:0,fire:0,msg:'',bad:0});if(CDF.on)cdOff();SOS.q=null;SOS.t=0;}
 const cdView=()=>RUT.on&&RUT.k===RGK&&!RUT.tk&&!RUT.gun&&!ext;
-const cdCan=()=>state==='play'&&NET.role!=='client'&&CDF.due&&!CDF.ok&&cdView()&&!stnOn()&&!paused&&!rutBomb()&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===RGK);
+const cdCan=()=>state==='play'&&NET.role!=='client'&&CDF.due&&!CDF.ok&&!RB.need&&cdView()&&!stnOn()&&!paused&&!rutBomb()&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===RGK);
 /* badan: Dan berdiri di bawah hatch terbuka, Willi di stesen atas; tangan kanan memegang pistol */
 const CDT=[DE?'seat':'win','Firing the flares',[DE?[[-.62,1.62,-1.30],600,'suar',[-.25,1.13,-2.10],0]:[[-.05,2.2,-.7],600,'suar',[.13,.93,-1.40],0]],''];
 const cdTask=()=>CDT,cdWork=k=>k===RGK&&CDF.wk>0&&!CDF.on?CDT:null;
@@ -63,7 +63,7 @@ $('cdgo').addEventListener('click',cdGo);$('cdx').addEventListener('click',cdOff
 const SOS={q:null,t:0};
 /* baru jatuh: peluang diselamatkan asal rendah, sehingga kedudukan dihantar */
 function ssNew(w){const bad=weather==='fog'||weather==='night';w.sv=clamp(rnd(.10,.28)-(bad?.06:0),.05,.3);w.ss='none';if(NET.role==='client'||TRN.on)return;SOS.q=w;SOS.t=0;setTimeout(()=>{if(state==='play'&&SOS.q===w)radio('Pilot: Radio, send their position!');},4200);}
-function ssStep(dt){const w=SOS.q;if(!w||NET.role==='client')return;SOS.t+=dt;const c=crw(RGK);if(!RG.j&&!rutBomb()&&SOS.t>3.5&&c&&!c.dead&&!(NY.mute>0))rgNew('sos');if(SOS.t>150)ssLost();}
+function ssStep(dt){const w=SOS.q;if(!w||NET.role==='client')return;SOS.t+=dt;const c=crw(RGK);if(!RG.j&&!rutBomb()&&SOS.t>3.5&&c&&!c.dead&&!(NY.mute>0)&&!RB.rd)rgNew('sos');if(SOS.t>150)ssLost();}
 function ssLost(){const w=SOS.q;SOS.q=null;if(RG.j&&RG.j.k==='sos')RG.j=null;if(!w||w.self)return;tlAdd('No position sent for '+w.name);radio('Pilot: Did anybody get their position out?');}
 /* q = mutu Morse; ralat = beza anggaran navigator dengan kedudukan sebenar */
 function ssSent(q){const w=SOS.q;SOS.q=null;if(!w)return;const a=nvEst(),b=nvAt(),e=Math.hypot(a.x-b.x,a.y-b.y)*KMU+(1-q)*9,bad=weather==='fog'||weather==='night',ok=e<11;w.er=e;w.ss=ok?'exact':'off';w.sv=clamp(w.sv+(ok?.62-.022*e:.16)*(bad?.72:1)-(SOS.t>60?.12:0),.08,.95);

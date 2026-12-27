@@ -40,7 +40,7 @@ function beats(){
     if(f>.86)beat('d',['Frank: Initial point in two minutes. I will take the run from there.','Pilot: Roger. Everyone stay tight, we are going straight in.','Hank: Here we go. Eyes open, all of you.']);}
   else if(rstate==='out'){const f=(rs-sT)/Math.max(routeL-sT,1);
     if(f>.02)beat('e',['Pilot: Rally off the target. Turning for home.','Zeke: Is it over? Please tell me it is over.','Hank: Not until the wheels touch the runway. Eyes open.']);
-    if(f>.5)beat('f',['Ray: Coast ahead. Almost out of enemy territory.','Dan: Control says the field is clear and the weather is good at base.']);
+    if(f>.5)beat('f',['Ray: Coast ahead. Almost out of enemy territory.',...(RB.cl||RB.C?[]:['Dan: Control says the field is clear and the weather is good at base.'])]);
     if(f>.8)beat('g',['Pilot: Starting our descent. Gear check soon.','Eddie: I think I am going to kiss the ground.','Hank: Wait until we are down, kid.']);}
 }
 function youKillBeat(){

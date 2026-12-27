@@ -56,6 +56,7 @@ $('obm').addEventListener('click',()=>{OV.ch=Math.max(0,OV.ch-1);obUi();});$('ob
 /* controller untuk panel jurutera, perawat dan pemerhati */
 function gpExtra(hit,rep,dt,down){const id=JU.on?'egui':OV.on?'obui':CDF.on?'cdui':WT.on?'wtui':'';
   if(MD.on){GP.ma=down('use')||down('fire');if(hit('back'))mdOff();return true;}
+  if(UT.on)return utPad(hit,rep,dt,down);
   if(!id)return false;const R=$(id);if(GP.foc&&(!GP.foc.isConnected||!R.contains(GP.foc))){const o=GP.fk;GP.foc=null;const m=o&&gpItems(R).find(e=>gpKey(e)===o);if(m)gpFocus(m,false);}
   if(!GP.foc){const L=gpItems(R).filter(e=>!/x$/.test(e.id));if(L[0])gpFocus(L[0],false);}
   if(rep('vext')||rep('ly-'))gpMove(R,0,-1);else if(rep('vck')||rep('ly+'))gpMove(R,0,1);else if(rep('vgun')||rep('lx-'))gpMove(R,-1,0);else if(rep('vcrew')||rep('lx+'))gpMove(R,1,0);
@@ -63,4 +64,4 @@ function gpExtra(hit,rep,dt,down){const id=JU.on?'egui':OV.on?'obui':CDF.on?'cdu
   if(OV.on){const lx=GP.lx,ly=GP.ly;GP.lx=GP.ly=0;gpLook(dt);GP.lx=lx;GP.ly=ly;}
   if(WT.on&&WT.j&&!WT.j.ai&&WT.j.ph==='swing'){if(hit('use')||hit('fire')){wtHeave();return true;}}
   if(hit('use')&&GP.foc){GP.fk=gpKey(GP.foc);gpTap(GP.foc);gpBuzz(.15,.35,45);}if(hit('back')){gpFocus(null);if(JU.on)juOff();else if(CDF.on)cdOff();else if(WT.on)wtOff();else obOff();}return true;}
-function gpExtraM(p){if(MD.on){p($('mdx'),'back');return true;}if(JU.on){p($('egx'),'back');const B=$('egd').children;p(B[0],'prev');p(B[B.length-1],'next');return true;}if(OV.on){p($('obx'),'back');return true;}if(WD.on){p($('wdb')||$('wdf')||GP.foc,'use');return true;}if(WT.on){p($('wtx'),'back');p(WT.j&&WT.j.ph==='swing'?$('wtg').lastChild:GP.foc,'use');return true;}if(CDF.on){p($('cdx'),'back');if(GP.foc)p(GP.foc,'use');return true;}return false;}
+function gpExtraM(p){if(MD.on){p($('mdx'),'back');return true;}if(JU.on){p($('egx'),'back');const B=$('egd').children;p(B[0],'prev');p(B[B.length-1],'next');return true;}if(OV.on){p($('obx'),'back');return true;}if(WD.on){p($('wdb')||$('wdf')||GP.foc,'use');return true;}if(WT.on){p($('wtx'),'back');p(WT.j&&WT.j.ph==='swing'?$('wtg').lastChild:GP.foc,'use');return true;}if(UT.on){p($('utx'),'back');if(GP.foc)p(GP.foc,'use');return true;}if(CDF.on){p($('cdx'),'back');if(GP.foc)p(GP.foc,'use');return true;}return false;}

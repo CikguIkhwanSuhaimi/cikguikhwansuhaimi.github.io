@@ -43,7 +43,7 @@ const bayLeft=()=>bombDropped?BAY.left:BAY.tot;
 function baySync(){if(!BAY.tot)return;const n=bayLeft(),G=INT.g.groups[1],k=BAY.tot-n;G.start=BAY.st+BAY.cum[k];G.count=BAY.n-BAY.cum[k];INT.m[1].visible=n>0;}
 /* satu bom: kedudukan rak -> dunia; jatuh bebas 9.8 dulu, kemudian masa dimampatkan */
 function bayBomb(m,k,delay,own,wx){const o={m:new THREE.Mesh(BAY.geo?BAY.geo[k]:bombGeo,BAY.geo?bayBM:bombMat),pos:new V3(),vel:new V3(wx,0,0),delay,own,k,sh:m,t:0,rx:0};o.m.visible=false;o.m.rotation.order='YXZ';scene.add(o.m);bombs.push(o);return o;}
-function bayRel(b){const c=BAY.cen?BAY.cen[b.k]:[b.k%2?.3:-.3,-1.3,-4+b.k*.3];b.sh.updateMatrixWorld(true);b.pos.set(c[0],c[1],c[2]);b.sh.localToWorld(b.pos);if(b.own){BAY.left=Math.max(0,BAY.left-1);BAY.last=b;baySync();shake=Math.max(shake,.10);sfxClunk(RUT.on?1:.45);}}
+function bayRel(b){const c=BAY.cen?BAY.cen[b.k]:[b.k%2?.3:-.3,-1.3,-4+b.k*.3];b.sh.updateMatrixWorld(true);b.pos.set(c[0],c[1],c[2]);b.sh.localToWorld(b.pos);if(b.own){BAY.left=Math.max(0,b.hb?0:BAY.tot-1-b.k);BAY.last=b;baySync();shake=Math.max(shake,.10);sfxClunk(RUT.on?1:.45);}}
 function sfxClunk(v){if(!AC||muted)return;noiseBurst(.05,'bandpass',1500,700,.16*v);noiseBurst(.16,'lowpass',260,70,.34*v);}
 function bayStep(dt){   /* pintu: motor elektrik (B-17 kira-kira 5 s dalam game), He 111 lebih pantas */
   const hold=bombDropped&&(BAY.close>0||BAY.hung),tg=rstate==='bomb'&&state==='play'||hold&&state==='play'?1:0,sp=1/(DE?2.6:4.6),was=bayOpen;
@@ -51,7 +51,6 @@ function bayStep(dt){   /* pintu: motor elektrik (B-17 kira-kira 5 s dalam game)
   bayOpen=clamp(bayOpen+Math.sign(tg-bayOpen)*sp*dt,0,1);if(Math.abs(tg-bayOpen)<sp*dt*1.01)bayOpen=tg;BAYU.value=bayOpen>.004?1:0;
   if(bayOpen!==was&&AC&&!muted){BAY.wq-=dt;if(BAY.wq<=0){BAY.wq=.22;noiseBurst(.3,'bandpass',340+60*bayOpen,320+80*bayOpen,RUT.on?.05:.018);}if((bayOpen===1||bayOpen===0))sfxClunk(RUT.on?.9:.35);}
   if(BAY.close>0){BAY.close-=dt;}
-  if(BAY.hung){BAY.hung.t-=dt;if(BAY.hung.t<=0){BAY.hung=null;const b=bayBomb(P.m,BAY.tot-1,0,true,0);b.junk=1;BAY.close=3.2;if(NET.role!=='client')radio('Dan: Hung bomb is away. The bay is clear.');tlAdd('Hung bomb kicked loose');}}
   if(!(GLB.on||HE.on))return;
   for(const m of B17S){const u=m.userData,nr=bayOpen>.004&&m.visible&&m.getWorldPosition(_inV).distanceToSquared(camera.position)<330*330;if(!nr){if(u.bayD)u.bayD.visible=false;continue;}
     const G=bayDoors(m);if(!G)return;G.visible=true;const e=bayOpen*bayOpen*(3-2*bayOpen);for(const p of G.userData.lv)p.rotation.z=p.userData.dr*e*(DE?1.42:1.38);G.userData.bx.visible=!(u.intM&&u.intM.visible);}}
