@@ -453,7 +453,7 @@ body.bs #radio{left:auto!important;right:calc(var(--sr) + 4px)!important;width:m
 <div id="orih"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="11" height="13" rx="2"/><path d="M12 3h4a5 5 0 0 1 5 5v3M18 9l3 3 3-3"/></svg><span></span></div>
 <div id="bcui"><button id="bcx">BACK</button></div>
 <div id="fade"></div>
-<div id="screen"><div class="card" id="card"><h1>FLYING FORTRESS</h1></div></div>
+<style>#ldg{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 38%,#23261c,#0b0c08 72%);color:#f3ecd8;font-family:"HUD",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;transition:opacity .6s}#ldg.out{opacity:0;pointer-events:none}#ldg h2{margin:0;font:400 clamp(30px,9vw,46px)/1 "BOps","HUD",sans-serif;letter-spacing:2px;color:#f2dfae}#ldm{font-size:15px;color:#b9b39f;min-height:20px}#ldg .lb{width:min(72vw,340px);height:5px;border-radius:3px;background:rgba(243,236,216,.16);overflow:hidden;margin-top:14px}#ldb{height:100%;width:0;background:#ffc24a;border-radius:3px;transition:width .25s}#ldp{font-size:14px;font-weight:700;letter-spacing:1px;color:#ffc24a}#ldc{font-size:12px;color:#8d8875;max-width:320px;overflow-wrap:anywhere}#ldg .bb{display:none;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}#ldg.bad .bb{display:flex}#ldg.bad .lb,#ldg.bad #ldp{display:none}#ldg button{height:48px;padding:0 22px;border-radius:12px;border:1px solid rgba(243,236,216,.25);background:rgba(20,22,16,.8);color:#f3ecd8;font:700 16px "HUD",sans-serif;letter-spacing:1px}#ldg #ldr{background:#ffc24a;color:#17140b;border:0}</style><div id="ldg"><h2 id="ldh">FLYING FORTRESS</h2><div id="ldm">Getting the aircraft ready</div><div class="lb"><div id="ldb"></div></div><div id="ldp">0%</div><div id="ldc"></div><div class="bb"><button id="ldr">TRY AGAIN</button><button id="lds">PLAY WITH SIMPLE MODELS</button></div></div><div id="screen"><div class="card" id="card"><h1>FLYING FORTRESS</h1></div></div>
 <div id="phui"><div id="phgrid"></div><div id="phtop"><button id="phm">FREE CAMERA</button><button id="phn">FORTRESS 1 ›</button><button id="phf">LOOK: NATURAL</button><button id="phg">GRID</button><button id="phsp">SPEED 1×</button></div><div id="phinf"></div><div id="phjoy"><i></i></div><div id="phud"><button id="phup">UP</button><button id="phdn">DOWN</button></div>
 <div id="phsl"><span>ZOOM</span><input id="phz" type="range" min="0" max="100"><b id="phzv"></b><span>ROLL</span><input id="phr" type="range" min="-90" max="90" value="0"><b id="phrv"></b><span>LIGHT</span><input id="phl" type="range" min="60" max="150" value="100"><b id="phlv"></b></div>
 <div id="phbot"><button id="phx">DONE</button><button id="phs">TAKE PHOTO</button><button id="phh">HIDE UI</button></div></div><div id="phout"><img id="phimg"><div class="pn" id="phnote">Long-press the photo, or tap SAVE.</div><div style="display:flex;gap:10px"><button id="phdl">SAVE</button><button id="phclose">CLOSE</button></div></div>
@@ -464,7 +464,7 @@ body.bs #radio{left:auto!important;right:calc(var(--sr) + 4px)!important;width:m
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=187,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=188,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -678,6 +678,29 @@ const TRN={on:false,c:'',i:0,t:0,n:0,ok:0,S:[],run:0,res:null,say:false,sl:null,
 const TRNK='kubuBoot1'+(DE?'DE':'');
 const trnRec=()=>{try{return JSON.parse(localStorage.getItem(TRNK)||'{}');}catch(e){return{};}};
 const PB={on:false,g:null,A:[],t:0,sh:0,st:0,dog:null,ball:null,props:null,sad:false,wx:'',fall:null,tal:null,fade:0};   /* pangkalan hidup di menu (pangkalan.js) */
+/* ---------- MUAT MODEL: setiap fail dicuba semula bila gagal atau terputus; menu ditutup sehingga kapal sebenar siap, jadi model ringkas lama tidak pernah dipaparkan tanpa diberitahu ----------
+   `fetch` di sini menggantikan window.fetch untuk semua fail sumber (satu skop) */
+const LDT={us:15.7e6,de:16.1e6};
+const LD={n:0,done:0,b:0,open:0,fail:[],err:'',up:true,t0:performance.now(),idle:0,p:0,skip:false,tot:DE?LDT.de:LDT.us};
+function fetch(u,o){const s=typeof u==='string'?u:'';if(o||!/^[\w.-]+\.(json|png|jpg)$/.test(s))return window.fetch(u,o);
+  LD.n++;LD.open++;const W=[0,700,1800,4000,8000];
+  const once=async()=>{const ac=new AbortController();let tm,got=0;const arm=()=>{clearTimeout(tm);tm=setTimeout(()=>ac.abort(),20000);};arm();
+    try{const r=await window.fetch(s,{signal:ac.signal}),ct=r.headers.get('content-type')||'';if(!r.ok)throw new Error(s+' '+r.status);if(/html/.test(ct))throw new Error(s+' html');
+      let buf;if(r.body&&r.body.getReader){const rd=r.body.getReader(),P=[];for(;;){const{done,value}=await rd.read();if(done)break;arm();P.push(value);got+=value.length;LD.b+=value.length;}buf=new Uint8Array(got);let k=0;for(const p of P){buf.set(p,k);k+=p.length;}}else{buf=new Uint8Array(await r.arrayBuffer());got=buf.length;LD.b+=got;}
+      if(!got)throw new Error(s+' empty');if(/json$/.test(s)){let e=got-1;while(e>0&&buf[e]<33)e--;if(buf[e]!==125&&buf[e]!==93)throw new Error(s+' cut short');}
+      return new Response(buf,{status:200,headers:{'content-type':ct||(/png$/.test(s)?'image/png':/jpg$/.test(s)?'image/jpeg':'application/json')}});}
+    catch(e){LD.b-=got;throw e;}finally{clearTimeout(tm);}};
+  return (async()=>{let er;for(const w of W){if(w)await new Promise(k=>setTimeout(k,w));try{const r=await once();LD.done++;return r;}catch(e){er=e;}}LD.fail.push(s);LD.err=String(er&&er.message||er);throw er;})().finally(()=>{LD.open--;LD.idle=performance.now();});}
+const ldReady=()=>(DE?HE.on:GLB.on)&&INT.ok&&['enemy','escort','p47','spit','hurri','zE'].every(k=>DE===(k==='spit'||k==='hurri'||k==='zE')?FMOD[k].on:true)&&!LD.open;
+function ldFail(){const e=$('ldg');if(e.dataset.f)return;e.dataset.f=1;e.classList.add('bad');$('ldm').textContent='The aircraft did not load. Check your connection.';$('ldc').textContent=(LD.fail.join(', ')+' '+LD.err).trim().slice(0,140);}
+function ldEnd(){LD.up=false;const e=$('ldg');e.classList.add('out');setTimeout(()=>e.remove(),700);}
+/* dipanggil dari bingkai utama */
+function ldStep(){if(!LD.up)return;const n=performance.now();if($('ldg').dataset.f){try{for(const p of navigator.getGamepads())if(p&&p.buttons[0]&&p.buttons[0].pressed)location.reload();}catch(e){}return;}LD.p=Math.max(LD.p,Math.min(.99,LD.b/LD.tot));$('ldb').style.width=(LD.p*100).toFixed(1)+'%';$('ldp').textContent=Math.floor(LD.p*100)+'%';
+  if(ldReady()){if(!LD.rt)LD.rt=n;const w=state==='menu'&&!PB.on;if(n-LD.rt>(w?2500:350)){$('ldb').style.width='100%';ldEnd();}return;}
+  if(LD.fail.length&&!LD.open||LD.n&&!LD.open&&n-LD.idle>9000)ldFail();}
+addEventListener('unhandledrejection',e=>{const m=e.reason&&e.reason.message;if(m&&LD.up&&!LD.err)LD.err=String(m).slice(0,120);});
+if(DE)$('ldh').textContent='BATTLE OF BRITAIN';
+$('ldr').addEventListener('click',()=>location.reload());$('lds').addEventListener('click',()=>{LD.skip=true;ldEnd();});
 const HE={on:false,hubs:[],props:[]};const GLB={on:false,mats:{},hull:null,lo:null,gear:null,wup:null,props:[],hubs:[]};const B17S=[];const P51={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()},BF109={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()},P47={on:false,hi:null,lo:null,prop:null,mats:null,pmats:null,hub:new THREE.Vector3()};   /* model GLB + semua kumpulan B-17 */
 /* ---------- model: geometri digabung, warna kamuflaj ---------- */
 const COL={gl2:[.17,.23,.26],olive:[.33,.36,.23],grey:[.68,.71,.72],dark:[.16,.18,.15],glass:[.15,.21,.24],metal:[.38,.4,.38],blue:[.1,.18,.48],white:[.95,.95,.95],yel:[.85,.7,.2],red:[.75,.12,.1],gtop:[.36,.42,.38],gbot:[.65,.72,.76],stop:[.72,.75,.77],sbot:[.82,.84,.86]};
@@ -6105,7 +6128,7 @@ function gxEnv(){const k=skyC.getContext('2d').getImageData(1,0,1,256).data,h=[4
   const f=scene.fog?scene.fog.color:new THREE.Color(.7,.75,.8);GX.eg.material.color.copy(landF>.5?_gxC.setRGB(.36,.42,.28):_gxC.setRGB(.13,.25,.32)).multiplyScalar(clamp(.12+hemi.intensity*1.05,.05,1)).lerp(f,.42);
   const o=GX.env,ac=renderer.autoClear;GX.env=GX.pm.fromScene(GX.es,.02,.1,100);renderer.autoClear=ac;scene.environment=GX.env.texture;if(o)o.dispose();}
 /* bahan logam/cat: topeng logam dari warna tekstur (kelabu terang = aluminium), kekasaran ikut calitan tekstur */
-function gxStd(o,kind){const m=new THREE.MeshStandardMaterial(Object.assign({},o,{metalness:1,roughness:1,envMapIntensity:1}));m.userData.gx=kind;return m;}
+function gxStd(o,kind){const m=new THREE.MeshStandardMaterial(Object.assign({},o,{metalness:1,roughness:1,envMapIntensity:kind==='paint'?.34:.92}));m.userData.gx=kind;return m;}
 function gxPbr(f,kind,own){const me=kind==='metal'?'gxM=(1.0-smoothstep(.14,.24,gxS))*smoothstep(.22,.42,gxX);':'gxM=0.0;',ro=kind==='metal'?'mix(.62,.38+.24*(1.0-gxX),gxM)':'.60-.10*gxX';
   return f.replace('#include <roughnessmap_fragment>',`float gxX=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),gxS=(gxX-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(gxX,.001),gxM=0.0;${me}\nfloat roughnessFactor=${ro};`).replace('#include <metalnessmap_fragment>',`float metalnessFactor=gxM*.82${own?'*(gl_FrontFacing?1.0:.0)':''};`);}
 
@@ -6376,7 +6399,7 @@ function glbBuild(gl){{try{
     if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=3.13;}
     if(typeof tkLead!=='undefined'&&tkLead&&tkLead.children&&tkLead.children[0]){}
     GLB.on=true;setTurret(cur,false);
-  }catch(e){console.warn('GLB',e);}}
+  }catch(e){LD.err='build '+e.message;console.warn('GLB',e);}}
 }
 /* ---------- Patah struktur (model GLB satu badan): sayap / ekor tercabut ikut kerosakan sebenar ---------- */
 const GLB_SPL={},DEBR=[];
@@ -11780,7 +11803,7 @@ function frame(now){
   if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
   gpStep(raw);
   if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
-  renderMain();gcTick(raw);
+  renderMain();gcTick(raw);ldStep();
 }
 gxInit();setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});

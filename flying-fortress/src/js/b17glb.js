@@ -209,7 +209,7 @@ function glbBuild(gl){{try{
     if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=3.13;}
     if(typeof tkLead!=='undefined'&&tkLead&&tkLead.children&&tkLead.children[0]){}
     GLB.on=true;setTurret(cur,false);
-  }catch(e){console.warn('GLB',e);}}
+  }catch(e){LD.err='build '+e.message;console.warn('GLB',e);}}
 }
 /* ---------- Patah struktur (model GLB satu badan): sayap / ekor tercabut ikut kerosakan sebenar ---------- */
 const GLB_SPL={},DEBR=[];

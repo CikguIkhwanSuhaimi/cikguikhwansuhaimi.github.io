@@ -130,7 +130,7 @@ function gxEnv(){const k=skyC.getContext('2d').getImageData(1,0,1,256).data,h=[4
   const f=scene.fog?scene.fog.color:new THREE.Color(.7,.75,.8);GX.eg.material.color.copy(landF>.5?_gxC.setRGB(.36,.42,.28):_gxC.setRGB(.13,.25,.32)).multiplyScalar(clamp(.12+hemi.intensity*1.05,.05,1)).lerp(f,.42);
   const o=GX.env,ac=renderer.autoClear;GX.env=GX.pm.fromScene(GX.es,.02,.1,100);renderer.autoClear=ac;scene.environment=GX.env.texture;if(o)o.dispose();}
 /* bahan logam/cat: topeng logam dari warna tekstur (kelabu terang = aluminium), kekasaran ikut calitan tekstur */
-function gxStd(o,kind){const m=new THREE.MeshStandardMaterial(Object.assign({},o,{metalness:1,roughness:1,envMapIntensity:1}));m.userData.gx=kind;return m;}
+function gxStd(o,kind){const m=new THREE.MeshStandardMaterial(Object.assign({},o,{metalness:1,roughness:1,envMapIntensity:kind==='paint'?.34:.92}));m.userData.gx=kind;return m;}
 function gxPbr(f,kind,own){const me=kind==='metal'?'gxM=(1.0-smoothstep(.14,.24,gxS))*smoothstep(.22,.42,gxX);':'gxM=0.0;',ro=kind==='metal'?'mix(.62,.38+.24*(1.0-gxX),gxM)':'.60-.10*gxX';
   return f.replace('#include <roughnessmap_fragment>',`float gxX=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),gxS=(gxX-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(gxX,.001),gxM=0.0;${me}\nfloat roughnessFactor=${ro};`).replace('#include <metalnessmap_fragment>',`float metalnessFactor=gxM*.82${own?'*(gl_FrontFacing?1.0:.0)':''};`);}
 

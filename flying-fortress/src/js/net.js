@@ -274,7 +274,7 @@ function frame(now){
   if(kcT>0&&state==='play'&&NET.role!=='host'&&NET.role!=='client')dt*=.38;
   gpStep(raw);
   if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
-  renderMain();gcTick(raw);
+  renderMain();gcTick(raw);ldStep();
 }
 gxInit();setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
