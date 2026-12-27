@@ -155,7 +155,7 @@ function makeB17(){
     props.push(pg);eng.push(new V3(x,-0.4,z+1.8));
   });
   const glows=[];
-  ENGX.forEach(x=>{const z=Math.abs(x)>5.5?-2.2:-2.8;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff8a3a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.8}));sp.scale.set(2.8,2.8,1);sp.position.set(x,-0.2,z+2.2);sp.visible=false;g.add(sp);glows.push(sp);});
+  ENGX.forEach(x=>{const z=Math.abs(x)>5.5?-2.2:-2.8;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:klCol(1180,new THREE.Color()),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.8}));sp.scale.set(2.8,2.8,1);sp.position.set(x,-0.2,z+2.2);sp.visible=false;g.add(sp);glows.push(sp);});
   g.userData.glows=glows;
   g.userData.doors=[-1,1].map(sx=>{const d=new THREE.Mesh(new THREE.BoxGeometry(.5,.035,4.3),bayDoorMat);d.position.set(sx*.26,-1.25,.4);g.add(d);return d;});
   g.userData.props=props;g.userData.eng=eng;B17S.push(g);
@@ -238,7 +238,7 @@ const fPropDisc=new THREE.CircleGeometry(1.5,32),fPropBlade=new THREE.BoxGeometr
 function makeFighter(style){
   const g=new THREE.Group();g.add(new THREE.Mesh(FGEO[style],FMAT));
   const pg=new THREE.Group();pg.position.z=style==='escort'?5.1:4.7;if(style==='escort')pg.scale.set(1.13,1.13,1);g.add(pg);pg.add(new THREE.Mesh(fPropDisc,propDiscMat));{const nb=style==='escort'?4:3;for(let k=0;k<nb;k++){const bl=new THREE.Mesh(fBladeH,fPropBladeMat);bl.rotation.z=k*2*Math.PI/nb;pg.add(bl);}}
-  g.userData.glows=[-.5,.5].map(x=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xff9a4a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.85}));sp.scale.set(4.5,4.5,1);sp.position.set(x,.35,-3.6);sp.visible=nightGlow;g.add(sp);return sp;});
+  g.userData.glows=[-.5,.5].map(x=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:klCol(1260,new THREE.Color()),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.85}));sp.scale.set(4.5,4.5,1);sp.position.set(x,.35,-3.6);sp.visible=nightGlow;g.add(sp);return sp;});
   g.userData.prop=pg;if((DE&&(BF109.on||HE.on))||(style==='escort'&&(P51.on||P47.on))||(style==='enemy'&&BF109.on))fmApply(g,style);return g;
 }
 

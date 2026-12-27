@@ -14,7 +14,7 @@ for(let i=0;i<900;i++){
 function spawnPart(kind,x,y,z,vx,vy,vz,size,grow,life,drift){
   const K=KINDS[kind];const pool=K.add?free.add:free.norm;if(!pool.length)return;
   const s=pool.pop();s.material.color.setHex(K.c);if(!K.add)s.material.color.multiplyScalar(1-.80*dkF());s.material.opacity=K.op;s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=true;{const pf=!K.add||kind==='fire',M=pf?PUFF[kind==='trail'||kind==='ctr'?4+((Math.random()*2)|0):(Math.random()*4)|0]:texSoft;s.material.map=M;s.material.rotation=pf?Math.random()*6.283:0;}const sp=rnd(-.5,.5);
-  parts.push({s,vx,vy,vz,age:0,life,size,grow,op:K.op,pw:K.pw,drift,add:K.add,sp:!K.add||kind==='fire'?sp:0,tb:kind==='spark'||kind==='flash'?0:1});
+  parts.push({s,vx,vy,vz,age:0,life,size,grow,op:K.op,pw:K.pw,drift,add:K.add,sp:!K.add||kind==='fire'?sp:0,tb:kind==='spark'||kind==='flash'?0:1,kl:kind==='fire'?rnd(1750,2150):kind==='spark'?rnd(2300,2900):0});
 }
 function updateParts(dt){
   for(let i=parts.length-1;i>=0;i--){
@@ -25,6 +25,7 @@ function updateParts(dt){
     if(p.tb){/* gelora udara: medan curl, jadi asap berpintal dan bukan bergerak lurus */const q=p.s.position,k=.055,t=p.age*.7,a=Math.sin(q.y*k+t+q.z*k*.6),b=Math.cos(q.x*k-t*.8),c=Math.sin(q.z*k*.8+q.x*k),w=dt*Math.min(2.2,.35+p.age*.35)*2.0;p.vx+=(a-c)*w;p.vy+=(c-b)*w*.7;p.vz+=(b-a)*w*.6;p.s.material.rotation+=p.sp*dt/(1+p.age*.4);}
     const sz=p.size+p.grow*f;p.s.scale.set(sz,sz,1);
     p.s.material.opacity=p.op*Math.pow(1-f,p.pw);
+    if(p.kl){/* api dan bunga api menyejuk: kuning -> jingga -> merah malap */const T=p.kl-(p.kl-1050)*Math.pow(f,.75);klCol(T,p.s.material.color).multiplyScalar(clamp(.30+.70*klPow(T,1800),.25,1.15));}
     const dmp=Math.exp(-1.1*dt);p.vx*=dmp;p.vy*=dmp;p.vz*=dmp;
   }
 }

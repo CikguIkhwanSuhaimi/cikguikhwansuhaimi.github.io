@@ -45,8 +45,8 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
   const od=scheme==='od'&&!glass&&srcM.name==='tex';
   m.onBeforeCompile=sh=>{
     sh.uniforms.uBay=BAYU;sh.uniforms.uFP=own?GLFP:{value:0};if(own){sh.uniforms.uNear=NEARU;sh.uniforms.uDk=GLDK;sh.uniforms.uIN=GLIN;sh.uniforms.uKB=NEARB;if(glass)Object.assign(sh.uniforms,CUU);}
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;varying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vWP=(modelMatrix*vec4(position,1.0)).xyz;vON=normal;');
-    let f=sh.fragmentShader.replace('void main() {','void main() {\nif(uBay>.5&&distance(vWP,cameraPosition)<330.0&&'+bayGLSL(0)+')discard;').replace('#include <common>','#include <common>\nuniform float uBay;varying vec3 vOP;varying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uIN;uniform float uKB;':'uniform float uFP;'));
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vON;varying vec3 vOP;attribute float gxo;varying float vGO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGO=gxo;vOP=position;vWP=(modelMatrix*vec4(position,1.0)).xyz;vON=normal;');
+    let f=sh.fragmentShader.replace('void main() {','void main() {\nif(uBay>.5&&distance(vWP,cameraPosition)<330.0&&'+bayGLSL(0)+')discard;').replace('#include <common>','#include <common>\nuniform float uBay;varying float vGO;varying vec3 vOP;varying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uIN;uniform float uKB;':'uniform float uFP;'));
     /* pandangan gunner He 111: struktur dekat (rangka kaca, dinding) dalam bayang kabin, bukan disinari matahari dari luar */
     if(own&&!glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(uIN>.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight=mix(outgoingLight,vec3(lm)*vec3(1.0,1.0,.97),.65);outgoingLight*=lm>.34?(.34+(lm-.34)*.35)/lm:1.0;}if(uFP>0.5&&uDk<0.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight*=lm>.42?(.42+(lm-.42)*.32)/lm:1.0;}if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.62,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.7;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
     if(own&&!DE)f=f.replace('void main() {','void main() {\nif(vOP.y>1.0&&vOP.y<1.36&&length(vec2(vOP.x,(vOP.z+6.39)*.942))<.412||length(vec3(vOP.x,vOP.y+1.58,(vOP.z+.1699)*.942))<.575)discard;');   /* lubang bumbung di bawah kubah atas: dulu kulit bumbung menembusi kepala Hank */
@@ -61,7 +61,7 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
       ${own?CUA:''}
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
     if(own&&glass)f=f.replace('void main() {',CUG+'void main() {');
-    if(pbr)f=gxPbr(f,kd,own);sh.fragmentShader=f;if(own&&!glass)ripSh(sh);};
+    if(pbr)f=gxPbr(f,kd,own).replace('#include <aomap_fragment>','{float ao=1.0-clamp(vGO,0.0,1.0)*.85;reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao;}');sh.fragmentShader=f;if(own&&!glass)ripSh(sh);};
   m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'')+(glass?'gl':'')+(pbr?'pbr'+kd:'');
   return GLB.mats[key]=m;}
 const CUA=`{vec3 q=vOP;q.z*=.942;vec3 an=abs(vON);vec2 u=an.x>max(an.y,an.z)?q.zy:an.y>an.z?q.zx:vec2(q.x*sign(q.x+.0001),q.y);
@@ -175,7 +175,7 @@ function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan
 }
 /* muat geometri (base64 dalam JSON) + tekstur PNG melalui fetch: tiada data:/blob: URL, selamat dalam app Claude */
 function glbLoad(){
-  const dec=(b,T)=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer);};
+  const dec=ldArr;
   const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(b);}));
   fetch('b17geo.json').then(r=>{if(!r.ok)throw new Error('b17geo '+r.status);return r.json();}).then(J=>{
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
@@ -189,7 +189,7 @@ function glbLoad(){
 }
 function glbBuild(gl){{try{
     const S=gl.scene,get=n=>S.getObjectByName(n);
-    GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));
+    GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));byHull(GLB.hull);
     GLB.guns=[];for(let k=0;k<8;k++){const o=get('gun'+k);if(o){const p=o.clone();p.position.set(0,0,0);GLB.guns[k]=glbMerge(p);}const h=get('hs'+k);if(h){const q=h.clone();q.position.set(0,0,0);(GLB.hs=GLB.hs||[])[k]=glbMerge(q);if(k===1)ballShell(GLB.hs[1]);}}
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)

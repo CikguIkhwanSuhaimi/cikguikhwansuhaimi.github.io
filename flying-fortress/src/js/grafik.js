@@ -204,7 +204,7 @@ function gxAfter(){if(GX.ss){GX.ss=0;if(GX.post.k<.01)gxCopy();}}
 /* ===== permulaan dan langkah ===== */
 function gxInit(){if(!GX.ok)return;try{GX.n3=gxNoise();GXS.n3.value=GX.n3;gxSeaInit();gxCloudInit();gxVapInit();gxLand();gxRidge();gxPostInit();gxOccInit();
     GX.hp=GXH.map(([o,a,h])=>[GLX(o),GLY(a),h]);}catch(e){GX.ok=false;console.warn('gx',e);}}
-function gxStep(dt){if(!GX.ok)return;GX.t+=dt;GXS.time.value=TREET.value=GX.t;sunL.getWorldPosition(GXS.sun.value).normalize();GXS.sunC.value.copy(sunL.color).multiplyScalar(sunL.intensity);GXS.amb.value.copy(hemi.color).multiplyScalar(hemi.intensity);
+function gxStep(dt){if(!GX.ok)return;GX.t+=dt;GXS.time.value=TREET.value=GX.t;WORLD.updateWorldMatrix(true,false);GXS.sun.value.copy(sunL.position).transformDirection(WORLD.matrixWorld);GXS.sunC.value.copy(sunL.color).multiplyScalar(sunL.intensity);GXS.amb.value.copy(hemi.color).multiplyScalar(hemi.intensity);
   gxVapStep(dt);gxRelStep(dt);gxWetStep(dt);if(!GX.sr&&AFX.rwMat&&AFX.puddles.length){GX.sr=1;gxSsrInit();}}
 /* kerja GPU: sekali setiap bingkai lukisan, bukan dalam simulasi */
 function gxPre(){const n=performance.now(),dt=Math.min(.1,(n-(GX.lp||n))/1000);GX.lp=n;gxSeaStep(dt);gxCloudStep();gxOccStep();if(n-(GX.en||0)>700){GX.en=n;try{gxEnv();}catch(e){GX.ee=e;}}}

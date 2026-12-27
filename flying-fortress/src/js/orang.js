@@ -16,7 +16,7 @@ function orMk(W,k,o){o=o||{};const s=krW0;krW0=W;const A=krMk({k});krW0=s;A.S=o.
   A.sh=orShade(W,.62);return A;}
 /* bayang lembut di bawah kaki dan barang */
 let orShT=null;function orShade(W,r,rz,o){if(!orShT){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(.45,'rgba(0,0,0,.62)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,64,64);orShT=new THREE.CanvasTexture(c);}
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:orShT,transparent:true,opacity:o||.42,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-12,polygonOffsetUnits:-20}));m.scale.set(r*2,1,(rz||r)*2);m.position.y=.02;m.renderOrder=9;W.add(m);return m;}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:orShT,transparent:true,opacity:o||.42,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-40}));m.scale.set(r*2,1,(rz||r)*2);m.position.y=.02;m.renderOrder=9;W.add(m);m.material.userData.o0=m.material.opacity;if(BY.on)m.material.opacity*=.65;BY.bl.push(m);if(BY.bl.length>400)BY.bl=BY.bl.filter(b=>b.parent);return m;}
 /* titik dalam bingkai badan: x kanan, y tinggi dari tanah, f ke depan (meter, skala badan) */
 function orLoc(A,x,y,f,o){const s=Math.sin(A.ry),c=Math.cos(A.ry),S=A.S;return(o||new THREE.Vector3()).set(A.p.x+(c*x-s*f)*S,A.p.y+A.lift+y*S,A.p.z+(-s*x-c*f)*S);}
 const orFace=(A,x,z)=>Math.atan2(-(x-A.p.x),-(z-A.p.z));
@@ -83,7 +83,7 @@ function dogStep(D,dt){D.t+=dt;let vt=0;if(D.to){let dx=D.to[0]-D.p.x,dz=D.to[1]
   const wg=D.wag||0;D.tl.rotation.set(-.2+.5*S-.35*rn,Math.sin(D.t*(9+wg*7))*(.12+wg*.62),0);
   let hy=Math.sin(D.t*.6)*.25,hp=0;if(D.lk){const dx=D.lk.x-D.p.x,dz=D.lk.z-D.p.z,d=Math.hypot(dx,dz);if(d>.12){hy=clamp(angD(Math.atan2(-dx,-dz),D.ry),-1.2,1.2);hp=clamp(Math.atan2(D.lk.y-(D.p.y+.68-.05*S-.28*Y),d),-.7,.8);}}
   if(D.snf)hp=-.9;D.hy+=(hy-D.hy)*Math.min(1,dt*7);D.hp+=(hp-D.hp)*Math.min(1,dt*7);D.N.rotation.set(-.50*S-.55*Y*0+(D.snf?-1.0:0)+D.hp*.35,D.hy*.45,0);D.H.rotation.set(D.hp*.65-(D.snf?.0:0),D.hy*.55,D.ti||0);
-  D.bk=Math.max(0,(D.bk||0)-dt*5);D.jw.rotation.x=-(.10+.16*Math.max(0,Math.sin(D.t*13))*(D.v>1||wg>.3?1:.3)+.55*D.bk);D.er.forEach((q,i)=>{q.rotation.z=(i?-1:1)*(.10+.25*rn+.05*Math.sin(D.t*2+i));});
+  D.bk=Math.max(0,(D.bk||0)-dt*5);D.jw.rotation.x=-(.10+.16*Math.max(0,Math.sin(D.t*13))*(D.v>1||wg>.3?1:.3)+.55*D.bk);D.er.forEach((q,i)=>{q.rotation.z=(i?-1:1)*(.10+.25*rn+.05*Math.sin(D.t*2+i));});sprDog(D,dt);
   D.sh.position.set(D.p.x,.02,D.p.z);D.sh.rotation.y=D.ry;D.sh.visible=D.G.visible;}
 function dogBark(D,v){D.bk=1;if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.8;o.type='sawtooth';o.frequency.setValueAtTime(230,t);o.frequency.linearRampToValueAtTime(420,t+.04);o.frequency.exponentialRampToValueAtTime(170,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16*v,t+.02);g.gain.exponentialRampToValueAtTime(.0004,t+.19);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.2);noiseBurst(.10,'bandpass',1200,500,.10*v);}
 
@@ -93,7 +93,7 @@ const oB=(x,y,z,X,Y,Z,c,ry,rx,rz)=>{const g=new THREE.BoxGeometry(x,y,z);if(rx)g
 const oC=(r,h,X,Y,Z,c,ax,r2,n)=>{const g=new THREE.CylinderGeometry(r2===undefined?r:r2,r,h,n||16);if(ax==='x')g.rotateZ(Math.PI/2);if(ax==='z')g.rotateX(Math.PI/2);g.translate(X,Y,Z);return{g,c};};
 const oT=(R,r,X,Y,Z,c,ax,a)=>{const g=new THREE.TorusGeometry(R,r,8,22,a||6.2832);if(ax==='x')g.rotateY(Math.PI/2);if(ax==='y')g.rotateX(Math.PI/2);g.translate(X,Y,Z);return{g,c};};
 const OCO=DE?[.27,.285,.29]:[.30,.32,.215],OCD=[.075,.075,.07],OCW=[.42,.31,.19],OCK=[.055,.055,.055],OCC=DE?[.36,.37,.35]:[.40,.38,.27];
-const obAdd=(W,L,x,z,ry,sx,sz)=>{const m=new THREE.Mesh(mergeGeos(L),obM());m.position.set(x,0,z);m.rotation.y=ry||0;W.add(m);if(sx){const s=orShade(W,sx,sz||sx,.45);s.position.set(x,.018,z);s.rotation.y=ry||0;m.sh=s;}return m;};
+const obAdd=(W,L,x,z,ry,sx,sz)=>{const m=new THREE.Mesh(byCol(mergeGeos(L),.62),obM());m.position.set(x,0,z);m.rotation.y=ry||0;W.add(m);if(sx){const s=orShade(W,sx,sz||sx,.45);s.position.set(x,.018,z);s.rotation.y=ry||0;m.sh=s;}return m;};
 const obCrate=(w,h,d)=>{const L=[oB(w,h,d,0,h/2,0,OCW)],e=[OCW[0]*.72,OCW[1]*.72,OCW[2]*.72];for(const s of[-1,1]){for(const y of[.05,h-.05]){L.push(oB(w+.03,.07,.02,0,y,s*(d/2+.008),e));L.push(oB(.02,.07,d+.03,s*(w/2+.008),y,0,e));}for(const u of[-1,1])L.push(oB(.07,h,.022,u*(w/2-.03),h/2,s*(d/2+.009),e));}return L;};
 /* roda: tayar bertelapak, rim dan nat */
 const obWheel=(R,w,X,Y,Z,s)=>{const L=[oC(R,w,X,Y,Z,OCK,'x',undefined,22),oC(R*.60,w+.02,X,Y,Z,OCO,'x',undefined,18),oC(R*.24,w+.06,X,Y,Z,[OCO[0]*.7,OCO[1]*.7,OCO[2]*.7],'x')];for(let i=0;i<5;i++){const a=i/5*6.283;L.push(oC(.014,w+.05,X,Y+Math.sin(a)*R*.38,Z+Math.cos(a)*R*.38,[.5,.5,.46],'x',undefined,6));}for(let i=0;i<18;i++){const a=i/18*6.283;L.push(oB(w*.96,.03,.045,X,Y+Math.sin(a)*(R+.004),Z+Math.cos(a)*(R+.004),[.04,.04,.04],0,-a+Math.PI/2));}return L;};

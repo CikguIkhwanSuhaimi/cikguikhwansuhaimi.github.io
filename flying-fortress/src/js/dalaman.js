@@ -2,7 +2,7 @@
    Geometri dijana (repo dev/int): kru = crew{us,de}.json (figura SDF, warna-bucu + AO), dalaman = int{us,de}geo.json + int_{us,de}.png (cahaya dibakar: langit melalui tingkap + 3 pantulan).
    Kalau fail gagal dimuat, figura lama (mkFig) dan badan kosong kekal dipakai. */
 const CGEO={};let CGL='l';
-const dalDec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer);};
+const dalDec=ldArr;
 const DALF=DE?'de':'us';
 const CREWP=fetch('crew'+DALF+'.json').then(r=>{if(!r.ok)throw new Error('crew '+r.status);return r.json();}).then(J=>{for(const k in J){const o=J[k];CGEO[k]={s:o.s&&dalDec(o.s,Uint8Array),p:dalDec(o.p,Int16Array),n:dalDec(o.n,Int8Array),c:dalDec(o.c,Uint8Array),i:dalDec(o.i,Uint16Array)};}}).catch(e=>console.warn('crew model',e));
 /* mkFig('sit'..) -> kunci CGEO; pose yang tiada untuk pihak itu guna yang paling hampir */
@@ -22,7 +22,7 @@ function cgPilot(P){if(!P||P.cg||!cgBuf('body'))return;P.cg=true;const keep=new 
   /* kepala sebenar lebih kecil daripada sfera lama: topi, rambut, fon telinga, goggle dan helmet dikecilkan supaya muat */
   if(P.cap){P.cap.scale.set(.80,.92,.86);P.cap.position.y=.022;}if(P.hair){P.hair.scale.set(.74,1.02,.90);P.hair.position.set(0,.160,.012);P.hair.rotation.x=.5;}hd.position.y=1.065;if(P.hs){P.hs.scale.set(.80,.86,.86);P.hs.position.y=.022;}
   if(P.fh){P.fh.scale.set(.86,.78,.94);P.fh.position.set(0,.185,.004);}if(P.gg){P.gg.scale.setScalar(.88);P.gg.position.set(0,.235,-.108);}if(P.msk&&P.msk.length){const m0=P.msk[0],rb=m0.material;m0.geometry=new THREE.CylinderGeometry(.043,.027,.075,14).rotateX(Math.PI);m0.scale.set(1,1,1.1);m0.position.set(0,.092,-.108);
-    const pts=[[0,.075,-.140],[.012,.02,-.160],[.030,-.05,-.165],[.050,-.13,-.160],[.075,-.22,-.150]].map(a=>new THREE.Vector3(...a)),h=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),28,.0135,8),rb);{const q=h.geometry.attributes.position,n=h.geometry.attributes.normal;for(let i=0;i<q.count;i++){const k=((i/9|0)%2)*.0032;q.setXYZ(i,q.getX(i)+n.getX(i)*k,q.getY(i)+n.getY(i)*k,q.getZ(i)+n.getZ(i)*k);}}hd.add(h);P.msk.push(h);}
+    const pts=[[0,.075,-.140],[.012,.02,-.160],[.030,-.05,-.165],[.050,-.13,-.160],[.075,-.22,-.150]].map(a=>new THREE.Vector3(...a)),h=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),28,.0135,8),rb);{const q=h.geometry.attributes.position,n=h.geometry.attributes.normal;for(let i=0;i<q.count;i++){const k=((i/9|0)%2)*.0032;q.setXYZ(i,q.getX(i)+n.getX(i)*k,q.getY(i)+n.getY(i)*k,q.getZ(i)+n.getZ(i)*k);}}h.geometry.translate(0,-.075,.140);h.position.set(0,.075,-.140);h.userData.hz=1;hd.add(h);P.msk.push(h);}
   if(P.lth){P.lth.splice(0,P.lth.length,hm);if(P.gg)P.lth.push(P.gg);}}
 const CGPM2=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.BackSide});
 /* ---- dalaman ---- */

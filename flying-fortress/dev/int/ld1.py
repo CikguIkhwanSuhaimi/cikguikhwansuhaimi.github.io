@@ -6,10 +6,10 @@ class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):0
     def do_GET(s):
         f=s.path.split('?')[0].lstrip('/')
-        if f.endswith(('.json','.png','.jpg')) and f!='ver.json':
+        if f.endswith(('.json','.png','.jpg','.webp')) and f!='ver.json':
             C[f]=C.get(f,0)+1
             if mod=='flaky' and C[f]<3:s.send_error(503);return
-            if mod=='dead' and f in('b17geo.json','he111geo.json'):s.send_error(503);return
+            if mod=='dead' and f in('b17geo.q.json','he111geo.q.json'):s.send_error(503);return
             if mod=='cut' and C[f]<2 and f.endswith('.json'):
                 d=open('/home/claude/t/'+f,'rb').read();s.send_response(200);s.send_header('Content-Type','application/json');s.end_headers();s.wfile.write(d[:len(d)//2]);return
             if mod=='slow':time.sleep(1.5)

@@ -1,0 +1,5 @@
+import json
+M="const gl=renderer.getContext(),px=new Uint8Array(4),T=n=>{const a=performance.now();let c=0;renderer.info.autoReset=false;renderer.info.reset();for(let i=0;i<n;i++){renderMain();}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=(performance.now()-a)/n;const k=renderer.info.render.calls/n,t=renderer.info.render.triangles/n;renderer.info.autoReset=true;return d.toFixed(0)+'ms '+k.toFixed(0)+' lukis '+(t/1000).toFixed(0)+'k';};for(let i=0;i<30;i++)gxPre();T(3);const q=[];for(const l of [2,1,0]){QL.lv=l;T(2);q.push('L'+l+' '+T(5));}QL.lv=2;SET.gfx=false;T(2);q.push('gfx off '+T(5));SET.gfx=true;return q.join(' | ')"
+L=lambda n:"{const r=renderer.render;renderer.render=()=>{};for(let i=0;i<%d;i++)update(1/30);renderer.render=r;}"%n
+c=[["x","for(let i=0;i<60;i++)update(1/30);"],["menu",M],["takeoff","startEndless();if(state!=='takeoff')startTakeoff();"+L(600)+M],["terbang","if(state==='takeoff')beginForm(true);"+L(100)+M],["ext","$('extbtn').click();"+L(10)+M]]
+json.dump(c,open('/tmp/tm.json','w'))

@@ -74,7 +74,7 @@ function deSetup(){if(!DE)return;
 function deReload(){if(!DE||state!=='play')return;const S=STN[cur];if(S.jam>0||S.rl>0||S.ammo>=DRUM)return;S.ammo=0;S.rl=btLoad(cur,2.6,1);S.r0=undefined;sndClick();firing=false;$('fire').classList.remove('on');show('Changing drum');}
 /* ---- muat model ---- */
 function deGeo(file,cb){
-  const dec=(b,T)=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer);};
+  const dec=ldArr;
   const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap(b));
   fetch(file).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.json();}).then(J=>{
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
@@ -90,7 +90,7 @@ const heZ=o=>{o.g.scale(1,1,1/BZ);o.g.computeBoundingSphere();o.g.computeBoundin
 function heLoad(){deGeo('he111geo.json',(S,J)=>{try{
   const get=n=>S.getObjectByName(n),mg=n=>{const o=get(n).clone();o.position.set(0,0,0);return heZ(glbMerge(o));};
   HE.hull=heZ(glbMerge(get('hull')));{const g=HE.hull.g,P=g.attributes.position,I=g.index.array;let ax=-1;   /* kaca kon di dalam gelang gondola dibuang: gelang terbuka, MG 15 keluar melalui bukaan (dulu badan senapang menembusi kaca) */
-    const near=v=>Math.abs(P.getX(v))<.02&&P.getY(v)<-.6&&Math.hypot(P.getY(v)-(HEG.piv[1][1]-.13-.02),(P.getZ(v)*BZ)-(HEG.piv[1][2]-.20))<.05;for(let i=0;i<I.length;i+=3)if(near(I[i])||near(I[i+1])||near(I[i+2]))I[i+1]=I[i+2]=I[i];g.index.needsUpdate=true;}HE.lo=heZ(glbMerge(get('hull_lo')));HE.gear=heZ(glbMerge(get('gear')));HE.int=heZ(glbMerge(get('int')));HE.crew=heZ(glbMerge(get('crew')));HE.gun=mg('gun');
+    const near=v=>Math.abs(P.getX(v))<.02&&P.getY(v)<-.6&&Math.hypot(P.getY(v)-(HEG.piv[1][1]-.13-.02),(P.getZ(v)*BZ)-(HEG.piv[1][2]-.20))<.05;for(let i=0;i<I.length;i+=3)if(near(I[i])||near(I[i+1])||near(I[i+2]))I[i+1]=I[i+2]=I[i];g.index.needsUpdate=true;}byHull(HE.hull);HE.lo=heZ(glbMerge(get('hull_lo')));HE.gear=heZ(glbMerge(get('gear')));HE.int=heZ(glbMerge(get('int')));HE.crew=heZ(glbMerge(get('crew')));HE.gun=mg('gun');
   HE.hubs=['propL','propR'].map(n=>{const p=get(n).position;return new THREE.Vector3(p.x,p.y,p.z/BZ);});HE.props=[mg('propL'),mg('propR')];
   /* mata gunner (meter): di belakang breech, sedikit atas paksi laras */
   const NT={0:[0,1.72,-2.78],1:[0,-.93,-.42],2:[-.42,.47,-.77],3:[.42,.47,-.77],5:[.17,-.05,-7.58]};
@@ -236,7 +236,7 @@ function deCkAnim(dt,time){if(!deCkB)return;
     Pp.lt-=dt;if(Pp.lt<=0){Pp.lt=rnd(1.5,4.5);const r=Math.random();if(r<.3){Pp.ty=rnd(-.7,-.3);Pp.tp=0;}else if(r<.45){Pp.ty=rnd(.3,.6);Pp.tp=.05;}else if(r<.65){Pp.ty=0;Pp.tp=-.3;}else{Pp.ty=rnd(-.1,.1);Pp.tp=rnd(-.05,.05);}}
     if(state==='play'){let bd=1600,tg=null;for(const f of fighters){if(f.state!=='fly')continue;const p=f.m.position;if(p.z<150){const d=p.length();if(d<bd){bd=d;tg=p;}}}
       if(tg){const yw=Math.atan2(-tg.x,-tg.z),pt=Math.atan2(tg.y,Math.hypot(tg.x,tg.z));if(Math.abs(yw)<1.9){Pp.ty=clamp(yw,-1.3,1.3);Pp.tp=clamp(pt,-.5,.6);}}}
-    Pp.ly+=(Pp.ty-Pp.ly)*Math.min(1,dt*3);Pp.lp+=(Pp.tp-Pp.lp)*Math.min(1,dt*3);Pp.hd.rotation.set(Pp.lp,Pp.ly,0,'YXZ');}}
+    Pp.ly+=(Pp.ty-Pp.ly)*Math.min(1,dt*3);Pp.lp+=(Pp.tp-Pp.lp)*Math.min(1,dt*3);Pp.hd.rotation.set(Pp.lp,Pp.ly,0,'YXZ');sprHose(Pp,dt);}}
   DECK.t-=dt;if(DECK.t<=0){DECK.t=.125;deCkDraw();}}
 
 /* ---------- Lapangan rumput KG 53, Lille-Vendeville 1940 ----------

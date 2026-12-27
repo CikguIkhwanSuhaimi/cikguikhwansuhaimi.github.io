@@ -720,7 +720,7 @@ function ckAnim(dt,time){
     if(tgt&&(P.lt>1||k===0)){const yw=Math.atan2(-tgt.x,-tgt.z),pt=Math.atan2(tgt.y,Math.hypot(tgt.x,tgt.z));if(Math.abs(yw)<1.9){P.ty=clamp(yw,-1.3,1.3);P.tp=clamp(pt,-.5,.6);}}
     if(k===1&&ckS.fe){P.ty=.1;P.tp=-.25;}
     if(ckS.fl>0){P.tp=-.55;P.ty*=.5;}
-    P.ly+=(P.ty-P.ly)*Math.min(1,dt*3);P.lp+=(P.tp-P.lp)*Math.min(1,dt*3);P.hd.rotation.set(P.lp,P.ly,0,'YXZ');});
+    P.ly+=(P.ty-P.ly)*Math.min(1,dt*3);P.lp+=(P.tp-P.lp)*Math.min(1,dt*3);P.hd.rotation.set(P.lp,P.ly,0,'YXZ');sprHose(P,dt);});
   ckS.pt=(ckS.pt||0)-dt;if(ckS.pt<=0){ckS.pt=.12;const A=U.PNA,ft=AL*3.2808,mph=spd*2.237;
     A.ALT=(ft%1000)/1000*6.283-1.571;A.SPD=-2.2+Math.min(300,mph)/300*4.4;A.RPM=-2.2+ckS.pw*3.9+rnd(-.02,.02);A.MAN=-2.2+(.25+.75*ckS.pw)*3.6;A.VSI=-1.571+clamp(vsi/10,-1,1)*1.4;
     A.TURN=ckS.roll*1.6+EV.b*2.2;A.bank=ckS.roll+EV.b;A.pitch=ckS.pitch*.35;A.DIR+=dt*.02;A.FUEL=-2.2+fuel*4.4;A.CLK=time*.01;A.OIL=2.2+rnd(-.02,.02);U.panel();}

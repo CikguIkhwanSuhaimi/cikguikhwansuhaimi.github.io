@@ -3,6 +3,7 @@ muat
 models
 turret
 audio
+alam
 fx
 radio
 prestasi
@@ -27,6 +28,7 @@ nyata
 snd3d
 grafik
 jejak
+bayang
 b17glb
 p51
 de
