@@ -14,7 +14,7 @@ const gpGl=b=>{if(!b)return'';if(b[0]==='a')return(['L','L','R','R'][+b.slice(1,
 function gpPads(){if(GP.blk||!navigator.getGamepads)return[];try{return[...navigator.getGamepads()].filter(p=>p&&p.connected!==false);}catch(e){GP.blk=true;return[];}}
 function gpVal(p,b){if(!b)return 0;if(b[0]==='b'){const n=+b.slice(1);if(GP.hat>=0&&n>=12&&n<=15){const h=p.axes[GP.hat];if(h>1.05||h<-1.05)return 0;const i=Math.round((h+1)*3.5);return({12:[7,0,1],15:[1,2,3],13:[3,4,5],14:[5,6,7]})[n].includes(i)?1:0;}const q=p.buttons[n];return q?Math.max(q.value||0,q.pressed?1:0):0;}
   const i=+b.slice(1,-1),s=b.slice(-1)==='-'?-1:1,r=GP.rest&&Math.abs(GP.rest[i])>.8?GP.rest[i]:0;return r?clamp((p.axes[i]-r)*s/2,0,1):(p.axes[i]||0)*s;}
-function gpFind(){const L=gpPads();let p=L.find(q=>q.index===GP.idx&&q.id===GP.id);if(p)return p;p=L.find(q=>q.buttons.some(b=>b.pressed)||q.axes.some(a=>Math.abs(a)>.5&&Math.abs(a)<.99))||L[0];if(!p){if(GP.idx>=0){GP.idx=-1;gpUse(false);if(!paused&&(state==='play'||state==='takeoff'||state==='landing')){setPause(true);$('pnote').textContent='Controller disconnected.';}}return null;}
+function gpFind(){const L=gpPads();let p=L.find(q=>q.index===GP.idx&&q.id===GP.id);if(p){const A=p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0])||null;if(!A!==!GP.act){GP.act=A;GP.err=0;gpScr();}else GP.act=A;return p;}p=L.find(q=>q.buttons.some(b=>b.pressed)||q.axes.some(a=>Math.abs(a)>.5&&Math.abs(a)<.99))||L[0];if(!p){if(GP.idx>=0){GP.idx=-1;gpUse(false);if(!paused&&(state==='play'||state==='takeoff'||state==='landing')){setPause(true);$('pnote').textContent='Controller disconnected.';}}return null;}
   GP.idx=p.index;GP.id=p.id;GP.std=p.mapping==='standard';GP.ps=/054c|dualshock|dualsense|playstation|ps[345]/i.test(p.id);GP.rest=[...p.axes];GP.hat=!GP.std&&p.axes.length>9?9:-1;GP.pv={};GP.act=p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0])||null;gpLoad();gpScr();return p;}
 function gpUse(on){if(GP.on===on)return;GP.on=on;GP.bt=GP.vt=performance.now();gpWords();document.body.classList.toggle('gp',on);if(!on){gpFocus(null);gpMarks(true);if(GP.fr){GP.fr=0;firing=false;fb.classList.remove('on');HPB.delete('fire');}}
   else if(!GP.said){GP.said=1;try{initAudio();}catch(e){}if(state!=='menu')show('CONTROLLER READY');gpBuzz(.5,.6,160);}}
@@ -33,9 +33,26 @@ const gpUseE=()=>{if(TRN.on&&TRN.hE&&GPU.includes(TRN.hE.id)&&gpVis(TRN.hE))retu
 /* ---- pusing: seperti seretan maya, jadi had, kelajuan turret dan teropong bom ikut kod yang sama ---- */
 const GPS={low:.6,normal:1,high:1.55};
 const gpCv=(x,y)=>{const m=Math.hypot(x,y),d=.13;if(m<d)return[0,0];const k=Math.pow(Math.min(1,(m-d)/(1-d)),1.9)/m;return[x*k,y*k];};
-function gpLook(dt){const k=GPS[SET.gs]||1,iv=SET.gi===true&&!BS.on?-1:1,V=innerHeight*dt*k,dx=(GP.sx*.62+GP.lx*.17)*V,dy=(GP.sy*.50+GP.ly*.14)*V*iv;if(!dx&&!dy)return;
+/* BANTUAN BIDIK (controller sahaja; ikutan mesti >= perlahan, kalau tidak pemain tertinggal pejuang yang melintas): peluru, serakan dan arah laras TIDAK diubah, tiada kunci sasaran.
+   (1) kayu bedik jadi lebih halus bila bidikan dekat dengan pejuang atau laluan di depannya, (2) semasa kayu digerakkan, pandangan ikut sebahagian gerakan pejuang itu */
+const GAA={off:null,low:[.22,.26],med:[.40,.46],high:[.55,.66]},GA={f:null,px:0,py:0,k:1,a:9,x:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion(),t:new THREE.Vector3(),o:new THREE.Vector3()};
+function gpAng(p,o){const t=GA.t.copy(p).sub(GA.o).applyQuaternion(GA.q);const d=t.length()||1;o[0]=Math.atan2(-t.x,-t.z);o[1]=Math.asin(clamp(t.y/d,-1,1));return d;}
+const _ga=[0,0],_gb=[0,0];
+function gpAim(dt){const L=GAA[SET.ga||'med'],tk=RUT.on&&RUT.tk;GA.k=1;GA.w=0;GA.dx=GA.dy=0;if(!L||state!=='play'||ext||ckView||walk||photo||BS.on||stnOn()||RUT.on&&!tk||dt<=0){GA.f=null;return;}
+  const y=tk?HPF.y:TURRETS[cur].b+userYaw,p=tk?HPF.p:userPitch;camera.getWorldPosition(GA.o);P.m.getWorldQuaternion(GA.q).invert();
+  let B=null,ba=9,bd=0;const see=(o,pos)=>{const d=gpAng(pos,_ga);if(d>950||d<25)return;const a=Math.hypot(angD(_ga[0],y)*Math.cos(p),_ga[1]-p);if(a<ba){ba=a;B=o;bd=d;}};
+  for(const f of fighters)if(f.state==='fly')see(f,f.m.position);if(TRN.on&&TRN.sl)see(TRN.sl,TRN.sl.p);
+  if(!B||ba>.5){GA.f=null;return;}const pos=B.m?B.m.position:B.p;gpAng(pos,_ga);
+  if(GA.f!==B){GA.f=B;GA.x.copy(pos);GA.v.set(0,0,0);GA.px=_ga[0];GA.py=_ga[1];return;}
+  GA.v.lerp(GA.t.copy(pos).sub(GA.x).divideScalar(dt),Math.min(1,dt*10));GA.x.copy(pos);
+  gpAng(_gaL.copy(pos).addScaledVector(GA.v,bd/660),_gb);
+  /* jarak sudut bidikan ke garis pejuang -> titik di depannya */
+  const c=Math.cos(p),ax=angD(_ga[0],y)*c,ay=_ga[1]-p,bx=angD(_gb[0],y)*c,by=_gb[1]-p,ex=bx-ax,ey=by-ay,u=clamp(-(ax*ex+ay*ey)/(ex*ex+ey*ey||1),0,1),a=Math.hypot(ax+ex*u,ay+ey*u),r=.022+7/bd,w=clamp((r*2.4-a)/(r*1.4),0,1)*clamp((950-bd)/200,0,1)*(typeof CU!=='undefined'&&CU.in>.6?0:1);
+  GA.a=a;GA.w=w;GA.k=1-L[0]*w;GA.dx=clamp(angD(_ga[0],GA.px),-.9*dt,.9*dt)*L[1]*w;GA.dy=clamp(_ga[1]-GA.py,-.9*dt,.9*dt)*L[1]*w;GA.px=_ga[0];GA.py=_ga[1];}
+const _gaL=new THREE.Vector3();
+function gpLook(dt){gpAim(dt);const k=GPS[SET.gs]||1,iv=SET.gi===true&&!BS.on?-1:1,V=innerHeight*dt*k,dx=(GP.sx*.62+GP.lx*.17)*V,dy=(GP.sy*.50+GP.ly*.14)*V*iv;if(!dx&&!dy)return;
   if(photo&&PH.free){phLook(dx*1.6,dy*1.6);return;}if(ext||garageOn||photo){extYaw-=dx*.010;extPitch=clamp(extPitch+dy*.007,-1.3,1.3);return;}
-  const s=SENS()*(BS.on?.34:1),q=BS.on?-1:1;userYaw-=dx*s*q;userPitch-=dy*s*q;}
+  const s=SENS()*(BS.on?.34:1)*GA.k,q=BS.on?-1:1;userYaw-=dx*s*q;userPitch-=dy*s*q;if(GA.w){const m=Math.min(1,Math.hypot(GP.sx,GP.sy)*4);userYaw+=GA.dx*m;userPitch+=GA.dy*m;}}
 /* ---- skrin mana yang sedang menerima butang ---- */
 function gpLayer(){{const v=document.getElementById('gcv');if(v)return v;if(LOB.on&&LOB.sheet){const s=LOB.el.querySelector('.sh');if(s&&gpVis(s))return s;}}if($('phout')&&$('phout').style.display==='flex')return $('phout');if($('pause').classList.contains('on')&&!photo)return $('pause');if(photo)return $('phui');const l=document.querySelector('.lob.on,#lob.on,#lobby.on');if(l&&gpVis(l))return l;const s=$('screen');return s&&!s.classList.contains('off')&&getComputedStyle(s).display!=='none'?s:null;}
 const gpItems=R=>[...R.querySelectorAll('button,input:not([type=hidden]),select,a[href],[role=button],.fc,[data-seat],[data-s]')].filter(e=>{if(e.closest('.gpno'))return false;const r=e.getBoundingClientRect();return r.width>8&&r.height>8&&!e.disabled&&getComputedStyle(e).visibility!=='hidden'&&!e.querySelector('button');});
@@ -107,22 +124,31 @@ function gpRumble(dt){let s=0,w=0;for(let i=GP.ev.length-1;i>=0;i--){const e=GP.
   if(!paused&&(state==='play'||state==='takeoff'||state==='landing'||state==='down')){const h=clamp(shake,0,1);if(h>.02){s=Math.max(s,Math.min(1,h*1.15));w=Math.max(w,Math.min(1,h*.8));}
     if(state==='takeoff'&&tkPh==='roll'){w=Math.max(w,.10+Math.min(.35,tkV/150));}else if(state==='landing'&&landPh==='rollout')w=Math.max(w,Math.min(.3,landV/200));
     if(RG.on&&RG.tone)w=Math.max(w,.55);if(NV.on&&NV.st<3)w=Math.max(w,.30*NV.tn*NV.tn);}
-  const k=GPR[SET.gr]??.75;s*=k;w*=k;GP.s=s;GP.w=w;GP.rk-=dt;const A=GP.act;if(!A||GP.err>4||!GP.on&&s+w<.01)return;
-  if(s<.015&&w<.015){if(GP.rl){GP.rl=0;try{if(A.reset)A.reset().catch(()=>{});}catch(e){}}return;}if(GP.rk>0)return;GP.rk=.055;GP.rl=1;
-  try{const q=A.playEffect?A.playEffect('dual-rumble',{startDelay:0,duration:120,strongMagnitude:Math.min(1,s),weakMagnitude:Math.min(1,w)}):A.pulse?A.pulse(Math.min(1,Math.max(s,w*.7)),120):null;if(q&&q.catch)q.catch(()=>{GP.err++;});}catch(e){GP.err++;}}
+  const k=GPR[SET.gr]??.75;s*=k;w*=k;GP.s=s;GP.w=w;if(s<.015)s=0;if(w<.015)w=0;gpPhone(dt,s,w);gpMotor(dt,s,w);}
+/* motor controller: satu kesan panjang, dihantar semula hanya bila kuatnya berubah atau hampir habis (sambungan Bluetooth tidak sempat menerima arahan setiap bingkai) */
+function gpMotor(dt,s,w){GP.rk-=dt;GP.rt=(GP.rt||0)-dt;const A=GP.act;if(!A||GP.err>4||SET.gv==='phone')return;
+  if(!s&&!w){if(GP.rl&&GP.rk<=0){GP.rl=0;GP.ls=GP.lw=0;try{if(A.reset)A.reset().catch(()=>{});}catch(e){}}return;}
+  const ch=Math.abs(s-(GP.ls||0))+Math.abs(w-(GP.lw||0));if(GP.rk>0||GP.rl&&ch<.10&&GP.rt>.06)return;GP.rk=.08;GP.rt=.22;GP.rl=1;GP.ls=s;GP.lw=w;
+  try{const q=A.playEffect?A.playEffect('dual-rumble',{startDelay:0,duration:220,strongMagnitude:Math.min(1,s),weakMagnitude:Math.min(1,w)}):A.pulse?A.pulse(Math.min(1,Math.max(s,w*.7)),220):null;if(q&&q.then)q.then(r=>{GP.res=String(r);GP.err=0;},e=>{GP.res='refused';GP.err++;});}catch(e){GP.res='refused';GP.err++;}}
+/* motor telefon: controller kepit memegang telefon, jadi getarannya terasa di tangan. Telefon hanya ada hidup/mati, jadi kuat = lama denyut dalam setiap 100 ms */
+const gpPhOk=()=>!!navigator.vibrate&&matchMedia('(pointer:coarse)').matches;
+function gpPhone(dt,s,w){GP.pk=(GP.pk||0)-dt;if(SET.gv==='pad'||!gpPhOk()||!GP.on||GP.pk>0)return;const a=Math.max(s,w*.7);if(a<.05)return;GP.pk=.1;try{GP.pr=navigator.vibrate(Math.round(10+75*Math.min(1,a)));}catch(e){GP.pr=false;}}
 /* ================= SKRIN CONTROLLER ================= */
 function gpScr(){if(document.getElementById('gpcard'))showPad();}
 function showPad(){const p=gpPads().find(q=>q.index===GP.idx),nm=p?GP.id.replace(/\s*\((STANDARD GAMEPAD )?.*\)\s*$/i,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'').slice(0,34)||'Controller':'',o=(k,v,l,d)=>`<button class="sm ${(SET[k]===undefined?d:SET[k])===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`,sec=(t,h)=>`<p>${t}</p>${h}`;
   $('card').innerHTML=`<div id="gpcard"><div class="mtitle" style="font-size:26px">CONTROLLER</div>
-  <div class="gpt ${p?'ok':''}"><b>${p?nm:GP.blk?'Blocked by this browser':'No controller found'}</b><small>${p?(GP.act?'Rumble supported':'Connected. This browser cannot make it rumble.'):GP.blk?'Open the game from its own web link instead of inside another app.':'Pair it by Bluetooth or USB, then press any button on it.'}</small>${p?'<div class="gps"><i id="gpl"><b></b></i><i id="gpr"><b></b></i><span id="gpn"></span></div>':''}</div>
+  <div class="gpt ${p?'ok':''}"><b>${p?nm:GP.blk?'Blocked by this browser':'No controller found'}</b><small>${p?(GP.act?'Connected. Controller rumble available.':gpPhOk()?'Connected. This browser does not offer controller rumble, so the phone vibrates instead.':'Connected. This browser cannot make it rumble.'):GP.blk?'Open the game from its own web link instead of inside another app.':'Pair it by Bluetooth or USB, then press any button on it.'}</small>${p?'<div class="gps"><i id="gpl"><b></b></i><i id="gpr"><b></b></i><span id="gpn"></span></div>':''}</div>
   ${sec('Rumble',o('gr','off','Off','med')+o('gr','low','Light','med')+o('gr','med','Medium','med')+o('gr','high','Strong','med'))}
+  ${gpPhOk()?sec('Rumble from',o('gv','both','Both','both')+o('gv','pad','Controller','both')+o('gv','phone','Phone','both')):''}
+  <button id="gptest" class="ghost">TEST RUMBLE</button><div id="gprs" class="gph"></div>
+  ${sec('Aim assist',o('ga','off','Off','med')+o('ga','low','Light','med')+o('ga','med','Normal','med')+o('ga','high','Strong','med'))}
+  <div class="gph">The stick slows near a fighter and helps you follow it. Your bullets are never bent.</div>
   ${sec('Stick speed',o('gs','low','Low','normal')+o('gs','normal','Normal','normal')+o('gs','high','High','normal'))}
   ${sec('Up and down',o('gi',false,'Normal',false)+o('gi',true,'Inverted',false))}
-  <button id="gptest" class="ghost">TEST RUMBLE</button>
   <p class="gph">Buttons. Tap one, then press the button you want on the controller.</p><div class="gpl">${GPA.map(a=>`<button data-a="${a[0]}"><span>${a[1]}</span><b>${gpGl(GP.bnd[a[0]]||a[2])}</b></button>`).join('')}</div>
   <button id="gpdef" class="ghost">RESET BUTTONS</button><button id="bk" class="pri">BACK</button></div>`;
-  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();showPad();if(b.dataset.k==='gr')gpBuzz(.7,.7,260);}));
-  $('gptest').addEventListener('click',()=>{gpBuzz(.4,.9,300);setTimeout(()=>gpBuzz(1,.4,500),420);});
+  document.querySelectorAll('#card button[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;SET[b.dataset.k]=v==='true'?true:v==='false'?false:v;saveSet();showPad();if(b.dataset.k==='gr'||b.dataset.k==='gv')gpBuzz(.7,.7,260);}));
+  $('gptest').addEventListener('click',()=>{GP.err=0;GP.res='';GP.pr=null;gpBuzz(.4,.9,300);setTimeout(()=>gpBuzz(1,.4,500),420);setTimeout(()=>{const e=$('gprs');if(!e)return;const c=SET.gv==='phone'?'':!GP.act?'Controller: not offered by this browser.':GP.res==='refused'?'Controller: the browser refused it.':GP.res?'Controller: signal sent. If you felt nothing, switch the controller to Xbox (XInput) mode and raise its own vibration level.':'Controller: no answer.',f=SET.gv==='pad'||!gpPhOk()?'':GP.pr?'Phone: signal sent.':'Phone: touch the screen once, then test again.';e.textContent=SET.gr==='off'?'Rumble is off.':[c,f].filter(Boolean).join(' ');},1100);});
   document.querySelectorAll('#card [data-a]').forEach(b=>b.addEventListener('click',()=>{if(!gpPads().length)return;document.querySelectorAll('#card [data-a]').forEach(q=>q.classList.remove('cap'));b.classList.add('cap');b.lastChild.textContent='PRESS...';GP.cap={a:b.dataset.a,w:1,t:performance.now(),ax:null};}));
   $('gpdef').addEventListener('click',()=>{GP.bnd=GPDEF();gpSave();showPad();});$('bk').addEventListener('click',()=>{GP.cap=null;showSettings();});gpLive();}
 /* tangkap butang baharu: tunggu semua dilepaskan dahulu */
