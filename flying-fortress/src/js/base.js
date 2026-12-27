@@ -109,7 +109,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
       if(n<899&&Math.random()<.8&&!inA(jx+130,jz)){Q.set(0,0,0,1);S.set(rnd(180,260),rnd(.8,1.3),2.5);M4.compose(Vp.set(jx+130,0,jz),Q,S);hd.setMatrixAt(n++,M4);}
       if(n<899&&Math.random()<.8&&!inA(jx,jz+115)){Q.set(0,0,0,1);S.set(2.5,rnd(.8,1.3),rnd(160,230));M4.compose(Vp.set(jx,0,jz+115),Q,S);hd.setMatrixAt(n++,M4);}}
     hd.count=n;airfield.add(hd);
-    const tr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(5,0).translate(0,7,0),new THREE.MeshLambertMaterial({color:0x2f4a22}),700),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.4,.5,4,5).translate(0,2,0),new THREE.MeshLambertMaterial({color:0x3a2c20}),700);let m=0;
+    const tr=new THREE.InstancedMesh(treeGeo(),treeMat(),700),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.4,.5,4,5).translate(0,2,0),new THREE.MeshLambertMaterial({color:0x3a2c20}),700);let m=0;
     for(let i=0;i<700;i++){let x,z;if(i<220){const p=crv.getPointAt(Math.random()),a=Math.random()*6.283,r=rnd(120,260);x=p.x+Math.cos(a)*r;z=p.z+Math.sin(a)*r;if(inA(x,z))continue;}
       else{const c=(i/12)|0;const cx=Math.sin(c*12.9)*2600,cz=Math.cos(c*7.3)*3000-1200;x=cx+rnd(-60,60);z=cz+rnd(-60,60);if(inA(x,z))continue;}
       const s=rnd(.7,1.5);Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}

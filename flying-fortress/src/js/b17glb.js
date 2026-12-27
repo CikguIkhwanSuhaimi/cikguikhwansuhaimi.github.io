@@ -40,7 +40,7 @@ function ripSh(sh){Object.assign(sh.uniforms,RIPU);sh.fragmentShader=sh.fragment
 function bayGLSL(inn){return DE?`vOP.z>-5.14&&vOP.z<-3.80&&abs(vOP.x)>.385&&abs(vOP.x)<.74&&vOP.y<${inn?'(abs(vOP.x)>.70?-.79:-.875)':'-.62'}`:`vOP.z>-4.34&&vOP.z<-2.12&&abs(vOP.x)<.64&&vOP.y<${inn?'-1.085':'-.95'}`;}
 function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.mats[key])return GLB.mats[key];
   const glass=srcM.transparent||srcM.opacity<1;
-  const m=new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0x7f9498:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.3:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
+  const pbr=!glass&&renderer.capabilities.isWebGL2,kd=DE||scheme==='od'?'paint':'metal',m=pbr?gxStd({map:srcM.map||null,color:srcM.map?0xffffff:srcM.color.getHex(),side:own?THREE.DoubleSide:THREE.FrontSide},kd):new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0x7f9498:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.3:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
   if(m.map)m.map.encoding=renderer.outputEncoding;
   const od=scheme==='od'&&!glass&&srcM.name==='tex';
   m.onBeforeCompile=sh=>{
@@ -61,8 +61,8 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
       ${own?CUA:''}
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);   /* kaca: pantulan langit Fresnel, jernih bila dilihat terus */
     if(own&&glass)f=f.replace('void main() {',CUG+'void main() {');
-    sh.fragmentShader=f;if(own&&!glass)ripSh(sh);};
-  m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'')+(glass?'gl':'');
+    if(pbr)f=gxPbr(f,kd,own);sh.fragmentShader=f;if(own&&!glass)ripSh(sh);};
+  m.customProgramCacheKey=()=>key.split('|').slice(1).join('|')+(od?'od':'')+(glass?'gl':'')+(pbr?'pbr'+kd:'');
   return GLB.mats[key]=m;}
 const CUA=`{vec3 q=vOP;q.z*=.942;vec3 an=abs(vON);vec2 u=an.x>max(an.y,an.z)?q.zy:an.y>an.z?q.zx:vec2(q.x*sign(q.x+.0001),q.y);
       if(uFr>.01){float nr=1.0-smoothstep(.55,1.15,distance(vWP,cameraPosition));float k=uFr*mix(1.0,uWk,nr);float c=k>.01?cuIce(u,k):0.0;c=clamp(c,0.0,.93);outgoingLight=mix(outgoingLight,uCL*vec3(.90,.95,1.0)*(.72+.36*c),c/max(c+diffuseColor.a*(1.0-c),.001));diffuseColor.a=c+diffuseColor.a*(1.0-c);}

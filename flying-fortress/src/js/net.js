@@ -253,7 +253,8 @@ function netTick(dt){
 
 /* senapang pandangan pertama dilukis selepas dunia (depth dikosongkan) supaya tak menembusi badan kapal sendiri */
 let _ltT=0;
-function renderMain(){
+function renderMain(){if(!GX.ok){renderScn();return;}gxPre();gxVapCam();gxSsr();renderScn();gxPost();gxAfter();}
+function renderScn(){
   if(!((GLB.on||HE.on)&&FPV&&barrels.visible&&!ckOn)){renderer.render(scene,camera);return;}
   barrels.traverse(o=>o.layers.set(1));
   if(performance.now()-_ltT>2000){_ltT=performance.now();scene.traverse(o=>{if(o.isLight)o.layers.enable(1);});}
@@ -275,7 +276,7 @@ function frame(now){
   if(!paused)update(dt);else if(typeof photo!=='undefined'&&photo)photoView();
   renderMain();gcTick(raw);
 }
-setTurret(0,false);
+gxInit();setTurret(0,false);
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
 try{if(DE){heLoad();deFLoad();}else{glbLoad();p51Load();}}catch(e){}
 /* kualiti grafik: Auto turun HIGH->MEDIUM->LOW bila purata bingkai > 34 ms selama 3 s */

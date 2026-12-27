@@ -344,3 +344,9 @@ function placeSquadrons(){const sl=(mis&&mis.slot)||'lead',pi={lead:0,second:3,t
 const fighters=[],escorts=[];
 const wingmen=fleet.slice(1);
 
+
+/* pokok prosedural: silara beberapa gumpalan berhingar, gelap di bawah, bergoyang ikut angin */
+function treeGeo(){const R=srand(515),P=[],C=[],L=[[0,8.2,0,4.3],[2.6,6.6,1.0,3.0],[-2.4,6.9,1.4,3.1],[.4,6.2,-2.7,3.0],[-.6,10.6,.3,2.8]];for(const[x,y,z,r]of L){let g=new THREE.IcosahedronGeometry(r,r>4?1:0);if(g.index)g=g.toNonIndexed();const p=g.attributes.position,H={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join();if(H[k]===undefined)H[k]=.80+R()*.42;const s=H[k],X=x+p.getX(i)*s,Y=y+p.getY(i)*s*.92,Z=z+p.getZ(i)*s,l=clamp(.50+(Y-3.5)/9*.62,.42,1.1)*(.92+R()*.12);P.push(X,Y,Z);C.push(.215*l,.335*l,.145*l);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g;}
+const TREET={value:0};
+function treeMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true});m.onBeforeCompile=s=>{s.uniforms.tt=TREET;s.uniforms.gTint=GSN.t;s.uniforms.gSnow=GSN.s;s.vertexShader='uniform float tt,gSnow;uniform vec3 gTint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float hs=0.0;\n#ifdef USE_INSTANCING\n hs=instanceMatrix[3].x*.21+instanceMatrix[3].z*.17;\n#endif\n float kk=max(0.0,position.y-2.0)*.018;transformed.x+=sin(tt*1.3+hs)*kk+sin(tt*3.7+hs*2.0+position.y)*kk*.35;transformed.z+=cos(tt*1.1+hs*1.3)*kk*.7;').replace('#include <color_vertex>','#include <color_vertex>\n vColor.rgb*=(.82+.36*fract(sin(position.y*.0+hsV)*43758.5))*gTint;vColor.rgb=mix(vColor.rgb,vec3(.86,.90,.95),gSnow*.75*smoothstep(-.2,.7,normal.y));').replace('void main() {','void main() {\n float hsV=0.0;\n#ifdef USE_INSTANCING\n hsV=floor(instanceMatrix[3].x);\n#endif\n');};return m;}

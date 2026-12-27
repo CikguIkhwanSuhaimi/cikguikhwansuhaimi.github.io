@@ -7,7 +7,7 @@ function fmLoad(M,file){
   return fetch(file).then(r=>{if(!r.ok)throw new Error(file+' '+r.status);return r.json();}).then(J=>CREWP.then(()=>J)).then(J=>{
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
     return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.encoding=renderer.outputEncoding;t.needsUpdate=true;T[f]=t;});
-      const Mt={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;Mt[k]=new THREE.MeshPhongMaterial({map:d.tex?T[d.tex]:null,color:gl?0x7f9498:d.tex?0xffffff:(d.col?new THREE.Color(d.col).getHex():0x8fa2a8),shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.5:1,depthWrite:!gl,side:THREE.DoubleSide});}
+      const Mt={};for(const k in J.mats){const d=J.mats[k],gl=!!d.blend;const pb=!gl&&renderer.capabilities.isWebGL2,kd=M===FMOD.escort?'metal':'paint',cl=gl?0x7f9498:d.tex?0xffffff:(d.col?new THREE.Color(d.col).getHex():0x8fa2a8);Mt[k]=pb?gxStd({map:d.tex?T[d.tex]:null,color:cl,side:THREE.DoubleSide},kd):new THREE.MeshPhongMaterial({map:d.tex?T[d.tex]:null,color:cl,shininess:gl?140:k==='pal'?30:40,specular:gl?0xe0e6ea:0x555550,transparent:gl,opacity:gl?.5:1,depthWrite:!gl,side:THREE.DoubleSide});if(pb){Mt[k].onBeforeCompile=s=>{s.fragmentShader=gxPbr(s.fragmentShader,kd,false);};Mt[k].customProgramCacheKey=()=>'gxf'+kd;}}
       if(M.nopilot)for(const k in Mt)if(J.mats[k].tex&&!J.mats[k].blend)Mt[k].alphaTest=.45;
       /* kamuflaj 1940 untuk tekstur kelabu FG: atas RLM 71 hijau gelap berbintik 02, bawah RLM 65 biru muda; tanda hitam/putih kekal */
       if(M.camo)for(const k in Mt)if(J.mats[k].tex&&!J.mats[k].blend)Mt[k].onBeforeCompile=sh=>{

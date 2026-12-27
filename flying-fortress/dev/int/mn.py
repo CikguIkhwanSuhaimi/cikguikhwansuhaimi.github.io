@@ -7,7 +7,7 @@ http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
 h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='/home/claude/t');s=http.server.ThreadingHTTPServer(('127.0.0.1',0),h);PT=s.server_address[1];threading.Thread(target=s.serve_forever,daemon=True).start()
 async def m():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);g=await b.new_page(viewport={'width':W0,'height':H0});E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]))
+        b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);g=await b.new_page(viewport={'width':W0,'height':H0});E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));CN=set();g.on('console',lambda m:(m.type in('error','warning')) and CN.add(m.text[:900]))
         if fac=='de':await g.add_init_script("try{localStorage.setItem('kubuTerbangFac','de')}catch(e){}")
         await g.goto(f'http://127.0.0.1:{PT}/index.html');await g.wait_for_timeout(2500);ev=lambda x:g.evaluate("(x)=>window.__t.ev(x)",x)
         if fac=='de' and not await ev("DE"):
@@ -18,10 +18,13 @@ async def m():
         for _ in range(80):
             await g.wait_for_timeout(500)
             if await ev("(()=>{const r=renderer.render;renderer.render=()=>{};try{update(1/30);}finally{renderer.render=r;}return !!KRON.v&&(GLB.on||HE.on)})()"):break
+        for _ in range(60):   # GXW8
+            await g.wait_for_timeout(200)
+            if await ev("typeof GX==='undefined'||!GX.ok||!!GX.rel"):break
         n=len(CS);C=min(6,n);S=Image.new('RGB',(C*W0//2,((n+C-1)//C)*H0//2))
         for i,(nm,js) in enumerate(CS):
             r=await ev("(()=>{try{const o=(()=>{"+js+"})();const r=renderer.render;renderer.render=()=>{};for(let q=0;q<(window.__n||30);q++)update(1/30);renderer.render=r;if(window.__cam)__cam();renderMain();return o===undefined?'':String(o);}catch(e){return 'RALAT '+e.message+' '+String(e.stack).split('\\n').slice(1,4).join('|');}})()")
             if r:print(nm,r)
             await g.screenshot(path=f'/tmp/mn_{fac}_{i}.png');q=Image.open(f'/tmp/mn_{fac}_{i}.png').convert('RGB').resize((W0//2,H0//2));S.paste(q,((i%C)*W0//2,(i//C)*H0//2));ImageDraw.Draw(S).text(((i%C)*W0//2+4,(i//C)*H0//2+3),nm,fill=(255,255,0))
-        S.save(f'/tmp/mn_{fac}.png');print(E or 'NO PAGE ERRORS')
+        S.save(f'/tmp/mn_{fac}.png');print(E or 'NO PAGE ERRORS');[print('CON',c) for c in list(CN)[:8]]
 asyncio.run(m())

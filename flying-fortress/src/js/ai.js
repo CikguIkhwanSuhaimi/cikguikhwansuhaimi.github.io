@@ -516,7 +516,7 @@ function updateFleet(dt,time,vis){
     if(T.hull<45&&Math.random()<dt*10){tmp.set(rnd(-.5,.5),.8,rnd(0,4)).applyMatrix4(m.matrixWorld);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,1,0,2.2,6,2,SPEED);}
     if(T.tail<45&&Math.random()<dt*10){tmp.set(0,2,11).applyMatrix4(m.matrixWorld);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,1,0,2.2,6,2,SPEED);}
     if(idx<=2&&qual>=1||idx===0){
-      for(let i=0;i<4;i++){if(T.e[i]<=0)continue;if(Math.random()<dt*4.2){tmp.copy(m.userData.eng[i]).applyMatrix4(m.matrixWorld);spawnPart('trail',tmp.x,tmp.y,tmp.z+1.5,0,0,0,1.5,7,2.6,SPEED);}
+      for(let i=0;i<4;i++){if(T.e[i]<=0)continue;if(Math.random()<dt*4.2){tmp.copy(m.userData.eng[i]).applyMatrix4(m.matrixWorld);spawnPart('ctr',tmp.x,tmp.y,tmp.z+1.5,0,0,0,2.2,11,2.6,SPEED);}
         if(ctrF()>0&&Math.random()<dt*1.5*ctrF()){tmp.copy(m.userData.eng[i]).applyMatrix4(m.matrixWorld);spawnPart('ctr',tmp.x,tmp.y,tmp.z+3,0,0,0,2.4,10,12,SPEED);}}
     }
   });

@@ -1,5 +1,10 @@
 /* ---------- zarah ---------- */
 const KINDS={smoke:{c:0x34332f,add:false,op:.5,pw:1},fire:{c:0xff8a28,add:true,op:.95,pw:1.6},flash:{c:0xfff0c0,add:true,op:1,pw:1},spark:{c:0xffe49a,add:true,op:1,pw:1},oil:{c:0x1a150f,add:false,op:.6,pw:1},trail:{c:0xffffff,add:false,op:.28,pw:1},flak:{c:0x0b0a08,add:false,op:.95,pw:.45},ctr:{c:0xf2f6ff,add:false,op:.2,pw:1},gsm:{c:0xa8a8a0,add:false,op:.32,pw:1}};
+/* kepulan prosedural: tepi terhakis oleh hingar fraktal dan disinari dari atas (dulu bulatan licin) */
+const PUFF=[0,1,2,3,4,5].map(k=>{const sf=k>3?.42:.85;const N=96,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),I=g.createImageData(N,N),R=srand(700+k*13),G=[4,8,16,32].map(n=>{const a=new Float32Array((n+1)*(n+1));for(let i=0;i<a.length;i++)a[i]=R();return[n,a];});
+  const f=(u,v)=>{let s=0,w=.5;for(const[n,a]of G){const x=u*n,y=v*n,i=Math.min(n-1,x|0),j=Math.min(n-1,y|0),p=x-i,q=y-j,P=p*p*(3-2*p),Q=q*q*(3-2*q),o=j*(n+1)+i;s+=w*((a[o]*(1-P)+a[o+1]*P)*(1-Q)+(a[o+n+1]*(1-P)+a[o+n+2]*P)*Q);w*=.5;}return s/.9375;};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/(N-1),v=y/(N-1),r=Math.hypot(u-.5,v-.5)*2,n=f(u,v),d=clamp((1-r)*(k>3?1.25:1.5)+(n-.5)*sf*1.25-.10,0,1),e=clamp((f(u,Math.max(0,v-.07))-n)*-1.4+.90-(v-.5)*.22,.62,1),i=(y*N+x)*4;I.data[i]=I.data[i+1]=I.data[i+2]=255*e;I.data[i+3]=255*d*d*(3-2*d)*clamp((1-r)*5,0,1);}
+  g.putImageData(I,0,0);return new THREE.CanvasTexture(c);});
 const free={add:[],norm:[]};const parts=[];
 for(let i=0;i<900;i++){
   const add=i<200;
@@ -8,8 +13,8 @@ for(let i=0;i<900;i++){
 }
 function spawnPart(kind,x,y,z,vx,vy,vz,size,grow,life,drift){
   const K=KINDS[kind];const pool=K.add?free.add:free.norm;if(!pool.length)return;
-  const s=pool.pop();s.material.color.setHex(K.c);if(!K.add)s.material.color.multiplyScalar(1-.80*dkF());s.material.opacity=K.op;s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=true;
-  parts.push({s,vx,vy,vz,age:0,life,size,grow,op:K.op,pw:K.pw,drift,add:K.add});
+  const s=pool.pop();s.material.color.setHex(K.c);if(!K.add)s.material.color.multiplyScalar(1-.80*dkF());s.material.opacity=K.op;s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=true;{const pf=!K.add||kind==='fire',M=pf?PUFF[kind==='trail'||kind==='ctr'?4+((Math.random()*2)|0):(Math.random()*4)|0]:texSoft;s.material.map=M;s.material.rotation=pf?Math.random()*6.283:0;}const sp=rnd(-.5,.5);
+  parts.push({s,vx,vy,vz,age:0,life,size,grow,op:K.op,pw:K.pw,drift,add:K.add,sp:!K.add||kind==='fire'?sp:0,tb:kind==='spark'||kind==='flash'?0:1});
 }
 function updateParts(dt){
   for(let i=parts.length-1;i>=0;i--){
@@ -17,6 +22,7 @@ function updateParts(dt){
     if(p.age>=p.life){p.s.visible=false;(p.add?free.add:free.norm).push(p.s);parts.splice(i,1);continue;}
     const f=p.age/p.life;
     p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=(p.vz+p.drift)*dt;
+    if(p.tb){/* gelora udara: medan curl, jadi asap berpintal dan bukan bergerak lurus */const q=p.s.position,k=.055,t=p.age*.7,a=Math.sin(q.y*k+t+q.z*k*.6),b=Math.cos(q.x*k-t*.8),c=Math.sin(q.z*k*.8+q.x*k),w=dt*Math.min(2.2,.35+p.age*.35)*2.0;p.vx+=(a-c)*w;p.vy+=(c-b)*w*.7;p.vz+=(b-a)*w*.6;p.s.material.rotation+=p.sp*dt/(1+p.age*.4);}
     const sz=p.size+p.grow*f;p.s.scale.set(sz,sz,1);
     p.s.material.opacity=p.op*Math.pow(1-f,p.pw);
     const dmp=Math.exp(-1.1*dt);p.vx*=dmp;p.vy*=dmp;p.vz*=dmp;
