@@ -10,7 +10,7 @@ function mdOpen(){if(!mdCan())return;const H=HELP;Object.assign(MD,{on:true,H,ph
 function mdOff(){if(!MD.on)return;MD.on=false;MD.w=5;document.body.classList.remove('rgo','mdo');MD.dn=false;}
 function mdTxt(){const s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;},H=MD.H,n=CREW[H.v].name.toUpperCase(),P=MD.ph;
   s('mdn',H.w?['STOP THE BLEEDING','BANDAGE','TIE IT OFF'][P]:['PLUG IN HIS HOSE','OPEN THE VALVE'][P]);s('mds',n);
-  s('mdi',MD.mg||(H.w?['Hold your finger on the wound. The ship moves, so stay on it.','Circle around his arm to wrap it. Not too fast, or it comes loose.','Drag right to pull the knot, let go in the green.'][P]:['Drag the hose to the socket under his mask.','Turn the valve around twice.'][P]));}
+  s('mdi',gpTx(MD.mg||(H.w?['Hold your finger on the wound. The ship moves, so stay on it.','Circle around his arm to wrap it. Not too fast, or it comes loose.','Drag right to pull the knot, let go in the green.'][P]:['Drag the hose to the socket under his mask.','Turn the valve around twice.'][P])));}
 /* kedudukan luka bergerak ikut goncangan kapal */
 function mdWound(t){return[Math.sin(t*.9)*.10+Math.sin(t*2.3)*.05+(MD.sx||0),Math.sin(t*1.3+1)*.12+(MD.sy||0)];}
 function mdStep(dt){const b=$('mdbtn'),can=mdCan(),v=can?'block':'none';if(b.style.display!==v)b.style.display=v;MD.w=can?(MD.w||0)+dt:MD.on?0:HELP?MD.w:0;

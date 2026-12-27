@@ -16,7 +16,7 @@ function gpVal(p,b){if(!b)return 0;if(b[0]==='b'){const n=+b.slice(1);if(GP.hat>
   const i=+b.slice(1,-1),s=b.slice(-1)==='-'?-1:1,r=GP.rest&&Math.abs(GP.rest[i])>.8?GP.rest[i]:0;return r?clamp((p.axes[i]-r)*s/2,0,1):(p.axes[i]||0)*s;}
 function gpFind(){const L=gpPads();let p=L.find(q=>q.index===GP.idx&&q.id===GP.id);if(p)return p;p=L.find(q=>q.buttons.some(b=>b.pressed)||q.axes.some(a=>Math.abs(a)>.5&&Math.abs(a)<.99))||L[0];if(!p){if(GP.idx>=0){GP.idx=-1;gpUse(false);if(!paused&&(state==='play'||state==='takeoff'||state==='landing')){setPause(true);$('pnote').textContent='Controller disconnected.';}}return null;}
   GP.idx=p.index;GP.id=p.id;GP.std=p.mapping==='standard';GP.ps=/054c|dualshock|dualsense|playstation|ps[345]/i.test(p.id);GP.rest=[...p.axes];GP.hat=!GP.std&&p.axes.length>9?9:-1;GP.pv={};GP.act=p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0])||null;gpLoad();gpScr();return p;}
-function gpUse(on){if(GP.on===on)return;GP.on=on;document.body.classList.toggle('gp',on);if(!on){gpFocus(null);gpMarks(true);if(GP.fr){GP.fr=0;firing=false;fb.classList.remove('on');HPB.delete('fire');}}
+function gpUse(on){if(GP.on===on)return;GP.on=on;gpWords();document.body.classList.toggle('gp',on);if(!on){gpFocus(null);gpMarks(true);if(GP.fr){GP.fr=0;firing=false;fb.classList.remove('on');HPB.delete('fire');}}
   else if(!GP.said){GP.said=1;try{initAudio();}catch(e){}if(state!=='menu')show('CONTROLLER READY');gpBuzz(.5,.6,160);}}
 document.addEventListener('pointerdown',e=>{if(e.isTrusted&&GP.on&&e.pointerType!=='mouse')gpUse(false);},true);
 addEventListener('gamepadconnected',()=>{gpFind();});addEventListener('gamepaddisconnected',()=>{gpFind();});
@@ -25,7 +25,11 @@ const gpVis=e=>{if(!e||e.disabled)return false;const r=e.getBoundingClientRect()
 function gpTap(e){if(!e)return false;const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:77,pointerType:'gamepad',clientX:r.left+r.width/2,clientY:r.top+r.height/2};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o));if(e.isConnected)e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:o.clientX,clientY:o.clientY}));return true;}
 const GPU=['bailbtn','o2btn','bsbtn','rgbtn','nvbtn','egbtn','mdbtn','obbtn','lobtn','jobc','tkskip'];
 const gpFirst=L=>{for(const i of L){const e=$(i);if(e&&gpVis(e))return e;}return null;};
-const gpUseE=()=>{if(TRN.on&&TRN.hE&&GPU.includes(TRN.hE.id)&&gpVis(TRN.hE))return TRN.hE;for(const i of GPU){const e=$(i);if(e&&e.classList.contains('sig')&&gpVis(e))return e;}return gpFirst(GPU);},gpGunE=()=>gpFirst(['clr','rld','wipe']),gpBackE=()=>gpFirst(['bcx','lox']);
+/* arahan ikut peranti: skrin sentuh kekal, controller sebut stick dan butang */
+function gpTx(t){if(!GP.on||!t)return t;const g=k=>gpGl(GP.bnd[k]);for(const[a,b]of[[/Hold your finger on the wound/g,'Keep the right stick on the wound and hold '+g('use')],[/Put your finger on the ring, the arrow follows/g,'Point the right stick and the arrow follows'],[/Circle around his arm/g,'Circle the right stick around his arm'],[/Turn the valve around twice/g,'Circle the right stick twice to open the valve'],[/Drag right to pull the knot, let go in the green/g,'Push the right stick right to pull the knot, press '+g('use')+' in the green'],[/Drag right and let go in the green/g,'Push the right stick right and press '+g('use')+' in the green'],[/Drag the screen/g,'Move the right stick'],[/Drag the (compass strip|dial|ground|arrow|hose)/g,'Move the $1 with the right stick'],[/Turn until the tone/g,'Turn with the right stick until the tone'],[/Drag to look around/g,'Look around with the right stick'],[/Drag to look/g,'Look with the right stick'],[/DRAG TO HOLD/g,'RIGHT STICK: HOLD'],
+  [/Tap BALL on the bar below/g,'Press '+g('next')+' until you reach BALL'],[/Tap (\S+) on the crew bar/g,'Press '+g('next')+' until you reach $1'],[/Then let go\./g,'Then release it.'],[/\bTap\b/g,'Press'],[/\btap\b/g,'press'],[/\bTAP\b/g,'PRESS']])t=t.replace(a,b);return t;}
+function gpWords(){try{if(NV.on)nvTxt();if(MD.on)mdTxt();if(RG.on)rgTxt();if(OV.on)obUi();}catch(e){}}
+const gpUseE=()=>{if(TRN.on&&TRN.hE&&GPU.includes(TRN.hE.id)&&gpVis(TRN.hE))return TRN.hE;for(const i of GPU){const e=$(i);if(e&&e.classList.contains('sig')&&gpVis(e))return e;}return gpFirst(GPU);},gpGunE=()=>gpFirst(['clr','rld','wipe']),gpBackE=()=>gpFirst(['bcx','lox']),gpCheek=()=>!DE&&cur===6&&!RUT.on&&!ext&&!ckView&&state==='play'?$('turrets').querySelector('.act'):null;   /* pipi: tekan sekali lagi = tukar sisi kiri/kanan */
 /* ---- pusing: seperti seretan maya, jadi had, kelajuan turret dan teropong bom ikut kod yang sama ---- */
 const GPS={low:.6,normal:1,high:1.55};
 const gpCv=(x,y)=>{const m=Math.hypot(x,y),d=.13;if(m<d)return[0,0];const k=Math.pow(Math.min(1,(m-d)/(1-d)),1.9)/m;return[x*k,y*k];};
@@ -33,7 +37,7 @@ function gpLook(dt){const k=GPS[SET.gs]||1,iv=SET.gi===true&&!BS.on?-1:1,V=inner
   if(photo&&PH.free){phLook(dx*1.6,dy*1.6);return;}if(ext||garageOn||photo){extYaw-=dx*.010;extPitch=clamp(extPitch+dy*.007,-1.3,1.3);return;}
   const s=SENS()*(BS.on?.34:1),q=BS.on?-1:1;userYaw-=dx*s*q;userPitch-=dy*s*q;}
 /* ---- skrin mana yang sedang menerima butang ---- */
-function gpLayer(){if($('phout')&&$('phout').style.display==='flex')return $('phout');if($('pause').classList.contains('on')&&!photo)return $('pause');if(photo)return $('phui');const l=document.querySelector('.lob.on,#lob.on,#lobby.on');if(l&&gpVis(l))return l;const s=$('screen');return s&&!s.classList.contains('off')&&getComputedStyle(s).display!=='none'?s:null;}
+function gpLayer(){{const v=document.getElementById('gcv');if(v)return v;if(LOB.on&&LOB.sheet){const s=LOB.el.querySelector('.sh');if(s&&gpVis(s))return s;}}if($('phout')&&$('phout').style.display==='flex')return $('phout');if($('pause').classList.contains('on')&&!photo)return $('pause');if(photo)return $('phui');const l=document.querySelector('.lob.on,#lob.on,#lobby.on');if(l&&gpVis(l))return l;const s=$('screen');return s&&!s.classList.contains('off')&&getComputedStyle(s).display!=='none'?s:null;}
 const gpItems=R=>[...R.querySelectorAll('button,input:not([type=hidden]),select,a[href],[role=button],.fc,[data-seat],[data-s]')].filter(e=>{if(e.closest('.gpno'))return false;const r=e.getBoundingClientRect();return r.width>8&&r.height>8&&!e.disabled&&getComputedStyle(e).visibility!=='hidden'&&!e.querySelector('button');});
 const gpDef=L=>L.find(e=>e.id!=='bk'&&(e.classList.contains('pri')||e.id==='presume'))||L[0];
 function gpFocus(e,sc){if(GP.foc===e)return;if(GP.foc)GP.foc.classList.remove('gpf');GP.foc=e;if(e){e.classList.add('gpf');if(sc!==false)e.scrollIntoView({block:'nearest',inline:'nearest'});}}
@@ -41,11 +45,11 @@ function gpMove(R,dx,dy){const L=gpItems(R);if(!L.length)return;const c=GP.foc&&
   if(c.type==='range'&&dx){c.value=+c.value+dx*(+c.step||((+c.max||100)-(+c.min||0))/20);c.dispatchEvent(new Event('input',{bubbles:true}));return;}
   const a=c.getBoundingClientRect(),ax=(a.left+a.right)/2,ay=(a.top+a.bottom)/2;let b=null,bd=1e9;for(const e of L){if(e===c)continue;const r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,al=dx?dx>0?r.left-a.right+4:a.left-r.right+4:dy>0?r.top-a.bottom+4:a.top-r.bottom+4;if(al<-2)continue;const ov=dx?Math.max(0,Math.max(r.top,a.top)-Math.min(r.bottom,a.bottom)):Math.max(0,Math.max(r.left,a.left)-Math.min(r.right,a.right)),cr=dx?Math.abs(y-ay):Math.abs(x-ax),d=al+ov*3+cr*.25;if(d<bd){bd=d;b=e;}}
   if(b){gpFocus(b);sndClick();gpBuzz(0,.22,26);}}
-function gpMenu(R,hit,rep,dt){if(GP.foc&&(!GP.foc.isConnected||!R.contains(GP.foc))){const o=GP.fk;GP.foc=null;const L=gpItems(R),m=o&&L.find(e=>gpKey(e)===o);gpFocus(m||gpDef(L)||null);}
+function gpMenu(R,hit,rep,dt){if(photo&&R.id==='phui'){if(R.classList.contains('hid')){if(['use','back','pause'].some(hit))R.classList.remove('hid');PH.jx=GP.lx;PH.jy=GP.ly;PH.up=(GP.tr||0);gpLook(dt);return;}if(PH.free&&(GP.tr||PH.gu)){PH.up=GP.tr||0;PH.gu=!!GP.tr;}}if(GP.foc&&(!GP.foc.isConnected||!R.contains(GP.foc))){const o=GP.fk;GP.foc=null;const L=gpItems(R),m=o&&L.find(e=>gpKey(e)===o);gpFocus(m||gpDef(L)||null);}
   if(!GP.foc){const L=gpItems(R);gpFocus(gpDef(L)||null);}
   if(rep('vext')||rep('ly-'))gpMove(R,0,-1);else if(rep('vck')||rep('ly+'))gpMove(R,0,1);else if(rep('vgun')||rep('lx-'))gpMove(R,-1,0);else if(rep('vcrew')||rep('lx+'))gpMove(R,1,0);
   if(hit('use')&&GP.foc){const e=GP.foc;GP.fk=gpKey(e);if(e.tagName==='INPUT'&&/text|search/.test(e.type))e.focus();else gpTap(e);gpBuzz(.15,.35,45);return;}
-  if(hit('back')){const L=gpItems(R),b=L.find(e=>['bk','phclose','presume','phdone','tomenu'].includes(e.id))||L.find(e=>/^(back|leave|close|done|resume|cancel)\b/i.test(e.textContent.trim()));if(b)gpTap(b);return;}
+  if(hit('back')){if(LOB.on&&LOB.sheet&&R.classList.contains('sh')){const n=R.querySelector('[data-a=no]');if(n)gpTap(n);else lobSheet('');return;}const L=gpItems(R),b=L.find(e=>e.id==='gcvx'||e.dataset.a==='hide')||L.find(e=>e.dataset.a==='leave')||L.find(e=>['bk','phclose','presume','phdone','tomenu'].includes(e.id))||L.find(e=>/^(back|leave|close|done|resume|cancel)\b/i.test(e.textContent.trim()));if(b)gpTap(b);return;}
   for(const[k,d]of[['prev',-1],['next',1]])if(hit(k)){const T=[...R.querySelectorAll('[data-bt]')];if(T.length){const i=T.findIndex(e=>e.classList.contains('on')||e.classList.contains('act')||e.classList.contains('sel')||e.dataset.bt===(typeof BSU!=='undefined'&&BSU.tab));gpTap(T[(i+d+T.length)%T.length]);}}
   if(hit('pause')&&R===$('pause'))setPause(false);
   if(Math.abs(GP.sy)>.02){let e=GP.foc;while(e&&e!==document.body&&!(e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY)))e=e.parentElement;(e&&e!==document.body?e:R).scrollTop+=GP.sy*900*dt;}
@@ -67,7 +71,7 @@ function gpStep(dt){const p=gpFind();if(!p){gpRumble(dt);return;}const now={};fo
   const live=Math.hypot(now.lx,now.ly)>.3||Math.hypot(now.rx,now.ry)>.3||GPA.some(a=>!/^[lr][xy]$/.test(a[0])&&now[a[0]]>T);if(live&&!GP.on)gpUse(true);
   if(!GP.on){GP.pv=now;gpRumble(dt);return;}
   const ax=k=>k.slice(-1)==='-'?-now[k.slice(0,-1)]:k.slice(-1)==='+'?now[k.slice(0,-1)]:now[k],R=GP.R||(GP.R={}),rep=k=>{const v=ax(k)>.6;if(!v){R[k]=0;return false;}if(!R[k]){R[k]=.42;return true;}R[k]-=dt;if(R[k]<=.0001){R[k]=.13;return true;}return false;},down=k=>now[k]>T;
-  const L=gpLayer();
+  const L=gpLayer();GP.tr=now.fire>T?1:now.aim>T?-1:0;
   if(L){if(GP.fr){GP.fr=0;firing=false;fb.classList.remove('on');HPB.delete('fire');}gpMenu(L,hit,rep,dt);}
   else{if(GP.foc&&!stnOn())gpFocus(null);
     if(hit('pause'))setPause(true);
@@ -78,8 +82,8 @@ function gpStep(dt){const p=gpFind();if(!p){gpRumble(dt);return;}const now={};fo
       if(hit('fire')&&!can&&RUT.on&&gpVis($('hftake')))gpTap($('hftake'));
       if(hit('aim')&&gpVis($('hfaim')))hfAim();
       if(hit('take')){if(gpVis($('hfrel')))gpTap($('hfrel'));else if(gpVis($('hftake')))gpTap($('hftake'));}
-      if(hit('gun'))gpTap(gpGunE());
-      if(hit('use')){if(ext)gpTap($('extbtn'));else gpTap(gpUseE());}
+      if(hit('gun'))gpTap(ext?$('extz'):gpGunE());
+      if(hit('use')){if(walk)endWalk();else if(ext)gpTap($('extbtn'));else{const e=gpUseE();if(e)gpTap(e);else if(gpCheek())gpTap(gpCheek());}}
       if(hit('back')){const b=gpBackE();if(b)gpTap(b);else if(ext||ckView)gpTap($('sgun'));else if(gpVis($('hfrel')))gpTap($('hfrel'));}
       if(hit('vgun'))gpTap($('sgun'));if(hit('vcrew')&&gpVis($('crewbtn'))&&!RUT.on)gpTap($('crewbtn'));if(hit('vck')&&gpVis($('tlview')))gpTap($('tlview'));if(hit('vext')&&gpVis($('extbtn')))gpTap($('extbtn'));if(hit('map'))gpTap($('mapbtn'));
       for(const[k,d]of[['prev',-1],['next',1]])if(hit(k)){if(ext){gpTap($('extbtn'));break;}const B=[...(RUT.on&&!RUT.tk?$('rutbar'):$('turrets')).querySelectorAll('button')].filter(gpVis),i=B.findIndex(e=>e.classList.contains('act'));if(B.length)gpTap(B[(i+d+B.length)%B.length]);}}}
@@ -88,7 +92,7 @@ function gpStep(dt){const p=gpFind();if(!p){gpRumble(dt);return;}const now={};fo
 function gpMarks(off){const w=new Map();if(!off&&GP.on&&!gpLayer()){const g=k=>gpGl(GP.bnd[k]),p=(e,k)=>{if(e&&gpVis(e))w.set(e,g(k));};
     if(BS.on){p($('bsgo'),'use');p($('bsm'),'gun');p($('bsx'),'back');}else if(NV.on){p($('nvgo'),'use');p($('nvx'),'back');}else if(RG.on){p($('rgx'),'back');if(RG.st===3)p($('rgkey'),'use');if(GP.foc)w.set(GP.foc,g('use'));}
     else if(typeof gpExtraM==='function'&&gpExtraM(p)){}
-    else{p(fb,'fire');p($('hfaim'),'aim');if(gpVis($('hfrel')))p($('hfrel'),'take');else p($('hftake'),'take');p(gpGunE(),'gun');p(gpUseE(),'use');p(gpBackE(),'back');p($('pausebtn'),'pause');p($('mapbtn'),'map');p($('sgun'),'vgun');p($('crewbtn'),'vcrew');p($('tlview'),'vck');p($('extbtn'),'vext');
+    else{p(fb,'fire');p($('hfaim'),'aim');if(gpVis($('hfrel')))p($('hfrel'),'take');else p($('hftake'),'take');p(gpGunE(),'gun');p(gpUseE(),'use');p(gpBackE(),'back');p($('pausebtn'),'pause');p($('mapbtn'),'map');p($('sgun'),'vgun');p($('crewbtn'),'vcrew');p($('tlview'),'vck');p($('extbtn'),'vext');if(ext){p($('extz'),'gun');p($('extn'),'use');}else if(!gpUseE()&&gpCheek())p(gpCheek(),'use');
       const B=[...(RUT.on&&!RUT.tk?$('rutbar'):$('turrets')).querySelectorAll('button')].filter(gpVis);if(B.length>1&&!ext&&!ckView){p(B[0],'prev');p(B[B.length-1],'next');}}}
   for(const e of GP.L)if(!w.has(e))e.removeAttribute('data-gp');for(const[e,t]of w)if(e.dataset.gp!==t)e.dataset.gp=t;GP.L=[...w.keys()];}
 /* ================= GEGARAN ================= */

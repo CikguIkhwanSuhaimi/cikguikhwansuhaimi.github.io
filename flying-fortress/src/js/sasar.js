@@ -69,7 +69,7 @@ function bsHud(R){const s=$('bsui').style,key=innerWidth+'x'+innerHeight;if(BS.k
   {const d=Math.atan2(BS.R.x,BS.R.z)*57.3,a=Math.abs(d).toFixed(1),st=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;};st('bsi1','DRIFT '+a+'° '+(a<.1?'':d>0?'R':'L'));st('bsi2',DE?Math.round(BS.R.z*3.6)+' km/h':Math.round(BS.R.z*2.237)+' mph');
     const nb=BAY.tot||8,lf=bombDropped?bombs.filter(b=>b.own&&!b.junk&&!b.rel).length:nb,k=nb+':'+lf;if(BS.bk!==k){BS.bk=k;$('bsi4').innerHTML=Array.from({length:nb},(_,i)=>i<lf?'<i></i>':'<i class="x"></i>').join('');}}
   const w=((BS.cmd||0)*46).toFixed(1);$('bsp').style.transform=`translateX(${w}px)`;
-  const h=bombDropped?'WATCH THEM GO':BS.hint&&BS.tm>4?((BS.act||0)<14?'STEADY · HOLD IT THERE':'STILL DRIFTING · KEEP CORRECTING'):'DRAG TO HOLD THE CROSS ON THE TARGET';if($('bsh').textContent!==h)$('bsh').textContent=h;}
+  const h=gpTx(bombDropped?'WATCH THEM GO':BS.hint&&BS.tm>4?((BS.act||0)<14?'STEADY · HOLD IT THERE':'STILL DRIFTING · KEEP CORRECTING'):'DRAG TO HOLD THE CROSS ON THE TARGET');if($('bsh').textContent!==h)$('bsh').textContent=h;}
 /* kamera teropong, selepas semua kamera lain */
 function bsView(dt){bcStep(dt);if(!BS.on)return;if(BS.pend!==null){BS.pend-=dt;if(BS.pend<=0){BS.pend=null;const w=SET.bcam!=='off';bsOut();if(w)bcStart(true);return;}}
   GALT.value=Math.max(GALT.value,-ground.position.y*.97);   /* penapis kuning teropong memotong jerebu */

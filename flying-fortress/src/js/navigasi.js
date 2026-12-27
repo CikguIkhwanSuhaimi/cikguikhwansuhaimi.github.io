@@ -32,7 +32,7 @@ function nvOpen(){if(!nvCan())return;NV.on=true;NV.P=nvAt();const p=nvPair(NV.P)
 function nvOff(){if(!NV.on)return;NV.on=false;document.body.classList.remove('rgo','nvo');nvHush();if(RUT.on)RUT.lt=1e4;}
 function nvStage(s){NV.st=s;$('nvD').style.display=s<3?'':'none';$('nvgo').textContent=s<3?'MARK':s===3?'GIVE TO PILOT':'DONE';if(NV.on&&RUT.on)rutTask(nvTask(),RUT);nvTxt();nvSize();requestAnimationFrame(nvSize);}
 function nvTxt(){const s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;},S=NV.st;s('nvn',S===1?'STATION 1 · '+NV.A.n:S===2?'STATION 2 · '+NV.B.n:S===3?'NEW HEADING':'ON THE CHART');
-  s('nvi',NV.bad||(S<3?'Turn until the tone fades away, then tap MARK.':S===3?'You are where the lines cross. Drag the arrow to the '+(NV.wp.n==='TARGET'?'target':NV.wp.n==='HOME'?'home field':'next turn')+'.':NV.msg));}
+  s('nvi',gpTx(NV.bad||(S<3?'Turn until the tone fades away, then tap MARK.':S===3?'You are where the lines cross. Drag the arrow to the '+(NV.wp.n==='TARGET'?'target':NV.wp.n==='HOME'?'home field':'next turn')+'.':NV.msg)));}
 const nvKm=u=>{const k=Math.abs(u)*KMU;return DE?Math.round(k)+' km':Math.round(k*.621)+(Math.round(k*.621)===1?' mile':' miles');};
 function nvGo(){if(!NV.on)return;NV.bad='';const S=NV.st;
   if(S<3){const s=S===1?NV.A:NV.B,e=Math.abs(nvHalf(NV.a[S-1]-s.b));if(NV.strict&&e>.055){NV.bad='The tone is still loud. Keep turning until it fades.';nvTxt();sfxClunk(.2);return;}sfxClunk(.45);
