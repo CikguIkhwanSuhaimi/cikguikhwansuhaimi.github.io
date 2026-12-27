@@ -59,23 +59,41 @@ function gxSeaStep(dt){const S=GX.sea;if(!S||!seaMesh.visible)return;const W=typ
   S.w.forEach((o,i)=>S.wv[i].set(o.x,o.y,(o.p-o.w*GX.t)%6.283185,o.s));gxDraw(S.sp,S.rt);}
 
 /* ===== AWAN ISIPADU: ray-march bentuk sebenar (metaball + hakisan hingar 3D) dengan cahaya matahari dan bayang sendiri, disimpan sebagai atlas arah pandang; dibakar semula sedikit demi sedikit bila matahari beralih ===== */
-const GXA=12,GXE=[1.02,.34,-.26],GXT=192;
+const GXHD={value:new THREE.Vector2(0,1)};
+const GXA=12,GXE=[1.02,.34,-.26],GXT=256;
 function gxCloudInit(){const W=GXA*GXT,H=GXE.length*3*GXT,rt=new THREE.WebGLRenderTarget(W,H,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
-  const R=srand(63),bl=[0,1,2].map(k=>{const L=[];for(let i=0;i<9;i++){const a=R()*6.283,r=Math.sqrt(R())*(k===1?.34:.27),h=(1-r/.36);L.push(new THREE.Vector4(Math.cos(a)*r,-.10+R()*.13*h+(i<3?.03:0),Math.sin(a)*r*(k===2?.62:1),.075+.085*h*(.6+R()*.5)));}return L;});
-  const m=gxM(GXN+`uniform vec4 bl[9];uniform vec3 D,R,U,S;uniform float sd;varying vec2 vUv;
-float den(vec3 p){float d=-1.0;for(int i=0;i<9;i++){d=max(d,1.0-length((p-bl[i].xyz)*vec3(1.0,1.12,1.0))/bl[i].w);}if(d<-.9)return 0.0;
- float n=texture(n3,p*2.1+sd).r,e=texture(n3,p*6.3+sd*1.7).g;d=d*1.15+(n-.50)*1.45-(1.0-e)*.36+.14;d*=smoothstep(-.205,-.135,p.y);return clamp(d*3.2,0.0,1.0);}
-void main(){vec2 q=vUv*2.0-1.0;vec3 o=(R*q.x+U*q.y)*.5+D*.62;float T=1.0,sL=0.0,aL=0.0;const float ds=1.24/44.0;float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)*ds;
- for(int i=0;i<44;i++){vec3 p=o-D*(float(i)*ds+j);float d=den(p);if(d<.01)continue;float l=0.0;l+=den(p+S*.022)*.022;l+=den(p+S*.06)*.045;l+=den(p+S*.125)*.075;l+=den(p+S*.23)*.12;
-  float a=1.0-exp(-d*ds*40.0),b=exp(-l*17.0)*.70+exp(-l*3.2)*.42,pw=1.0-.45*exp(-d*3.0);sL+=T*a*b*pw;aL+=T*a*(.52+.48*smoothstep(-.18,.16,p.y));T*=1.0-a;if(T<.012)break;}
- float A=(1.0-T)*(1.0-smoothstep(.90,1.0,max(abs(q.x),abs(q.y))));gl_FragColor=vec4(sL*A/max(1.0-T,.001),aL*A/max(1.0-T,.001),0.0,A);}`,{bl:{value:bl[0]},D:{value:new THREE.Vector3()},R:{value:new THREE.Vector3()},U:{value:new THREE.Vector3()},S:{value:new THREE.Vector3()},sd:{value:0},n3:GXS.n3});
+  /* bentuk kumulus: badan lebar bertapak rata, menara di atasnya, dan tunas-tunas kecil di permukaan (macam bunga kobis) */
+  const R=srand(63),NB=16,bl=[0,1,2].map(k=>{const L=[],V=(x,y,z,r)=>L.push(new THREE.Vector4(x,y,z,r));
+    if(k===0){V(-.03,-.05,0,.17);V(.15,-.08,.03,.13);V(-.19,-.09,-.02,.125);V(.02,-.08,.14,.13);V(.03,-.08,-.14,.13);V(-.05,.08,.01,.125);V(.04,.16,-.01,.085);}
+    else if(k===1){V(0,-.07,0,.15);V(.24,-.10,.04,.12);V(-.25,-.10,.02,.12);V(.12,-.08,-.12,.125);V(-.12,-.08,.13,.13);V(.13,.02,.02,.105);V(-.14,.00,-.03,.11);}
+    else{V(-.10,-.07,.03,.15);V(.12,-.06,-.03,.16);V(.27,-.11,.02,.10);V(-.27,-.11,-.02,.10);V(.02,-.09,.13,.11);V(.14,.07,-.02,.11);V(-.09,.03,.0,.10);}
+    const n0=L.length;let g=0;while(L.length<NB&&g++<400){const p=L[(R()*n0)|0],a=R()*6.283,e=.15+R()*1.2,r=p.w*(.36+R()*.26),x=p.x+Math.cos(a)*Math.cos(e)*p.w*.86,y=p.y+Math.sin(e)*p.w*.86,z=p.z+Math.sin(a)*Math.cos(e)*p.w*.86;if(Math.hypot(x,z)+r>.385||y+r>.25||L.slice(n0).some(q=>Math.hypot(q.x-x,q.y-y,q.z-z)<(q.w+r)*.62))continue;V(x,y,z,r);}while(L.length<NB)V(0,-.08,0,.05);return L;});
+  const m=gxM(GXN+`uniform vec4 bl[${NB}];uniform vec3 D,R,U,S;uniform float sd;varying vec2 vUv;
+float sdf(vec3 p){float d=1.0;for(int i=0;i<${NB};i++){float q=length(p-bl[i].xyz)-bl[i].w,h=clamp(.5+.5*(d-q)/.045,0.0,1.0);d=mix(d,q,h)-.045*h*(1.0-h);}return d;}
+float den(vec3 p){float d=sdf(p);if(d>.085)return 0.0;float tp=smoothstep(-.17,-.02,p.y);
+ float b1=texture(n3,p*1.75+sd).r,b2=texture(n3,p*3.9+sd*1.7).r,b3=texture(n3,p*7.6+sd*2.3).g;
+ d-=((b1-.50)*.115+(b2-.50)*.066)*mix(.55,1.0,tp)+(b3-.52)*.042;
+ d=max(d,-(p.y+.168+(b1-.5)*.030));
+ return clamp(-d/mix(.050,.020,tp),0.0,1.0);}
+void main(){vec2 q=vUv*2.0-1.0;vec3 o=(R*q.x+U*q.y)*.5;
+ /* hanya bahagian sinar yang melalui kotak awan */
+ vec3 iD=1.0/(-D+vec3(1e-5)),A0=(vec3(-.5,-.24,-.5)-o)*iD,A1=(vec3(.5,.37,.5)-o)*iD,mn=min(A0,A1),mx=max(A0,A1);float t0=max(max(mn.x,mn.y),mn.z),t1=min(min(mx.x,mx.y),mx.z);if(t1<=t0){gl_FragColor=vec4(0.0);return;}
+ float T=1.0,sL=0.0,aL=0.0,ds=max((t1-t0)/64.0,.0075),t=t0+ds*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+ for(int i=0;i<72;i++){if(t>t1||T<.012)break;vec3 p=o-D*t;t+=ds;float d=den(p);if(d<.01)continue;
+  float l=den(p+S*.014)*.018;l+=den(p+S*.037)*.028;l+=den(p+S*.080)*.052;l+=den(p+S*.155)*.085;l+=clamp(-sdf(p+S*.26)*9.0,0.0,1.0)*.11;
+  /* serakan berbilang: tiga oktaf, jadi teras tidak hitam */
+  float a=1.0-exp(-d*ds*62.0),b=exp(-l*34.0)*.50+exp(-l*10.0)*.32+exp(-l*2.4)*.36,cv=1.0-.38*exp(-d*2.2);
+  float up=clamp((p.y+.17)/.42,0.0,1.0),oc=1.0-.28*clamp(-sdf(p+vec3(0.0,.07,0.0))*9.0,0.0,1.0);
+  sL+=T*a*b*cv;aL+=T*a*(.56+.44*up)*oc;T*=1.0-a;}
+ float al=1.0-T,A=al*(1.0-smoothstep(.93,1.0,max(abs(q.x),abs(q.y))));gl_FragColor=vec4(sL*A/max(al,.001),aL*A/max(al,.001),0.0,A);}`,{bl:{value:bl[0]},D:{value:new THREE.Vector3()},R:{value:new THREE.Vector3()},U:{value:new THREE.Vector3()},S:{value:new THREE.Vector3()},sd:{value:0},n3:GXS.n3});
   GX.cl={rt,m,bl,q:[],s:new THREE.Vector3(9,9,9),rdy:false};gxCloudQ();
   const vs=`varying vec2 vUv;varying vec4 vT;varying vec3 vF;
-uniform float shp;
+uniform float shp;uniform vec2 hd;
 #include <fog_pars_vertex>
 void main(){vUv=uv;vec3 c=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;float s=length(instanceMatrix[0].xyz);vec3 d=cameraPosition-c;float L=length(d);d/=L;
  vec3 r=normalize(vec3(d.z+1e-4,0.0,-d.x)),u=cross(d,r);vec4 mvPosition=viewMatrix*vec4(c+(r*position.x+u*position.y)*s,1.0);gl_Position=projectionMatrix*mvPosition;
- float az=atan(d.x,d.z)/6.2831853+fract(instanceMatrix[3].w+shp*.37+floor(s)*.137);vT=vec4(fract(az)*${GXA}.0,asin(clamp(d.y,-1.0,1.0)),smoothstep(.12,.55,L/s),0.0);vF=-d;
+ float cl=instanceMatrix[3].w-1.0,zz=dot(instanceMatrix[3].xz,hd),fz=cl>.5?smoothstep(-7100.0,-5900.0,zz)*(1.0-smoothstep(3200.0,4150.0,zz)):smoothstep(-3250.0,-2700.0,zz)*(1.0-smoothstep(1050.0,1460.0,zz));
+ float az=atan(d.x,d.z)/6.2831853+fract(shp*.37+floor(s)*.137);vT=vec4(fract(az)*${GXA}.0,asin(clamp(d.y,-1.0,1.0)),smoothstep(.12,.50,L/s)*fz,0.0);vF=-d;
 #include <fog_vertex>
 }`,fs=`precision highp float;uniform sampler2D map,sky;uniform float op,shp,q2;uniform vec3 col,sun,sunC,amb;varying vec2 vUv;varying vec4 vT;varying vec3 vF;
 #include <fog_pars_fragment>
@@ -83,15 +101,15 @@ vec4 tl(float a,float e){vec2 u=clamp(vUv,.006,.994);return texture2D(map,(vec2(
 void main(){float a=floor(vT.x),f=smoothstep(.22,.78,vT.x-a),e=vT.y>.34?clamp((vT.y-.34)/.68,0.0,1.0):clamp((.34-vT.y)/.60,0.0,1.0),e0=1.0,e1=vT.y>.34?0.0:2.0;e=smoothstep(.2,.8,e);
  vec4 t;if(q2>.5)t=mix(mix(tl(a,e0),tl(a+1.0,e0),f),mix(tl(a,e1),tl(a+1.0,e1),f),e);else{float r=e>.5?e1:e0;t=mix(tl(a,r),tl(a+1.0,r),f);}
  float k=t.a*op*vT.z;if(k<.004)discard;float c=max(dot(vF,sun),0.0),ph=.80+.55*pow(c,3.0)+2.1*pow(c,24.0)*(1.0-t.a*.7);
- vec3 kc=texture2D(sky,vec2(.5,.72)).rgb,sk=mix(vec3(dot(kc,vec3(.33))),kc,.55);float ov=clamp(1.0-sunC.g*1.1,0.0,1.0);vec3 L=(sunC*t.r*ph*1.32+(amb*.50+sk*(.26+.22*ov))*t.g*(1.0+.35*ov))/max(t.a,.02)*mix(col,vec3(1.0),.25*ov);L=L/(1.0+max(vec3(0.0),L-.84)*.9);
+ vec3 kc=texture2D(sky,vec2(.5,.72)).rgb,sk=mix(vec3(dot(kc,vec3(.33))),kc,.80);float ov=clamp(1.0-sunC.g*1.1,0.0,1.0);vec3 L=(sunC*t.r*ph*1.32+(amb*.56+sk*(.42+.12*ov))*t.g*(1.0+.35*ov))/max(t.a,.02)*mix(col,vec3(1.0),.25*ov);L=L/(1.0+max(vec3(0.0),L-.84)*.9);
  #ifdef USE_FOG
  float ff=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);L=mix(L,fogColor,ff);
  #endif
  gl_FragColor=vec4(L,k);}`;
-  cloudIM.forEach((im,k)=>{const u=Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),{map:{value:rt.texture},op:{value:.92},col:{value:new THREE.Color(1,1,1)},shp:{value:k},q2:{value:1}},GXS);im.userData.nm=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,fog:true,side:THREE.DoubleSide});});}
+  cloudIM.forEach((im,k)=>{const u=Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),{map:{value:rt.texture},op:{value:.92},col:{value:new THREE.Color(1,1,1)},shp:{value:k},q2:{value:1},hd:GXHD},GXS);im.userData.nm=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,fog:true,side:THREE.DoubleSide});});}
 function gxCloudQ(){const C=GX.cl;C.s.copy(sunL.position).normalize();C.q.length=0;for(let k=0;k<3;k++)for(let e=0;e<GXE.length;e++)for(let a=0;a<GXA;a++)C.q.push([k,e,a]);}
 function gxCloudStep(){const C=GX.cl;if(!C)return;if(!C.q.length&&C.s.angleTo(_gxS.copy(sunL.position).normalize())>.10)gxCloudQ();
-  let n=C.rdy?1:5;const u=C.m.uniforms;while(n-->0&&C.q.length){const[k,e,a]=C.q.shift(),z=(a)/GXA*6.2831853,E=GXE[e],D=u.D.value.set(Math.sin(z)*Math.cos(E),Math.sin(E),Math.cos(z)*Math.cos(E));u.R.value.set(Math.cos(z),0,-Math.sin(z));u.U.value.crossVectors(D,u.R.value);u.S.value.copy(C.s);if(u.S.value.y<.08)u.S.value.setY(.08).normalize();u.bl.value=C.bl[k];u.sd.value=k*.31;
+  GXHD.value.set(Math.sin(ASM.psi),Math.cos(ASM.psi));let n=C.rdy?((C.fr=(C.fr||0)+1)%3?0:1):5;const u=C.m.uniforms;while(n-->0&&C.q.length){const[k,e,a]=C.q.shift(),z=(a)/GXA*6.2831853,E=GXE[e],D=u.D.value.set(Math.sin(z)*Math.cos(E),Math.sin(E),Math.cos(z)*Math.cos(E));u.R.value.set(Math.cos(z),0,-Math.sin(z));u.U.value.crossVectors(D,u.R.value);u.S.value.copy(C.s);if(u.S.value.y<.08)u.S.value.setY(.08).normalize();u.bl.value=C.bl[k];u.sd.value=k*.31;
     C.rt.viewport.set(a*GXT,(k*GXE.length+e)*GXT,GXT,GXT);C.rt.scissor.copy(C.rt.viewport);C.rt.scissorTest=true;gxDraw(C.m,C.rt);}
   if(!C.rdy&&!C.q.length){C.rdy=true;cloudIM.forEach(im=>{im.material=im.userData.nm;});}
   if(C.rdy)cloudIM.forEach(im=>{im.material.uniforms.q2.value=gxQ()>1?1:0;});}

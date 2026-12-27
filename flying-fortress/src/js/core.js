@@ -1,4 +1,4 @@
-const VER=188,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=189,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -135,12 +135,13 @@ const seaTex=(function(){
 const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:seaTex}));seaMesh.position.y=-5503;scene.add(seaMesh);airFog(seaMesh.material);seaMesh.material.depthWrite=false;seaMesh.renderOrder=-11;seaMesh.visible=false;
 const lightsMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:landLightsTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));lightsMesh.position.y=-5498;scene.add(lightsMesh);lightsMesh.visible=false;
 lightsMesh.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMV;').replace('#include <project_vertex>','#include <project_vertex>\nvMV=mvPosition.xyz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMV;').replace('#include <fog_fragment>','gl_FragColor.a*=1.0-smoothstep(7000.0,15000.0,length(vMV));');};   /* lampu bandar pudar sebelum ufuk */
-const ctTex=(function(){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');const R=srand(5);
-  for(let k=0;k<70;k++){const x=R()*512,r=6+R()*14,a=.05+R()*.08;const gr=g.createRadialGradient(x,32+(R()-.5)*8,0,x,32,r);gr.addColorStop(0,`rgba(255,255,255,${a*2.2})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,0,2*r,64);}
-  const t=new THREE.CanvasTexture(c);return t;})();
+/* jejak lama formasi lain di langit tinggi: dua urat bergumpal yang sudah mengembang, hujungnya lesap (dulu calitan kabur) */
+const ctTex=(function(){const W=1024,H=64,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=srand(5);
+  for(const y0 of[.36,.64])for(let i=0;i<620;i++){const u=i/620,e=Math.min(1,u*5)*Math.min(1,(1-u)*3.2),x=u*W+(R()-.5)*8,y=(y0+Math.sin(u*31+y0*9)*.035+(R()-.5)*.17)*H,r=(3.2+R()*6.5)*(.7+.5*Math.sin(u*47+R()));const q=g.createRadialGradient(x,y,0,x,y,Math.max(1,r));q.addColorStop(0,`rgba(255,255,255,${(.20*e).toFixed(3)})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
+  return new THREE.CanvasTexture(c);})();
 const ambCT=new THREE.Group();scene.add(ambCT);
 for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({map:ctTex,transparent:true,opacity:.0,depthWrite:false,fog:false,side:THREE.DoubleSide,color:0xffffff}));
-  const len=3000+Math.random()*4500;m.scale.set(len,1,260+Math.random()*180);m.rotation.y=(Math.random()-.5)*1.2+(i%2?.9:-.9);m.position.set((Math.random()-.5)*7000,900+Math.random()*1300,-2500-Math.random()*5000);m.userData.v=.9+Math.random()*.2;ambCT.add(m);}
+  const len=3000+Math.random()*4500;m.scale.set(len,1,110+Math.random()*90);m.rotation.y=(Math.random()-.5)*1.2+(i%2?.9:-.9);m.position.set((Math.random()-.5)*7000,900+Math.random()*1300,-2500-Math.random()*5000);m.userData.v=.9+Math.random()*.2;ambCT.add(m);}
 function ctStep(dt){
   const op={clear:.55,haze:.3,over:.08,fog:0,dawn:.42,night:0}[weather]??.3;
   ambCT.children.forEach(m=>{m.position.z+=SPEED*dt*m.userData.v;if(m.position.z>5500){m.position.z=-9000-Math.random()*2000;m.position.x=(Math.random()-.5)*7000;}
@@ -178,16 +179,20 @@ const cloudTex=[0,1,2].map(()=>{
 });
 const clouds=[];
 let CLG=0;
+/* tapak awan duduk pada paras pemeluwapan yang sama (kumulus sebenar bertapak rata, sama tinggi); saiz berbeza, puncak berbeza. k2 = lautan awan jauh sampai ke ufuk */
+const CLB=[-560,-270,170];
 function placeCloud(c,far){
-  const deck=c.userData.deck;let x,y,z,n=0;
-  if(deck){x=rnd(-3400,3400);y=rnd(-1250,-850);z=far?rnd(-3300,-2800):rnd(-3300,1100);const s=rnd(900,1800)*cloudMul;c.scale.set(s,s*.5,1);c.position.set(x,y,z);return;}
-  do{x=rnd(-1900,1900);y=rnd(-700,450);z=far?rnd(-2900,-2300):rnd(-2900,900);n++;}
-  while(n<20&&Math.abs(x)<150&&Math.abs(y)<100&&z>-320&&z<520);
-  if(CLG)y=rnd(100,520);c.position.set(x,y,z);const s=rnd(160,520)*cloudMul;c.scale.set(s,s*0.55,1);
+  const u=c.userData;let x,y,z,n=0,s;
+  if(u.k2){s=rnd(1100,2500)*cloudMul;x=rnd(-7800,7800);z=far?rnd(-7300,-6700):rnd(-7300,4100);y=-1230+rnd(-45,45)+s*.17;c.scale.set(s,s*.55,1);c.position.set(x,y,z);return;}
+  if(u.deck){s=rnd(850,1750)*cloudMul;x=rnd(-3500,3500);z=far?rnd(-3400,-3100):rnd(-3300,1450);y=-1120+rnd(-40,40)+s*.17;c.scale.set(s,s*.55,1);c.position.set(x,y,z);return;}
+  s=(190+Math.pow(Math.random(),1.7)*520)*cloudMul;const bs=CLG?235:CLB[Math.random()<.46?0:Math.random()<.62?1:2];
+  do{x=rnd(-2100,2100);y=bs+rnd(-14,14)+s*.17;z=far?rnd(-3400,-3000):rnd(-3300,1400);n++;}
+  while(n<20&&Math.abs(x)<Math.max(150,s*.34)&&Math.abs(y)<Math.max(100,s*.24)&&z>-420&&z<520);
+  c.position.set(x,y,z);c.scale.set(s,s*.55,1);
 }
 /* semasa berpusing di beacon (ASM.psi) dunia dipusing; awan disimpan dalam bingkai dunia */
 function cloudTurn(c){if(!ASM.psi)return;const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi),x=c.position.x,z=c.position.z;c.position.x=x*k+z*s;c.position.z=-x*s+z*k;}
-function cloudMove(c,d){const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi);c.position.x+=s*d;c.position.z+=k*d;if(c.position.x*s+c.position.z*k>(c.userData.deck?1200:900)){placeCloud(c,true);cloudTurn(c);}}
+function cloudMove(c,d){const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi);c.position.x+=s*d;c.position.z+=k*d;if(c.position.x*s+c.position.z*k>(c.userData.k2?4150:1480)){placeCloud(c,true);cloudTurn(c);}}
 /* awan: 3 InstancedMesh billboard (satu draw call setiap tekstur) dan proksi Object3D untuk kedudukan/skala */
 const CLM={opacity:.92,color:new THREE.Color(0xffffff)};
 const CLV=`varying vec2 vUv;
@@ -202,10 +207,12 @@ void main(){vec4 t=texture2D(map,vUv);gl_FragColor=vec4(t.rgb*col,t.a*op);
 }`;
 const cloudIM=cloudTex.map((t,k)=>{const u=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},op:{value:.92},col:{value:new THREE.Color(1,1,1)}}]);u.map.value=t;
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:CLV,fragmentShader:CLF,transparent:true,depthWrite:false,fog:true});
-  const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),m,44);im.frustumCulled=false;im.count=0;scene.add(im);return im;});
-for(let i=0;i<130;i++){const sp=new THREE.Object3D();sp.material=CLM;sp.userData.deck=i>=96;sp.userData.k=i%3;placeCloud(sp,false);clouds.push(sp);}
+  const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),m,66);im.frustumCulled=false;im.count=0;scene.add(im);return im;});
+for(let i=0;i<196;i++){const sp=new THREE.Object3D();sp.material=CLM;sp.userData.deck=i>=90&&i<126;sp.userData.k2=i>=126;sp.userData.k=i%3;placeCloud(sp,false);clouds.push(sp);}
 const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion();
-function cloudSync(){const n=[0,0,0];for(const c of clouds){const k=c.userData.k;_cm.compose(c.position,_cq,c.scale);cloudIM[k].setMatrixAt(n[k]++,_cm);}
+/* litupan ikut cuaca: hari cerah masih nampak tanah di antara awan */
+const CLC={clear:.50,haze:.62,dawn:.62,night:.62,over:1,fog:1};
+function cloudSync(){const n=[0,0,0],cv=typeof weather==='undefined'?1:CLC[weather]??1;let q=0;for(const c of clouds){const k=c.userData.k;if((q++*.6180339)%1>cv)continue;_cm.compose(c.position,_cq,c.scale);if(c.userData.k2)_cm.elements[15]=2;cloudIM[k].setMatrixAt(n[k]++,_cm);}
   cloudIM.forEach((im,k)=>{im.count=n[k];im.instanceMatrix.needsUpdate=true;im.material.uniforms.op.value=CLM.opacity;im.material.uniforms.col.value.copy(CLM.color);});}
 /* boot camp (latih.js) */
 const TRN={on:false,c:'',i:0,t:0,n:0,ok:0,S:[],run:0,res:null,say:false,sl:null,b0:0,msg:'',ps:-1};

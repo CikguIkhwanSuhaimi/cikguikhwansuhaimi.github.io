@@ -464,7 +464,7 @@ body.bs #radio{left:auto!important;right:calc(var(--sr) + 4px)!important;width:m
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=188,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=189,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -601,12 +601,13 @@ const seaTex=(function(){
 const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:seaTex}));seaMesh.position.y=-5503;scene.add(seaMesh);airFog(seaMesh.material);seaMesh.material.depthWrite=false;seaMesh.renderOrder=-11;seaMesh.visible=false;
 const lightsMesh=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:landLightsTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));lightsMesh.position.y=-5498;scene.add(lightsMesh);lightsMesh.visible=false;
 lightsMesh.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMV;').replace('#include <project_vertex>','#include <project_vertex>\nvMV=mvPosition.xyz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMV;').replace('#include <fog_fragment>','gl_FragColor.a*=1.0-smoothstep(7000.0,15000.0,length(vMV));');};   /* lampu bandar pudar sebelum ufuk */
-const ctTex=(function(){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');const R=srand(5);
-  for(let k=0;k<70;k++){const x=R()*512,r=6+R()*14,a=.05+R()*.08;const gr=g.createRadialGradient(x,32+(R()-.5)*8,0,x,32,r);gr.addColorStop(0,`rgba(255,255,255,${a*2.2})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,0,2*r,64);}
-  const t=new THREE.CanvasTexture(c);return t;})();
+/* jejak lama formasi lain di langit tinggi: dua urat bergumpal yang sudah mengembang, hujungnya lesap (dulu calitan kabur) */
+const ctTex=(function(){const W=1024,H=64,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=srand(5);
+  for(const y0 of[.36,.64])for(let i=0;i<620;i++){const u=i/620,e=Math.min(1,u*5)*Math.min(1,(1-u)*3.2),x=u*W+(R()-.5)*8,y=(y0+Math.sin(u*31+y0*9)*.035+(R()-.5)*.17)*H,r=(3.2+R()*6.5)*(.7+.5*Math.sin(u*47+R()));const q=g.createRadialGradient(x,y,0,x,y,Math.max(1,r));q.addColorStop(0,`rgba(255,255,255,${(.20*e).toFixed(3)})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
+  return new THREE.CanvasTexture(c);})();
 const ambCT=new THREE.Group();scene.add(ambCT);
 for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({map:ctTex,transparent:true,opacity:.0,depthWrite:false,fog:false,side:THREE.DoubleSide,color:0xffffff}));
-  const len=3000+Math.random()*4500;m.scale.set(len,1,260+Math.random()*180);m.rotation.y=(Math.random()-.5)*1.2+(i%2?.9:-.9);m.position.set((Math.random()-.5)*7000,900+Math.random()*1300,-2500-Math.random()*5000);m.userData.v=.9+Math.random()*.2;ambCT.add(m);}
+  const len=3000+Math.random()*4500;m.scale.set(len,1,110+Math.random()*90);m.rotation.y=(Math.random()-.5)*1.2+(i%2?.9:-.9);m.position.set((Math.random()-.5)*7000,900+Math.random()*1300,-2500-Math.random()*5000);m.userData.v=.9+Math.random()*.2;ambCT.add(m);}
 function ctStep(dt){
   const op={clear:.55,haze:.3,over:.08,fog:0,dawn:.42,night:0}[weather]??.3;
   ambCT.children.forEach(m=>{m.position.z+=SPEED*dt*m.userData.v;if(m.position.z>5500){m.position.z=-9000-Math.random()*2000;m.position.x=(Math.random()-.5)*7000;}
@@ -644,16 +645,20 @@ const cloudTex=[0,1,2].map(()=>{
 });
 const clouds=[];
 let CLG=0;
+/* tapak awan duduk pada paras pemeluwapan yang sama (kumulus sebenar bertapak rata, sama tinggi); saiz berbeza, puncak berbeza. k2 = lautan awan jauh sampai ke ufuk */
+const CLB=[-560,-270,170];
 function placeCloud(c,far){
-  const deck=c.userData.deck;let x,y,z,n=0;
-  if(deck){x=rnd(-3400,3400);y=rnd(-1250,-850);z=far?rnd(-3300,-2800):rnd(-3300,1100);const s=rnd(900,1800)*cloudMul;c.scale.set(s,s*.5,1);c.position.set(x,y,z);return;}
-  do{x=rnd(-1900,1900);y=rnd(-700,450);z=far?rnd(-2900,-2300):rnd(-2900,900);n++;}
-  while(n<20&&Math.abs(x)<150&&Math.abs(y)<100&&z>-320&&z<520);
-  if(CLG)y=rnd(100,520);c.position.set(x,y,z);const s=rnd(160,520)*cloudMul;c.scale.set(s,s*0.55,1);
+  const u=c.userData;let x,y,z,n=0,s;
+  if(u.k2){s=rnd(1100,2500)*cloudMul;x=rnd(-7800,7800);z=far?rnd(-7300,-6700):rnd(-7300,4100);y=-1230+rnd(-45,45)+s*.17;c.scale.set(s,s*.55,1);c.position.set(x,y,z);return;}
+  if(u.deck){s=rnd(850,1750)*cloudMul;x=rnd(-3500,3500);z=far?rnd(-3400,-3100):rnd(-3300,1450);y=-1120+rnd(-40,40)+s*.17;c.scale.set(s,s*.55,1);c.position.set(x,y,z);return;}
+  s=(190+Math.pow(Math.random(),1.7)*520)*cloudMul;const bs=CLG?235:CLB[Math.random()<.46?0:Math.random()<.62?1:2];
+  do{x=rnd(-2100,2100);y=bs+rnd(-14,14)+s*.17;z=far?rnd(-3400,-3000):rnd(-3300,1400);n++;}
+  while(n<20&&Math.abs(x)<Math.max(150,s*.34)&&Math.abs(y)<Math.max(100,s*.24)&&z>-420&&z<520);
+  c.position.set(x,y,z);c.scale.set(s,s*.55,1);
 }
 /* semasa berpusing di beacon (ASM.psi) dunia dipusing; awan disimpan dalam bingkai dunia */
 function cloudTurn(c){if(!ASM.psi)return;const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi),x=c.position.x,z=c.position.z;c.position.x=x*k+z*s;c.position.z=-x*s+z*k;}
-function cloudMove(c,d){const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi);c.position.x+=s*d;c.position.z+=k*d;if(c.position.x*s+c.position.z*k>(c.userData.deck?1200:900)){placeCloud(c,true);cloudTurn(c);}}
+function cloudMove(c,d){const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi);c.position.x+=s*d;c.position.z+=k*d;if(c.position.x*s+c.position.z*k>(c.userData.k2?4150:1480)){placeCloud(c,true);cloudTurn(c);}}
 /* awan: 3 InstancedMesh billboard (satu draw call setiap tekstur) dan proksi Object3D untuk kedudukan/skala */
 const CLM={opacity:.92,color:new THREE.Color(0xffffff)};
 const CLV=`varying vec2 vUv;
@@ -668,10 +673,12 @@ void main(){vec4 t=texture2D(map,vUv);gl_FragColor=vec4(t.rgb*col,t.a*op);
 }`;
 const cloudIM=cloudTex.map((t,k)=>{const u=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},op:{value:.92},col:{value:new THREE.Color(1,1,1)}}]);u.map.value=t;
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:CLV,fragmentShader:CLF,transparent:true,depthWrite:false,fog:true});
-  const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),m,44);im.frustumCulled=false;im.count=0;scene.add(im);return im;});
-for(let i=0;i<130;i++){const sp=new THREE.Object3D();sp.material=CLM;sp.userData.deck=i>=96;sp.userData.k=i%3;placeCloud(sp,false);clouds.push(sp);}
+  const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),m,66);im.frustumCulled=false;im.count=0;scene.add(im);return im;});
+for(let i=0;i<196;i++){const sp=new THREE.Object3D();sp.material=CLM;sp.userData.deck=i>=90&&i<126;sp.userData.k2=i>=126;sp.userData.k=i%3;placeCloud(sp,false);clouds.push(sp);}
 const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion();
-function cloudSync(){const n=[0,0,0];for(const c of clouds){const k=c.userData.k;_cm.compose(c.position,_cq,c.scale);cloudIM[k].setMatrixAt(n[k]++,_cm);}
+/* litupan ikut cuaca: hari cerah masih nampak tanah di antara awan */
+const CLC={clear:.50,haze:.62,dawn:.62,night:.62,over:1,fog:1};
+function cloudSync(){const n=[0,0,0],cv=typeof weather==='undefined'?1:CLC[weather]??1;let q=0;for(const c of clouds){const k=c.userData.k;if((q++*.6180339)%1>cv)continue;_cm.compose(c.position,_cq,c.scale);if(c.userData.k2)_cm.elements[15]=2;cloudIM[k].setMatrixAt(n[k]++,_cm);}
   cloudIM.forEach((im,k)=>{im.count=n[k];im.instanceMatrix.needsUpdate=true;im.material.uniforms.op.value=CLM.opacity;im.material.uniforms.col.value.copy(CLM.color);});}
 /* boot camp (latih.js) */
 const TRN={on:false,c:'',i:0,t:0,n:0,ok:0,S:[],run:0,res:null,say:false,sl:null,b0:0,msg:'',ps:-1};
@@ -691,7 +698,7 @@ function fetch(u,o){const s=typeof u==='string'?u:'';if(o||!/^[\w.-]+\.(json|png
       return new Response(buf,{status:200,headers:{'content-type':ct||(/png$/.test(s)?'image/png':/jpg$/.test(s)?'image/jpeg':'application/json')}});}
     catch(e){LD.b-=got;throw e;}finally{clearTimeout(tm);}};
   return (async()=>{let er;for(const w of W){if(w)await new Promise(k=>setTimeout(k,w));try{const r=await once();LD.done++;return r;}catch(e){er=e;}}LD.fail.push(s);LD.err=String(er&&er.message||er);throw er;})().finally(()=>{LD.open--;LD.idle=performance.now();});}
-const ldReady=()=>(DE?HE.on:GLB.on)&&INT.ok&&['enemy','escort','p47','spit','hurri','zE'].every(k=>DE===(k==='spit'||k==='hurri'||k==='zE')?FMOD[k].on:true)&&!LD.open;
+const ldReady=()=>(DE?HE.on:GLB.on)&&INT.ok&&['enemy','escort','p47','spit','hurri','zE'].every(k=>DE===(k==='spit'||k==='hurri'||k==='zE')?FMOD[k].on:true)&&!LD.open&&(!GX.ok||!GX.cl||GX.cl.rdy);
 function ldFail(){const e=$('ldg');if(e.dataset.f)return;e.dataset.f=1;e.classList.add('bad');$('ldm').textContent='The aircraft did not load. Check your connection.';$('ldc').textContent=(LD.fail.join(', ')+' '+LD.err).trim().slice(0,140);}
 function ldEnd(){LD.up=false;const e=$('ldg');e.classList.add('out');setTimeout(()=>e.remove(),700);}
 /* dipanggil dari bingkai utama */
@@ -2829,7 +2836,7 @@ function updateFleet(dt,time,vis){
       tmp.set((li?1:-1)*rnd(5,9),-0.6,rnd(0,1.5)).applyMatrix4(m.matrixWorld);spawnPart('trail',tmp.x,tmp.y,tmp.z,0,-1,0,1.1,5,2.2,SPEED);}
     if(T.hull<45&&Math.random()<dt*10){tmp.set(rnd(-.5,.5),.8,rnd(0,4)).applyMatrix4(m.matrixWorld);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,1,0,2.2,6,2,SPEED);}
     if(T.tail<45&&Math.random()<dt*10){tmp.set(0,2,11).applyMatrix4(m.matrixWorld);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,1,0,2.2,6,2,SPEED);}
-    if(idx<=2&&qual>=1||idx===0){
+    if(!JK.m&&(idx<=2&&qual>=1||idx===0)){   /* sandaran tanpa WebGL2; jejak sebenar dalam jejak.js */
       for(let i=0;i<4;i++){if(T.e[i]<=0)continue;if(Math.random()<dt*4.2){tmp.copy(m.userData.eng[i]).applyMatrix4(m.matrixWorld);spawnPart('ctr',tmp.x,tmp.y,tmp.z+1.5,0,0,0,2.2,11,2.6,SPEED);}
         if(ctrF()>0&&Math.random()<dt*1.5*ctrF()){tmp.copy(m.userData.eng[i]).applyMatrix4(m.matrixWorld);spawnPart('ctr',tmp.x,tmp.y,tmp.z+3,0,0,0,2.4,10,12,SPEED);}}
     }
@@ -4991,7 +4998,7 @@ function flkVisInit(){if(FLKV)return;const g=new THREE.Group();g.frustumCulled=f
   const fin=(rz)=>{const f=new THREE.BoxGeometry(.25,3.4,3.2);f.translate(0,2.6,7.6);f.rotateZ(rz);return f;};
   const bm=new THREE.InstancedMesh(flkMerge([body,fin(0),fin(2.094),fin(-2.094)]),new THREE.MeshLambertMaterial({color:0xa4aaa8}),BALN);bm.count=0;bm.frustumCulled=false;g.add(bm);
   const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(BALN*6),3));
-  const cl=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0x2a2c2a,transparent:true,opacity:.45}));cl.frustumCulled=false;g.add(cl);
+  const cl=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0x2a2c2a,transparent:true,opacity:.45}));cl.frustumCulled=false;cl.renderOrder=-2;cl.material.onBeforeCompile=h=>{h.vertexShader='varying float vCd;\n'+h.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n vCd=-mvPosition.z;');h.fragmentShader='varying float vCd;\n'+h.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.a*=1.0-smoothstep(450.0,1300.0,vCd);if(gl_FragColor.a<.01)discard;\n#include <fog_fragment>');};g.add(cl);   /* kabel nipis: hanya nampak bila dekat, dan awan di depan menutupnya */
   const sg=new THREE.CylinderGeometry(55,.9,1,14,1,true);sg.translate(0,.5,0);
   const sm=new THREE.InstancedMesh(sg,new THREE.MeshBasicMaterial({color:0xd8e0ff,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),SLN);sm.count=0;sm.frustumCulled=false;g.add(sm);
   FLKV={g,bm,cl,sm};}
@@ -6057,23 +6064,41 @@ function gxSeaStep(dt){const S=GX.sea;if(!S||!seaMesh.visible)return;const W=typ
   S.w.forEach((o,i)=>S.wv[i].set(o.x,o.y,(o.p-o.w*GX.t)%6.283185,o.s));gxDraw(S.sp,S.rt);}
 
 /* ===== AWAN ISIPADU: ray-march bentuk sebenar (metaball + hakisan hingar 3D) dengan cahaya matahari dan bayang sendiri, disimpan sebagai atlas arah pandang; dibakar semula sedikit demi sedikit bila matahari beralih ===== */
-const GXA=12,GXE=[1.02,.34,-.26],GXT=192;
+const GXHD={value:new THREE.Vector2(0,1)};
+const GXA=12,GXE=[1.02,.34,-.26],GXT=256;
 function gxCloudInit(){const W=GXA*GXT,H=GXE.length*3*GXT,rt=new THREE.WebGLRenderTarget(W,H,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
-  const R=srand(63),bl=[0,1,2].map(k=>{const L=[];for(let i=0;i<9;i++){const a=R()*6.283,r=Math.sqrt(R())*(k===1?.34:.27),h=(1-r/.36);L.push(new THREE.Vector4(Math.cos(a)*r,-.10+R()*.13*h+(i<3?.03:0),Math.sin(a)*r*(k===2?.62:1),.075+.085*h*(.6+R()*.5)));}return L;});
-  const m=gxM(GXN+`uniform vec4 bl[9];uniform vec3 D,R,U,S;uniform float sd;varying vec2 vUv;
-float den(vec3 p){float d=-1.0;for(int i=0;i<9;i++){d=max(d,1.0-length((p-bl[i].xyz)*vec3(1.0,1.12,1.0))/bl[i].w);}if(d<-.9)return 0.0;
- float n=texture(n3,p*2.1+sd).r,e=texture(n3,p*6.3+sd*1.7).g;d=d*1.15+(n-.50)*1.45-(1.0-e)*.36+.14;d*=smoothstep(-.205,-.135,p.y);return clamp(d*3.2,0.0,1.0);}
-void main(){vec2 q=vUv*2.0-1.0;vec3 o=(R*q.x+U*q.y)*.5+D*.62;float T=1.0,sL=0.0,aL=0.0;const float ds=1.24/44.0;float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)*ds;
- for(int i=0;i<44;i++){vec3 p=o-D*(float(i)*ds+j);float d=den(p);if(d<.01)continue;float l=0.0;l+=den(p+S*.022)*.022;l+=den(p+S*.06)*.045;l+=den(p+S*.125)*.075;l+=den(p+S*.23)*.12;
-  float a=1.0-exp(-d*ds*40.0),b=exp(-l*17.0)*.70+exp(-l*3.2)*.42,pw=1.0-.45*exp(-d*3.0);sL+=T*a*b*pw;aL+=T*a*(.52+.48*smoothstep(-.18,.16,p.y));T*=1.0-a;if(T<.012)break;}
- float A=(1.0-T)*(1.0-smoothstep(.90,1.0,max(abs(q.x),abs(q.y))));gl_FragColor=vec4(sL*A/max(1.0-T,.001),aL*A/max(1.0-T,.001),0.0,A);}`,{bl:{value:bl[0]},D:{value:new THREE.Vector3()},R:{value:new THREE.Vector3()},U:{value:new THREE.Vector3()},S:{value:new THREE.Vector3()},sd:{value:0},n3:GXS.n3});
+  /* bentuk kumulus: badan lebar bertapak rata, menara di atasnya, dan tunas-tunas kecil di permukaan (macam bunga kobis) */
+  const R=srand(63),NB=16,bl=[0,1,2].map(k=>{const L=[],V=(x,y,z,r)=>L.push(new THREE.Vector4(x,y,z,r));
+    if(k===0){V(-.03,-.05,0,.17);V(.15,-.08,.03,.13);V(-.19,-.09,-.02,.125);V(.02,-.08,.14,.13);V(.03,-.08,-.14,.13);V(-.05,.08,.01,.125);V(.04,.16,-.01,.085);}
+    else if(k===1){V(0,-.07,0,.15);V(.24,-.10,.04,.12);V(-.25,-.10,.02,.12);V(.12,-.08,-.12,.125);V(-.12,-.08,.13,.13);V(.13,.02,.02,.105);V(-.14,.00,-.03,.11);}
+    else{V(-.10,-.07,.03,.15);V(.12,-.06,-.03,.16);V(.27,-.11,.02,.10);V(-.27,-.11,-.02,.10);V(.02,-.09,.13,.11);V(.14,.07,-.02,.11);V(-.09,.03,.0,.10);}
+    const n0=L.length;let g=0;while(L.length<NB&&g++<400){const p=L[(R()*n0)|0],a=R()*6.283,e=.15+R()*1.2,r=p.w*(.36+R()*.26),x=p.x+Math.cos(a)*Math.cos(e)*p.w*.86,y=p.y+Math.sin(e)*p.w*.86,z=p.z+Math.sin(a)*Math.cos(e)*p.w*.86;if(Math.hypot(x,z)+r>.385||y+r>.25||L.slice(n0).some(q=>Math.hypot(q.x-x,q.y-y,q.z-z)<(q.w+r)*.62))continue;V(x,y,z,r);}while(L.length<NB)V(0,-.08,0,.05);return L;});
+  const m=gxM(GXN+`uniform vec4 bl[${NB}];uniform vec3 D,R,U,S;uniform float sd;varying vec2 vUv;
+float sdf(vec3 p){float d=1.0;for(int i=0;i<${NB};i++){float q=length(p-bl[i].xyz)-bl[i].w,h=clamp(.5+.5*(d-q)/.045,0.0,1.0);d=mix(d,q,h)-.045*h*(1.0-h);}return d;}
+float den(vec3 p){float d=sdf(p);if(d>.085)return 0.0;float tp=smoothstep(-.17,-.02,p.y);
+ float b1=texture(n3,p*1.75+sd).r,b2=texture(n3,p*3.9+sd*1.7).r,b3=texture(n3,p*7.6+sd*2.3).g;
+ d-=((b1-.50)*.115+(b2-.50)*.066)*mix(.55,1.0,tp)+(b3-.52)*.042;
+ d=max(d,-(p.y+.168+(b1-.5)*.030));
+ return clamp(-d/mix(.050,.020,tp),0.0,1.0);}
+void main(){vec2 q=vUv*2.0-1.0;vec3 o=(R*q.x+U*q.y)*.5;
+ /* hanya bahagian sinar yang melalui kotak awan */
+ vec3 iD=1.0/(-D+vec3(1e-5)),A0=(vec3(-.5,-.24,-.5)-o)*iD,A1=(vec3(.5,.37,.5)-o)*iD,mn=min(A0,A1),mx=max(A0,A1);float t0=max(max(mn.x,mn.y),mn.z),t1=min(min(mx.x,mx.y),mx.z);if(t1<=t0){gl_FragColor=vec4(0.0);return;}
+ float T=1.0,sL=0.0,aL=0.0,ds=max((t1-t0)/64.0,.0075),t=t0+ds*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+ for(int i=0;i<72;i++){if(t>t1||T<.012)break;vec3 p=o-D*t;t+=ds;float d=den(p);if(d<.01)continue;
+  float l=den(p+S*.014)*.018;l+=den(p+S*.037)*.028;l+=den(p+S*.080)*.052;l+=den(p+S*.155)*.085;l+=clamp(-sdf(p+S*.26)*9.0,0.0,1.0)*.11;
+  /* serakan berbilang: tiga oktaf, jadi teras tidak hitam */
+  float a=1.0-exp(-d*ds*62.0),b=exp(-l*34.0)*.50+exp(-l*10.0)*.32+exp(-l*2.4)*.36,cv=1.0-.38*exp(-d*2.2);
+  float up=clamp((p.y+.17)/.42,0.0,1.0),oc=1.0-.28*clamp(-sdf(p+vec3(0.0,.07,0.0))*9.0,0.0,1.0);
+  sL+=T*a*b*cv;aL+=T*a*(.56+.44*up)*oc;T*=1.0-a;}
+ float al=1.0-T,A=al*(1.0-smoothstep(.93,1.0,max(abs(q.x),abs(q.y))));gl_FragColor=vec4(sL*A/max(al,.001),aL*A/max(al,.001),0.0,A);}`,{bl:{value:bl[0]},D:{value:new THREE.Vector3()},R:{value:new THREE.Vector3()},U:{value:new THREE.Vector3()},S:{value:new THREE.Vector3()},sd:{value:0},n3:GXS.n3});
   GX.cl={rt,m,bl,q:[],s:new THREE.Vector3(9,9,9),rdy:false};gxCloudQ();
   const vs=`varying vec2 vUv;varying vec4 vT;varying vec3 vF;
-uniform float shp;
+uniform float shp;uniform vec2 hd;
 #include <fog_pars_vertex>
 void main(){vUv=uv;vec3 c=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;float s=length(instanceMatrix[0].xyz);vec3 d=cameraPosition-c;float L=length(d);d/=L;
  vec3 r=normalize(vec3(d.z+1e-4,0.0,-d.x)),u=cross(d,r);vec4 mvPosition=viewMatrix*vec4(c+(r*position.x+u*position.y)*s,1.0);gl_Position=projectionMatrix*mvPosition;
- float az=atan(d.x,d.z)/6.2831853+fract(instanceMatrix[3].w+shp*.37+floor(s)*.137);vT=vec4(fract(az)*${GXA}.0,asin(clamp(d.y,-1.0,1.0)),smoothstep(.12,.55,L/s),0.0);vF=-d;
+ float cl=instanceMatrix[3].w-1.0,zz=dot(instanceMatrix[3].xz,hd),fz=cl>.5?smoothstep(-7100.0,-5900.0,zz)*(1.0-smoothstep(3200.0,4150.0,zz)):smoothstep(-3250.0,-2700.0,zz)*(1.0-smoothstep(1050.0,1460.0,zz));
+ float az=atan(d.x,d.z)/6.2831853+fract(shp*.37+floor(s)*.137);vT=vec4(fract(az)*${GXA}.0,asin(clamp(d.y,-1.0,1.0)),smoothstep(.12,.50,L/s)*fz,0.0);vF=-d;
 #include <fog_vertex>
 }`,fs=`precision highp float;uniform sampler2D map,sky;uniform float op,shp,q2;uniform vec3 col,sun,sunC,amb;varying vec2 vUv;varying vec4 vT;varying vec3 vF;
 #include <fog_pars_fragment>
@@ -6081,15 +6106,15 @@ vec4 tl(float a,float e){vec2 u=clamp(vUv,.006,.994);return texture2D(map,(vec2(
 void main(){float a=floor(vT.x),f=smoothstep(.22,.78,vT.x-a),e=vT.y>.34?clamp((vT.y-.34)/.68,0.0,1.0):clamp((.34-vT.y)/.60,0.0,1.0),e0=1.0,e1=vT.y>.34?0.0:2.0;e=smoothstep(.2,.8,e);
  vec4 t;if(q2>.5)t=mix(mix(tl(a,e0),tl(a+1.0,e0),f),mix(tl(a,e1),tl(a+1.0,e1),f),e);else{float r=e>.5?e1:e0;t=mix(tl(a,r),tl(a+1.0,r),f);}
  float k=t.a*op*vT.z;if(k<.004)discard;float c=max(dot(vF,sun),0.0),ph=.80+.55*pow(c,3.0)+2.1*pow(c,24.0)*(1.0-t.a*.7);
- vec3 kc=texture2D(sky,vec2(.5,.72)).rgb,sk=mix(vec3(dot(kc,vec3(.33))),kc,.55);float ov=clamp(1.0-sunC.g*1.1,0.0,1.0);vec3 L=(sunC*t.r*ph*1.32+(amb*.50+sk*(.26+.22*ov))*t.g*(1.0+.35*ov))/max(t.a,.02)*mix(col,vec3(1.0),.25*ov);L=L/(1.0+max(vec3(0.0),L-.84)*.9);
+ vec3 kc=texture2D(sky,vec2(.5,.72)).rgb,sk=mix(vec3(dot(kc,vec3(.33))),kc,.80);float ov=clamp(1.0-sunC.g*1.1,0.0,1.0);vec3 L=(sunC*t.r*ph*1.32+(amb*.56+sk*(.42+.12*ov))*t.g*(1.0+.35*ov))/max(t.a,.02)*mix(col,vec3(1.0),.25*ov);L=L/(1.0+max(vec3(0.0),L-.84)*.9);
  #ifdef USE_FOG
  float ff=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);L=mix(L,fogColor,ff);
  #endif
  gl_FragColor=vec4(L,k);}`;
-  cloudIM.forEach((im,k)=>{const u=Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),{map:{value:rt.texture},op:{value:.92},col:{value:new THREE.Color(1,1,1)},shp:{value:k},q2:{value:1}},GXS);im.userData.nm=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,fog:true,side:THREE.DoubleSide});});}
+  cloudIM.forEach((im,k)=>{const u=Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),{map:{value:rt.texture},op:{value:.92},col:{value:new THREE.Color(1,1,1)},shp:{value:k},q2:{value:1},hd:GXHD},GXS);im.userData.nm=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,fog:true,side:THREE.DoubleSide});});}
 function gxCloudQ(){const C=GX.cl;C.s.copy(sunL.position).normalize();C.q.length=0;for(let k=0;k<3;k++)for(let e=0;e<GXE.length;e++)for(let a=0;a<GXA;a++)C.q.push([k,e,a]);}
 function gxCloudStep(){const C=GX.cl;if(!C)return;if(!C.q.length&&C.s.angleTo(_gxS.copy(sunL.position).normalize())>.10)gxCloudQ();
-  let n=C.rdy?1:5;const u=C.m.uniforms;while(n-->0&&C.q.length){const[k,e,a]=C.q.shift(),z=(a)/GXA*6.2831853,E=GXE[e],D=u.D.value.set(Math.sin(z)*Math.cos(E),Math.sin(E),Math.cos(z)*Math.cos(E));u.R.value.set(Math.cos(z),0,-Math.sin(z));u.U.value.crossVectors(D,u.R.value);u.S.value.copy(C.s);if(u.S.value.y<.08)u.S.value.setY(.08).normalize();u.bl.value=C.bl[k];u.sd.value=k*.31;
+  GXHD.value.set(Math.sin(ASM.psi),Math.cos(ASM.psi));let n=C.rdy?((C.fr=(C.fr||0)+1)%3?0:1):5;const u=C.m.uniforms;while(n-->0&&C.q.length){const[k,e,a]=C.q.shift(),z=(a)/GXA*6.2831853,E=GXE[e],D=u.D.value.set(Math.sin(z)*Math.cos(E),Math.sin(E),Math.cos(z)*Math.cos(E));u.R.value.set(Math.cos(z),0,-Math.sin(z));u.U.value.crossVectors(D,u.R.value);u.S.value.copy(C.s);if(u.S.value.y<.08)u.S.value.setY(.08).normalize();u.bl.value=C.bl[k];u.sd.value=k*.31;
     C.rt.viewport.set(a*GXT,(k*GXE.length+e)*GXT,GXT,GXT);C.rt.scissor.copy(C.rt.viewport);C.rt.scissorTest=true;gxDraw(C.m,C.rt);}
   if(!C.rdy&&!C.q.length){C.rdy=true;cloudIM.forEach(im=>{im.material=im.userData.nm;});}
   if(C.rdy)cloudIM.forEach(im=>{im.material.uniforms.q2.value=gxQ()>1?1:0;});}
@@ -6188,6 +6213,49 @@ function gxStep(dt){if(!GX.ok)return;GX.t+=dt;GXS.time.value=TREET.value=GX.t;su
   gxVapStep(dt);gxRelStep(dt);gxWetStep(dt);if(!GX.sr&&AFX.rwMat&&AFX.puddles.length){GX.sr=1;gxSsrInit();}}
 /* kerja GPU: sekali setiap bingkai lukisan, bukan dalam simulasi */
 function gxPre(){const n=performance.now(),dt=Math.min(.1,(n-(GX.lp||n))/1000);GX.lp=n;gxSeaStep(dt);gxCloudStep();gxOccStep();if(n-(GX.en||0)>700){GX.en=n;try{gxEnv();}catch(e){GX.ee=e;}}}
+/* ---------- JEJAK KONDENSASI: jalur bersambung dari setiap enjin (bukan kepulan berasingan). Titik jejak kekal dalam udara dan hanyut ke belakang ikut kelajuan formasi; muncul sedikit di belakang enjin, mengembang, kemudian lesap perlahan ---------- */
+const JK={N:30,M:84,m:null,F:[],A:new Map(),n:0};
+function jkInit(){if(!GX.ok||!GXS.n3.value)return;const V=JK.M*JK.N*2,g=new THREE.BufferGeometry(),at=(n,s)=>{const a=new THREE.BufferAttribute(new Float32Array(V*s),s);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a.array;};
+  JK.p=at('position',3);JK.t=at('tn',3);JK.d=at('dt',4);const ix=new Uint16Array(JK.M*(JK.N-1)*6);let k=0;for(let t=0;t<JK.M;t++)for(let i=0;i<JK.N-1;i++){const a=(t*JK.N+i)*2;ix[k++]=a;ix[k++]=a+1;ix[k++]=a+2;ix[k++]=a+1;ix[k++]=a+3;ix[k++]=a+2;}g.setIndex(new THREE.BufferAttribute(ix,1));
+  const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),{cc:{value:CLM.color}},GXS),transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:true,
+    vertexShader:`attribute vec3 tn;attribute vec4 dt;varying vec4 vD;varying float vS,vW,vN;varying vec3 vF;
+#include <fog_pars_vertex>
+void main(){float sd=sign(dt.x),w=abs(dt.x);vec3 e=cameraPosition-position;float L=length(e);vec3 s=cross(normalize(tn),e/L);float q=length(s);s/=max(q,.05);vec4 mvPosition=viewMatrix*vec4(position+s*sd*w,1.0);gl_Position=projectionMatrix*mvPosition;
+ vD=dt;vS=sd;vW=w;vN=smoothstep(7.0,34.0,L);vF=-e/L;
+#include <fog_vertex>
+}`,fragmentShader:'precision highp float;\n'+GXN+`uniform vec3 cc,sun,sunC,amb;varying vec4 vD;varying float vS,vW,vN;varying vec3 vF;
+#include <fog_pars_fragment>
+void main(){float u=vD.y,sd=vD.w;/* urat berpintal */float v=vS+(sin(u/23.0+sd*6.0)*.11+sin(u/9.5+sd*17.0)*.06);
+ float n=texture(n3,vec3(u/118.0,v*.16+sd,sd*.7)).r*.62+texture(n3,vec3(u/41.0,v*.34+sd,sd)).g*.38;
+ float r=1.0-abs(v),a=smoothstep(0.0,.55,r+(n-.55)*1.15)*smoothstep(0.0,.16,1.0-abs(vS));a*=vD.z*vN*(.62+.38*n);
+ #ifdef USE_FOG
+ a*=1.0-.75*(1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth));
+ #endif
+ if(a<.004)discard;float c=max(dot(vF,sun),0.0);vec3 L=(sunC*(.62+.30*r+.9*pow(c,12.0))+amb*.46)*mix(vec3(1.0),cc,.6);L=L/(1.0+max(vec3(0.0),L-.88)*.8);gl_FragColor=vec4(L,min(a,.9));}`});
+  JK.m=new THREE.Mesh(g,m);JK.m.frustumCulled=false;JK.m.renderOrder=3;scene.add(JK.m);for(let i=0;i<JK.M;i++)JK.F.push({P:new Float32Array(JK.N*3),a:new Float32Array(JK.N),s:new Float32Array(JK.N),u:new Float32Array(JK.N),n:0});}
+const _jkV=new THREE.Vector3();
+/* satu enjin: k = kunci, x/y/z = kedudukan ekzos di dunia, s = kuat jejak */
+function jkEmit(k,x,y,z,s,iv,w0,w1){let T=JK.A.get(k);if(!T){if(s<.03)return;T=JK.F.pop();if(!T)return;T.n=0;T.iv=iv;T.w0=w0;T.w1=w1;T.sd=Math.random();T.t=0;JK.A.set(k,T);}
+  T.on=JK.fr;const P=T.P;if(!T.n){for(let j=0;j<2;j++){P[j*3]=x;P[j*3+1]=y;P[j*3+2]=z;T.a[j]=0;T.s[j]=s;T.u[j]=0;}T.n=2;return;}
+  P[0]=x;P[1]=y;P[2]=z;T.a[0]=0;T.s[0]=s;T.u[0]=T.u[1]+Math.hypot(x-P[3],y-P[4],z-P[5]);
+  if(T.t>=T.iv){T.t=0;const n=Math.min(JK.N,T.n+1);P.copyWithin(3,0,(n-1)*3);T.a.copyWithin(1,0,n-1);T.s.copyWithin(1,0,n-1);T.u.copyWithin(1,0,n-1);T.n=n;}}
+function jkClear(){for(const T of JK.A.values())JK.F.push(T);JK.A.clear();if(JK.m)JK.m.visible=false;}
+function jkStep(dt){if(!JK.m){if(GX.ok&&!JK.x){JK.x=1;jkInit();}return;}if(state!=='play'&&!(state==='menu'&&AL>3600)){if(JK.A.size)jkClear();return;}
+  JK.fr=(JK.fr||0)+1;const dz=SPEED*dt,dy=(P.sink||0)*dt;
+  for(const T of JK.A.values()){T.t+=dt;const Q=T.P;for(let i=1;i<T.n;i++){Q[i*3+1]+=dy;Q[i*3+2]+=dz;T.a[i]+=dt;}}
+  const c=ctrF();
+  if(c>.02||JK.A.size){
+    fleet.forEach((T,i)=>{const m=T.m;if(!m||!T.ok||!m.visible)return;for(let e=0;e<4;e++){if(DE&&(e&1))continue;const h=T.e[e];if(!(h>0)||!m.userData.eng||!m.userData.eng[e])continue;_jkV.copy(m.userData.eng[e]).applyMatrix4(m.matrixWorld);jkEmit('w'+i+e,_jkV.x,_jkV.y,_jkV.z+2,c*(.6+.4*h/100),.8,.55,DE?8.5:7);}});
+    sqShips.forEach((f,i)=>{const m=f.m;if(!m||!m.visible||!m.parent||f.ok===false)return;m.updateMatrixWorld();for(let e=0;e<2;e++){const x=(DE?2.68:4.8)*(e?1:-1);_jkV.set(x,.2,-3).applyMatrix4(m.matrixWorld);jkEmit('s'+i+e,_jkV.x,_jkV.y,_jkV.z,c*.95,.8,1.1,DE?8.5:11);}});
+    escorts.forEach((f,i)=>{if(f.state==='dead'||f.engOut||!f.m.visible)return;const p=f.m.position;jkEmit(f.jk||(f.jk='e'+Math.random()),p.x-f.fw.x*4,p.y-f.fw.y*4,p.z-f.fw.z*4,c*.75,.22,.35,3.4);});
+    for(const f of fighters){if(f.state!=='fly'||f.engOut||!f.m.visible)continue;const p=f.m.position,w=f.fw||{x:0,y:0,z:1};jkEmit(f.jk||(f.jk='f'+Math.random()),p.x-w.x*4,p.y-w.y*4,p.z-w.z*4,c*.75,.22,.35,3.4);}}
+  /* tulis geometri */
+  let o=0;const X=JK.p,TN=JK.t,D=JK.d;
+  for(const[k,T]of JK.A){const L=T.iv*(JK.N-1);if(T.on!==JK.fr&&(T.n<2||T.a[1]>L)){JK.F.push(T);JK.A.delete(k);continue;}const Q=T.P,b=o*JK.N;
+    for(let i=0;i<JK.N;i++){const j=Math.min(i,T.n-1),h=Math.max(0,j-1),q=Math.min(T.n-1,j+1),a=T.a[j],w=T.w0+(T.w1-T.w0)*Math.pow(Math.min(1,a/L),.62),al=i>=T.n?0:T.s[j]*clamp((a-.12)/.55,0,1)*Math.pow(Math.max(0,1-a/L),.75)*(j===T.n-1&&T.n<JK.N?0:1);
+      const tx=Q[h*3]-Q[q*3],ty=Q[h*3+1]-Q[q*3+1],tz=Q[h*3+2]-Q[q*3+2]-1e-3;
+      for(let s=0;s<2;s++){const v=(b+i)*2+s;X[v*3]=Q[j*3];X[v*3+1]=Q[j*3+1];X[v*3+2]=Q[j*3+2];TN[v*3]=tx;TN[v*3+1]=ty;TN[v*3+2]=tz;D[v*4]=s?w:-w;D[v*4+1]=T.u[j];D[v*4+2]=al;D[v*4+3]=T.sd;}}o++;}
+  const g=JK.m.geometry;JK.m.visible=o>0;g.setDrawRange(0,o*(JK.N-1)*6);for(const n of['position','tn','dt']){const a=g.attributes[n];a.updateRange.count=o*JK.N*2*a.itemSize;a.needsUpdate=true;}}
 /* ---------- Model B-17G sebenar (GLB, "Boeing B-17 Flying Fortress" oleh helijah, CC-BY-4.0) ---------- */
 /* Dimuat selepas permainan bermula; bila siap, badan semua B-17 ditukar, kipas/gear/turret/kokpit diselaraskan. */
 const GLB_CREDIT='B-17 model: "Boeing B-17 Flying Fortress" by helijah (sketchfab.com/helijah), CC BY 4.0 · P-51D model by mgg8 (sketchfab.com/mgg8), CC0 · Bf 109G model: "Croatian BF-109G" by 42manako (sketchfab.com/42manako), CC BY 4.0, markings changed · P-47D model: "P-47D22 Razorback Thunderbolt" by vachtar (sketchfab.com/vachtar), CC BY 4.0, invasion stripes removed · Title font: Black Ops One by James Grieshaber, SIL OFL 1.1 · Text fonts: Courier Prime by Alan Dague-Greene and Barlow Condensed by Jeremy Tribby, SIL OFL 1.1';
@@ -9061,7 +9129,7 @@ function stStep(dt){if(!DE||!INT.g||!KRON.v||!ACT.length)return;if(!ST2.ok){ST2.
    CU.tb  = gelora udara; menggerakkan kapal, badan kru, kepala dan bunyi
    CU.cold= kesejukan kabin; CU.ice / CU.wet = ais dan air pada kaca sebenar kapal sendiri (shader dalam b17glb.js) */
 const CU={in:0,tb:0,cold:0,ice:0,wet:0,wk:1,x:0,y:0,r:0,ct:0,g:0,gt:4,sn:null,fl:0,t:0};
-const cuCloud=()=>{let m=0;for(const c of clouds){if(c.userData.deck)continue;const p=c.position,sx=c.scale.x*.46,sy=c.scale.y*.44,d=(p.x*p.x)/(sx*sx)+(p.y*p.y)/(sy*sy)+(p.z*p.z)/(sx*sx);if(d<1)m=Math.max(m,1-d);}return Math.min(1,m*2.2);};
+const cuCloud=()=>{let m=0;for(const c of clouds){if(c.userData.deck||c.userData.k2)continue;const p=c.position,sx=c.scale.x*.46,sy=c.scale.y*.44,d=(p.x*p.x)/(sx*sx)+(p.y*p.y)/(sy*sy)+(p.z*p.z)/(sx*sx);if(d<1)m=Math.max(m,1-d);}return Math.min(1,m*2.2);};
 /* suhu di kabin: udara luar, sedikit lebih panas dari enjin/pemanas di hadapan */
 function cuStep(dt){dt=Math.min(dt,.05);const fly=state==='play'||((state==='takeoff'||state==='landing')&&AL>25);CU.t+=dt;
   let cl=0;if(fly){cl=cuCloud();if(wxTr)cl=Math.max(cl,Math.exp(-Math.pow((wxTr.t-4)/2.1,2)));if((weather==='over'||weather==='fog')&&AL>420&&AL<3300)cl=Math.max(cl,.8);if(weather==='fog')cl=Math.max(cl,.38);}
@@ -10615,7 +10683,7 @@ function update(dt){
   if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;if(P.sink>0)for(const f of fars)if(!(f.sq&&(FRM.on||f.state!=='form')))f.m.position.y+=P.sink*dt;}   /* masa memanjat, skuadron lain memanjat bersama (dulu mereka tenggelam ~780 m di bawah) */
   ambient(dt);
   for(const c of clouds)cloudMove(c,(GROT.on?0:SPEED)*dt);cloudSync();
-  groundStep(dt);gxStep(dt);ctStep(dt);targetStep(dt);
+  groundStep(dt);gxStep(dt);jkStep(dt);ctStep(dt);targetStep(dt);
   bumiStep();bsDrift(dt);bsStep(dt);bsView(dt);rgStep(dt);nvStep(dt);juStep(dt);ripStep(dt);kitStep();mdStep(dt);obStep(dt);pnView(dt);obTags();jbStep(dt);trnStep(dt);updateHud();drawRadar();drawCompass();drawDmg(time);
 }
 /* ---------- SUASANA KABIN: kru bereaksi kepada kejadian, perjalanan pulang yang lega, kelongsong menggelongsor, tali berayun, frost di tingkap ---------- */

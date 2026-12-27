@@ -3,7 +3,7 @@
    CU.tb  = gelora udara; menggerakkan kapal, badan kru, kepala dan bunyi
    CU.cold= kesejukan kabin; CU.ice / CU.wet = ais dan air pada kaca sebenar kapal sendiri (shader dalam b17glb.js) */
 const CU={in:0,tb:0,cold:0,ice:0,wet:0,wk:1,x:0,y:0,r:0,ct:0,g:0,gt:4,sn:null,fl:0,t:0};
-const cuCloud=()=>{let m=0;for(const c of clouds){if(c.userData.deck)continue;const p=c.position,sx=c.scale.x*.46,sy=c.scale.y*.44,d=(p.x*p.x)/(sx*sx)+(p.y*p.y)/(sy*sy)+(p.z*p.z)/(sx*sx);if(d<1)m=Math.max(m,1-d);}return Math.min(1,m*2.2);};
+const cuCloud=()=>{let m=0;for(const c of clouds){if(c.userData.deck||c.userData.k2)continue;const p=c.position,sx=c.scale.x*.46,sy=c.scale.y*.44,d=(p.x*p.x)/(sx*sx)+(p.y*p.y)/(sy*sy)+(p.z*p.z)/(sx*sx);if(d<1)m=Math.max(m,1-d);}return Math.min(1,m*2.2);};
 /* suhu di kabin: udara luar, sedikit lebih panas dari enjin/pemanas di hadapan */
 function cuStep(dt){dt=Math.min(dt,.05);const fly=state==='play'||((state==='takeoff'||state==='landing')&&AL>25);CU.t+=dt;
   let cl=0;if(fly){cl=cuCloud();if(wxTr)cl=Math.max(cl,Math.exp(-Math.pow((wxTr.t-4)/2.1,2)));if((weather==='over'||weather==='fog')&&AL>420&&AL<3300)cl=Math.max(cl,.8);if(weather==='fog')cl=Math.max(cl,.38);}

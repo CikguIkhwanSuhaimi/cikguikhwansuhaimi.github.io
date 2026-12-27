@@ -105,6 +105,6 @@ function update(dt){
   if(P.sink){for(const c of clouds)c.position.y+=P.sink*dt;if(P.sink>0)for(const f of fars)if(!(f.sq&&(FRM.on||f.state!=='form')))f.m.position.y+=P.sink*dt;}   /* masa memanjat, skuadron lain memanjat bersama (dulu mereka tenggelam ~780 m di bawah) */
   ambient(dt);
   for(const c of clouds)cloudMove(c,(GROT.on?0:SPEED)*dt);cloudSync();
-  groundStep(dt);gxStep(dt);ctStep(dt);targetStep(dt);
+  groundStep(dt);gxStep(dt);jkStep(dt);ctStep(dt);targetStep(dt);
   bumiStep();bsDrift(dt);bsStep(dt);bsView(dt);rgStep(dt);nvStep(dt);juStep(dt);ripStep(dt);kitStep();mdStep(dt);obStep(dt);pnView(dt);obTags();jbStep(dt);trnStep(dt);updateHud();drawRadar();drawCompass();drawDmg(time);
 }

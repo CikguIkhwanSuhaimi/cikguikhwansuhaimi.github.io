@@ -116,7 +116,7 @@ function flkVisInit(){if(FLKV)return;const g=new THREE.Group();g.frustumCulled=f
   const fin=(rz)=>{const f=new THREE.BoxGeometry(.25,3.4,3.2);f.translate(0,2.6,7.6);f.rotateZ(rz);return f;};
   const bm=new THREE.InstancedMesh(flkMerge([body,fin(0),fin(2.094),fin(-2.094)]),new THREE.MeshLambertMaterial({color:0xa4aaa8}),BALN);bm.count=0;bm.frustumCulled=false;g.add(bm);
   const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(BALN*6),3));
-  const cl=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0x2a2c2a,transparent:true,opacity:.45}));cl.frustumCulled=false;g.add(cl);
+  const cl=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0x2a2c2a,transparent:true,opacity:.45}));cl.frustumCulled=false;cl.renderOrder=-2;cl.material.onBeforeCompile=h=>{h.vertexShader='varying float vCd;\n'+h.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n vCd=-mvPosition.z;');h.fragmentShader='varying float vCd;\n'+h.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.a*=1.0-smoothstep(450.0,1300.0,vCd);if(gl_FragColor.a<.01)discard;\n#include <fog_fragment>');};g.add(cl);   /* kabel nipis: hanya nampak bila dekat, dan awan di depan menutupnya */
   const sg=new THREE.CylinderGeometry(55,.9,1,14,1,true);sg.translate(0,.5,0);
   const sm=new THREE.InstancedMesh(sg,new THREE.MeshBasicMaterial({color:0xd8e0ff,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),SLN);sm.count=0;sm.frustumCulled=false;g.add(sm);
   FLKV={g,bm,cl,sm};}
