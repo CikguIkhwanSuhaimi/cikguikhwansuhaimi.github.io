@@ -23,7 +23,7 @@ function vgShip(f,dt,cp,work){
   /* paras: turun atau naik ke slot sebenar di sebelah kita, maks 7 m/s */
   if(VG.z<2100){const y=SQSLOT[f.sl][1]-SQSLOT[Math.min(5,VG.n)][1]+(VG.in?0:VG.dec?60:22),er=f.m.position.y-y;f.sink=(VG.dec&&!VG.in?0:(P.sink||0))+clamp(er/14,-2.5,7);}else f.sink=0;}
 function vgStep(dt){
-  if(JV)return;if(NET.role==='client'||!FRM.on)return;const S=sqShips.filter(f=>f.q===2&&f.state==='form'),so=vgSoloF(),fly=rstate==='in'||rstate==='out',left=(routeL-rs)*KMU,wx=weather==='fog'?.35:weather==='night'?.25:weather==='over'?.7:1;
+  if(JV&&!LBR)return;if(NET.role==='client'||!FRM.on)return;const S=sqShips.filter(f=>f.q===2&&f.state==='form'),so=vgSoloF(),fly=rstate==='in'||rstate==='out',left=(routeL-rs)*KMU,wx=weather==='fog'?.35:weather==='night'?.25:weather==='over'?.7:1;
   if(VG.k&&!S.length){VG.k='';VG.in=false;}
   if(so){const f=so;if(!f.dec&&f.fd<900&&f.fd>0){f.dec=true;radio('Pilot: A lost ship is closing in from behind. Make room, he is flying with us.');tlAdd('A lost ship joins our formation');}
     if(f.dec&&!f.in&&f.fd<18){f.in=true;radio('Pilot: He is in the slot. Welcome aboard.');}

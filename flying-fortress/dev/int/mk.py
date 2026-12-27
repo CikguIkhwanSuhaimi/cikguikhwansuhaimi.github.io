@@ -4,11 +4,11 @@ S=r'''/* ---------- MALAYA & BORNEO 1942: B-17E 19th / 7th Bomb Group dari Jawa 
    Kempen USAAF kedua dengan simpanan sendiri (JV, ditetapkan semasa boot seperti fraksi). Sejarah: pangkalan Singosari (Malang), persinggahan Palembang dan Samarinda.
    Serangan yang direkodkan: Tarakan 11 Jan, Sungei Patani 15 Jan, Jolo 19 Jan, Balikpapan 25 Jan, Kuala Lumpur 28 Jan, Kuantan 29 Jan, Kendari 8 Feb. Tiada escort. Sasaran lain ditanda "not a recorded raid".
    Model: Zero FlightGear A6M2 (Syd Adams, Tatsuhiro Nishioka, GPL v2+); Ki-43-I oleh 42manako (Sketchfab, CC BY 4.0), penjana dev/int/ki43geo.py. */
-const JVN=[97,-10.5,37.1];   /* asal peta (bujur, lintang) dan unit setiap darjah: 3 km seunit */
-const JVLAND=__LAND__;
-const JVB={sing:['SINGOSARI',112.65,-7.90],pal:['PALEMBANG',104.70,-2.90],sam:['SAMARINDA',116.60,-.60]};
+const JVN=LBR?[107,-5.2,37.1]:[97,-10.5,37.1];   /* asal peta (bujur, lintang) dan unit setiap darjah: 3 km seunit */
+const JVLAND=LBR?__LANDB__:__LAND__;
+const JVB=LBR?{noe:['NOEMFOOR',134.87,-1.02],mor:['MOROTAI',128.32,2.05]}:{sing:['SINGOSARI',112.65,-7.90],pal:['PALEMBANG',104.70,-2.90],sam:['SAMARINDA',116.60,-.60]};
 const jvT=(n,b,lon,lat,fl,d,date,note,a,z)=>Object.assign(GLT(n,lon,lat,fl,d,date,note),{b,from:a,to:z});
-const JVTGT=[
+const JVTGT=LBR?LBTGT():[
  jvT('Miri-Lutong Oil Refinery','sam',113.99,4.47,.5,1.0,'Dec 1941 - 1942','The Japanese landed at Miri on 16 December 1941. Only one B-17 managed to bomb them then. Today we go back. (Not a recorded raid.)',D43(1941,12,20)),
  jvT('Labuan Harbour','sam',115.24,5.28,.45,1.0,'Jan 1942','The Japanese came ashore here on 3 January. Transports are unloading in the bay. (Not a recorded raid.)',D43(1941,12,20)),
  jvT('Kuching Airfield','pal',110.34,1.49,.5,1.05,'Jan 1942','The capital of Sarawak, lost on 24 December. Navy fighters use the field. (Not a recorded raid.)',D43(1941,12,20)),
@@ -25,25 +25,25 @@ const JVTGT=[
  jvT('Java Sea Invasion Convoy','sing',111.6,-5.9,1.0,1.75,'28 Feb 1942','The invasion fleet for Java itself. There is nowhere left to fall back to.',D43(1942,2,24))];
 /* lapangan Jepun: dibuka ikut tarikh sebenar jatuhnya tempat itu; ar=1 Tentera Darat (Ki-43), lain Tentera Laut (Zero) */
 const jvA=(nm,lon,lat,s,from,ar)=>Object.assign(GLA(nm,lon,lat,s),{from,ar});
-const JVAF=[jvA('Kota Bharu',102.29,6.17,2,0,1),jvA('Sungei Patani',100.50,5.60,2,0,1),jvA('Kuantan',103.20,3.77,1,D43(1942,1,4),1),jvA('Kuala Lumpur',101.70,3.11,2,D43(1942,1,14),1),
+const JVAF=LBR?LBAF():[jvA('Kota Bharu',102.29,6.17,2,0,1),jvA('Sungei Patani',100.50,5.60,2,0,1),jvA('Kuantan',103.20,3.77,1,D43(1942,1,4),1),jvA('Kuala Lumpur',101.70,3.11,2,D43(1942,1,14),1),
  jvA('Kuching',110.34,1.49,2,0),jvA('Miri',113.98,4.32,2,0),jvA('Ledo',109.6,1.05,2,D43(1942,1,29)),jvA('Jolo',121.0,6.05,2,0),jvA('Tarakan',117.6,3.33,2,D43(1942,1,16)),jvA('Balikpapan',116.9,-1.27,2,D43(1942,1,28)),
  jvA('Kendari',122.42,-4.08,3,D43(1942,1,26)),jvA('Makassar',119.55,-5.06,2,D43(1942,2,12)),jvA('Banjarmasin',114.76,-3.44,2,D43(1942,2,12)),jvA('Palembang',104.70,-2.90,3,D43(1942,2,17),1),jvA('Den Pasar',115.17,-8.75,3,D43(1942,2,20))];
-const THJ={BASE:{x:GLX(JVB.sing[1]),y:GLY(JVB.sing[2])},LAND:JV?JVLAND.map(p=>p.map(a=>[GLX(a[0]),GLY(a[1])])):[],TGT:JVTGT,AFS:JVAF,COAST:[{nm:'WEST TRACK',x:0,y:0},{nm:'DIRECT',x:0,y:0},{nm:'EAST TRACK',x:0,y:0}],MW:983,MH:742,KMU:3,ESCB:0,ESCK:0,COR:20,ARA:50,ARB:9,nm:'Malaya and Borneo 1942'};
-const jvDate=()=>camp&&camp.date&&camp.th==='mal'&&!endless?camp.date:D43(1942,1,28);
+const THJ={BASE:{x:GLX((JVB.sing||JVB.mor)[1]),y:GLY((JVB.sing||JVB.mor)[2])},LAND:JV?JVLAND.map(p=>p.map(a=>[GLX(a[0]),GLY(a[1])])):[],TGT:JVTGT,AFS:JVAF,COAST:[{nm:'WEST TRACK',x:0,y:0},{nm:'DIRECT',x:0,y:0},{nm:'EAST TRACK',x:0,y:0}],MW:LBR?1098:983,MH:LBR?579:742,KMU:3,ESCB:0,ESCK:0,COR:20,ARA:50,ARB:9,nm:LBR?'Borneo 1944-45':'Malaya and Borneo 1942'};
+const jvDate=()=>camp&&camp.date&&camp.th===THID&&!endless?camp.date:LBR?D43(1944,11,16):D43(1942,1,28);
 /* pangkalan berlepas dan tiga laluan bergantung pada sasaran: dipanggil dari buildRoute */
-function jvRoute(t){const T=TGT[t],b=JVB[T.b]||JVB.sing,B=BASE={x:GLX(b[1]),y:GLY(b[2])},dx=T.x-B.x,dy=T.y-B.y,l=Math.hypot(dx,dy)||1,o=Math.min(62,l*.24),w=dy/l>=0?-1:1;
+function jvRoute(t){const T=TGT[t],b=LBR?(jvDate()<D43(1944,11,9)?JVB.noe:JVB.mor):JVB[T.b]||JVB.sing,B=BASE={x:GLX(b[1]),y:GLY(b[2])},dx=T.x-B.x,dy=T.y-B.y,l=Math.hypot(dx,dy)||1,o=Math.min(62,l*.24),w=dy/l>=0?-1:1;
   /* sisi barat = x lebih kecil bagi laluan utara-selatan; bagi laluan timur-barat, utara dahulu */
   const px=-dy/l,py=dx/l,s=Math.abs(dy)>Math.abs(dx)*.6?(px<0?1:-1):(py>0?1:-1),ns=Math.abs(dy)>Math.abs(dx)*.6;
   [1,0,-1].forEach((k,i)=>{const C=COAST[i];C.x=B.x+dx*.52+px*s*o*k;C.y=B.y+dy*.52+py*s*o*k;C.nm=['WEST TRACK','DIRECT','EAST TRACK'][i];if(!ns)C.nm=['NORTH TRACK','DIRECT','SOUTH TRACK'][i];});}
-const jvBase=()=>{let n='SINGOSARI',d=1e9;for(const k in JVB){const q=Math.hypot(GLX(JVB[k][1])-BASE.x,GLY(JVB[k][2])-BASE.y);if(q<d){d=q;n=JVB[k][0];}}return n;};
+const jvBase=()=>{let n=LBR?'MOROTAI':'SINGOSARI',d=1e9;for(const k in JVB){const q=Math.hypot(GLX(JVB[k][1])-BASE.x,GLY(JVB[k][2])-BASE.y);if(q<d){d=q;n=JVB[k][0];}}return n;};
 function jvPool(){const d=jvDate();return TGT.map((t,i)=>i).filter(i=>d>=TGT[i].from-3*864e5&&(!TGT[i].to||d<=TGT[i].to)&&!(TGT[i].b==='pal'&&d>=D43(1942,2,14)));}
-const JVEV=[{nm:'Tarakan',d:D43(1942,1,11),tg:['Tarakan'],k:1.1},{nm:'Balikpapan',d:D43(1942,1,25),tg:['Balikpapan'],k:1.25},{nm:'Kendari',d:D43(1942,2,8),tg:['Kendari'],k:1.35},{nm:'Bali',d:D43(1942,2,19),tg:['Bali I'],k:1.2},{nm:'Last Stand on Java',d:D43(1942,2,27),tg:['Java Sea'],k:1.35}];
+const JVEV=LBR?LBEV:[{nm:'Tarakan',d:D43(1942,1,11),tg:['Tarakan'],k:1.1},{nm:'Balikpapan',d:D43(1942,1,25),tg:['Balikpapan'],k:1.25},{nm:'Kendari',d:D43(1942,2,8),tg:['Kendari'],k:1.35},{nm:'Bali',d:D43(1942,2,19),tg:['Bali I'],k:1.2},{nm:'Last Stand on Java',d:D43(1942,2,27),tg:['Java Sea'],k:1.35}];
 /* di mana kapal berada: Jawa dan Sumatra (sebelum Palembang jatuh) dan selatan Borneo masih milik kita pada awalnya */
-function jvWhere(q){const lon=q.x/JVN[2]+JVN[0],lat=q.y/JVN[2]+JVN[1],d=jvDate();if(lat<-5.7&&lon<116.5)return lon>114.3&&d>=D43(1942,2,19)?'occ':'eng';
+function jvWhere(q){const lon=q.x/JVN[2]+JVN[0],lat=q.y/JVN[2]+JVN[1],d=jvDate();if(LBR)return lbWhere(lon,lat,d);if(lat<-5.7&&lon<116.5)return lon>114.3&&d>=D43(1942,2,19)?'occ':'eng';
   if(lon<106.9&&lat<1.2&&(lon-101)*1.0+lat*1.0<6)return d>=D43(1942,2,15)?'occ':'eng';if(lon>108.5&&lon<119.2)return lat<.6&&d<D43(1942,1,24)?'eng':'occ';return'occ';}
 const jvBorneo=()=>{if(!rpts.length)return false;const q=nvAt(),lon=q.x/JVN[2]+JVN[0],lat=q.y/JVN[2]+JVN[1];return lon>108.5&&lon<119.2&&lat>-4.5;};
 /* Ki-43 di Semenanjung dan Sumatra, Zero di tempat lain */
-const jvArmy=()=>!!(JV&&mis&&TGT[mis.t]&&TGT[mis.t].x<GLX(106.5)&&TGT[mis.t].y>GLY(-3.2)&&!/Muntok/.test(TGT[mis.t].n));
+const jvArmy=()=>LBR?!!(mis&&TGT[mis.t]&&TGT[mis.t].ar):!!(JV&&mis&&TGT[mis.t]&&TGT[mis.t].x<GLX(106.5)&&TGT[mis.t].y>GLY(-3.2)&&!/Muntok/.test(TGT[mis.t].n));
 FMOD.a6m=A6M;FMOD.ki43=KI43;
 /* prestasi: A6M2 535 km/j pada 4,550 m, Ki-43-I 495 km/j pada 4,000 m; sayap ringan, belok sangat rapat, guling berat pada laju tinggi; tiada perisai dan tangki tidak menutup sendiri (vt) */
 const JVPF={a6m:{v:[121,4550,148],c:[15,9.5],ws:107,ar:6.4,cl:1.5,r:1.30,vr:82,rh:2.0,dv:182,hp:6.6,vc:.87},ki43:{v:[112,4000,137.5],c:[14,8.2],ws:92,ar:6.1,cl:1.48,r:1.35,vr:84,rh:1.9,dv:167,hp:6.2,vc:.88}};
@@ -53,6 +53,7 @@ __SUBS__
 };
 const JVW=[[/\bOne-oh-nines\b/g,'Zeros'],[/\bOne-oh-nine\b/g,'Zero'],[/\bMe 109s\b/g,'Zeros'],[/\bMe 109\b/g,'Zero'],[/\b(Focke-Wulfs|Messerschmitts|Jerries|Krauts|Huns)\b/g,'Zeros'],[/\b(Focke-Wulf|Messerschmitt|Jerry|Kraut)\b/g,'Zero'],[/\b(?:FW|Fw) ?190s\b/g,'Zeros'],[/\b(?:FW|Fw) ?190\b/g,'Zero'],[/\bBf 109s?\b/g,'Zero'],
  [/\bLuftwaffe\b/g,'Japanese Navy'],[/\bGermany\b/g,'Japan'],[/\bGermans\b/g,'Japanese'],[/\bGerman\b/g,'Japanese'],[/\bEngland\b/g,'Java'],[/\bThurleigh\b/g,'Malang'],[/\bthe Eighth\b/g,'the Nineteenth'],[/\bchin turret\b/g,'nose gun'],[/\bChin turret\b/g,'Nose gun'],[/\bChin\b/g,'Nose'],[/\bchin\b/g,'nose'],[/\bCHIN\b/g,'NOSE']];
+if(LBR)lbWords();
 function jvTx(s){if(typeof s!=='string')return s;const m=s.match(/^([A-Za-z .]{2,22}): ([\s\S]+)$/),k=m?m[2]:s;if(JVS[k]!==undefined){const v=JVS[k];return v?(m?m[1]+': '+v:v):'';}for(const[r,t]of JVW)s=s.replace(r,t);if(CHK[k]){const q=m?s.slice(m[1].length+2):s;if(q!==k)CHK[q]=CHK[k].map(x=>{for(const[r,t]of JVW)x=x.replace(r,t);return x;});}return s;}
 /* ================= TANAH: hutan, sungai perang, sawah, kampung ================= */
 function jvLand(){if(!JV)return;const R=srand(1942),N=GT,g=landTexD.image.getContext('2d'),W=(x,y,r,f)=>{for(const ox of[0,-N,N])for(const oy of[0,-N,N])if(x+ox>-r*2&&x+ox<N+r*2&&y+oy>-r*2&&y+oy<N+r*2)f(x+ox,y+oy);};
@@ -160,10 +161,10 @@ function jvDmg(f){const h=f.type==='head'?TUN.hd:1;if(f.m.userData.fm==='ki43')r
 /* ================= MENU DAN TAKLIMAT ================= */
 /* jalur kempen di menu depan: dua medan USAAF, simpanan berasingan */
 function jvStrip(){if(DE)return'';const b=(k,t,s,on)=>`<button class="jvb${on?' on':''}" data-j="${k}"><b>${t}</b><small>${s}</small></button>`;
-  return `<style>#jvf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}#jvf .jvb{margin:0!important;width:auto!important;padding:8px 6px!important;min-height:0;text-align:center;line-height:1.15;border:1px solid rgba(255,255,255,.14);background:rgba(10,12,14,.5);border-radius:6px;opacity:.62}#jvf .jvb b{display:block;font-size:12px;letter-spacing:1px;white-space:nowrap}#jvf .jvb small{display:block;font-size:10px;opacity:.85;margin-top:3px;white-space:nowrap}#jvf .jvb.on{opacity:1;border-color:#e8c25a;background:rgba(60,48,14,.72);box-shadow:0 0 0 1px #e8c25a inset}#jvf .jvb.on b{color:#ffd27a}@media (orientation:landscape) and (max-height:480px){#jvf{margin:7px 0 0}#jvf .jvb{padding:6px!important}#jvf .jvb b,#jvf .jvb small{display:inline;margin:0 3px}#facs{margin-top:7px!important}#facu{display:none}}</style><div id="jvf">${b('eur','EUROPE','1943-44',!JV)}${b('mal','MALAYA & BORNEO','1942',JV)}</div>`;}
-function jvWire(){document.querySelectorAll('#jvf .jvb').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.j;if(k===(JV?'mal':'eur'))return;try{localStorage.setItem(FRNK,k);}catch(e){}$('card').innerHTML='<div class="mtitle">LOADING...</div>';location.reload();}));}
+  return `<style>#jvf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}#jvf .jvb{margin:0!important;width:auto!important;padding:8px 6px!important;min-height:0;min-width:0;text-align:center;line-height:1.15;border:1px solid rgba(255,255,255,.14);background:rgba(10,12,14,.5);border-radius:6px;opacity:.62}#jvf .jvb b{display:block;font-size:12px;letter-spacing:1px;white-space:nowrap}#jvf .jvb small{display:block;font-size:10px;opacity:.85;margin-top:3px;white-space:nowrap}#jvf .jvb.on{opacity:1;border-color:#e8c25a;background:rgba(60,48,14,.72);box-shadow:0 0 0 1px #e8c25a inset}#jvf .jvb.on b{color:#ffd27a}@media (orientation:landscape) and (max-height:480px){#jvf{margin:7px 0 0}#jvf .jvb{padding:6px!important}#jvf .jvb b,#jvf .jvb small{display:inline;margin:0 3px}#facs{margin-top:7px!important}#facu{display:none}}</style><div id="jvf">${b('eur','EUROPE','1943-44',!JV)}${b('mal','MALAYA','1942',JV&&!LBR)}${b('bor','BORNEO','1944-45',LBR)}</div>`;}
+function jvWire(){document.querySelectorAll('#jvf .jvb').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.j;if(k===THID)return;try{localStorage.setItem(FRNK,k);}catch(e){}$('card').innerHTML='<div class="mtitle">LOADING...</div>';location.reload();}));}
 function jvBoard(pos){const el=[[0,0],[-14,10],[14,10],[0,24],[-14,34],[14,34]],me={lead:0,second:3,tail:5}[pos]??0;return `<svg viewBox="0 0 220 78" style="width:100%;max-width:300px;display:block;margin:4px 0">${el.map(([x,y],i)=>`<path d="M${110+x} ${12+y} l3.4 6.6 h-6.8z" fill="${i===me?'#b0241c':'#3d3426'}"/>${i===me?`<circle cx="${110+x}" cy="${16+y}" r="7.5" fill="none" stroke="#b0241c" stroke-width="1.3"/>`:''}`).join('')}<text x="110" y="74" font-size="6.5" text-anchor="middle" fill="#2a2317">OUR FLIGHT (seen from above, flying up)</text></svg>`;}
-function jvReact(o,T){const n=T.n.replace(/ (Airfield|Harbour|Invasion Convoy|Oil Refinery)$/,''),ty=o.ty||'std';
+function jvReact(o,T){if(LBR)return lbReact(o,T);const n=T.n.replace(/ (Airfield|Harbour|Invasion Convoy|Oil Refinery)$/,''),ty=o.ty||'std';
   if(o.ev)return pick([`Hank: Every ship that can fly. That is not many.`,`Walt: They will all be up for this one.`,`Zeke: ${n}. I have a bad feeling about ${n}.`]);
   if(/Convoy/.test(T.n))return pick(['Frank: Ships move. By the time the bombs land they are somewhere else.','Hank: Stay high and pray for clouds. Navy Zeros guard those ships.',`Zeke: ${n}. How many ships do these people have?`]);
   if(T.b==='pal')return pick([`Ray: Palembang, then ${n}. That is a long way over the jungle.`,'Dan: The Dutch at Palembang say it rains there every afternoon.',`Eddie: ${n}. Is that in Malaya? I had to look for it on the map.`]);
@@ -179,15 +180,16 @@ function jvPalmMat(){const m=treeMat();m.side=THREE.DoubleSide;return m;}   /* f
 function jvPeaks(G){for(const[x,z,h,r,sd]of[[-11500,-9500,3100,6800,5],[13500,-13000,3400,7600,9],[-15500,6500,2500,6200,14]]){const g=new THREE.CylinderGeometry(r*.05,r,h,56,16,true),p=g.attributes.position,C=[],R=srand(sd);const ph=[0,1,2,3,4].map(()=>R()*6.283);
     for(let i=0;i<p.count;i++){const y=p.getY(i)/h+.5,a=Math.atan2(p.getZ(i),p.getX(i)),q=Math.pow(1-y,1.7),rr=(.05+.95*q)*r*(1+.05*Math.sin(a*9+ph[0]+y*3)+.035*Math.sin(a*17+ph[1]-y*5)+.05*Math.sin(a*4+ph[2]));p.setXYZ(i,Math.cos(a)*rr,y*h*(1+.04*Math.sin(a*2+ph[3])*y)-40,Math.sin(a)*rr);const k=clamp((y-.66)/.2,0,1),n=.86+.14*Math.sin(a*17+ph[1]-y*5);C.push((.13+.17*k)*n,(.24+.07*k)*n,(.12+.14*k)*n);}
     g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));m.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\n float ff=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(ff,.58));\n#endif');};m.position.set(x,0,z);m.userData.jvp=1;G.add(m);}}
-if(JV){const X={"home": "My mother thinks I am in Australia. I let her think so.", "fear": "No spare parts and no spare crews. We are all there is.", "tired": "It rains every afternoon here. You can set your watch by it.", "luck": "A fortune teller in Malang says I will get old. I paid her twice.", "ship": "There are ants in this ship. They came with the lunch.", "home2": "I keep thinking about the people down there. They did not ask for any of this."};for(const k in X)C2.body[k].push(X[k]);
-  GINFO[0]='Boeing B-17E. The first Fortress with a tail gun, a power top turret and the big fin. The 7th and 19th Bomb Groups flew them from Java in early 1942, five or six at a time and without escort. (Model: a B-17G without its chin turret, repainted. The first E models had a remote belly turret; ours has the later ball.)';
+if(JV){const X={"home": "My mother thinks I am in Australia. I let her think so.", "fear": LBR?"They say the people in the hills will hide us if we go down. I hope they know that.":"No spare parts and no spare crews. We are all there is.", "tired": "It rains every afternoon here. You can set your watch by it.", "luck": LBR?"A boy on the beach sold me a lucky shell. I paid him twice.":"A fortune teller in Malang says I will get old. I paid her twice.", "ship": "There are ants in this ship. They came with the lunch.", "home2": "I keep thinking about the people down there. They did not ask for any of this."};for(const k in X)C2.body[k].push(X[k]);
+  if(LBR)GINFO[0]='Consolidated B-24D Liberator. The long thin wing carries it further than a B-17, up to nineteen hours in the air with tanks in the bomb bay. Ten .50 guns. The 5th and 307th Bomb Groups flew Liberators from Noemfoor and Morotai against the oil of Borneo. (Model: a B-24D nose; the groups flew mostly the later J with a nose turret. Our ball turret is the one from the B-17.)';else GINFO[0]='Boeing B-17E. The first Fortress with a tail gun, a power top turret and the big fin. The 7th and 19th Bomb Groups flew them from Java in early 1942, five or six at a time and without escort. (Model: a B-17G without its chin turret, repainted. The first E models had a remote belly turret; ours has the later ball.)';
   GINFO[5]='Mitsubishi A6M2 Zero. Two 20 mm cannon with 60 rounds each and two 7.7 mm guns. It turns inside anything we have, but it has no armour and its fuel tanks do not seal themselves.';
   GINFO[6]='Nakajima Ki-43-I Hayabusa, the fighter of the Japanese army over Malaya. Two machine guns only, but it is even lighter than the Zero. Our crews called every one of them a Zero. ';
+  if(LBR){GINFO[5]='Mitsubishi A6M Zero. By late 1944 it is the older fighter, but it still turns inside anything we have. No armour, and its fuel tanks do not seal themselves.';GINFO[6]='Nakajima Ki-43 Hayabusa, the army fighter on the Borneo airfields. Light, few guns, and flown by men who have been here for years.';}
   for(const f of fars)if(f.far)f.m.scale.setScalar(1e-5);   /* tiada formasi lain di langit Jawa */
   TURRETS[5].n='NOSE';const b=document.querySelector('#turrets button[data-i="5"]');if(b)b.innerHTML='<i>6</i>NOSE';
   GREST[5]=[0,-.05,-1];}
 '''
-S=S.replace('__LAND__',json.dumps(L,separators=(',',':')))
+S=S.replace('__LANDB__',json.dumps(json.load(open('/home/claude/jawa/land_lb.json')),separators=(',',':'))).replace('__LAND__',json.dumps(L,separators=(',',':')))
 import subs
 S=S.replace('__SUBS__',',\n'.join(' '+json.dumps(a)+':'+json.dumps(b) for a,b in subs.S.items()))
 open('/home/claude/kubu/src/js/jawa.js','w').write(S);print(len(S))

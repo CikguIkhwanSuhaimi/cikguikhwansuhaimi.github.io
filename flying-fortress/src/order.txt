@@ -33,6 +33,7 @@ langit
 b17glb
 p51
 de
+borneo_d
 jawa
 suria
 dalaman
@@ -86,6 +87,7 @@ ribut
 sangkut
 tugas
 sebab
+borneo
 pentas
 photo
 lobi

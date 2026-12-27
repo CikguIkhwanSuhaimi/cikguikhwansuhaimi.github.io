@@ -1,4 +1,4 @@
-const VER=205,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=206,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -13,9 +13,9 @@ const DE=(()=>{try{let f=localStorage.getItem(FACK);
     localStorage.setItem(FACK,f);}
   return f==='de';}catch(e){return false;}})();
 /* barisan USAAF kedua: 'mal' = Malaya & Borneo 1942 (B-17E dari Jawa), simpanan kempen sendiri. Ditetapkan semasa boot seperti fraksi */
-const FRNK='kubuFront1',JV=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='mal';}catch(e){return false;}})(),THID=DE?'bob':JV?'mal':'eur',FCID=DE?'de':JV?'my':'us';
+const FRNK='kubuFront1',LBR=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='bor';}catch(e){return false;}})(),JV=LBR||!DE&&(()=>{try{return localStorage.getItem(FRNK)==='mal';}catch(e){return false;}})(),THID=DE?'bob':LBR?'bor':JV?'mal':'eur',FCID=DE?'de':LBR?'lb':JV?'my':'us';   /* LBR = Borneo 1944-45 dengan B-24D: berkongsi medan Asia dengan JV, kapal dan tarikh sendiri */
 const HH=k=>DE||k===2||k===3||k===6||k===7||JV&&k===5;   /* senapang yang dipegang dengan tangan */
-const GOFF=new Set(DE?[4,6,7]:[]);   /* slot turret tiada dalam He 111 */
+const GOFF=new Set(DE?[4,6,7]:LBR?[7]:[]);   /* slot turret tiada dalam He 111 */
 const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);
 const EGK=DE?1:0,EGN=DE?'Otto':'Hank',EGR='Hank',EGI=DE?[0,2]:[0,1,2,3];
 const stnOn=()=>RG.on||NV.on||JU.on||MD.on||OV.on||CDF.on||WT.on||UT.on;   /* mana-mana panel stesen sedang terbuka */

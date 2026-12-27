@@ -156,7 +156,7 @@ function afSetup(mode){
   let nPark=mode==='take'?5:Math.max(4,15-lost-SQ.lost-SQ.strag-SQ.sea);
   const used=new Set(AFX.rsv?[...AFX.rsv]:[]);AFX.used=used;const pick=()=>{if(DE&&AFX.netSlots)for(const i of AFX.netSlots)if(!used.has(i)){used.add(i);return i;}for(let k=0;k<60;k++){const i=(R()*sl.length)|0;if(!used.has(i)){used.add(i);return i;}}return -1;};
   let n=0,nf=0,nb=0,nj=0,nt=0;AFX.crew.length=0;AFX.arms.length=0;
-  const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,GLB.on||HE.on?GLB.parkY:3.4,z);
+  const put=(x,z,ry)=>{Q.setFromAxisAngle(UP,ry);S.set(1,1,BZ);V.set(x,AGH(),z);
     if(GLB.on||HE.on){const qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),TAIL0),c=WPIV.clone(),c2=c.clone().applyQuaternion(qx);V.add(c.sub(c2).applyQuaternion(Q));Q.multiply(qx);}
     M4.compose(V,Q,S);AFX.park.setMatrixAt(n,M4);AFX.gear.setMatrixAt(n,M4);n++;};
   for(let k=0;k<nPark;k++){const i=pick();if(i<0)break;const s=sl[i];put(s.x,s.z,s.ry);

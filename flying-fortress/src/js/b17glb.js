@@ -40,7 +40,7 @@ function ripSh(sh){Object.assign(sh.uniforms,RIPU);sh.fragmentShader=sh.fragment
 function bayGLSL(inn){return DE?`vOP.z>-5.14&&vOP.z<-3.80&&abs(vOP.x)>.385&&abs(vOP.x)<.74&&vOP.y<${inn?'(abs(vOP.x)>.70?-.79:-.875)':'-.62'}`:`vOP.z>-4.34&&vOP.z<-2.12&&abs(vOP.x)<.64&&vOP.y<${inn?'-1.085':'-.95'}`;}
 function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.mats[key])return GLB.mats[key];
   const glass=srcM.transparent||srcM.opacity<1;
-  const pbr=!glass&&renderer.capabilities.isWebGL2,kd=DE||scheme==='od'?'paint':'metal',m=pbr?gxStd({map:srcM.map||null,color:srcM.map?0xffffff:srcM.color.getHex(),side:own?THREE.DoubleSide:THREE.FrontSide},kd):new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0x7f9498:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.3:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
+  const pbr=!glass&&renderer.capabilities.isWebGL2,kd=DE||LBR||scheme==='od'?'paint':'metal',m=pbr?gxStd({map:srcM.map||null,color:srcM.map?0xffffff:srcM.color.getHex(),side:own?THREE.DoubleSide:THREE.FrontSide},kd):new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0x7f9498:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.3:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
   if(m.map)m.map.encoding=renderer.outputEncoding;
   const od=scheme==='od'&&!glass&&srcM.name==='tex';
   m.onBeforeCompile=sh=>{
@@ -49,7 +49,7 @@ function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.m
     let f=sh.fragmentShader.replace('void main() {','void main() {\nif(uBay>.5&&distance(vWP,cameraPosition)<330.0&&'+bayGLSL(0)+')discard;').replace('#include <common>','#include <common>\nuniform float uBay;varying float vGO;varying vec3 vOP;varying vec3 vWP;varying vec3 vON;'+(own?'uniform float uNear;uniform float uFP;uniform float uDk;uniform float uIN;uniform float uKB;':'uniform float uFP;'));
     /* pandangan gunner He 111: struktur dekat (rangka kaca, dinding) dalam bayang kabin, bukan disinari matahari dari luar */
     if(own&&!glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(uIN>.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight=mix(outgoingLight,vec3(lm)*vec3(1.0,1.0,.97),.65);outgoingLight*=lm>.34?(.34+(lm-.34)*.35)/lm:1.0;}if(uFP>0.5&&uDk<0.5){float lm=dot(outgoingLight,vec3(.33));outgoingLight*=lm>.42?(.42+(lm-.42)*.32)/lm:1.0;}if(uFP>0.5&&uDk>0.5)outgoingLight*=mix(.62,1.0,smoothstep(1.4,7.0,distance(vWP,cameraPosition)));if(uFP>0.5&&uDk>0.5&&!gl_FrontFacing)outgoingLight*=.7;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
-    if(own&&!DE)f=f.replace('void main() {','void main() {\nif(vOP.y>1.0&&vOP.y<1.36&&length(vec2(vOP.x,(vOP.z+6.39)*.942))<.412||length(vec3(vOP.x,vOP.y+1.58,(vOP.z+.1699)*.942))<.575)discard;');   /* lubang bumbung di bawah kubah atas: dulu kulit bumbung menembusi kepala Hank */
+    if(own&&!DE)f=f.replace('void main() {','void main() {\nif(vOP.y>'+(LBR?'.9':'1.0')+'&&vOP.y<1.36&&length(vec2(vOP.x,(vOP.z+6.39)*.942))<.412||length(vec3(vOP.x,vOP.y+1.58,(vOP.z+.1699)*.942))<.575)discard;');   /* lubang bumbung di bawah kubah atas: dulu kulit bumbung menembusi kepala Hank */
     if(own)f=f.replace('void main() {','void main() {\nif(uNear>0.0&&distance(vWP,cameraPosition)<uNear&&!(uKB>0.5&&vWP.y<cameraPosition.y-.3))discard;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=(gl_FrontFacing?1.0:-1.0);');
     if(od)f=f.replace('#include <map_fragment>',`#include <map_fragment>
       {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/max(mx,.001);
@@ -96,7 +96,7 @@ function ballIn(hs){if(!blIn||hs.userData.bi)return;const W=1024,Hh=512,c=docume
 const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
 function glbApplyTo(g,i,own){
   if(i===undefined)i=g.userData.livI||0;if(own===undefined)own=g===bomber;
-  const body=g.children[0],scheme=JV?'od':(LIVD[i]&&LIVD[i].gp)||'orig';
+  const body=g.children[0],scheme=LBR?'orig':JV?'od':(LIVD[i]&&LIVD[i].gp)||'orig';
   body.geometry=GLB.hull.g;body.material=glbMats(GLB.hull.src,scheme,own);
   // buang decal lama (nombor kod, ekor, kesan ekzos) — model ada tanda sendiri; nose art diletak semula
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
@@ -106,7 +106,7 @@ function glbApplyTo(g,i,own){
   g.userData.eng.forEach((e,k)=>{const h=GLB.hubs[k];e.set(h.x,h.y+.1,h.z+2.4);});
   if(g.userData.glows)g.userData.glows.forEach((s,k)=>{const h=GLB.hubs[k];s.position.set(h.x,h.y,h.z+2.6);});
   if(g.userData.gunPiv)g.userData.gunPiv.forEach((pv,k)=>{pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);const G=GLB.guns&&GLB.guns[k];if(G){pv.children.slice().forEach(c=>pv.remove(c));pv.add(new THREE.Mesh(G.g,glbMats(G.src,'orig',false)));}
-    if(k===7&&GLB.guns&&GLB.guns[2]){pv.children.slice().forEach(c=>pv.remove(c));let gm=GLB.g7m;if(!gm){gm=glbMats(GLB.guns[2].src,'orig',false);const c=x=>{x=x.clone();if(x.roughness!==undefined)x.roughness=Math.max(.8,x.roughness);if(x.metalness!==undefined)x.metalness*=.25;if(x.specular)x.specular.multiplyScalar(.2);return x;};gm=GLB.g7m=Array.isArray(gm)?gm.map(c):c(gm);}
+    if(k===7&&!LBR&&GLB.guns&&GLB.guns[2]){pv.children.slice().forEach(c=>pv.remove(c));let gm=GLB.g7m;if(!gm){gm=glbMats(GLB.guns[2].src,'orig',false);const c=x=>{x=x.clone();if(x.roughness!==undefined)x.roughness=Math.max(.8,x.roughness);if(x.metalness!==undefined)x.metalness*=.25;if(x.specular)x.specular.multiplyScalar(.2);return x;};gm=GLB.g7m=Array.isArray(gm)?gm.map(c):c(gm);}
       const q=new THREE.Mesh(GLB.guns[2].g,gm);pv.add(q);pv.position.set(0,.77,-1.55);}else if(k===7){pv.userData.off=true;pv.visible=false;}   /* model asal tiada senapang radio: guna .50 tunggal yang sama dengan waist */
     const H=JV&&k===5?null:GLB.hs&&GLB.hs[k];if(JV&&k===5&&G){pv.children.slice().forEach(c=>pv.remove(c));pv.add(new THREE.Mesh(GLB.guns[2].g,glbMats(GLB.guns[2].src,'orig',false)));}if(H&&!pv.userData.hs){const hm=new THREE.Mesh(own&&k===1&&GLB.hsOwn?GLB.hsOwn:H.g,glbMats(H.src,scheme,own));hm.position.copy(pv.position);g.userData.gunGrp.add(hm);pv.userData.hs=hm;pv.userData.hsY=k!==1;}if(k===1&&own&&pv.userData.hs)ballIn(pv.userData.hs);if(k===1&&own&&pv.children[0]&&!pv.userData.ds){pv.userData.ds=1;const e=pv.children[0],f=x=>{const y=x.clone();y.onBeforeCompile=x.onBeforeCompile;y.customProgramCacheKey=x.customProgramCacheKey;if(y.specular)y.specular.multiplyScalar(.12);if(y.shininess)y.shininess=12;return y;};e.material=Array.isArray(e.material)?e.material.map(f):f(e.material);}});
   if(JV&&GLB.rib&&!g.userData.rib){const q=g.userData.rib=new THREE.Mesh(GLB.rib,jvRibM());g.add(q);}
@@ -178,9 +178,9 @@ function glbNoseArt(g,i){ // nose art kau di kiri/kanan hidung (raycast ke badan
 function glbLoad(){
   const dec=ldArr;
   const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(b);}));
-  fetch('b17geo.json').then(r=>{if(!r.ok)throw new Error('b17geo '+r.status);return r.json();}).then(J=>{
+  fetch(LBR?'lbgeo.json':'b17geo.json').then(r=>{if(!r.ok)throw new Error('b17geo '+r.status);return r.json();}).then(J=>{
     const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))].map(f=>JV&&f==='b17_tex.png'?'b17e_tex.png':f);
-    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});if(JV)T['b17_tex.png']=T['b17e_tex.png'];
+    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});if(JV&&!LBR)T['b17_tex.png']=T['b17e_tex.png'];
       const M={};for(const k in J.mats){const d=J.mats[k];const m=new THREE.MeshBasicMaterial({map:d.tex?T[d.tex]:null,color:new THREE.Color(d.c[0],d.c[1],d.c[2]),transparent:!!d.blend,opacity:d.c[3]});m.name=k;M[k]=m;}
       const S=new THREE.Group();for(const n in J.meshes){const o=J.meshes[n],g=new THREE.Group();g.name=n;g.position.fromArray(o.t);
         o.prims.forEach(p=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(dec(p.pos,Float32Array),3));G.setAttribute('normal',new THREE.BufferAttribute(dec(p.nrm,Float32Array),3));if(p.uv)G.setAttribute('uv',new THREE.BufferAttribute(dec(p.uv,Float32Array),2));G.setIndex(new THREE.BufferAttribute(dec(p.idx,Uint32Array),1));g.add(new THREE.Mesh(G,M[p.mat]));});
@@ -190,14 +190,14 @@ function glbLoad(){
 }
 function glbBuild(gl){{try{
     const S=gl.scene,get=n=>S.getObjectByName(n);
-    GLB.hull=glbMerge(get('hull'));if(JV)jvBelly(GLB.hull);GLB.lo=glbMerge(get('hull_lo'));if(JV)jvLo(GLB.lo.g);GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));byHull(GLB.hull);if(JV){const p=GLB.hull.g.attributes.position,o=GLB.hull.g.attributes.gxo;if(o)for(let i=0;i<p.count;i++)if(p.getY(i)<-.8&&p.getZ(i)*BZ<-7.5)o.setX(i,0);}
+    GLB.hull=glbMerge(get('hull'));if(JV&&!LBR)jvBelly(GLB.hull);GLB.lo=glbMerge(get('hull_lo'));if(JV&&!LBR)jvLo(GLB.lo.g);GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));byHull(GLB.hull);if(JV){const p=GLB.hull.g.attributes.position,o=GLB.hull.g.attributes.gxo;if(o)for(let i=0;i<p.count;i++)if(p.getY(i)<-.8&&p.getZ(i)*BZ<-7.5)o.setX(i,0);}
     GLB.guns=[];for(let k=0;k<8;k++){const o=get('gun'+k);if(o){const p=o.clone();p.position.set(0,0,0);GLB.guns[k]=glbMerge(p);}const h=get('hs'+k);if(h){const q=h.clone();q.position.set(0,0,0);(GLB.hs=GLB.hs||[])[k]=glbMerge(q);if(k===1)ballShell(GLB.hs[1]);}}
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
     const Z=x=>x/BZ;
-    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],JV?[0,.17,Z(-10.10)]:[0,-.50,Z(-10.62)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
+    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,LBR?.86:.17,Z(LBR?11.02:12.02)],JV?[0,.17,Z(LBR?-9.98:-10.10)]:[0,-.50,Z(-10.62)],[LBR?-.70:-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
     TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
-    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.92,.20,Z(2.41)],0,1.0],[[.92,.20,Z(2.41)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],JV?[[0,.05,Z(-10.62)],0,1.0]:[[0,-1.40,Z(-10.08)],.2,1.5],[[-.98,-.16,Z(-9.33)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
+    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.92,.20,Z(2.41)],0,1.0],[[.92,.20,Z(2.41)],0,1.0],[[0,LBR?.67:-.08,Z(10.82)],.1,1.4],JV?[[0,.05,Z(LBR?-10.50:-10.62)],0,1.0]:[[0,-1.40,Z(-10.08)],.2,1.5],[[LBR?-.84:-.98,-.16,Z(-9.33)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
     NP.forEach((q,k)=>{GPIV[k][0]=q[0];});
     NT.forEach((t,k)=>{GUNPOS[k][0]=NP[k][0][0]*.6;GUNPOS[k][1]=NP[k][0][1];GUNPOS[k][2]=NP[k][0][2]*BZ;});
     GLB.hubs.forEach((h,k)=>{ENGX[k]=h.x;});
@@ -206,8 +206,8 @@ function glbBuild(gl){{try{
     // gear kapal sendiri (takeoff/landing)
     gearGroup.children.slice().forEach(c=>gearGroup.remove(c));gearGroup.add(new THREE.Mesh(GLB.gear.g,glbMats(GLB.gear.src,'metal',true)));
     // skuadron lain (LOD rendah) dan kapal parkir
-    const loM=glbMats(GLB.lo.src,'od',false);sqShips.forEach(f=>{f.m.geometry=GLB.lo.g;f.m.material=loM;});
-    if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,JV?'od':'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=3.13;}
+    const loM=glbMats(GLB.lo.src,LBR?'orig':'od',false);sqShips.forEach(f=>{f.m.geometry=GLB.lo.g;f.m.material=loM;});
+    if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,LBR?'orig':JV?'od':'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=LBR?2.55:3.13;}
     if(typeof tkLead!=='undefined'&&tkLead&&tkLead.children&&tkLead.children[0]){}
     GLB.on=true;setTurret(cur,false);
   }catch(e){LD.err='build '+e.message;console.warn('GLB',e);}}

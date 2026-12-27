@@ -319,8 +319,8 @@ const dispM=makeFighter('escort'),dispE=makeFighter('enemy'),dispT=makeFighter('
 if(DE){dispM.userData.rk='bfE';dispE.userData.rk='spit';dispT.userData.rk='hurri';dispZ.userData.rk='zE';}if(JV){dispE.userData.rk='a6m';dispT.userData.rk='ki43';dispM.userData.rk='a6m';}
 [dispM,dispE,dispT,dispZ].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
 function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.name,o:w.m,k:34})),{n:'Bf 109',o:dispM,k:15},{n:'Bf 110',o:dispZ,k:25},{n:'Spitfire',o:dispE,k:15},{n:'Hurricane',o:dispT,k:15}]:[
-  {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
-  ...(JV?[{n:'Zero',o:dispE,k:15},{n:'Ki-43',o:dispT,k:15},{n:'B-24D',o:LIB.o,k:29,lib:1}]:[{n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15},{n:'B-24D',o:LIB.o,k:29,lib:1}])];}
+  {n:LBR?'Liberator 1':'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
+  ...(JV?[{n:'Zero',o:dispE,k:15},{n:'Ki-43',o:dispT,k:15},...(LBR?[]:[{n:'B-24D',o:LIB.o,k:29,lib:1}])]:[{n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15},{n:'B-24D',o:LIB.o,k:29,lib:1}])];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
 function menuBattle(dt){
   if(garageOn||PB.on){if(fighters.length)fighters.slice().forEach(removeFighter);return;}
@@ -392,7 +392,7 @@ const gndH=p=>(p.x-_gO.x)*_gN.x+(p.y-_gO.y)*_gN.y+(p.z-_gO.z)*_gN.z;
 function gndLift(p,h){const d=gndH(p);if(d<h)p.addScaledVector(_gN,h-d);}
 let extOz=0,ext=false,extI=0,extYaw=.7,extPitch=.22,extZ=1;
 function extList(){
-  const L=[{n:DE?'Anton':'Fortress 1',o:P.m,k:DE?34:44}];
+  const L=[{n:DE?'Anton':LBR?'Liberator 1':'Fortress 1',o:P.m,k:DE?34:44}];
   wingmen.forEach(w=>{if(w.state!=='gone'&&w.m.parent&&w.m.visible)L.push({n:w.name,o:w.m,k:DE?34:44});});
   let bd=1e9,bf=null;fighters.forEach(f=>{if(f.state==='fly'){const d=f.m.position.length();if(d<bd){bd=d;bf=f;}}});if(bf)L.push({n:bf.ace?'Enemy ace':'Enemy fighter',o:bf.m,k:15});
   bd=1e9;let be=null;escorts.forEach(e=>{if(e.state!=='bye'){const d=e.m.position.length();if(d<bd){bd=d;be=e;}}});if(be)L.push({n:DE?(be.m.userData.rk==='zE'?'Bf 110':'Bf 109'):'Mustang',o:be.m,k:15});

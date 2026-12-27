@@ -50,7 +50,7 @@ function tgtLayout(type,R){
 }
 function tgtDraw(g,L,type,dmg,R){
   const P=v=>(v+TGS/2)/TGS*TPX,S=v=>v/TGS*TPX;
-  if(JV)L.ships.forEach((s,i)=>{if(!s.wag&&(s.l===98||type==='harbor'&&!s.dk&&i%3===0)){s.dd=1;s.l=102;s.b=9.2;}});
+  if(JV)L.ships.forEach((s,i)=>{if(!s.wag&&(s.l===98||type==='harbor'&&!s.dk&&(i%3===0||LBR&&mis&&TGT[mis.t]&&/Fleet/.test(TGT[mis.t].n)))){s.dd=1;s.l=102;s.b=9.2;}});
   if(type==='convoy'){for(const s of L.ships){g.save();g.translate(P(s.x),P(s.z));g.rotate(s.ry||0);const w=g.createLinearGradient(-S(s.l)*2.6,0,S(s.l)*.5,0);w.addColorStop(0,'rgba(225,238,240,0)');w.addColorStop(1,'rgba(235,245,246,.85)');g.fillStyle=w;g.beginPath();g.moveTo(S(s.l)*.52,0);g.lineTo(-S(s.l)*.5,-S(s.b)*.9);g.lineTo(-S(s.l)*2.6,-S(s.b)*2.6);g.lineTo(-S(s.l)*2.2,0);g.lineTo(-S(s.l)*2.6,S(s.b)*2.6);g.lineTo(-S(s.l)*.5,S(s.b)*.9);g.fill();g.restore();}return;}
   if(type==='air'){tgtAir(g,L,P,S,R);}else{
   /* tanah kompleks bertepi tidak sekata supaya tiada petak gelap di tengah landskap */

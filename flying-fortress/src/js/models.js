@@ -290,7 +290,7 @@ function refreshLivery(){
 }
 const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]].map(g=>[g[0],g[1],g[2]*BZ]);
 const bomber=makeB17();bomber.children[0].material=B17OWN;livery(bomber,0);scene.add(bomber);
-const P={m:bomber,isPlayer:true,hp:100,ok:true,name:'Fortress 1',st:[0,0,0,0],state:'form'};
+const P={m:bomber,isPlayer:true,hp:100,ok:true,name:LBR?'Liberator 1':'Fortress 1',st:[0,0,0,0],state:'form'};
 initComp(P);
 const WNAMES=DE?['Berta','Caesar','Dora','Emil']:['Eagle','Falcon','Swallow','Hawk'];
 const WBASE=[[-62,-8,26],[66,6,50],[-124,12,88],[126,-14,6]];

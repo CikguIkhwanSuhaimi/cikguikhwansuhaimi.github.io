@@ -6,7 +6,7 @@ const pbCamp=()=>camp||saved||null;
 const pbKey=()=>{const c=pbCamp();return c?[c.th,c.m,c.date,c.kills,(c.fallen||[]).length,(c.holes||[]).length,pbMood(c)].join():'x';};
 function pbWx(){const c=pbCamp(),n=c?(c.m||0)*7+(c.date?Math.floor(c.date/864e5):0):new Date().getDate();const L=['clear','dawn','clear','over','dawn','haze','clear','fog'];return c?L[((n%8)+8)%8]:'dawn';}
 /* bingkai di atas slot: roda utama di (s.x, s.z), kapal menghadap ry */
-function pbPlace(si){const s=AFX.slots[si],a=s.ry,q={x:s.x,z:s.z-WPIV.z};airfield.position.set(-q.x,-3.4,-q.z);setTilt(TAIL0,0,a);
+function pbPlace(si){const s=AFX.slots[si],a=s.ry,q={x:s.x,z:s.z-WPIV.z};airfield.position.set(-q.x,-AGH(),-q.z);setTilt(TAIL0,0,a);
   if(!PB.g){PB.r=new THREE.Group();PB.g=new THREE.Group();PB.r.add(PB.g);airfield.add(PB.r);PB.r.userData.net=1;}
   PB.r.position.set(s.x,.10,s.z);PB.r.rotation.y=a;PB.g.position.z=-WPIV.z;PB.r.visible=true;PB.si=si;TILT.updateMatrixWorld(true);}
 function pbClear(){if(!PB.g)return;for(const A of PB.A)PB.g.remove(A.G);PB.A.length=0;const k=PB.g.children.slice();k.forEach(o=>PB.g.remove(o));PB.dog=null;PB.ball=null;}
@@ -18,7 +18,7 @@ function pbNear(s,R){const M=new THREE.Matrix4(),V=new THREE.Vector3(),Z=new THR
 function pbOn(){if(!pbReady())return false;const kc=camp;camp=pbCamp();
   fighters.slice().forEach(removeFighter);escorts.forEach(e=>scene.remove(e.m));escorts.length=0;try{clearFlak();}catch(e){}flakRate=0;for(const p of parts)p.age=p.life;DLT.L.length=0;bullets.splice(0).forEach(b=>{b.mesh.visible=false;bpool.push(b);});
   AL=0;P.v=0;P.sink=0;SPEED=0;CLG=1;P.cut=true;P.m.userData.props.forEach(q=>{q.userData.sp=0;});weather=PB.wx=pbWx();{const t=curTh;if(camp&&camp.th)curTh=camp.th;applyWeather(weather);curTh=t;}clouds.forEach(c=>placeCloud(c,false));wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
-  gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(62.5,62.5);groundTile=960;ground.position.y=-3.4;GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x=GROT.x0=GROT.z=GROT.z0=0;
+  gearGroup.visible=true;airfield.visible=true;useCruiseGround(false);groundTex.repeat.set(62.5,62.5);groundTile=960;ground.position.y=-AGH();GROT.on=true;GROT.ox=groundTex.offset.x;GROT.oy=groundTex.offset.y;GROT.x=GROT.x0=GROT.z=GROT.z0=0;
   const si=pbSlot();AFX.rsv=[si];afSetup('land');AFX.rsv=null;pbPlace(si);pbNear(AFX.slots[si],75);
   try{if(camp){holesLoad();refreshLivery();}}catch(e){}
   PB.wet=weather==='fog'||weather==='over';pbClear();STG.cast='work';pbPad();pbCast();pbTally(PB.g);camp=kc;$('frost').style.opacity=0;PB.on=true;PB.key=pbKey();PB.t=0;PB.sh=0;PB.st=0;pbShot(0);return true;}

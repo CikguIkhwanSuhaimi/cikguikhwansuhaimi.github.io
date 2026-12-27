@@ -1,8 +1,8 @@
 # peta tingkap: di mana cahaya matahari boleh masuk (R = kaca/bukaan, G = jejari kulit / 2). u = z, v = sudut dari atas. Jalankan bila model badan berubah
-import json,numpy as np,trimesh
+import sys,json,numpy as np,trimesh
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 from PIL import Image,ImageFilter
-for FAC in('us','de'):
+for FAC in(sys.argv[1:] or('us','de','lb')):
     d=json.load(open(f'hull_{FAC}.json'));HP=np.array(d['p']).reshape(-1,3);HI=np.array(d['i']).reshape(-1,3);gl=np.zeros(len(HI),bool)
     for s,c,g in d['gr']:
         if g:gl[s//3:(s+c)//3]=True

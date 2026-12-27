@@ -587,19 +587,20 @@ const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
 /* [yaw asas, had yaw +-, dongak min, maks, laju rad/s] ikut pelekap sebenar: atas dan bola 360 darjah, ekor +-30, dagu +-86 */
 const GLIM=DE?[[Math.PI,.66,-.17,.50,1.9],[Math.PI,.34,-.36,.05,1.9],[Math.PI/2,.63,-.49,.42,2.2],[-Math.PI/2,.63,-.49,.42,2.2],[Math.PI,.5,-.5,.5,2],[0,.38,-.26,.31,2],[Math.PI/4,.6,-.4,.4,2],[Math.PI,.6,-.1,1,2]]
- :[[0,9,-.3,1.48,1.15],[0,9,-1.5,-.05,1.15],[Math.PI/2,.66,-.49,.50,2.2],[-Math.PI/2,.66,-.49,.52,2.2],[Math.PI,.41,-.28,.42,1.5],JV?[0,.50,-.36,.24,2.1]:[0,.62,-.62,.11,1.15],[1.36,.30,-.38,.42,2.0],[Math.PI,.55,.66,1.0,1.8]];
+ :[[0,9,-.3,1.48,1.15],[0,9,-1.5,-.05,1.15],[Math.PI/2,.66,-.49,.50,2.2],[-Math.PI/2,.66,-.49,.52,2.2],LBR?[Math.PI,.60,-.38,.62,1.7]:[Math.PI,.41,-.28,.42,1.5],JV?[0,.50,-.36,.24,2.1]:[0,.62,-.62,.11,1.15],[1.36,.30,-.38,.42,2.0],[Math.PI,.55,.66,1.0,1.8]];
 /* had kamera gunner = had senapang yang sama: pandangan tidak boleh pergi ke tempat yang laras tidak boleh ikut */
 if(!DE)TURRETS[1].pl=[-86,-3];
 GLIM.forEach((L,k)=>{if(L[1]<3){const T=TURRETS[k];if(k!==6)T.b=L[0];T.yl=L[1];T.pl=[L[2]/D,L[3]/D];}});setCheek(TURRETS[6].side);
 const gE=new THREE.Euler();
 /* dongak minimum ikut arah: sayap, enjin dan bumbung sendiri tidak boleh berada dalam garis tembakan */
-const GTOP=[[0,-4],[10,-5],[18,-8],[38,-8],[46,-3],[60,-3],[70,1.5],[84,3],[94,4],[102,0],[112,-2],[120,-7],[150,-7],[158,0],[174,1],[180,14]];   /* turret atas: diukur pada model (hidung, kipas, sayap, ekor) */
+const GTOP=LBR?[[0,-4],[46,-5],[53,8],[60,15],[72,17],[79,9],[86,5],[92,2],[108,2],[120,0],[132,-4],[150,-5],[156,1],[162,9],[168,4],[180,2]]:[[0,-4],[10,-5],[18,-8],[38,-8],[46,-3],[60,-3],[70,1.5],[84,3],[94,4],[102,0],[112,-2],[120,-7],[150,-7],[158,0],[174,1],[180,14]];   /* turret atas: diukur pada model (hidung, kipas, sayap, ekor) */
 function gPmin(k,y){const L=GLIM[k];if(!DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))/D;for(let i=1;i<GTOP.length;i++)if(a<=GTOP[i][0]||i===GTOP.length-1){const p=GTOP[i-1],q=GTOP[i];return(p[1]+(q[1]-p[1])*clamp((a-p[0])/(q[0]-p[0]),0,1))*D;}}
   if(DE&&k===0){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return a<.35?-.04+.20*a:.03+.60*(a-.35);}   /* kepala Willi mesti kekal di bawah kaca kubah */
   if(DE&&(k===2||k===3)){const r=(k===2?1:-1)*Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0]));return r>-.05?-.19:r<-.13?.06:-.19+.25*(-.05-r)/.08;}
   return L[2];}
 /* dongak maksimum ikut arah: dagu B-17, bucu atas tingkap hidung menghalang mata */
-function gPmax(k,y){const L=GLIM[k];if(!DE&&!JV&&k===5){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return L[3]-1.3*Math.max(0,a-.39);}return L[3];}
+const GBOL=[[0,-9],[24,-8],[36,-4],[48,-3],[180,-3]];   /* bola B-24: perut hidung lebih rendah daripada turret (dev/int/clear_lb.py) */
+function gPmax(k,y){const L=GLIM[k];if(LBR&&k===1){const a=Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))/D;for(let i=1;i<GBOL.length;i++)if(a<=GBOL[i][0]){const p=GBOL[i-1],q=GBOL[i];return(p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0]))*D;}}if(!DE&&!JV&&k===5){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return L[3]-1.3*Math.max(0,a-.39);}return L[3];}
 /* sasaran dalam sektor senapang itu sahaja (kapal lain) */
 function wArc(k,dx,dy,dz){const L=GLIM[k],h=Math.hypot(dx,dz),b=L[0],y=Math.atan2(-dx,-dz)-b,p=Math.atan2(dy,h);if(L[1]<3&&Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))>L[1]+.03)return false;return p>=gPmin(k,y+b)-.03&&p<=gPmax(k,y+b)+.03;}
 function aimGuns(m,gunners,dt){

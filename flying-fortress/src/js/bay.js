@@ -53,4 +53,4 @@ function bayStep(dt){   /* pintu: motor elektrik (B-17 kira-kira 5 s dalam game)
   if(BAY.close>0){BAY.close-=dt;}
   if(!(GLB.on||HE.on))return;
   for(const m of B17S){const u=m.userData,nr=bayOpen>.004&&m.visible&&m.getWorldPosition(_inV).distanceToSquared(camera.position)<330*330;if(!nr){if(u.bayD)u.bayD.visible=false;continue;}
-    const G=bayDoors(m);if(!G)return;G.visible=true;const e=bayOpen*bayOpen*(3-2*bayOpen);for(const p of G.userData.lv)p.rotation.z=p.userData.dr*e*(DE?1.42:1.38);G.userData.bx.visible=!(u.intM&&u.intM.visible);}}
+    const G=bayDoors(m);if(!G)return;G.visible=true;const e=bayOpen*bayOpen*(3-2*bayOpen);for(const p of G.userData.lv){if(LBR){p.scale.x=1-.94*e;p.position.x=p.userData.hx0===undefined?(p.userData.hx0=p.position.x):p.userData.hx0+Math.sign(p.userData.hx0)*.03*e;}else p.rotation.z=p.userData.dr*e*(DE?1.42:1.38);}   /* B-24: pintu tergulung ke tepi badan, tidak tergantung */G.userData.bx.visible=!(u.intM&&u.intM.visible);}}

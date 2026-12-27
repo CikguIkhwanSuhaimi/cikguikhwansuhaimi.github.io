@@ -5,7 +5,7 @@ const trOk=()=>pbReady()&&!NET.role&&landGear&&!LC.over&&P.ok!==false&&!(SG.res&
 function trStart(){if(!trOk()||TR.on)return false;landPh='turun';landT=0;TR.on=true;TR.cut=1;$('fade').style.opacity=1;firing=false;setTimeout(()=>{if(state!=='landing'||!TR.on)return;try{trStage();}catch(e){console.warn('turun',e);trStop();landPh='done';endMission();return;}$('fade').style.opacity=0;TR.cut=0;},520);return true;}
 function trStop(){if(!TR.on)return;TR.on=false;document.body.classList.remove('turun');KE.st=null;pbClear();if(PB.r)PB.r.visible=false;TR.A.length=0;TR.trk=null;if(P.m.userData.crew)P.m.userData.crew.visible=true;camera.up.set(0,1,0);}
 function trStage(){extOff();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();ckView=false;document.body.classList.add('turun');
-  const T=LC.txMe,q=taxiPose(T,LCK-LC.tsMe);if(!PB.g)pbPlace(LC.slotMe||0);PB.r.position.set(q.x,.10,q.z+WPIV.z);PB.r.rotation.y=q.psi;PB.g.position.z=-WPIV.z;PB.r.visible=true;airfield.position.set(-q.x,-3.4,-q.z);ground.position.y=-3.4;setTilt(TAIL0,0,q.psi);TILT.updateMatrixWorld(true);
+  const T=LC.txMe,q=taxiPose(T,LCK-LC.tsMe);if(!PB.g)pbPlace(LC.slotMe||0);PB.r.position.set(q.x,.10,q.z+WPIV.z);PB.r.rotation.y=q.psi;PB.g.position.z=-WPIV.z;PB.r.visible=true;airfield.position.set(-q.x,-AGH(),-q.z);ground.position.y=-AGH();setTilt(TAIL0,0,q.psi);TILT.updateMatrixWorld(true);
   pbClear();PB.wet=weather==='fog'||weather==='over';PB.sad=false;PB.md='norm';PB.wrt=null;pbPad();pbNear({x:q.x,z:q.z+WPIV.z},70);
   const W=PB.g,ob=PB.ob=[],add=(L,x,z,ry,r,sx,sz)=>{const m=obAdd(W,L,x,z,ry,sx,sz);if(r)ob.push([x,z,r]);return m;};for(const [x,z,r] of(DE?[[-2.6,-5,.7],[2.6,-5,.7]]:[[-3.2,-5.45,.8],[3.2,-5.45,.8]]))ob.push([x,z,r]);
   /* siapa pulang dan siapa cedera */

@@ -1,7 +1,7 @@
 /* ---------- mod endless ---------- */
 let endless=false,realCamp=null,endLeg=0,endBombSum=0;
 function startEndless(){
-  applyTheatre(THID);realCamp=camp;camp=newCamp();camp.th=THID;if(DE)camp.date=Date.UTC(1940,7,13);if(JV)camp.date=Date.UTC(1942,0,28);camp.m=6;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
+  applyTheatre(THID);realCamp=camp;camp=newCamp();camp.th=THID;if(DE)camp.date=Date.UTC(1940,7,13);if(JV)camp.date=LBR?Date.UTC(1944,10,16):Date.UTC(1942,0,28);camp.m=6;camp.up={hang:0,hosp:0,arm:1,tank:1};ensureCamp();
   endless=true;endLeg=0;endBombSum=0;document.body.classList.remove('menu');$('screen').classList.remove('menu');
   launch({t:(Math.random()*TGT.length)|0,wx:pickWx()},(Math.random()*3)|0,(Math.random()*3)|0);
 }
@@ -16,10 +16,10 @@ function nextLeg(){bt={};fuel=1;fuelSaid=100;fuelShort=false;
   show(`LEG ${endLeg+1}: ${TGT[t].n}`);radio('Navigator: Next leg. New target selected, we are not going home.');
 }
 /* Endless = shuttle run (gaya Operation Frantic): mendarat di pangkalan hadapan, isi minyak dan peluru, baiki sedikit, berlepas semula. Kerosakan terkumpul sampai jatuh. */
-const SHB=JV?['Palembang, Sumatra','Samarinda, Dutch Borneo','Singosari, Java']:DE?['Cormeilles-en-Vexin, France','Vitry-en-Artois, France','Lille-Vendeville, France']:['Poltava, Ukraine (USSR)','Foggia, Italy','Thurleigh, England'];
+const SHB=LBR?['Puerto Princesa, Palawan','Zamboanga, Mindanao','Pitu, Morotai']:JV?['Palembang, Sumatra','Samarinda, Dutch Borneo','Singosari, Java']:DE?['Cormeilles-en-Vexin, France','Vitry-en-Artois, France','Lille-Vendeville, France']:['Poltava, Ukraine (USSR)','Foggia, Italy','Thurleigh, England'];
 /* tour tamat kerana nasib kau (tetapan Realistic) */
 function showOver(){const c=camp,o=c.over;const T={pow:['PRISONER OF WAR',JV?'You were held in a Japanese prison camp until 1945. Your tour ended there.':'You spent the rest of the war in Stalag Luft IV. Your tour ended there.'],interned:['INTERNED','You sat out the war in a neutral country. The crew wrote to you once.'],
-  evade:['EVADER',JV?'Villagers in the interior hid you, fed you and passed you from longhouse to longhouse. By the time you reached the coast, Java had fallen.':'The Resistance hid you for weeks and walked you over the Pyrenees. Evaders were sent home and not allowed to fly over Europe again.'],lost:['MISSING AT SEA',(JV?'A Dutch flying boat':'Air-Sea Rescue')+' searched for two days. Your name went on the Wall of the Missing.'],kia:['KILLED IN ACTION','Your name is on the memorial at the base.']}[o.f]||['TOUR OVER',''];
+  evade:['EVADER',JV?'Villagers in the interior hid you, fed you and passed you from longhouse to longhouse. By the time you reached the coast, '+(LBR?'the Australians had landed.':'Java had fallen.'):'The Resistance hid you for weeks and walked you over the Pyrenees. Evaders were sent home and not allowed to fly over Europe again.'],lost:['MISSING AT SEA',(LBR?'A Catalina':JV?'A Dutch flying boat':'Air-Sea Rescue')+' searched for two days. Your name went on the Wall of the Missing.'],kia:['KILLED IN ACTION','Your name is on the memorial at the base.']}[o.f]||['TOUR OVER',''];
   $('screen').classList.remove('brief');$('card').className='card';
   $('card').innerHTML=`<h1>${T[0]}</h1><p class="sub">${fmtDate(o.d)} · mission ${o.m} of ${tourN()}</p><p style="font-size:12.5px;text-align:left;line-height:1.5">${T[1]}</p>
   <table><tr><td>Missions flown</td><td><b>${o.m}</b></td></tr><tr><td>Crew kills</td><td><b>${c.kills||0}</b></td></tr><tr><td>Medals</td><td><b>${(c.med||[]).length}</b></td></tr></table>
@@ -194,7 +194,7 @@ function drawLive(){
   const q=nvEst();g.strokeStyle='rgba(140,255,106,.5)';g.lineWidth=2;g.beginPath();g.arc(X(q.x),Y(q.y),clamp((3+(rs-NV.sf)*.07)*k,14,90),0,7);g.stroke();g.save();g.translate(X(q.x),Y(q.y));g.rotate(Math.atan2(-q.hy,q.hx));
   g.fillStyle='#8cff6a';g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-5,0);g.lineTo(-9,9);g.closePath();g.fill();g.restore();
   const nf=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,fl=fleet.filter(x=>x.ok).length;
-  g.fillStyle='rgba(10,12,9,.72)';g.fillRect(0,H-36,g.canvas.width,36);g.fillStyle='#f3ecd8';g.font='700 21px HUD,sans-serif';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  ${DE?'Heinkels':'Fortress'} ${fl}/5  Enemies near ${nf}  ${DE?'Bf 109':escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
+  g.fillStyle='rgba(10,12,9,.72)';g.fillRect(0,H-36,g.canvas.width,36);g.fillStyle='#f3ecd8';g.font='700 21px HUD,sans-serif';g.fillText(`${Math.round(rs*KMU)}/${Math.round(routeL*KMU)} km  ${DE?'Heinkels':LBR?'Liberator':'Fortress'} ${fl}/5  Enemies near ${nf}  ${DE?'Bf 109':escW('Mustang')} ${escorts.filter(e=>e.state!=='bye').length}`,10,H-12);
 }
 setInterval(drawLive,500);
 let paused=false,pQ=[];
@@ -250,7 +250,7 @@ function tlClock(){const m=(mis&&DE&&mis.wx==='night'?1245:mis&&mis.dl?(mis.dl.p
 function tlAdd(t){if(!stats.tl)stats.tl=[];if(stats.tl.length<24)stats.tl.push([tlClock(),t]);}
 /* posisi ditetapkan pegawai operasi: skuadron bergilir lead/high/low; dalam skuadron, kru baru di hujung (tail-end) */
 const ROT=['lead','high','low'];
-function pickSlot(){if(JV)return'lead';if(!camp||endless)return ROT[(Math.random()*3)|0];if(camp.sqo===undefined)camp.sqo=(Math.random()*3)|0;return ROT[(camp.m+camp.sqo)%3];}
+function pickSlot(){if(JV&&!LBR)return'lead';if(!camp||endless)return ROT[(Math.random()*3)|0];if(camp.sqo===undefined)camp.sqo=(Math.random()*3)|0;return ROT[(camp.m+camp.sqo)%3];}
 function pickPos(){const m=camp&&!endless?camp.m||0:6,r=Math.random();if(m<4)return r<.7?'tail':'second';if(m<12)return r<.3?'tail':r<.8?'second':'lead';return r<.15?'tail':r<.55?'second':'lead';}
 const SLOTD={lead:'1. STAFFEL (lead)',high:'2. STAFFEL (right, stepped up)',low:'3. STAFFEL (left, stepped down)'},POSD={lead:'Kettenführer of the lead Kette',second:'right wing of the second Kette',tail:'Kettenhund, left wing of the rear Kette'};
 const SLOTN={lead:'LEAD SQUADRON',high:'HIGH SQUADRON',low:'LOW SQUADRON'},POSN={lead:'lead element (lead crew)',second:'second element',tail:'tail-end'};
@@ -321,7 +321,7 @@ function drawMap(cv,o,vi,vo){
   const offs=liveMap?[]:(camp.offers||[]);
   offs.forEach((of,i)=>{const T=TGT[of.t],sel=i===selO;g.fillStyle=sel?'#ffc24a':'#d9a23a';g.beginPath();g.arc(X(T.x),Y(T.y),sel?16:12,0,6.283);g.fill();
     g.fillStyle='#1a1a10';g.font='bold 18px Courier New';g.fillText(String(i+1),X(T.x)-5,Y(T.y)+6);});
-  if(curTh!=='fic'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';TGT.forEach(T=>{if(!offs.some(o=>TGT[o.t]===T))g.fillText(JV?T.n.replace(/ (Airfield|Harbour|Invasion Convoy|Oil Refinery)$/,''):T.n.split(' ').slice(-1)[0],X(T.x)+6,Y(T.y)+4);g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
+  if(curTh!=='fic'&&!liveMap){g.fillStyle='rgba(235,225,190,.8)';g.font='12px Courier New';const nt=[];TGT.forEach(T=>{const o=offs.some(o=>TGT[o.t]===T),x=X(T.x),y=Y(T.y);if(!o&&!(LBR&&nt.some(q=>Math.abs(q[0]-x)<95&&Math.abs(q[1]-y)<13))){nt.push([x,y]);g.fillText(JV?T.n.replace(/ (Airfield|Harbour|Fleet Harbour|Invasion Convoy|Oil Refinery|Oil Refineries|Oil Fields|Coastal Batteries)$/,''):T.n.split(' ').slice(-1)[0],x+6,y+4);}g.fillRect(X(T.x)-2,Y(T.y)-2,4,4);});}
 }
 function showWake(){$('screen').classList.remove('brief');
   const c=camp,h=pick(['0300','0315','0330','0345','0400']);
@@ -329,7 +329,7 @@ function showWake(){$('screen').classList.remove('brief');
   $('card').innerHTML=DE?`<div class="mtitle" style="font-size:24px">WECKEN · ${h.slice(0,2)}.${h.slice(2)} UHR</div>
   <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['The Unteroffizier vom Dienst bangs on the door of the farmhouse loft. "Raus! Einsatz! Briefing in the château in forty minutes."','A torch in your face. "Willi. Up. We fly today."','Rain drips through the barn roof onto your blanket. Somebody is already lacing his flying boots.','A cock crows in the yard. French farm dogs bark at the lorries rolling in.'])}<br><i style="opacity:.8">${pick(['Ersatzkaffee again. It tastes of acorns.','Real Bohnenkaffee and white bread. That means a long one.','The French farmer\'s wife watches the lorries in silence.','Nobody talks much over the Kommissbrot.','A letter from home is still unopened in your pocket.'])}</i></p>`
   +`<p style="font-size:12px;opacity:.75">Feindflug ${c.m+1} of ${tourN()} · ${fmtDate(c.date)}</p><button id="wk" class="pri">TO THE BRIEFING (GEFECHTSSTAND)</button>`:`<div class="mtitle" style="font-size:24px">${h} HOURS</div>
-  <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['A flashlight in your face. "Mission today. Breakfast in thirty."','The CQ shakes your bunk. "Up. Briefing at five."',...(JV?['Rain hammers on the palm roof. A gecko calls from the rafters.','Already too warm. You untangle yourself from the mosquito net.']:['Rain on the tin roof. Somebody is already coughing in the dark.','Cold Nissen hut. The stove went out hours ago.'])])}<br><i style="opacity:.8">${pick(JV?['Rice and tinned beef again.','The coffee is the best in the world. Nobody enjoys it.','The Dutch cook has given you two eggs each. That means a long one.','Nobody talks much at breakfast.']:['Powdered eggs again.','Real eggs. That means a long one.','Coffee tastes like the stove.','Nobody talks much at breakfast.'])}</i></p>
+  <p style="font-size:13px;line-height:1.6;margin:12px 0">${pick(['A flashlight in your face. "Mission today. Breakfast in thirty."','The CQ shakes your bunk. "Up. Briefing at five."',...(JV?LBR?['Rain hammers on the tent. Somebody has already emptied his boots of crabs.','Already too warm. You untangle yourself from the mosquito net.']:['Rain hammers on the palm roof. A gecko calls from the rafters.','Already too warm. You untangle yourself from the mosquito net.']:['Rain on the tin roof. Somebody is already coughing in the dark.','Cold Nissen hut. The stove went out hours ago.'])])}<br><i style="opacity:.8">${pick(LBR?['Powdered eggs and tinned beef again.','Two canteens each instead of one. That means a long one.','The coffee tastes of the drum it was boiled in.','Nobody talks much at breakfast.']:JV?['Rice and tinned beef again.','The coffee is the best in the world. Nobody enjoys it.','The Dutch cook has given you two eggs each. That means a long one.','Nobody talks much at breakfast.']:['Powdered eggs again.','Real eggs. That means a long one.','Coffee tastes like the stove.','Nobody talks much at breakfast.'])}</i></p>
   <p style="font-size:12px;opacity:.75">Mission ${c.m+1} of ${tourN()}</p>
   <button id="wk" class="pri">TO THE BRIEFING ROOM</button>`;
   $('wk').addEventListener('click',()=>showMap(true));
@@ -369,7 +369,7 @@ function showMap(reveal){
     $('mi').innerHTML=`<div style="position:relative;text-align:left;background:${paper};color:${ink};font-family:'Courier New',monospace;font-size:11.5px;line-height:1.42;padding:12px 12px 14px;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-.4deg)">
      <div style="position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid ${stc};color:${stc};font-weight:bold;padding:1px 6px;letter-spacing:2px;font-size:12px;opacity:.85">${stamp}</div>
      <div style="position:absolute;right:22px;top:36px;transform:rotate(-7deg);border:2px solid #a8221a;color:#a8221a;font-weight:bold;padding:0 5px;letter-spacing:${DE?1:3}px;font-size:${DE?9.5:11}px;opacity:.6">${DE?'GEHEIME<br>KOMMANDOSACHE':'SECRET'}</div>
-     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR"<br>GEFECHTSSTAND<br>LILLE-VENDEVILLE<br>GESCHWADERBEFEHL':JV?'19TH BOMBARDMENT GROUP<br>'+(BASE&&jvBase())+' · FIELD ORDER':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
+     <div style="font-size:10px;letter-spacing:1px;padding-right:96px">${DE?'KG 53 "LEGION CONDOR"<br>GEFECHTSSTAND<br>LILLE-VENDEVILLE<br>GESCHWADERBEFEHL':JV?(LBR?'307TH BOMBARDMENT GROUP (H)<br>':'19TH BOMBARDMENT GROUP<br>')+(BASE&&jvBase())+' · FIELD ORDER':'HQ 8TH AIR FORCE · FIELD ORDER'} No. ${100+c.m*3+selO}<br>${fmtDate(c.date).toUpperCase()}</div>
      ${o.ev?`<div style="color:#a8221a;font-weight:bold;letter-spacing:2px;margin-top:4px">OPERATION: ${o.ev.toUpperCase()}</div>`:''}
      <div style="font-size:15px;font-weight:bold;margin:4px 0 2px;max-width:68%">${DE?'EINSATZBEFEHL · FEINDFLUG':'MISSION'} ${c.m+1}: ${T.n.toUpperCase()}</div>
      ${T.note?`<i>${T.note}</i>`:''}
@@ -378,7 +378,7 @@ function showMap(reveal){
      ${fo(3,SEC[2],`${DE?'Wetterflieger report: ':''}${WXN[o.wx]}. ${fcText(o).replace('<br>','. ')}.${bad?' Target may be covered; base may close in later.':''}`)}
      ${fo(4,SEC[3],DE&&o.wx==='night'?'Night raid: no fighter escort. Navigation lights out at the coast, and stay dark until you are home.':DE?`Bf 109 E of JG 26 and JG 51, close escort ${dT<er?'to the target and back':'<b>must turn back before the target: red fuel light</b>'} (range ${er} km). Rendezvous over Cap Gris-Nez.${o.ev?'<br>Every Gruppe of Luftflotte 2 flies today.':''}`:JV?'None. No friendly fighter can fly that far. Your guns are the escort.'+(o.ev?'<br>Every ship that can still fly goes today.':''):`${escName()} escort ${dT<er?'to the target and back':'<b>turns back before the target</b>'} (range ${er} km).${o.ev?'<br>Every group in the 8th Air Force flies today.':''}`)}
      ${fo(5,SEC[4],JV?`Take off from ${jvBase()}. Out on the ${COAST[selIn].nm.toLowerCase().replace('direct','direct track')}, home on the ${COAST[selOut].nm.toLowerCase().replace('direct','direct track')}. Choose below.`:`In over the ${COAST[selIn].nm}, out over the ${COAST[selOut].nm}. Choose below.`)}
-     ${fo(6,SEC[5],DE?`Your aircraft: <b>${SLOTD[o.slot||(o.slot=pickSlot())]}, ${POSD[o.pos||(o.pos=pickPos())]}</b>.<br>The Gruppe flies in three Staffeln of three Ketten (V of three). New crews fly as Kettenhund on the wing.${fBoardDE(o.slot,o.pos)}`:`Your ship: <b>${JV?((o.slot='lead'),'ONE FLIGHT'):SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.${JV?'<br>Five or six ships, that is all there is. New crews fly at the tail; experience moves you forward.'+jvBoard(o.pos):'<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.'+fBoard(o.slot,o.pos)}`)}
+     ${fo(6,SEC[5],DE?`Your aircraft: <b>${SLOTD[o.slot||(o.slot=pickSlot())]}, ${POSD[o.pos||(o.pos=pickPos())]}</b>.<br>The Gruppe flies in three Staffeln of three Ketten (V of three). New crews fly as Kettenhund on the wing.${fBoardDE(o.slot,o.pos)}`:`Your ship: <b>${JV&&!LBR?((o.slot='lead'),'ONE FLIGHT'):SLOTN[o.slot||(o.slot=pickSlot())]}, ${POSN[o.pos||(o.pos=pickPos())]}</b>${o.slot==='low'&&o.pos==='tail'?' — "Purple Heart Corner"':''}.${JV&&!LBR?'<br>Five or six ships, that is all there is. New crews fly at the tail; experience moves you forward.'+jvBoard(o.pos):'<br>Squadrons rotate lead, high and low each mission. New crews fly at the tail; experience moves you forward.'+fBoard(o.slot,o.pos)}`)}
      ${DE?'<div style="margin-top:9px;font-size:10.5px">F.d.R. (certified true copy)<br>gez. <span style="font-family:Georgia,serif;font-style:italic;font-size:13px">Der Kommodore</span> · Verteiler: I./KG 53, Stab</div>':''}
      <div style="margin-top:10px;font-family:Georgia,serif;font-style:italic;color:#3a2f8a;font-size:12.5px;transform:rotate(-1deg)">${o._re}</div></div>`;
     if(false)$('mi').innerHTML=card('TARGET',`<b>${T.n}</b>${T.date?` (${T.date})`:''}${T.note?`<br><i style="opacity:.85">${T.note}</i>`:''}<br>Route ${L} km · ${dT} km out${ty==='div'?'<br><span style="color:#7ab8ff">Feint toward this target, turn back at the IP. No bombing.</span>':''}`)
@@ -432,7 +432,7 @@ const dcol=v=>v<=0?'#1a1a1a':v>66?'#8a9660':v>33?'#d9a23a':'#d9482e';
 function drawDmg(time){
   dctx.clearRect(0,0,184,124);dctx.fillStyle='rgba(10,14,6,.5)';dctx.fillRect(0,0,184,124);
   const R=(c,x,y,w,h)=>{dctx.fillStyle=c;dctx.fillRect(x,y,w,h);};
-  R(dcol(P.wl),8,56,76,18);R(dcol(P.wr),100,56,76,18);R(dcol(P.hull),84,12,16,86);R(dcol(P.tail),66,96,52,9);
+  R(dcol(P.wl),8,56,76,18);R(dcol(P.wr),100,56,76,18);R(dcol(P.hull),84,12,16,86);R(dcol(P.tail),66,96,52,9);if(LBR){R(dcol(P.tail),60,90,6,21);R(dcol(P.tail),118,90,6,21);}   /* B-24: dua sirip */
   for(let i=0;i<4;i++){
     const x=[24,56,128,160][i];
     dctx.fillStyle=dcol(P.e[i]);dctx.beginPath();dctx.arc(x,50,9,0,6.283);dctx.fill();
@@ -441,7 +441,7 @@ function drawDmg(time){
   if(P.leak[0])R('#9ad0ff',14,76,64,3);if(P.leak[1])R('#9ad0ff',106,76,64,3);
   dctx.font='bold 9px monospace';dctx.textAlign='left';dctx.fillStyle=fuel<.15?((time*4|0)%2?'#ff5a3c':'#7a2a1a'):fuel<.3?'#d9a23a':'#e8e4d0';dctx.fillText('FUEL '+Math.round(fuel*100)+'%',6,118);
   const TP=[[92,34],[92,76],[82,60],[102,64],[92,102],[92,12],[81,26],[92,50]];
-  TP.forEach(([x,y],i)=>{const jam=STN[i]&&STN[i].jam>0;dctx.lineWidth=1.6;dctx.strokeStyle=jam?'#ff5a3c':'#e8e4d0';dctx.fillStyle=i===cur?'#ffc24a':'rgba(10,14,6,.85)';dctx.beginPath();dctx.arc(x,y,5.5,0,6.283);dctx.fill();dctx.stroke();dctx.fillStyle=i===cur?'#1a1a10':'#e8e4d0';dctx.font='bold 7px Courier New';dctx.textAlign='center';dctx.fillText(String(i+1),x,y+2.6);});
+  TP.forEach(([x,y],i)=>{if(GOFF.has(i))return;const jam=STN[i]&&STN[i].jam>0;dctx.lineWidth=1.6;dctx.strokeStyle=jam?'#ff5a3c':'#e8e4d0';dctx.fillStyle=i===cur?'#ffc24a':'rgba(10,14,6,.85)';dctx.beginPath();dctx.arc(x,y,5.5,0,6.283);dctx.fill();dctx.stroke();dctx.fillStyle=i===cur?'#1a1a10':'#e8e4d0';dctx.font='bold 7px Courier New';dctx.textAlign='center';dctx.fillText(String(i+1),x,y+2.6);});
 }
 let lastK=-1,lastHp=-1,lastF=-1,lastY=-1;
 const cmx=$('cmp').getContext('2d');
@@ -468,7 +468,7 @@ function updGname(){
 function updateHud(){updGname();
   if(stats.kills!==lastK||YOU.kills!==lastY){lastK=stats.kills;lastY=YOU.kills;$('kills').textContent=stats.kills;$('mine').textContent=YOU.kills?`(you ${YOU.kills})`:'';}
   const h=Math.round(P.hp);if(h!==lastHp){lastHp=h;const b=$('hpbar');b.style.width=h+'%';b.style.background=h>60?'#8a9660':h>30?'#d9a23a':'#d9482e';}
-  const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`${DE?'HEINKELS':'FORTRESS'} ${fl}/5`;}
+  const fl=fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=`${DE?'HEINKELS':LBR?'LIBERATOR':'FORTRESS'} ${fl}/5`;}
   const hb=document.querySelector('#heat i');hb.style.width=(heat*100)+'%';hb.style.background=over?'#ff5a3c':heat>0.7?'#ff9a3a':'#ffc24a';
   const S=STN[cur],hl=$('heatl');{const f=$('fire').style;f.setProperty('--ht',heat.toFixed(2));f.setProperty('--hc',over?'#ff5a3c':heat>.7?'#ff9a3a':'#ffc24a');}hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':S.rl>0?'RELOADING':DE?S.ammo+' / '+DRUM:'';hl.classList.toggle('warn',over||S.jam>0);
   $('clr').style.display=(state==='play'&&S.jam>0&&(!RUT.on||RUT.tk)&&!ckOn)?'block':'none';

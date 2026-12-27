@@ -34,7 +34,7 @@ function voxMerge(){for(const k of Object.keys(VOX.buf).sort()){const m=k.match(
     const d=A.length/A.sampleRate;for(const t in VOX.idx[k])VOX.idx[b][t]=[VOX.idx[k][t][0]+d,VOX.idx[k][t][1]];VOX.buf[b]=N;}
   else if(X){VOX.buf[b]=X;VOX.idx[b]=VOX.idx[k];}
   delete VOX.buf[k];delete VOX.idx[k];}}
-const VALIAS=DE?{'Anton':'Pilot','Air-Sea Rescue':'Messerschmitt','Observer':'Karl','Bombardier':'Karl','Navigator':'Karl','Intercom':'Willi','Escort':'Messerschmitt'}:{'Fortress 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
+const VALIAS=DE?{'Anton':'Pilot','Air-Sea Rescue':'Messerschmitt','Observer':'Karl','Bombardier':'Karl','Navigator':'Karl','Intercom':'Willi','Escort':'Messerschmitt'}:{'Fortress 1':'Pilot','Liberator 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
 function voxKeys(I,t){
   if(I[t])return[t];
   if(CHK[t])return CHK[t].every(x=>I[x])?CHK[t]:null;

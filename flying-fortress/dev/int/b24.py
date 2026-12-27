@@ -31,13 +31,15 @@ bel=lambda xs,ys:np.interp(X,xs,ys)+24+wv
 m1=(Y>725)&(Y<872);b1=bel([100,140,230,300,440,640,850,1000,1014],[850,790,778,764,744,730,730,745,820]);m2=(Y>=872);b2=bel([118,130,190,280,480,560,760,870,960,1024],[960,893,882,875,875,878,894,914,930,990])
 for m,q in((m1,b1),(m2,b2)):wt=np.where(m,wt*np.clip((q-Y)/5+.5,0,1),wt)
 fin=(Y>132)&(Y<440)&(X>338)&(X<592);wt=np.where(fin,0,wt)
-gry=np.array([132,137,140])*(1+hp)[...,None];od=np.array([80,78,50])*(1+hp*1.1)[...,None]
+gry=np.array([132,137,140])*(1+hp)[...,None];od=np.array([62,62,42])*(1+hp*1.1)[...,None]
 y=od*(1-wt[...,None])+gry*wt[...,None];y*=(1+.09*nz+.016*fine)[...,None]
 # pudar matahari tropika di atas, kotoran di bawah
 x=np.where(work[...,None],y,x)
-for q in((294,781,338,793),(794,927,842,939),(162,943,202,973),(932,796,970,825)):   # tingkap kecil: kaca gelap
-    a,b_,c,e=[int(v*2) for v in q];o=orig[b_:e,a:c];m=(o[...,2]-o[...,0]>34)&(o.mean(2)>70);x[b_:e,a:c][m]=o[m]*np.array([.34,.40,.44])
+for q in((294,781,338,793),(794,927,842,939)):   # tingkap kecil: kaca gelap
+    a,b_,c,e=[int(v*2) for v in q];o=orig[b_:e,a:c];m=(o[...,2]-o[...,0]>34)&(o.mean(2)>70);x[b_:e,a:c][m]=o[m].mean(1)[:,None]*np.array([.30,.35,.37])
 ty=base&(xx<770)&(sat<70);x[ty]=np.stack([L*1.0+26,L*1.02+28,L*.80+18],2)[ty]
+wl=base&(xx>=1020)&(xx<=1270);x[wl]=np.stack([L*.95,L*.94,L*.90],2)[wl]   # tayar dan rim: kelabu, bukan biru
+nb=base&(xx>1270)&(x[...,2]>x[...,0]+8)&(L>14);x[nb]=np.stack([L*1.35+6]*3,2)[nb]*np.array([1.0,1.0,.70])   # tapak turret dan bahagian lain: biru Navy -> olive
 T=Image.fromarray(x.clip(0,255).astype('uint8'));dr=ID.Draw(T);navy=(30,36,62);wh=(226,226,218)
 def star(cx,cy,r,rot=0,flip=1):
     cx*=2;cy*=2;r*=2;t=r/6;w=r;h=r/2
@@ -161,6 +163,27 @@ for sg in(1,-1):
         for t in((0,1,2),(0,2,3)):P.append([q[k] for k in t]);N.append([nn]*3);U.append([[.44+q[k][2]*.004,.484] for k in t])
 cat['doorN']={'tex':[np.array(P),np.array(N),np.array(U)]}
 # ---------- keluaran ----------
+# jurang antara pintu ruang bom dan rasuk tengah ditutup: jalur kulit |x| .07-.21, uv ikut tepi pintu
+import trimesh as _tm
+_one=lambda v:v if len(v)==3 and np.asarray(v[2]).ndim==3 and np.asarray(v[2]).shape[-1]==2 else [np.concatenate(z) for z in zip(*[_one(x) if np.asarray(x[0]).ndim==3 else [np.asarray(y)[None] for y in x] for x in v])]
+_h=[np.concatenate(z) for z in zip(_one(cat['hull']['tex']),_one(cat['doorC']['tex']))]
+_P=np.array(_h[0]).reshape(-1,3);_RM=_tm.ray.ray_pyembree.RayMeshIntersector(_tm.Trimesh(_P,np.arange(len(_P)).reshape(-1,3),process=False))
+def _yb(x,z):
+    l,a_,b_=_RM.intersects_location([[x,-4,z]],[[0,1.,0]],multiple_hits=False);return l[0][1] if len(l) and l[0][1]<-1.2 else None
+_dv=_one(cat['doorC']['tex'])
+_Q=np.array(_dv[0]).reshape(-1,3);_U=np.array(_dv[2]).reshape(-1,2);_o=[[],[],[]]
+_zs=np.linspace(-4.30,.86,15)
+for _s in(-1,1):
+    G_=[]
+    for z in _zs:
+        zc=min(max(z,-4.15),.66);a0=_yb(_s*.05,zc);a1=_yb(_s*.24,zc);c_=_Q[:,0]*_s>.1;k_=np.argmin(np.where(c_,np.abs(_Q[:,2]-z)+np.abs(np.abs(_Q[:,0])-.24)*2,9e9));G_.append([(np.array([_s*.062,a0-.004,z]),_U[k_]),(np.array([_s*.235,a1-.004,z]),_U[k_])])
+    for i_ in range(len(G_)-1):
+        q=[G_[i_][0],G_[i_][1],G_[i_+1][1],G_[i_+1][0]]
+        for tr in((0,1,2),(0,2,3)):
+            n_=np.cross(q[tr[1]][0]-q[tr[0]][0],q[tr[2]][0]-q[tr[0]][0]);tr=tr if n_[1]<0 else tr[::-1];n_=np.array([_s*.12,-1,0])
+            for L_,w in zip(_o,([q[j][0] for j in tr],[n_]*3,[q[j][1] for j in tr])):L_.append(np.array(w))
+cat['doorC']['tex']=[np.concatenate([np.array(a_),np.array(b_)]) for a_,b_ in zip(_dv,_o)]
+print('jalur perut',len(_o[0]))
 OUT={'meshes':{},'mats':{'tex':{'tex':'b24_tex.png'},'gun':{'tex':'b24_gun.png'},'cab':{'tex':'b24_pal.png'},'glass':{'blend':True}}};b64=lambda a,t:base64.b64encode(np.asarray(a,t).tobytes()).decode()
 def simp(v,t,e,wu,wn,fl):
     M=np.round(np.concatenate([np.reshape(q,(-1,w)) for q,w in zip(v,(3,3,2))],1),4);u,ix=np.unique(M,axis=0,return_inverse=True);ix=ix.reshape(-1)

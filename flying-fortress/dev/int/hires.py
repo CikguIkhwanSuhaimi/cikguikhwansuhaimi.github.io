@@ -30,7 +30,7 @@ def dials(col,n,seed):
                 q.arc([x-R*.90,y-R*.90,x+R*.90,y+R*.90],200,262,fill=(46,50,54),width=3*k)
     for p in[(7*k*2,)*2,(W-14*k,14*k),(14*k,W-14*k),(W-14*k,W-14*k)]:z=6*k;q.ellipse([p[0]-z,p[1]-z,p[0]+z,p[1]+z],fill=(140,138,130));q.line([p[0]-z*.7,p[1],p[0]+z*.7,p[1]],fill=(60,60,56),width=2*k)
     return im.resize((T,T),Image.LANCZOS)
-for f in('us','de'):
+for f in(sys.argv[1:] or('us','de','lb')):
     a=Image.open(f'int_{f}.png').convert('RGB')
     if a.size[0]!=1024:a=Image.open(f'int_{f}_1k.png').convert('RGB')
     else:a.save(f'int_{f}_1k.png')

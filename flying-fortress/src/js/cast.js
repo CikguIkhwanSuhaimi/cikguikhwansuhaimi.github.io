@@ -49,10 +49,10 @@ const tkMe=()=>TQ.L[TQ.me];
 function tkPose(q){const T=q.T,u=Math.min(1,q.s/T.L);T.curve.getPointAt(u,_tp);T.curve.getTangentAt(u,_tt);return{x:_tp.x,z:_tp.z-WPIV.z,psi:Math.atan2(-_tt.x,-_tt.z),v:q.v};}   /* laluan = kedudukan RODA utama; kapal dipusing pada WPIV, jadi titik bingkai ialah roda - WPIV.z (dulu tersasar sampai 11 m dari jalan bila menghadap belakang) */
 function castTakeStep(dt){if(!CAST.on)return;CAST.t+=dt;if(dt)tkQStep(dt);
   for(const w of CAST.L){let c=w.cst;if(!c)continue;
-    if(c.ph==='taxi'){const p=tkPose(c.q);castPut(w,p.x,3.4,p.z,p.psi,tkAtt(p.v),0);continue;}
+    if(c.ph==='taxi'){const p=tkPose(c.q);castPut(w,p.x,AGH(),p.z,p.psi,tkAtt(p.v),0);continue;}
     if(c.ph==='roll'){c.v=Math.min(72,c.v+2.9*dt);c.z-=c.v*dt;if(c.v>TK_ROT){c.y+=Math.min(9,(c.v-TK_ROT)*.55)*dt;if(c.y>8)castGear(w,false);}if(c.y>40)c.ph='air';castDust(w,c.v);}
     else if(c.ph==='air'){c.v=Math.min(78,c.v+1.2*dt);c.z-=c.v*dt;c.y+=4.2*dt;c.yaw+=(-.25-c.yaw)*dt*.05;}
-    castPut(w,c.x,3.4+c.y,c.z,c.yaw,c.ph==='air'?.07:tkAtt(c.v),c.ph==='air'?c.yaw*-.6:0);
+    castPut(w,c.x,AGH()+c.y,c.z,c.yaw,c.ph==='air'?.07:tkAtt(c.v),c.ph==='air'?c.yaw*-.6:0);
     if(c.ph==='air'&&c.z<-airfield.position.z-4500)w.m.visible=false;}}
 /* ---- landing: litar. Kapal pecah (peel-off) atas padang -> downwind -> pusing final -> final ---- */
 const LC={R:450,v:66,vin:72,zb:-250,Yov:300,gb:6,tmin:4,Dp:0,peel:false,eMe:0};
@@ -105,7 +105,7 @@ function castLandStep(dt){if(!CAST.on)return;
     let spd=p.v;if(p.ph==='stop'&&c.tx){const q=taxiPose(c.tx,u-67/6);x=q.x;z=q.z;yaw=q.psi;spd=q.v;}
     const att=p.ph==='app'?(p.sec==='fin'?.035:.02):tkAtt(p.ph==='stop'?spd:p.v);
     w.m.visible=z<9000;
-    castPut(w,x,3.4+p.y,z,yaw,att,p.bank);
+    castPut(w,x,AGH()+p.y,z,yaw,att,p.bank);
     if(p.ph==='roll'){castDust(w,p.v);if(!c.td){c.td=1;for(let i=0;i<6;i++){const q=w.m.getWorldPosition(_kv);spawnPart('smoke',q.x+rnd(-5,5),q.y-2.6,q.z,rnd(-2,2),rnd(.5,2),0,5,11,1.6,landV);}}}
     if(c.Tpk&&!c.pk&&LCK>c.Tpk){c.pk=1;afCrewTo(c.si);w.cut=true;}
     if(c.Ttd&&!c.sv&&LCK>c.Ttd){c.sv=1;afServe(c.si);}
