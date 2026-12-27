@@ -29,7 +29,7 @@ function tailSight(){if(DE||!KRON.v||!P.m.userData.gunPiv)return;const pv=P.m.us
 /* dipanggil dalam applyView selepas kamera turret ditetapkan */
 function realStep(hv,dt){const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on!==REAL.on){REAL.on=on;camera.near=on?.04:.3;camera.updateProjectionMatrix();document.body.classList.toggle('real',on);if(!on)for(const pv of P.m.userData.gunPiv||[])if(pv.userData.gh)pv.userData.gh(0);}
   {const p6=!DE&&P.m.userData.gunPiv&&P.m.userData.gunPiv[6];if(p6&&p6.position.x*RY.sd<0&&!(on&&cur===6)){p6.position.x*=-1;chkSwap(RY.sd);}}
-  if(!on)return false;const k=cur,pv=P.m.userData.gunPiv[k],u=pv.userData;if(!DE&&k===1)krBall(pv);
+  if(!on)return false;{const s=gnS(cur);if(s.p||s.q){camera.rotateX(s.p);camera.rotateY(s.q);}}const k=cur,pv=P.m.userData.gunPiv[k],u=pv.userData;if(!DE&&k===1)krBall(pv);
   if(k===6){const x=TURRETS[6].side*Math.abs(pv.position.x);if(pv.position.x!==x){pv.position.x=x;chkSwap(TURRETS[6].side);}}
   /* laras tepat ke arah pandangan (kapal berskala z, jadi arah tempatan dibetulkan) */
   _rlA.set(0,0,-1).applyQuaternion(camera.quaternion).applyQuaternion(P.m.getWorldQuaternion(_rlQ).invert());_rlA.z/=BZ;_rlA.normalize();u.yw=Math.atan2(-_rlA.x,-_rlA.z);u.pt=Math.asin(clamp(_rlA.y,-1,1));pv.quaternion.setFromEuler(_rlE.set(u.pt,u.yw,0));
@@ -38,13 +38,13 @@ function realStep(hv,dt){const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on
   else if(k===5&&!DE){chinSight();chS.updateWorldMatrix(true,false);_rlB.set(0,.004,.03);chS.localToWorld(_rlB);P.m.worldToLocal(_rlB);}
   else{const e=REYE[k];_rlB.set(e[0],e[1],e[2]);pv.updateMatrix();_rlB.applyMatrix4(pv.matrix);}
   if(HPF.ft>0&&HPF.e0){const q=HPF.ft*HPF.ft;_rlB.lerp(HPF.e0,q);}
-  camera.position.copy(P.m.localToWorld(_rlB));if(shake>.02)camera.position.y+=rnd(-1,1)*shake*.004;camera.position.y+=CU.y*.35;
+  camera.position.copy(P.m.localToWorld(_rlB));if(shake>.02)camera.position.y+=rnd(-1,1)*shake*.004;camera.position.y+=CU.y*.35;{const s=gnS(k);if(s.r)camera.position.addScaledVector(_rlA.set(0,0,1).applyQuaternion(camera.quaternion),s.r*.0035);}
   return true;}
 /* pipi kanan: senapang hidup beralih ke kanan, salinan statik di kiri */
 let chkL=null;function chkSwap(sd){const R=P.m.userData.gunR;if(R)R.visible=sd<0;const pv=P.m.userData.gunPiv[6];if(sd>0&&!chkL&&pv.children[0]){chkL=pv.children[0].clone();chkL.position.set(-Math.abs(pv.position.x),pv.position.y,pv.position.z);chkL.rotation.set(-.07,Math.PI/4,0,'YXZ');P.m.userData.gunGrp.add(chkL);}if(chkL)chkL.visible=sd>0;}
 /* tembakan dari muncung sebenar, menumpu pada titik pandang */
 function realShoot(){{const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}const k=cur,pv=P.m.userData.gunPiv[k];gnFire(k);const tw=pv.userData.mx||0;_rlA.set(tw?(GN.n%2?-tw:tw):0,0,(pv.userData.mz||-1)-.1);pv.updateWorldMatrix(true,false);pv.localToWorld(_rlA);
-  _rlB.set(0,0,-1).applyQuaternion(camera.quaternion);const s=.004*(1+2*hurtY);_rlB.x+=rnd(-1,1)*s;_rlB.y+=rnd(-1,1)*s;_rlB.normalize();const pg=CREW[k];if(pg){pg.jl=.09;pg.aimV=pg.aimV||new V3();pg.aimV.copy(_rlB);pg.aimT=.5;}
+  _rlB.set(0,0,-1).applyQuaternion(camera.quaternion);const s=.0032*(1+2*hurtY);_rlB.x+=rnd(-1,1)*s;_rlB.y+=rnd(-1,1)*s;_rlB.normalize();const pg=CREW[k];if(pg){pg.jl=.09;pg.aimV=pg.aimV||new V3();pg.aimV.copy(_rlB);pg.aimT=.5;}
   _rlB.multiplyScalar(420).add(camera.position).sub(_rlA).normalize();spawnBullet(NET.role==='client'?'cp':'p',_rlA,_rlB,720,1.25,1,YOU);stats.shots++;sndShot();shake=Math.max(shake,.13);}
 /* laras merah bila panas: bahan senapang sendiri */
 function realHeat(){const k=cur,G=P.m.userData.gunPiv;if(!G||!G[k]||!(REAL.on||RUT.tk))return;const pv=G[k],u=pv.userData;if(!u.gm){const m=pv.children.find(c=>c.isMesh&&!c.userData.dr);if(!m)return;const L=(Array.isArray(m.material)?m.material:[m.material]).map(x=>{const y=x.clone();const kx=x.customProgramCacheKey();const mz=(u.mz||-1)-m.position.z;y.onBeforeCompile=s=>{x.onBeforeCompile(s);s.uniforms.uMz={value:mz};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vHz;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHz=position.z;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHz;uniform float uMz;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=smoothstep(.36,.62,vHz/uMz);');};y.customProgramCacheKey=()=>kx+'hb';/* hanya laras yang berpijar, bukan badan senapang atau peluru */return y;});m.material=Array.isArray(m.material)?L:L[0];u.gm=L;u.gh=h=>{for(const y of L)if(y.emissive){klCol(740+h*560,y.emissive).multiplyScalar(h*h*(.25+.55*h));}};}

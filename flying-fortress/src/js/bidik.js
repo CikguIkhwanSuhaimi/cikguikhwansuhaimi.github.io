@@ -28,7 +28,7 @@ function hfThink(R,dt){if(!R.tk)return;if(!hfCan()){hfDrop();if(R.k===5&&rutBomb
   /* kepala tidak boleh lari jauh dari senapang */
   const mx=GLIM[R.k][4]<1.5?.42:.55;HPF.y=u.yw+clamp(angD(HPF.y,u.yw),-mx,mx);HPF.p=u.pt+clamp(HPF.p-u.pt,-mx,mx);const q=hfLim(R.k,HPF.y,HPF.p);HPF.y=q[0];HPF.p=q[1];
   if(!HPF.rdy)return;R.yaw=HPF.y;R.pit=HPF.p;
-  const g=CREW[R.k];g.aimV=g.aimV||new V3();g.aimV.set(0,0,-1).applyEuler(_hfE.set(HPF.p,HPF.y,0)).applyQuaternion(P.m.getWorldQuaternion(_hfQ));g.aimT=.5;g.burst=0;}
+  const g=CREW[R.k];g.aimV=g.aimV||new V3();g.aimV.set(0,0,-1).applyEuler(_hfE.set(HPF.p+rcP(R.k),HPF.y+rcQ(R.k),0)).applyQuaternion(P.m.getWorldQuaternion(_hfQ));g.aimT=.5;g.burst=0;}
 const rutCurBusy=(R,G)=>R.cur!==G;
 /* satu butir dari laras sebenar (bukan dari tengah skrin): serakan lebih besar daripada sight */
 function hfShoot(){if(!HPF.rdy)return;const pv=hfPv();if(!pv)return;{const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}

@@ -727,7 +727,7 @@ function flakNear(){const wx=weather==='over'||weather==='fog'?.7:weather==='nig
 /* asap flak kumpulan di hadapan: kita terbang menembusinya */
 function flakCloud(n){for(let k=0;k<n;k++){const x=rnd(-450,450),y=rnd(-60,90),z=rnd(-3200,-300);spawnPart('flak',x,y,z,(windV.x||0)*30,rnd(.2,1),0,rnd(12,20),14,rnd(22,32),SPEED);}}
 function flakBurst(x,y,z,real){
-  const d=Math.hypot(x,y,z),near=d<260;
+  const d=Math.hypot(x,y,z),near=d<260;if(d<420)dlAdd(_dlB.set(x,y,z),2.0,26,2400,.30);
   if(near&&state==='play')vib(22);
   spawnPart('flash',x,y,z,0,0,0,d<1200?16:30,6,0.16,SPEED);
   spawnPart('flak',x,y,z,rnd(-1,1)+(windV.x||0)*30,rnd(1,3),0,rnd(10,16),13,rnd(12,18),SPEED);

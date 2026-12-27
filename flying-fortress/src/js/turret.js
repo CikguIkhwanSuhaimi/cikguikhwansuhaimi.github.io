@@ -402,7 +402,7 @@ function extList(){
 
 /* ---------- interior: jalan antara turret ---------- */
 const interior=new THREE.Group();interior.visible=false;scene.add(interior);
-const iWL=new THREE.PointLight(0xffd9a0,0,11);camera.add(iWL);
+const iWL=new THREE.PointLight(0xffd9a0,0,11);scene.add(iWL);iWL.decay=2;
 const IPROF=[[0.06,-10.3],[0.7,-9.8],[1.25,-8.8],[1.62,-7.4],[1.76,-5.4],[1.8,-2],[1.8,3],[1.62,5.6],[1.3,8],[.95,10.2],[.62,11.8],[.3,12.9]];
 const iR=z=>{for(let k=0;k<IPROF.length-1;k++){const a=IPROF[k],b=IPROF[k+1];if(z>=a[1]&&z<=b[1])return(a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]))*.86;}return .3;};
 const iLift=z=>{const t=Math.max(0,Math.min(1,(z-3)/9.9));return[1+.28*t,.5*t*t];};

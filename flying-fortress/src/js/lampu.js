@@ -11,7 +11,7 @@ const lcs=(a,b,k)=>'#'+_lA.set(a).lerp(_lB.set(b),k).getHexString();
 function wxLerp(A,B,k){const L=(a,b)=>a+(b-a)*k,SN=seasonNow();scene.fog.density=L(A.fog,B.fog);scene.fog.color.copy(lC(A.fogc,B.fogc,k));
   hemi.intensity=L(A.hemi,B.hemi);hemi.color.copy(lC(A.hc||0xdfeeff,B.hc||0xdfeeff,k));hemi.groundColor.copy(lC(A.hg||0x6b7a62,B.hg||0x6b7a62,k));
   const by=B.sd[1]*(B.rl?1:SN.sy);SX.b.set(L(A.sd[0],B.sd[0]),L(A.sd[1],by),L(A.sd[2],B.sd[2])).normalize();SX.c.copy(lC(A.sc||0xfff0d0,B.sc||0xfff0d0,k));SX.i=L(A.sun,B.sun);SX.night=false;SX.dawn=k<1||!!B.rl;SX.day=!SX.dawn;
-  sunL.intensity=SX.i;sunL.color.copy(SX.c);sun.material.color.copy(lC(A.spc||0xffffff,B.spc||0xffffff,k));const ss=L(A.sunS,B.sunS);sun.scale.set(ss,ss,1);
+  sunL.intensity=SX.i;sunL.color.copy(SX.c);sun.material.color.copy(lC(A.spc||0xffffff,B.spc||0xffffff,k));const ss=L(A.sunS,B.sunS)*LGT.ss;sun.scale.set(ss,ss,1);
   cloudMul=L(A.cm,B.cm);wxGlare=L(A.gl,B.gl);ground.material.color.copy(lC(A.gnd||0xffffff,B.gnd||0xffffff,k));
   clouds.forEach(c=>{c.material.opacity=L(A.co,B.co);c.material.color.copy(lC(A.cc,B.cc,k));});
   drawSky(A.sky.map((s,i)=>lcs(s,B.sky[i],k)),lC(A.fogc,B.fogc,k).getHex());}
@@ -80,18 +80,18 @@ function lampStep(dt){if(!LP.g)lpInit();dawnStep(dt);const dk=dkF(),fl=state==='
     p.visible=K>.04;p.position.set(g.x+dx*D*.86,.24,g.z+dz*D*.86);p.rotation.y=Math.atan2(-dx,-dz);p.scale.set(20+D*.16,1,58+D*.55);p.material.opacity=.42*K;
     c.visible=dk>.3&&!(own&&(ckOn||FPV));if(c.visible){m.getWorldQuaternion(c.quaternion);const F=lpFix();c.position.copy(F.ld[0]).applyMatrix4(m.matrixWorld);c.rotateX(-.10);c.material.opacity=.13*dk*(1+scene.fog.density*900);}}}
 /* pangkalan: bahan tanpa cahaya (rumput, jalan, landasan) ikut gelap; dulu terang macam siang waktu malam */
-function afDark(dk){const on=(state==='takeoff'||state==='landing')&&airfield.visible;if(!on){if(LP.af){LP.af.forEach(o=>o.m.color.copy(o.c));LP.af=null;}return;}
+function afDark(dk){const on=(state==='takeoff'||state==='landing'||state==='menu'&&PB.on)&&airfield.visible;if(!on){if(LP.af){LP.af.forEach(o=>o.m.color.copy(o.c));LP.af=null;}return;}
   if(!LP.af){LP.af=[];const S=new Set(LP.pool.map(p=>p.material));airfield.traverse(o=>{if(!o.isMesh)return;let w=o;while(w&&w!==airfield){if(w.userData.net||fleet.some(T=>T.m===w))return;w=w.parent;}
       for(const m of [].concat(o.material))if(m.isMeshBasicMaterial&&m.color&&m.blending===THREE.NormalBlending&&!S.has(m)&&!m.isDisc&&m!==propDiscMat){S.add(m);LP.af.push({m,c:m.color.clone()});}});LP.ak=-1;}
-  const k=Math.round(dk*50)/50;if(k===LP.ak)return;LP.ak=k;const r=1-.86*k,g=1-.82*k,b=1-.72*k;LP.af.forEach(o=>o.m.color.setRGB(o.c.r*r,o.c.g*g,o.c.b*b));}
+  /* warna fajar pada rumput, tanah dan landasan (bahan Basic tidak terkena cahaya matahari berwarna) */const k=Math.round(dk*50)/50,gc=ground.material.color,q=1-k,ky=k+'|'+gc.getHex();if(ky===LP.ak)return;LP.ak=ky;const r=(1-.86*k)*(1+(gc.r-1)*q),g=(1-.82*k)*(1+(gc.g-1)*q),b=(1-.72*k)*(1+(gc.b-1)*q);LP.af.forEach(o=>o.m.color.setRGB(o.c.r*r,o.c.g*g,o.c.b*b));}
 /* ---- lampu kabin: meja, panel dan kubah malap; dail bercat radium ---- */
 const LMU={uLp:{value:(DE?[[-.30,1.02,-6.12,.34],[-.50,.22,-3.02,.40],[.52,.12,-6.02,.30],[-.60,.40,-5.92,.24],[0,.85,-.55,.75]]:[[0,.50,-7.55,.40],[-.50,.28,-1.36,.42],[-.60,.18,-8.68,.40],[-.42,.46,-4.74,.30],[0,1.05,2.3,.70]]).map(a=>new THREE.Vector4(...a))},uLq:{value:[0,1,2,3,4].map(()=>new THREE.Vector3())},uGl:{value:0},uTo:{value:new THREE.Vector4(0,0,0,0)},uTd:{value:new THREE.Vector3(0,0,-1)}};
 const LMQ=[[.22,.46,.36],[1.35,.86,.36],[1.35,.86,.36],[.85,.54,.24],[1.05,.42,.24]];
 const _nrA=new THREE.Color(1,1,1),_nrB=new THREE.Color(.42,.86,.56);
-function lampPatch(sh){sh.uniforms.uLp=LMU.uLp;sh.uniforms.uLq=LMU.uLq;sh.uniforms.uGl=LMU.uGl;sh.uniforms.uTo=LMU.uTo;sh.uniforms.uTd=LMU.uTd;const T='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
-  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec4 uLp[5];uniform vec3 uLq[5];uniform float uGl;uniform vec4 uTo;uniform vec3 uTd;\nvoid main() {');
+function lampPatch(sh){sh.uniforms.uLp=LMU.uLp;sh.uniforms.uLq=LMU.uLq;sh.uniforms.uGl=LMU.uGl;sh.uniforms.uTo=LMU.uTo;sh.uniforms.uTd=LMU.uTd;Object.assign(sh.uniforms,DLT.u);const T='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec4 uLp[5];uniform vec3 uLq[5];uniform float uGl;uniform vec4 uTo;uniform vec3 uTd;uniform vec4 uFp;uniform float uFr;uniform vec3 uFc;\nvoid main() {');
   if(!sh.fragmentShader.includes(T)){console.warn('lampPatch: sasaran tiada');return;}
-  sh.fragmentShader=sh.fragmentShader.replace(T,`if(uTo.w>.01){vec3 q=vec3(vOP.xy,vOP.z*${BZ.toFixed(6)});vec3 L=q-uTo.xyz;float d=length(L);vec3 l=L/max(d,.01);float c=dot(l,uTd),s=smoothstep(.945,.978,c)*.55+smoothstep(.978,.997,c)*.75;if(s>.001){vec3 fn=normalize(cross(dFdx(q),dFdy(q)));vec3 alb=min(diffuseColor.rgb/max(diffuse,vec3(.03)),vec3(1.0));outgoingLight+=alb*vec3(1.0,.88,.62)*2.3*s*uTo.w*(.30+.70*abs(dot(fn,l)))/(1.0+d*d*.35)*smoothstep(.10,.30,d);}}
+  sh.fragmentShader=sh.fragmentShader.replace(T,DLG+`if(uTo.w>.01){vec3 q=vec3(vOP.xy,vOP.z*${BZ.toFixed(6)});vec3 L=q-uTo.xyz;float d=length(L);vec3 l=L/max(d,.01);float c=dot(l,uTd),s=smoothstep(.945,.978,c)*.55+smoothstep(.978,.997,c)*.75;if(s>.001){vec3 fn=normalize(cross(dFdx(q),dFdy(q)));vec3 alb=min(diffuseColor.rgb/max(diffuse,vec3(.03)),vec3(1.0));outgoingLight+=alb*vec3(1.0,.88,.62)*2.3*s*uTo.w*(.30+.70*abs(dot(fn,l)))/(1.0+d*d*.35)*smoothstep(.10,.30,d);}}
   if(uGl>.01){vec3 alb=min(diffuseColor.rgb/max(diffuse,vec3(.03)),vec3(1.0));vec3 q=vec3(vOP.xy,vOP.z*${BZ.toFixed(6)});vec3 fn=normalize(cross(dFdx(q),dFdy(q)));for(int i=0;i<5;i++){vec3 L=uLp[i].xyz-q;float d=length(L),r=uLp[i].w;outgoingLight+=alb*uLq[i]*(.45+.55*abs(dot(fn,L/max(d,.01))))/(1.0+d*d/(r*r)*2.2)*smoothstep(r*3.4,r*.6,d);}
    float tl=floor((1.0-vUv.y)*4.0)*4.0+floor(vUv.x*4.0);if(tl==7.0||tl==8.0){float lm=dot(alb,vec3(.3,.6,.1));outgoingLight+=vec3(.36,.85,.50)*smoothstep(.26,.75,lm)*uGl*1.05;}}\n`+T);}
 function cabLamp(dk){const on=clamp((dk-.15)/.4,0,1)*(LIF.fl||1)*(!DE&&NY.el>0?.25:1);LMU.uGl.value=on;for(let i=0;i<5;i++)LMU.uLq.value[i].set(LMQ[i][0]*on,LMQ[i][1]*on,LMQ[i][2]*on);if(JR.m)JR.m.material.color.copy(_nrA).lerp(_nrB,on);}

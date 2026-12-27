@@ -1,4 +1,4 @@
-const VER=192,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=193,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -60,6 +60,8 @@ function softTex(inner,outer){
   g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);
 }
 const texSoft=softTex('rgba(255,255,255,1)','rgba(255,255,255,0)');
+/* kilat letupan: teras terang, tepi hilang perlahan (dulu bulatan bertepi macam belon) */
+const texGlow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);for(let i=0;i<=16;i++){const r=i/16;q.addColorStop(r,`rgba(255,255,255,${(Math.exp(-r*r*7.5)*(1-r)*(r<1?1:0)).toFixed(4)})`);}g.fillStyle=q;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
 const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex('rgba(255,250,225,1)','rgba(255,240,200,0)'),blending:THREE.AdditiveBlending,fog:false,depthWrite:false,transparent:true}));
 sun.position.copy(sunDir).multiplyScalar(5000);sun.scale.set(1500,1500,1);scene.add(sun);
 

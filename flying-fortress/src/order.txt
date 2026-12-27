@@ -29,6 +29,7 @@ snd3d
 grafik
 jejak
 bayang
+langit
 b17glb
 p51
 de
@@ -38,6 +39,7 @@ bay
 rutin
 kru
 hidup
+kilat
 muka
 kabin
 lubang
