@@ -748,6 +748,7 @@ function endMission(kind){juHome();
   if(SG.res&&SG.res.kind==='neut')kind='neut';
   recAdd(kind==='neut'?'down':kind||'land');
   kind=kind||'land';
+  MLD.sad=kind==='down'||kind==='neut'||(stats.lost||0)>0||CREW.some(g=>g.hurt===3)?1:0;
   state='end';firing=false;landPh='';
   if(coopQ){$('clr').style.display='none';$('hurt').style.opacity=0;lobEnd(kind);return;}
   if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down'||kind==='neut')endlessDebrief('down');else showShuttle(kind);return;}
