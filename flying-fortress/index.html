@@ -464,7 +464,7 @@ body.bs #radio{left:auto!important;right:calc(var(--sr) + 4px)!important;width:m
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=189,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=190,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -698,12 +698,13 @@ function fetch(u,o){const s=typeof u==='string'?u:'';if(o||!/^[\w.-]+\.(json|png
       return new Response(buf,{status:200,headers:{'content-type':ct||(/png$/.test(s)?'image/png':/jpg$/.test(s)?'image/jpeg':'application/json')}});}
     catch(e){LD.b-=got;throw e;}finally{clearTimeout(tm);}};
   return (async()=>{let er;for(const w of W){if(w)await new Promise(k=>setTimeout(k,w));try{const r=await once();LD.done++;return r;}catch(e){er=e;}}LD.fail.push(s);LD.err=String(er&&er.message||er);throw er;})().finally(()=>{LD.open--;LD.idle=performance.now();});}
-const ldReady=()=>(DE?HE.on:GLB.on)&&INT.ok&&['enemy','escort','p47','spit','hurri','zE'].every(k=>DE===(k==='spit'||k==='hurri'||k==='zE')?FMOD[k].on:true)&&!LD.open&&(!GX.ok||!GX.cl||GX.cl.rdy);
+const ldReady=()=>(DE?HE.on:GLB.on)&&INT.ok&&['enemy','escort','p47','spit','hurri','zE'].every(k=>DE===(k==='spit'||k==='hurri'||k==='zE')?FMOD[k].on:true)&&!LD.open;
 function ldFail(){const e=$('ldg');if(e.dataset.f)return;e.dataset.f=1;e.classList.add('bad');$('ldm').textContent='The aircraft did not load. Check your connection.';$('ldc').textContent=(LD.fail.join(', ')+' '+LD.err).trim().slice(0,140);}
 function ldEnd(){LD.up=false;const e=$('ldg');e.classList.add('out');setTimeout(()=>e.remove(),700);}
 /* dipanggil dari bingkai utama */
 function ldStep(){if(!LD.up)return;const n=performance.now();if($('ldg').dataset.f){try{for(const p of navigator.getGamepads())if(p&&p.buttons[0]&&p.buttons[0].pressed)location.reload();}catch(e){}return;}LD.p=Math.max(LD.p,Math.min(.99,LD.b/LD.tot));$('ldb').style.width=(LD.p*100).toFixed(1)+'%';$('ldp').textContent=Math.floor(LD.p*100)+'%';
-  if(ldReady()){if(!LD.rt)LD.rt=n;const w=state==='menu'&&!PB.on;if(n-LD.rt>(w?2500:350)){$('ldb').style.width='100%';ldEnd();}return;}
+  if(ldReady()){if(!LD.rt)LD.rt=n;const w=state==='menu'&&!PB.on,cl=GX.ok&&GX.cl&&!GX.cl.rdy;   /* awan yang belum siap dibakar hanya melambatkan (paling lama 6 s), tidak pernah dikira gagal */
+    if(n-LD.rt>(cl?6000:w?2500:350)){$('ldb').style.width='100%';ldEnd();}return;}
   if(LD.fail.length&&!LD.open||LD.n&&!LD.open&&n-LD.idle>9000)ldFail();}
 addEventListener('unhandledrejection',e=>{const m=e.reason&&e.reason.message;if(m&&LD.up&&!LD.err)LD.err=String(m).slice(0,120);});
 if(DE)$('ldh').textContent='BATTLE OF BRITAIN';
