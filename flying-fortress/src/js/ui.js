@@ -478,6 +478,8 @@ function updateHud(){updGname();
     if(i!==cur&&state==='play')for(const f of fighters){if(f.state==='fly'&&inArc(i,f.m.position)&&f.m.position.length()<650){ping=true;break;}}
     b.classList.toggle('ping',ping);
   });
+  /* pandangan kru: amaran yang sama pada nama orang yang memegang senapang di sektor itu */
+  if(RUT.on)for(const b of $('rutbar').querySelectorAll('button')){const k=RUTA[+b.dataset.r].k;let ping=false;if(k<8&&k!==RUT.k&&state==='play')for(const f of fighters){if(f.state==='fly'&&f.m.position.length()<650&&inArc(k,f.m.position)){ping=true;break;}}if(b.classList.contains('ping')!==ping)b.classList.toggle('ping',ping);}
   // silau matahari
   const gl=$('glare');camera.getWorldDirection(tmp);const dp=tmp.dot(sunDir);
   if(dp>0.86&&!ckOn){tmp2.copy(sunDir).multiplyScalar(1000).project(camera);

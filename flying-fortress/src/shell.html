@@ -222,7 +222,13 @@ body.stg #screen:has(>.basec){background:none;overflow:hidden}
 /* joystick: tanda butang dan fokus menu */
 body.gp [data-gp],body.gp #turrets,body.gp #rutbar{overflow:visible!important}body.gp [data-gp]::after{content:attr(data-gp);position:absolute;right:-5px;top:-9px;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#f3ecd8;color:#17140b;font:700 12.5px/20px "HUD",sans-serif;letter-spacing:0;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;z-index:3;white-space:nowrap}
 body.gp #hbtn button,body.gp #egx,body.gp #mdx,body.gp #obx,body.gp #egd button,body.gp #hicons button,body.gp #hctx button,body.gp #nvgo,body.gp #nvx,body.gp #rgx,body.gp #rgkey,body.gp #rgo button,body.gp #bsui button{position:relative}body.gp #fire[data-gp]::after{right:0;top:-4px}body.gp #hbtn [data-gp]::after{right:2px;top:-11px;height:17px;line-height:17px;font-size:11px}body.gp #hicons [data-gp]::after{top:-7px;right:auto;left:50%;transform:translateX(-50%);height:15px;line-height:15px;padding:0 5px;font-size:10px}
-body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turrets [data-gp]::after,body.gp #rutbar [data-gp]::after{right:auto;left:50%;transform:translateX(-50%);top:-14px;height:17px;line-height:17px;font-size:11px}
+body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turrets [data-gp]::after{right:auto;left:50%;transform:translateX(-50%);top:-14px;height:17px;line-height:17px;font-size:11px}
+body.gp #turrets,body.gp #rutbar{padding-left:34px;padding-right:34px}body.gp #turrets::before,body.gp #turrets::after,body.gp #rutbar::before,body.gp #rutbar::after{position:absolute;top:50%;transform:translateY(-50%);min-width:26px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:10px;background:#f3ecd8;color:#17140b;font:700 12px/20px "HUD",sans-serif;text-align:center;pointer-events:none}body.gp #turrets::before,body.gp #rutbar::before{content:attr(data-l);left:4px}body.gp #turrets::after,body.gp #rutbar::after{content:attr(data-rr);right:4px}body.gp #turrets button{font-size:11.5px;letter-spacing:0}
+body.gp #hbtn [data-gp]::after,body.gp #hicons [data-gp]::after{transition:opacity .6s}body.gpq #hbtn [data-gp]::after,body.gpq #hicons [data-gp]::after{opacity:0}
+body.rut:not(.tk) #turrets{display:none!important}body:has(#pause.on) #callout{opacity:0}
+#rutbar button.ping{animation:pg .7s ease-in-out infinite}
+body.rbm{--rb:58px}body.rbm #rutbar{left:50%;right:auto;transform:translateX(-50%);display:block!important;width:max-content}body.rbm #rutbar button:not(.act){display:none}body.rbm #rutbar button.act{background:none;color:var(--ink);padding:0 22px;min-width:150px;width:100%}body.rbm #rutbar button.act i{color:var(--dim)}#ruttask{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.gp #ruttask{left:-28px;right:98px}body.rbm #ruttask{left:calc(50% - 50vw + 14px);right:auto;width:calc(100vw - 150px)}
+#tl .st{align-items:baseline}#tl .st,#altl{transition:opacity .4s}
 .gpf{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,194,74,.55)!important;border-radius:10px}
 .gpt{border:1px solid var(--ln);border-radius:14px;padding:13px 15px;text-align:left;margin:6px 0 4px;background:rgba(243,236,216,.04)}.gpt b{display:block;font-size:18px;color:var(--ink)}.gpt small{display:block;font-size:14px;line-height:1.35;color:var(--dim);margin-top:2px}.gpt.ok b{color:#a8dd86}
 .gps{display:flex;align-items:center;gap:14px;margin-top:12px}.gps i{width:58px;height:58px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;flex:none}.gps i b{width:20px;height:20px;border-radius:50%;background:var(--amber)}.gps span{font-size:15px;color:var(--ink);line-height:1.25}
@@ -250,7 +256,7 @@ body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turret
 #radar{top:calc(98px + var(--st));right:10px;width:88px;height:88px}#dmg{top:calc(190px + var(--st));right:10px;width:88px;height:59px;border-radius:7px}
 #gname{top:calc(253px + var(--st));right:10px;font-size:11.5px;font-weight:500;color:var(--ink);text-shadow:var(--ts)}
 #bombinfo{top:calc(100px + var(--st));font-size:15px;font-weight:700;letter-spacing:1.5px;color:#ffb066;text-shadow:var(--ts)}
-#callout{left:12px;right:112px;width:auto;transform:none;top:calc(150px + var(--st));font-size:20px;font-weight:700;letter-spacing:.8px;line-height:1.15;color:#fff3d2;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.6)}
+#callout{left:12px;right:112px;width:auto;transform:none;top:max(calc(150px + var(--st)),var(--cot,0px));font-size:20px;font-weight:700;letter-spacing:.8px;line-height:1.15;color:#fff3d2;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.6)}
 /* bawah: status, radio */
 #tl{left:12px;top:auto;bottom:calc(68px + var(--sb));width:min(46vw,190px);font-size:12px;font-weight:500;line-height:1.3;color:var(--ink);text-shadow:var(--ts)}
 #tl .hl{display:flex;align-items:center;gap:7px;margin-bottom:3px}#tl .hl small{font-size:10.5px;font-weight:700;letter-spacing:1px;color:var(--dim)}#tl .bar{flex:1;width:auto;height:6px;margin:0;border:0;border-radius:3px;background:rgba(243,236,216,.2);overflow:hidden}#tl .bar i{border-radius:3px;transition:width .3s}
@@ -273,8 +279,9 @@ body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turret
 #rutbar{left:8px;right:8px;bottom:calc(66px + var(--sb));gap:0;background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:3px}
 #ruttask{position:absolute;left:4px;right:132px;bottom:calc(100% + 6px);text-align:left;font-size:14px;font-weight:700;padding:0;color:var(--ink);text-shadow:var(--ts)}
 #rutbar button{border:0;background:none;border-radius:7px;height:40px;padding:0;gap:0;justify-content:center;color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.5px;line-height:1.1}#rutbar button i{font-size:10.5px;font-weight:500;letter-spacing:.5px;color:var(--dim);opacity:1}#rutbar button.act i{color:rgba(23,20,11,.65)}
-body.rut #turrets button{height:32px}body.rut.tk #turrets button{height:42px}body.rut #rutbar{bottom:calc(56px + var(--sb))}
+body.rut #rutbar{bottom:calc(8px + var(--sb))}
 body.rut #tl{bottom:calc(var(--rb) + 28px + var(--sb))}body.rut #radio,body.cantk.rut #radio{bottom:calc(var(--rb) + 86px + var(--sb));right:20px;width:auto}
+body.tlq #tl .st,body.tlq #altl{display:none}body.tlq.rut:not(.tk) #radio,body.tlq.cantk.rut:not(.tk) #radio{bottom:calc(var(--rb) + 52px + var(--sb))}
 body.rut.tk #tl{bottom:calc(68px + var(--sb))}body.tk.rut #radio,body.ads #radio{bottom:calc(152px + var(--sb));right:116px;width:auto}body.tk #tl,body.ads #tl{width:min(42vw,170px)}
 body.tk #heatw,body.ads #heatw{width:88px;visibility:visible!important}body.walk:not(.tk) #heatw,body.ckv #heatw{visibility:hidden!important}
 body.ext #tl{bottom:calc(16px + var(--sb))}body.ext #radio{bottom:calc(76px + var(--sb));right:20px}body.ext #radar,body.ext #dmg,body.ext #gname,body.ext #cmp{display:none}
@@ -349,7 +356,7 @@ body.turun #hud>*:not(#radio):not(#hctx){visibility:hidden!important}body.turun 
 /* ================= SKRIN MELINTANG (telefon): satu susunan sendiri untuk setiap panel ================= */
 #orih{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;background:#f3ecd8;color:#17140b;font:700 15px "HUD",sans-serif;letter-spacing:.3px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)}#orih.on{display:flex}#orih svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (orientation:landscape) and (max-height:560px){
-:root{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--rb:98px!important;--pw:min(47vw,430px)}
+:root{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--rb:56px!important;--pw:min(47vw,430px)}
 #scrT{height:70px}#scrB{height:110px}
 #wave{left:var(--sl);max-width:none}#wave small{font-size:13.5px}
 #hbtn{left:calc(var(--sl) + 122px);right:auto;width:320px;top:calc(8px + var(--st))}
@@ -359,12 +366,12 @@ body.turun #hud>*:not(#radio):not(#hctx){visibility:hidden!important}body.turun 
 #radar{right:var(--sr);top:calc(54px + var(--st));width:74px;height:74px}#dmg{right:calc(var(--sr) + 82px);top:calc(56px + var(--st));width:74px;height:50px}#gname{right:calc(var(--sr) + 82px);top:calc(110px + var(--st));font-size:11px}
 #bombinfo{top:calc(56px + var(--st))}#callout{left:27%;right:27%;top:calc(80px + var(--st));text-align:center;font-size:18px}
 #jobc{left:var(--sl);top:calc(96px + var(--st));max-width:44%;padding:6px 12px 7px}body.rut #jobc,body.nofire #jobc{top:calc(56px + var(--st))}#lobtn{left:var(--sl);top:calc(96px + var(--st));height:40px}body.rut #lobtn{top:calc(56px + var(--st))}#lox{left:var(--sl);top:calc(56px + var(--st));height:40px}
-#turrets{left:var(--sl);right:var(--sr);bottom:calc(6px + var(--sb));padding:2px}#turrets button{height:32px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px}#turrets button[style*="none"]{display:none!important}#turrets button i{display:inline;font-size:10px}
-#rutbar{left:var(--sl);right:var(--sr);bottom:calc(48px + var(--sb));padding:2px;grid-template-columns:repeat(var(--rn,10),minmax(0,1fr))}#rutbar button{height:34px;font-size:12.5px;letter-spacing:.2px}#rutbar button i{font-size:9.5px;letter-spacing:.2px}
+#turrets{left:var(--sl);right:var(--sr);bottom:calc(6px + var(--sb));padding-top:2px;padding-bottom:2px}#turrets button{height:32px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px}#turrets button[style*="none"]{display:none!important}#turrets button i{display:inline;font-size:10px}
+#rutbar{left:var(--sl);right:var(--sr);bottom:calc(6px + var(--sb));padding-top:2px;padding-bottom:2px;grid-template-columns:repeat(var(--rn,10),minmax(0,1fr))}#rutbar button{height:34px;font-size:12.5px;letter-spacing:.2px}#rutbar button i{font-size:9.5px;letter-spacing:.2px}
 #ruttask{left:2px;right:46%;font-size:13.5px;bottom:calc(100% + 4px)}
 #tl{left:var(--sl);bottom:calc(50px + var(--sb));width:180px;line-height:1.25}#tl .hl{margin-bottom:1px}
 #radio{left:var(--sl);right:58%;bottom:calc(106px + var(--sb));font-size:13px;line-height:1.22}#radio div:nth-last-child(n+4){display:none}
-body.rut #tl{bottom:calc(var(--rb) + 24px + var(--sb))}body.rut #radio,body.cantk.rut #radio{right:50%;bottom:calc(var(--rb) + 78px + var(--sb))}body.rut #radio div:nth-last-child(n+3){display:none}
+body.rut #rutbar{bottom:calc(6px + var(--sb))}body.gp #ruttask{left:-30px}body.rbm #ruttask{left:calc(50% - 50vw + var(--sl) + 2px);width:46vw}body.rbm{--rb:56px}body.tlq.rut:not(.tk) #radio,body.tlq.cantk.rut:not(.tk) #radio{bottom:calc(var(--rb) + 46px + var(--sb))!important}body.rut #tl{bottom:calc(var(--rb) + 24px + var(--sb))}body.rut #radio,body.cantk.rut #radio{right:50%;bottom:calc(var(--rb) + 78px + var(--sb))}body.rut #radio div:nth-last-child(n+3){display:none}
 #fire{right:calc(var(--sr) + 6px);bottom:calc(60px + var(--sb));width:92px;height:92px}#hfaim{right:calc(var(--sr) + 112px);bottom:calc(58px + var(--sb));width:62px;height:62px}
 #heatw{right:calc(var(--sr) + 8px);bottom:calc(162px + var(--sb))}#clr,#rld{right:calc(var(--sr) + 100px)!important;bottom:calc(130px + var(--sb))!important;height:40px}#wipe{right:calc(var(--sr) + 200px)!important;bottom:calc(66px + var(--sb))!important;height:40px}
 #hftake{right:var(--sr);bottom:calc(var(--rb) + 6px + var(--sb))}#bsbtn{right:var(--sr);bottom:calc(var(--rb) + 58px + var(--sb));height:42px}

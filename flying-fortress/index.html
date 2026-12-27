@@ -222,7 +222,13 @@ body.stg #screen:has(>.basec){background:none;overflow:hidden}
 /* joystick: tanda butang dan fokus menu */
 body.gp [data-gp],body.gp #turrets,body.gp #rutbar{overflow:visible!important}body.gp [data-gp]::after{content:attr(data-gp);position:absolute;right:-5px;top:-9px;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#f3ecd8;color:#17140b;font:700 12.5px/20px "HUD",sans-serif;letter-spacing:0;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;z-index:3;white-space:nowrap}
 body.gp #hbtn button,body.gp #egx,body.gp #mdx,body.gp #obx,body.gp #egd button,body.gp #hicons button,body.gp #hctx button,body.gp #nvgo,body.gp #nvx,body.gp #rgx,body.gp #rgkey,body.gp #rgo button,body.gp #bsui button{position:relative}body.gp #fire[data-gp]::after{right:0;top:-4px}body.gp #hbtn [data-gp]::after{right:2px;top:-11px;height:17px;line-height:17px;font-size:11px}body.gp #hicons [data-gp]::after{top:-7px;right:auto;left:50%;transform:translateX(-50%);height:15px;line-height:15px;padding:0 5px;font-size:10px}
-body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turrets [data-gp]::after,body.gp #rutbar [data-gp]::after{right:auto;left:50%;transform:translateX(-50%);top:-14px;height:17px;line-height:17px;font-size:11px}
+body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turrets [data-gp]::after{right:auto;left:50%;transform:translateX(-50%);top:-14px;height:17px;line-height:17px;font-size:11px}
+body.gp #turrets,body.gp #rutbar{padding-left:34px;padding-right:34px}body.gp #turrets::before,body.gp #turrets::after,body.gp #rutbar::before,body.gp #rutbar::after{position:absolute;top:50%;transform:translateY(-50%);min-width:26px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:10px;background:#f3ecd8;color:#17140b;font:700 12px/20px "HUD",sans-serif;text-align:center;pointer-events:none}body.gp #turrets::before,body.gp #rutbar::before{content:attr(data-l);left:4px}body.gp #turrets::after,body.gp #rutbar::after{content:attr(data-rr);right:4px}body.gp #turrets button{font-size:11.5px;letter-spacing:0}
+body.gp #hbtn [data-gp]::after,body.gp #hicons [data-gp]::after{transition:opacity .6s}body.gpq #hbtn [data-gp]::after,body.gpq #hicons [data-gp]::after{opacity:0}
+body.rut:not(.tk) #turrets{display:none!important}body:has(#pause.on) #callout{opacity:0}
+#rutbar button.ping{animation:pg .7s ease-in-out infinite}
+body.rbm{--rb:58px}body.rbm #rutbar{left:50%;right:auto;transform:translateX(-50%);display:block!important;width:max-content}body.rbm #rutbar button:not(.act){display:none}body.rbm #rutbar button.act{background:none;color:var(--ink);padding:0 22px;min-width:150px;width:100%}body.rbm #rutbar button.act i{color:var(--dim)}#ruttask{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.gp #ruttask{left:-28px;right:98px}body.rbm #ruttask{left:calc(50% - 50vw + 14px);right:auto;width:calc(100vw - 150px)}
+#tl .st{align-items:baseline}#tl .st,#altl{transition:opacity .4s}
 .gpf{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,194,74,.55)!important;border-radius:10px}
 .gpt{border:1px solid var(--ln);border-radius:14px;padding:13px 15px;text-align:left;margin:6px 0 4px;background:rgba(243,236,216,.04)}.gpt b{display:block;font-size:18px;color:var(--ink)}.gpt small{display:block;font-size:14px;line-height:1.35;color:var(--dim);margin-top:2px}.gpt.ok b{color:#a8dd86}
 .gps{display:flex;align-items:center;gap:14px;margin-top:12px}.gps i{width:58px;height:58px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;flex:none}.gps i b{width:20px;height:20px;border-radius:50%;background:var(--amber)}.gps span{font-size:15px;color:var(--ink);line-height:1.25}
@@ -250,7 +256,7 @@ body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turret
 #radar{top:calc(98px + var(--st));right:10px;width:88px;height:88px}#dmg{top:calc(190px + var(--st));right:10px;width:88px;height:59px;border-radius:7px}
 #gname{top:calc(253px + var(--st));right:10px;font-size:11.5px;font-weight:500;color:var(--ink);text-shadow:var(--ts)}
 #bombinfo{top:calc(100px + var(--st));font-size:15px;font-weight:700;letter-spacing:1.5px;color:#ffb066;text-shadow:var(--ts)}
-#callout{left:12px;right:112px;width:auto;transform:none;top:calc(150px + var(--st));font-size:20px;font-weight:700;letter-spacing:.8px;line-height:1.15;color:#fff3d2;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.6)}
+#callout{left:12px;right:112px;width:auto;transform:none;top:max(calc(150px + var(--st)),var(--cot,0px));font-size:20px;font-weight:700;letter-spacing:.8px;line-height:1.15;color:#fff3d2;text-shadow:0 2px 5px #000,0 0 14px rgba(0,0,0,.6)}
 /* bawah: status, radio */
 #tl{left:12px;top:auto;bottom:calc(68px + var(--sb));width:min(46vw,190px);font-size:12px;font-weight:500;line-height:1.3;color:var(--ink);text-shadow:var(--ts)}
 #tl .hl{display:flex;align-items:center;gap:7px;margin-bottom:3px}#tl .hl small{font-size:10.5px;font-weight:700;letter-spacing:1px;color:var(--dim)}#tl .bar{flex:1;width:auto;height:6px;margin:0;border:0;border-radius:3px;background:rgba(243,236,216,.2);overflow:hidden}#tl .bar i{border-radius:3px;transition:width .3s}
@@ -273,8 +279,9 @@ body.gp #turrets button,body.gp #rutbar button{position:relative}body.gp #turret
 #rutbar{left:8px;right:8px;bottom:calc(66px + var(--sb));gap:0;background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:3px}
 #ruttask{position:absolute;left:4px;right:132px;bottom:calc(100% + 6px);text-align:left;font-size:14px;font-weight:700;padding:0;color:var(--ink);text-shadow:var(--ts)}
 #rutbar button{border:0;background:none;border-radius:7px;height:40px;padding:0;gap:0;justify-content:center;color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.5px;line-height:1.1}#rutbar button i{font-size:10.5px;font-weight:500;letter-spacing:.5px;color:var(--dim);opacity:1}#rutbar button.act i{color:rgba(23,20,11,.65)}
-body.rut #turrets button{height:32px}body.rut.tk #turrets button{height:42px}body.rut #rutbar{bottom:calc(56px + var(--sb))}
+body.rut #rutbar{bottom:calc(8px + var(--sb))}
 body.rut #tl{bottom:calc(var(--rb) + 28px + var(--sb))}body.rut #radio,body.cantk.rut #radio{bottom:calc(var(--rb) + 86px + var(--sb));right:20px;width:auto}
+body.tlq #tl .st,body.tlq #altl{display:none}body.tlq.rut:not(.tk) #radio,body.tlq.cantk.rut:not(.tk) #radio{bottom:calc(var(--rb) + 52px + var(--sb))}
 body.rut.tk #tl{bottom:calc(68px + var(--sb))}body.tk.rut #radio,body.ads #radio{bottom:calc(152px + var(--sb));right:116px;width:auto}body.tk #tl,body.ads #tl{width:min(42vw,170px)}
 body.tk #heatw,body.ads #heatw{width:88px;visibility:visible!important}body.walk:not(.tk) #heatw,body.ckv #heatw{visibility:hidden!important}
 body.ext #tl{bottom:calc(16px + var(--sb))}body.ext #radio{bottom:calc(76px + var(--sb));right:20px}body.ext #radar,body.ext #dmg,body.ext #gname,body.ext #cmp{display:none}
@@ -349,7 +356,7 @@ body.turun #hud>*:not(#radio):not(#hctx){visibility:hidden!important}body.turun 
 /* ================= SKRIN MELINTANG (telefon): satu susunan sendiri untuk setiap panel ================= */
 #orih{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;background:#f3ecd8;color:#17140b;font:700 15px "HUD",sans-serif;letter-spacing:.3px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)}#orih.on{display:flex}#orih svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (orientation:landscape) and (max-height:560px){
-:root{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--rb:98px!important;--pw:min(47vw,430px)}
+:root{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--rb:56px!important;--pw:min(47vw,430px)}
 #scrT{height:70px}#scrB{height:110px}
 #wave{left:var(--sl);max-width:none}#wave small{font-size:13.5px}
 #hbtn{left:calc(var(--sl) + 122px);right:auto;width:320px;top:calc(8px + var(--st))}
@@ -359,12 +366,12 @@ body.turun #hud>*:not(#radio):not(#hctx){visibility:hidden!important}body.turun 
 #radar{right:var(--sr);top:calc(54px + var(--st));width:74px;height:74px}#dmg{right:calc(var(--sr) + 82px);top:calc(56px + var(--st));width:74px;height:50px}#gname{right:calc(var(--sr) + 82px);top:calc(110px + var(--st));font-size:11px}
 #bombinfo{top:calc(56px + var(--st))}#callout{left:27%;right:27%;top:calc(80px + var(--st));text-align:center;font-size:18px}
 #jobc{left:var(--sl);top:calc(96px + var(--st));max-width:44%;padding:6px 12px 7px}body.rut #jobc,body.nofire #jobc{top:calc(56px + var(--st))}#lobtn{left:var(--sl);top:calc(96px + var(--st));height:40px}body.rut #lobtn{top:calc(56px + var(--st))}#lox{left:var(--sl);top:calc(56px + var(--st));height:40px}
-#turrets{left:var(--sl);right:var(--sr);bottom:calc(6px + var(--sb));padding:2px}#turrets button{height:32px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px}#turrets button[style*="none"]{display:none!important}#turrets button i{display:inline;font-size:10px}
-#rutbar{left:var(--sl);right:var(--sr);bottom:calc(48px + var(--sb));padding:2px;grid-template-columns:repeat(var(--rn,10),minmax(0,1fr))}#rutbar button{height:34px;font-size:12.5px;letter-spacing:.2px}#rutbar button i{font-size:9.5px;letter-spacing:.2px}
+#turrets{left:var(--sl);right:var(--sr);bottom:calc(6px + var(--sb));padding-top:2px;padding-bottom:2px}#turrets button{height:32px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px}#turrets button[style*="none"]{display:none!important}#turrets button i{display:inline;font-size:10px}
+#rutbar{left:var(--sl);right:var(--sr);bottom:calc(6px + var(--sb));padding-top:2px;padding-bottom:2px;grid-template-columns:repeat(var(--rn,10),minmax(0,1fr))}#rutbar button{height:34px;font-size:12.5px;letter-spacing:.2px}#rutbar button i{font-size:9.5px;letter-spacing:.2px}
 #ruttask{left:2px;right:46%;font-size:13.5px;bottom:calc(100% + 4px)}
 #tl{left:var(--sl);bottom:calc(50px + var(--sb));width:180px;line-height:1.25}#tl .hl{margin-bottom:1px}
 #radio{left:var(--sl);right:58%;bottom:calc(106px + var(--sb));font-size:13px;line-height:1.22}#radio div:nth-last-child(n+4){display:none}
-body.rut #tl{bottom:calc(var(--rb) + 24px + var(--sb))}body.rut #radio,body.cantk.rut #radio{right:50%;bottom:calc(var(--rb) + 78px + var(--sb))}body.rut #radio div:nth-last-child(n+3){display:none}
+body.rut #rutbar{bottom:calc(6px + var(--sb))}body.gp #ruttask{left:-30px}body.rbm #ruttask{left:calc(50% - 50vw + var(--sl) + 2px);width:46vw}body.rbm{--rb:56px}body.tlq.rut:not(.tk) #radio,body.tlq.cantk.rut:not(.tk) #radio{bottom:calc(var(--rb) + 46px + var(--sb))!important}body.rut #tl{bottom:calc(var(--rb) + 24px + var(--sb))}body.rut #radio,body.cantk.rut #radio{right:50%;bottom:calc(var(--rb) + 78px + var(--sb))}body.rut #radio div:nth-last-child(n+3){display:none}
 #fire{right:calc(var(--sr) + 6px);bottom:calc(60px + var(--sb));width:92px;height:92px}#hfaim{right:calc(var(--sr) + 112px);bottom:calc(58px + var(--sb));width:62px;height:62px}
 #heatw{right:calc(var(--sr) + 8px);bottom:calc(162px + var(--sb))}#clr,#rld{right:calc(var(--sr) + 100px)!important;bottom:calc(130px + var(--sb))!important;height:40px}#wipe{right:calc(var(--sr) + 200px)!important;bottom:calc(66px + var(--sb))!important;height:40px}
 #hftake{right:var(--sr);bottom:calc(var(--rb) + 6px + var(--sb))}#bsbtn{right:var(--sr);bottom:calc(var(--rb) + 58px + var(--sb));height:42px}
@@ -457,7 +464,7 @@ body.bs #radio{left:auto!important;right:calc(var(--sr) + 4px)!important;width:m
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=184,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=185,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1327,7 +1334,7 @@ function setTurret(i,autoAim){
   $('tname').textContent=TURRETS[i].n;showFrames(i);
 }
 const SETK='kubuTerbangSet1',ENDK=DE?'kubuTerbangEndlessDE1':'kubuTerbangEndless1';
-let SET={ori:'auto',bcam:'sight',crewf:'watch',fate:'real',k13:'hist',tlv:'cockpit',hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide',gq:'auto',fps:false};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
+let SET={ori:'auto',fsl:true,bcam:'sight',crewf:'watch',fate:'real',k13:'hist',tlv:'cockpit',hap:true,frame:'nipis',killcam:false,voice:true,music:true,walk:true,sens:'normal',fov:'wide',gq:'auto',fps:false};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}};
 const FOVV={normal:52,wide:68,ultra:82};
 function applyFov(){const base=FOVV[SET.fov]||68;camera.fov=[2,3,5,6,7].includes(cur)?Math.min(base,54):base;camera.updateProjectionMatrix();fovK=Math.tan(camera.fov*Math.PI/360)/Math.tan(26*Math.PI/180);fitSight();try{setGunMode(cur);}catch(e){}}
@@ -4339,6 +4346,7 @@ function showSettings(){
   const o=(k,v,l)=>`<button class="sm ${SET[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">SETTINGS</div>
   <p style="font-size:12.5px;margin:12px 0 2px">Screen</p>${o('ori','auto','Auto')}${o('ori','port','Portrait')}${o('ori','land','Landscape')}
+  <p style="font-size:12.5px;margin:12px 0 2px">Full screen when sideways</p>${o('fsl',true,'On')}${o('fsl',false,'Off')}
   <p style="font-size:12.5px;margin:12px 0 2px">Turret frame</p>${o('frame','penuh','Full')}${o('frame','nipis','Thin')}${o('frame','tiada','None')}
   <p style="font-size:12.5px;margin:12px 0 2px">Kill-cam (exterior camera for 3 seconds after you shoot one down)</p>${o('killcam',true,'On')}${o('killcam',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Bomb camera (follow your bombs down, tap to leave)</p>${o('bcam','sight','After the bombsight')}${o('bcam','on','Every bomb run')}${o('bcam','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Crew view when fighters attack</p>${o('crewf','gun','Take his gun')}${o('crewf','watch','Keep watching')}<p style="font-size:12.5px;margin:12px 0 2px">Changing station (tap to skip, instant when fighters are close)</p>${o('walk',true,'Walk')}${o('walk','fast','Quick')}${o('walk',false,'Instant')}<p style="font-size:12.5px;margin:12px 0 2px">Takeoff and landing view</p>${o('tlv','cockpit','Cockpit')}${o('tlv','turret','Turret')}<p style="font-size:12.5px;margin:12px 0 2px">If Fortress 1 goes down (your own fate)</p>${o('fate','real','Realistic (POW or interned ends the tour)')}${o('fate','easy','You always make it back')}<p style="font-size:12.5px;margin:12px 0 2px">K-13 computing sight (waist and tail)</p>${o('k13','hist','Historical (from Jul 1944)')}${o('k13','on','Always')}${o('k13','off','Off')}<p style="font-size:12.5px;margin:12px 0 2px">Vibration (Android)</p>${o('hap',true,'On')}${o('hap',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Field of view</p>${o('fov','normal','Normal')}${o('fov','wide','Wide')}${o('fov','ultra','Ultra')}<p style="font-size:12.5px;margin:12px 0 2px">Aim sensitivity (touch drag)</p>${o('sens','low','Low')}${o('sens','normal','Normal')}${o('sens','high','High')}
   <p style="font-size:12.5px;margin:12px 0 2px">Crew voices on the intercom (AI-recorded, loads after first tap)</p>${o('voice',true,'On')}${o('voice',false,'Off')}<p style="font-size:12.5px;margin:12px 0 2px">Background music</p>${o('music',true,'On')}${o('music',false,'Off')}<br><button class="sm" id="vtest">Test voice</button> <span id="vstat" style="font-size:11px"></span>
@@ -6891,13 +6899,15 @@ function rutEnd(k,auto,now){if(!RUT.on)return;RUT.tk=false;krBack();RUT.on=false
   if(!now&&walkFrom(e,to,auto)){document.body.classList.remove('rut');rutUI();ckView=false;return;}
   rutFade();document.body.classList.remove('rut','walk');camera.near=.3;ckView=false;setTurret(k===undefined?cur:k,false);camera.updateProjectionMatrix();rutUI();}
 function rutFade(){const f=$('tfade');if(!f)return;f.style.transition='none';f.style.opacity='1';void f.offsetWidth;f.style.transition='opacity .35s ease-out';f.style.opacity='0';}
-for(let i=0;i<RUTA.length;i++){const b=document.createElement('button');b.innerHTML='<b></b><i></i>';$('rutbar').appendChild(b);}
-document.documentElement.style.setProperty('--rn',RUTA.length);document.documentElement.style.setProperty('--rc',RUTA.length>6?5:RUTA.length);document.documentElement.style.setProperty('--rb',RUTA.length>6?'146px':'106px');
+/* bar kru ikut kedudukan dalam kapal, hidung ke ekor; data-r = indeks RUTA (susunan RUTA sendiri tidak berubah) */
+const RUTS=(DE?[5,8,0,1,2,3]:[5,6,8,9,0,7,1,2,3,4]).map(k=>RUTA.findIndex(a=>a.k===k)).filter(i=>i>=0);
+for(const i of RUTS){const b=document.createElement('button');b.innerHTML='<b></b><i></i>';b.dataset.r=i;$('rutbar').appendChild(b);}
+document.documentElement.style.setProperty('--rn',RUTA.length);document.documentElement.style.setProperty('--rc',RUTA.length>6?5:RUTA.length);document.documentElement.style.setProperty('--rb',RUTA.length>6?'98px':'58px');
 const RUTJ={'RIGHT SEAT':'COCKPIT',NAVIGATOR:'NAV',ENGINEER:'ENGR',BOMBARDIER:'BOMBS','LEFT SEAT':'COCKPIT',OBSERVER:'NOSE'};
-function rutUI(){const b=$('rutbar');b.style.display=RUT.on?'grid':'none';b.querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('act',RUT.on&&i===RUT.i);const a=RUTA[i],t=a.k===8?'PILOT':a.k===9?'CO-PILOT':CREW[a.k].name.toUpperCase();if(x.firstChild.textContent!==t){x.firstChild.textContent=t;x.lastChild.textContent=RUTJ[a.job]||a.job;}});}
+function rutUI(){const b=$('rutbar');b.style.display=RUT.on?'grid':'none';b.querySelectorAll('button').forEach(x=>{const i=+x.dataset.r;x.classList.toggle('act',RUT.on&&i===RUT.i);const a=RUTA[i],t=a.k===8?'PILOT':a.k===9?'CO-PILOT':CREW[a.k].name.toUpperCase();if(x.firstChild.textContent!==t){x.firstChild.textContent=t;x.lastChild.textContent=RUTJ[a.job]||a.job;}});}
 function rutBtn(){const b=$('crewbtn'),v=rutOk()?'':'none',t='CREW';if(b.style.display!==v)b.style.display=v;if(b.textContent!==t)b.textContent=t;}
 $('crewbtn').addEventListener('click',()=>{if(RUT.on)rutEnd();else rutStart(state==='play'&&(rstate==='bomb'||(rstate==='in'&&(sT-rs)*KMU<60))?0:RUT.li%RUTA.length);});
-document.querySelectorAll('#rutbar button').forEach((x,i)=>x.addEventListener('click',()=>{if(RUT.on&&RUT.i===i)return;RUT.li=i;rutStart(i);}));
+document.querySelectorAll('#rutbar button').forEach(x=>x.addEventListener('click',()=>{const i=+x.dataset.r;if(RUT.on&&RUT.i===i)return;RUT.li=i;rutStart(i);}));
 /* berjaga di tingkap: garis pandang mesti melalui bahagian tengah bukaan, dari mana pun badannya berdiri (dulu boleh jatuh ke dinding di tepi tingkap) */
 const RWN=DE?{x:.82,y:[.30,.54],z:[-.90,-.64]}:{x:.90,y:[.10,.48],z:[2.36,2.74]},_rwE=new THREE.Vector3(),_rwO=[0,0];
 function rutWin(R,ty,tp){const k=R.a.k;if((k!==2&&k!==3)||R.gun||R.hold||!R.cur||R.cur[0]!=='gun'||Math.abs(R.to-R.s)>.05||Math.abs(R.v)>.05)return null;
@@ -9542,6 +9552,8 @@ function updateHud(){updGname();
     if(i!==cur&&state==='play')for(const f of fighters){if(f.state==='fly'&&inArc(i,f.m.position)&&f.m.position.length()<650){ping=true;break;}}
     b.classList.toggle('ping',ping);
   });
+  /* pandangan kru: amaran yang sama pada nama orang yang memegang senapang di sektor itu */
+  if(RUT.on)for(const b of $('rutbar').querySelectorAll('button')){const k=RUTA[+b.dataset.r].k;let ping=false;if(k<8&&k!==RUT.k&&state==='play')for(const f of fighters){if(f.state==='fly'&&f.m.position.length()<650&&inArc(k,f.m.position)){ping=true;break;}}if(b.classList.contains('ping')!==ping)b.classList.toggle('ping',ping);}
   // silau matahari
   const gl=$('glare');camera.getWorldDirection(tmp);const dp=tmp.dot(sunDir);
   if(dp>0.86&&!ckOn){tmp2.copy(sunDir).multiplyScalar(1000).project(camera);
@@ -9553,7 +9565,7 @@ function updateHud(){updGname();
 
 /* ---------- SUSUNAN HUD: pemilih pandangan GUNNER / CREW / COCKPIT / EXTERIOR ---------- */
 let hudK='';
-function hudStep(){document.body.classList.toggle('ckv',!RUT.on&&!ext&&ckOn);const ck=state==='play'?ckView:state==='takeoff'||state==='landing'?SET.tlv!=='turret'&&!RUT.on:false,m=ext?'extbtn':RUT.on?'crewbtn':ck?'tlview':'sgun',nf=$('fire').style.display==='none',k=m+nf+(HPF.ads?'a':'');if(k===hudK)return;hudK=k;
+function hudStep(){tenStep();document.body.classList.toggle('ckv',!RUT.on&&!ext&&ckOn);const ck=state==='play'?ckView:state==='takeoff'||state==='landing'?SET.tlv!=='turret'&&!RUT.on:false,m=ext?'extbtn':RUT.on?'crewbtn':ck?'tlview':'sgun',nf=$('fire').style.display==='none',k=m+nf+(HPF.ads?'a':'');if(k===hudK)return;hudK=k;
   for(const i of['sgun','crewbtn','tlview','extbtn'])$(i).classList.toggle('act',i===m);document.body.classList.toggle('nofire',nf);}
 function extOff(){if(!ext)return;ext=false;extI=0;document.body.classList.remove('ext');$('extn').textContent='';$('extz').style.display='none';}
 $('extn').addEventListener('click',()=>$('extbtn').click());
@@ -9580,6 +9592,13 @@ async function oriSet(tap){const w=SET.ori,so=screen.orientation;try{if(w==='aut
     else if(so&&so.lock){const app=matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;if(!app&&!document.fullscreenElement&&tap&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen({navigationUI:'hide'});ORI.fs=true;}await so.lock(w==='land'?'landscape':'portrait');ORI.ok=true;}}catch(e){ORI.ok=false;}setTimeout(oriHint,500);}
 function oriHint(){const p=innerHeight>innerWidth,w=SET.ori,bad=matchMedia('(pointer:coarse)').matches&&(w==='land'&&p||w==='port'&&!p),e=$('orih');e.classList.toggle('on',bad);if(bad){e.lastChild.textContent=w==='land'?'Turn your phone sideways':'Turn your phone upright';clearTimeout(ORI.t);ORI.t=setTimeout(()=>e.classList.remove('on'),6000);}}
 addEventListener('resize',()=>{if(SET.ori!=='auto')setTimeout(oriHint,300);});
+/* melintang: buang jalur bar status telefon. Hanya selepas ketukan (syarat pelayar), sekali setiap kali telefon dipusing; kalau pemain keluar dari skrin penuh, jangan paksa */
+function fsLand(){const D=document;if(SET.fsl===false||!bsLs()||D.fullscreenElement||ORI.lt||!D.fullscreenEnabled||!matchMedia('(pointer:coarse)').matches)return;if(Math.min(screen.width,screen.height)-innerHeight<6)return;ORI.lt=true;ORI.fs=true;D.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}
+document.addEventListener('pointerup',fsLand,true);addEventListener('resize',()=>{if(innerHeight>innerWidth)ORI.lt=false;});
+/* status kiri: masa tenang hanya HULL; kill, bilangan kapal dan ketinggian keluar bila bertempur, berlepas, mendarat, atau bila nilainya berubah */
+const TLQ={s:'',t:0,al:0,c:0,co:0};
+function tenStep(){if(++TLQ.c%12===0){const j=$('jobc'),v=j.offsetHeight&&innerHeight>innerWidth?j.offsetTop+j.offsetHeight+10:0;if(v!==TLQ.co){TLQ.co=v;document.documentElement.style.setProperty('--cot',v+'px');}}   /* tegak: teks amaran turun ke bawah kad kerja */
+  const n=performance.now(),k=$('kills').textContent+$('fort').textContent+(P.hull|0)/10+'|'+state+rstate;if(k!==TLQ.s||Math.abs(AL-TLQ.al)>120){TLQ.s=k;TLQ.al=AL;TLQ.t=n;}if(state!=='play'||flakRate>=.6||hyp>0||document.body.classList.contains('bnd'))TLQ.t=n;const q=n-TLQ.t>8000;if(document.body.classList.contains('tlq')!==q)document.body.classList.toggle('tlq',q);}
 document.addEventListener('pointerup',()=>{if(SET.ori!=='auto'&&!document.fullscreenElement&&!ORI.tr){ORI.tr=true;oriSet(true);}},true);
 if(SET.ori!=='auto')oriSet(false);
 /* ---------- TEROPONG BOM: pemain mengambil tempat bombardier semasa bomb run ----------
@@ -10169,7 +10188,7 @@ function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
         const k=stats.kills>T.kl?1:(stats.hits-T.ht)/nd;if(k>=1)T.sc=T.fn<=1?3:T.fn===2?2:1;return k;}}];
   if(c==='crew')return[
     {t:'THE CREW',x:'Tap CREW at the top.',hi:()=>$('crewbtn'),v:C+'You are not stuck behind one gun. Come and see the rest of us.',s(){setTurret(0,false);},u(){return RUT.on?1:0;}},
-    {t:'PICK A MAN',x:'Tap '+TRW.wn+' on the crew bar. You now see through his eyes, and he keeps working.',hi:()=>{const i=RUTA.findIndex(a=>a.k===2);return $('rutbar').querySelectorAll('button')[i];},v:C+'This is me. Left side of the ship.',s(){trPlace(Math.PI/2,.05,170);},u(){return RUT.on&&RUT.k===2?1:0;}},
+    {t:'PICK A MAN',x:'Tap '+TRW.wn+' on the crew bar. You now see through his eyes, and he keeps working.',hi:()=>{const i=RUTA.findIndex(a=>a.k===2);return $('rutbar').querySelector('[data-r="'+i+'"]');},v:C+'This is me. Left side of the ship.',s(){trPlace(Math.PI/2,.05,170);},u(){return RUT.on&&RUT.k===2?1:0;}},
     {t:'TAKE GUN',x:'Tap TAKE GUN. He steps up and the gun is yours.',hi:()=>$('hftake'),v:C+'Go on, take it. I will step back.',s(){},u(){return RUT.on&&RUT.k===2&&RUT.tk?(HPF.rdy?1:.5):0;}},
     {t:'FIRE FROM THE HIP',x:'Hold FIRE. The gun follows your eyes, but it scatters. 12 rounds anywhere.',hi:()=>$('fire'),v:C+'Quick, but not very accurate.',s(){T.f0=stats.shots;},u(){return(stats.shots-T.f0)/12;}},
     {t:'USE THE SIGHT',x:'Tap AIM to put your eye behind the sight.',hi:()=>$('hfaim'),v:C+'Now get your eye behind the sight.',s(){},u(){return !RUT.on&&cur===2&&HPF.ads?1:0;}},
@@ -11139,7 +11158,7 @@ function gpVal(p,b){if(!b)return 0;if(b[0]==='b'){const n=+b.slice(1);if(GP.hat>
   const i=+b.slice(1,-1),s=b.slice(-1)==='-'?-1:1,r=GP.rest&&Math.abs(GP.rest[i])>.8?GP.rest[i]:0;return r?clamp((p.axes[i]-r)*s/2,0,1):(p.axes[i]||0)*s;}
 function gpFind(){const L=gpPads();let p=L.find(q=>q.index===GP.idx&&q.id===GP.id);if(p)return p;p=L.find(q=>q.buttons.some(b=>b.pressed)||q.axes.some(a=>Math.abs(a)>.5&&Math.abs(a)<.99))||L[0];if(!p){if(GP.idx>=0){GP.idx=-1;gpUse(false);if(!paused&&(state==='play'||state==='takeoff'||state==='landing')){setPause(true);$('pnote').textContent='Controller disconnected.';}}return null;}
   GP.idx=p.index;GP.id=p.id;GP.std=p.mapping==='standard';GP.ps=/054c|dualshock|dualsense|playstation|ps[345]/i.test(p.id);GP.rest=[...p.axes];GP.hat=!GP.std&&p.axes.length>9?9:-1;GP.pv={};GP.act=p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0])||null;gpLoad();gpScr();return p;}
-function gpUse(on){if(GP.on===on)return;GP.on=on;gpWords();document.body.classList.toggle('gp',on);if(!on){gpFocus(null);gpMarks(true);if(GP.fr){GP.fr=0;firing=false;fb.classList.remove('on');HPB.delete('fire');}}
+function gpUse(on){if(GP.on===on)return;GP.on=on;GP.bt=GP.vt=performance.now();gpWords();document.body.classList.toggle('gp',on);if(!on){gpFocus(null);gpMarks(true);if(GP.fr){GP.fr=0;firing=false;fb.classList.remove('on');HPB.delete('fire');}}
   else if(!GP.said){GP.said=1;try{initAudio();}catch(e){}if(state!=='menu')show('CONTROLLER READY');gpBuzz(.5,.6,160);}}
 document.addEventListener('pointerdown',e=>{if(e.isTrusted&&GP.on&&e.pointerType!=='mouse')gpUse(false);},true);
 addEventListener('gamepadconnected',()=>{gpFind();});addEventListener('gamepaddisconnected',()=>{gpFind();});
@@ -11208,16 +11227,19 @@ function gpStep(dt){const p=gpFind();if(!p){gpRumble(dt);return;}const now={};fo
       if(hit('gun'))gpTap(ext?$('extz'):gpGunE());
       if(hit('use')){if(walk)endWalk();else if(ext)gpTap($('extbtn'));else{const e=gpUseE();if(e)gpTap(e);else if(gpCheek())gpTap(gpCheek());}}
       if(hit('back')){const b=gpBackE();if(b)gpTap(b);else if(ext||ckView)gpTap($('sgun'));else if(gpVis($('hfrel')))gpTap($('hfrel'));}
-      if(hit('vgun'))gpTap($('sgun'));if(hit('vcrew')&&gpVis($('crewbtn'))&&!RUT.on)gpTap($('crewbtn'));if(hit('vck')&&gpVis($('tlview')))gpTap($('tlview'));if(hit('vext')&&gpVis($('extbtn')))gpTap($('extbtn'));if(hit('map'))gpTap($('mapbtn'));
-      for(const[k,d]of[['prev',-1],['next',1]])if(hit(k)){if(ext){gpTap($('extbtn'));break;}const B=[...(RUT.on&&!RUT.tk?$('rutbar'):$('turrets')).querySelectorAll('button')].filter(gpVis),i=B.findIndex(e=>e.classList.contains('act'));if(B.length)gpTap(B[(i+d+B.length)%B.length]);}}}
+      if(['vgun','vcrew','vck','vext','map'].some(k=>now[k]>T))GP.vt=performance.now();if(hit('vgun'))gpTap($('sgun'));if(hit('vcrew')&&gpVis($('crewbtn'))&&!RUT.on)gpTap($('crewbtn'));if(hit('vck')&&gpVis($('tlview')))gpTap($('tlview'));if(hit('vext')&&gpVis($('extbtn')))gpTap($('extbtn'));if(hit('map'))gpTap($('mapbtn'));
+      for(const[k,d]of[['prev',-1],['next',1]])if(hit(k)){if(ext){gpTap($('extbtn'));break;}GP.bt=performance.now();const rb=RUT.on&&!RUT.tk,B=[...(rb?$('rutbar'):$('turrets')).querySelectorAll('button')].filter(e=>rb||gpVis(e)),i=B.findIndex(e=>e.classList.contains('act'));if(B.length)gpTap(B[(i+d+B.length)%B.length]);}}}
   GP.pv=now;if((GP.tg-=dt)<=0){GP.tg=.2;gpMarks();}gpRumble(dt);}
+/* LB/RB duduk di dalam bar, di hujung kiri dan kanan; bar kru mengecil selepas 3 s; tanda paparan (D-pad, peta, jeda) pudar selepas 6 s */
+function gpBar(off){const on=!off&&GP.on&&!gpLayer(),n=performance.now(),C=document.body.classList,l=on?gpGl(GP.bnd.prev):'',r=on?gpGl(GP.bnd.next):'';for(const i of['turrets','rutbar']){const e=$(i);if((e.dataset.l||'')!==l){e.dataset.l=l;e.dataset.rr=r;}}
+  const v=state+(RUT.on?'c':'')+(ext?'e':'')+(ckView?'k':'');if(v!==GP.vw){if(!GP.vw||v.replace('c','')!==GP.vw.replace('c','')||!RUT.on)GP.vt=n;if(RUT.on&&(GP.vw||'').indexOf('c')<0)GP.bt=n;GP.vw=v;}
+  C.toggle('gpq',on&&n-(GP.vt||0)>6000);C.toggle('rbm',on&&!TRN.on&&RUT.on&&!RUT.tk&&n-(GP.bt||0)>3000);}
 /* tanda butang pada UI */
 function gpMarks(off){const w=new Map();if(!off&&GP.on&&!gpLayer()){const g=k=>gpGl(GP.bnd[k]),p=(e,k)=>{if(e&&gpVis(e))w.set(e,g(k));};
     if(BS.on){p($('bsgo'),'use');p($('bsm'),'gun');p($('bsx'),'back');}else if(NV.on){p($('nvgo'),'use');p($('nvx'),'back');}else if(RG.on){p($('rgx'),'back');if(RG.st===3)p($('rgkey'),'use');if(GP.foc)w.set(GP.foc,g('use'));}
     else if(typeof gpExtraM==='function'&&gpExtraM(p)){}
-    else{p(fb,'fire');p($('hfaim'),'aim');if(gpVis($('hfrel')))p($('hfrel'),'take');else p($('hftake'),'take');p(gpGunE(),'gun');p(gpUseE(),'use');p(gpBackE(),'back');p($('pausebtn'),'pause');p($('mapbtn'),'map');p($('sgun'),'vgun');p($('crewbtn'),'vcrew');p($('tlview'),'vck');p($('extbtn'),'vext');if(ext){p($('extz'),'gun');p($('extn'),'use');}else if(!gpUseE()&&gpCheek())p(gpCheek(),'use');
-      const B=[...(RUT.on&&!RUT.tk?$('rutbar'):$('turrets')).querySelectorAll('button')].filter(gpVis);if(B.length>1&&!ext&&!ckView){p(B[0],'prev');p(B[B.length-1],'next');}}}
-  for(const e of GP.L)if(!w.has(e))e.removeAttribute('data-gp');for(const[e,t]of w)if(e.dataset.gp!==t)e.dataset.gp=t;GP.L=[...w.keys()];}
+    else{p(fb,'fire');p($('hfaim'),'aim');if(gpVis($('hfrel')))p($('hfrel'),'take');else p($('hftake'),'take');p(gpGunE(),'gun');p(gpUseE(),'use');p(gpBackE(),'back');p($('pausebtn'),'pause');p($('mapbtn'),'map');p($('sgun'),'vgun');p($('crewbtn'),'vcrew');p($('tlview'),'vck');p($('extbtn'),'vext');if(ext){p($('extz'),'gun');p($('extn'),'use');}else if(!gpUseE()&&gpCheek())p(gpCheek(),'use');}}
+  for(const e of GP.L)if(!w.has(e))e.removeAttribute('data-gp');for(const[e,t]of w)if(e.dataset.gp!==t)e.dataset.gp=t;GP.L=[...w.keys()];gpBar(off);}
 /* ================= GEGARAN ================= */
 const GPR={off:0,low:.45,med:.75,high:1};
 /* kuat (motor besar), halus (motor kecil), tempoh ms */

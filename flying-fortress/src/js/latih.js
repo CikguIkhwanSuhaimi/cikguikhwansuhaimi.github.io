@@ -48,7 +48,7 @@ function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
         const k=stats.kills>T.kl?1:(stats.hits-T.ht)/nd;if(k>=1)T.sc=T.fn<=1?3:T.fn===2?2:1;return k;}}];
   if(c==='crew')return[
     {t:'THE CREW',x:'Tap CREW at the top.',hi:()=>$('crewbtn'),v:C+'You are not stuck behind one gun. Come and see the rest of us.',s(){setTurret(0,false);},u(){return RUT.on?1:0;}},
-    {t:'PICK A MAN',x:'Tap '+TRW.wn+' on the crew bar. You now see through his eyes, and he keeps working.',hi:()=>{const i=RUTA.findIndex(a=>a.k===2);return $('rutbar').querySelectorAll('button')[i];},v:C+'This is me. Left side of the ship.',s(){trPlace(Math.PI/2,.05,170);},u(){return RUT.on&&RUT.k===2?1:0;}},
+    {t:'PICK A MAN',x:'Tap '+TRW.wn+' on the crew bar. You now see through his eyes, and he keeps working.',hi:()=>{const i=RUTA.findIndex(a=>a.k===2);return $('rutbar').querySelector('[data-r="'+i+'"]');},v:C+'This is me. Left side of the ship.',s(){trPlace(Math.PI/2,.05,170);},u(){return RUT.on&&RUT.k===2?1:0;}},
     {t:'TAKE GUN',x:'Tap TAKE GUN. He steps up and the gun is yours.',hi:()=>$('hftake'),v:C+'Go on, take it. I will step back.',s(){},u(){return RUT.on&&RUT.k===2&&RUT.tk?(HPF.rdy?1:.5):0;}},
     {t:'FIRE FROM THE HIP',x:'Hold FIRE. The gun follows your eyes, but it scatters. 12 rounds anywhere.',hi:()=>$('fire'),v:C+'Quick, but not very accurate.',s(){T.f0=stats.shots;},u(){return(stats.shots-T.f0)/12;}},
     {t:'USE THE SIGHT',x:'Tap AIM to put your eye behind the sight.',hi:()=>$('hfaim'),v:C+'Now get your eye behind the sight.',s(){},u(){return !RUT.on&&cur===2&&HPF.ads?1:0;}},

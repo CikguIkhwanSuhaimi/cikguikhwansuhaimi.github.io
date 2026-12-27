@@ -90,13 +90,15 @@ function rutEnd(k,auto,now){if(!RUT.on)return;RUT.tk=false;krBack();RUT.on=false
   if(!now&&walkFrom(e,to,auto)){document.body.classList.remove('rut');rutUI();ckView=false;return;}
   rutFade();document.body.classList.remove('rut','walk');camera.near=.3;ckView=false;setTurret(k===undefined?cur:k,false);camera.updateProjectionMatrix();rutUI();}
 function rutFade(){const f=$('tfade');if(!f)return;f.style.transition='none';f.style.opacity='1';void f.offsetWidth;f.style.transition='opacity .35s ease-out';f.style.opacity='0';}
-for(let i=0;i<RUTA.length;i++){const b=document.createElement('button');b.innerHTML='<b></b><i></i>';$('rutbar').appendChild(b);}
-document.documentElement.style.setProperty('--rn',RUTA.length);document.documentElement.style.setProperty('--rc',RUTA.length>6?5:RUTA.length);document.documentElement.style.setProperty('--rb',RUTA.length>6?'146px':'106px');
+/* bar kru ikut kedudukan dalam kapal, hidung ke ekor; data-r = indeks RUTA (susunan RUTA sendiri tidak berubah) */
+const RUTS=(DE?[5,8,0,1,2,3]:[5,6,8,9,0,7,1,2,3,4]).map(k=>RUTA.findIndex(a=>a.k===k)).filter(i=>i>=0);
+for(const i of RUTS){const b=document.createElement('button');b.innerHTML='<b></b><i></i>';b.dataset.r=i;$('rutbar').appendChild(b);}
+document.documentElement.style.setProperty('--rn',RUTA.length);document.documentElement.style.setProperty('--rc',RUTA.length>6?5:RUTA.length);document.documentElement.style.setProperty('--rb',RUTA.length>6?'98px':'58px');
 const RUTJ={'RIGHT SEAT':'COCKPIT',NAVIGATOR:'NAV',ENGINEER:'ENGR',BOMBARDIER:'BOMBS','LEFT SEAT':'COCKPIT',OBSERVER:'NOSE'};
-function rutUI(){const b=$('rutbar');b.style.display=RUT.on?'grid':'none';b.querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('act',RUT.on&&i===RUT.i);const a=RUTA[i],t=a.k===8?'PILOT':a.k===9?'CO-PILOT':CREW[a.k].name.toUpperCase();if(x.firstChild.textContent!==t){x.firstChild.textContent=t;x.lastChild.textContent=RUTJ[a.job]||a.job;}});}
+function rutUI(){const b=$('rutbar');b.style.display=RUT.on?'grid':'none';b.querySelectorAll('button').forEach(x=>{const i=+x.dataset.r;x.classList.toggle('act',RUT.on&&i===RUT.i);const a=RUTA[i],t=a.k===8?'PILOT':a.k===9?'CO-PILOT':CREW[a.k].name.toUpperCase();if(x.firstChild.textContent!==t){x.firstChild.textContent=t;x.lastChild.textContent=RUTJ[a.job]||a.job;}});}
 function rutBtn(){const b=$('crewbtn'),v=rutOk()?'':'none',t='CREW';if(b.style.display!==v)b.style.display=v;if(b.textContent!==t)b.textContent=t;}
 $('crewbtn').addEventListener('click',()=>{if(RUT.on)rutEnd();else rutStart(state==='play'&&(rstate==='bomb'||(rstate==='in'&&(sT-rs)*KMU<60))?0:RUT.li%RUTA.length);});
-document.querySelectorAll('#rutbar button').forEach((x,i)=>x.addEventListener('click',()=>{if(RUT.on&&RUT.i===i)return;RUT.li=i;rutStart(i);}));
+document.querySelectorAll('#rutbar button').forEach(x=>x.addEventListener('click',()=>{const i=+x.dataset.r;if(RUT.on&&RUT.i===i)return;RUT.li=i;rutStart(i);}));
 /* berjaga di tingkap: garis pandang mesti melalui bahagian tengah bukaan, dari mana pun badannya berdiri (dulu boleh jatuh ke dinding di tepi tingkap) */
 const RWN=DE?{x:.82,y:[.30,.54],z:[-.90,-.64]}:{x:.90,y:[.10,.48],z:[2.36,2.74]},_rwE=new THREE.Vector3(),_rwO=[0,0];
 function rutWin(R,ty,tp){const k=R.a.k;if((k!==2&&k!==3)||R.gun||R.hold||!R.cur||R.cur[0]!=='gun'||Math.abs(R.to-R.s)>.05||Math.abs(R.v)>.05)return null;
