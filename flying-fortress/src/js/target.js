@@ -42,7 +42,7 @@ function tgtLayout(type,R){
     L.planes=[];for(let i=0;i<20;i++){const a=i/20*6.283;if(R()<.8)L.planes.push([Math.cos(a)*530,60+Math.sin(a)*430,a+3.14+R()*.6-.3]);}for(let i=0;i<7;i++)L.planes.push([-290+i*70,-330+R()*12,1.5+R()*.3]);
     L.planes=L.planes.filter(p=>p[1]>-360);BM.pl=L.planes;}
   else if(type==='convoy'){for(let r=0;r<5;r++)for(let c=0;c<3;c++)L.ships.push({x:-420+r*200+R()*50,z:-240+c*230+R()*50+(r%2)*70,l:70+R()*55,b:11+R()*5,ry:.12+R()*.08,wk:1});
-    L.ships.push({x:-560,z:-420,l:98,b:10,ry:.12,wk:1},{x:520,z:430,l:98,b:10,ry:.12,wk:1});}
+    if(JV)for(const[x,z]of[[-300,-440],[470,-400],[-290,455],[480,440]])L.ships.push({x,z,l:98,b:10,ry:.12,wk:1});else L.ships.push({x:-560,z:-420,l:98,b:10,ry:.12,wk:1},{x:520,z:430,l:98,b:10,ry:.12,wk:1});}
   else{ /* city */
     for(let bz=-560;bz<560;bz+=70)for(let bx=-560;bx<560;bx+=80){if(bz>270&&bz<450||R()<.1||Math.hypot(bx-20,bz+90)<95)continue;const w2=bx<460&&R()<.22;if(R()<.18)rect(bx+8+R()*20,bz+8+R()*14,26+R()*22,20+R()*20,10+R()*22,'#a19a8a','saw');else rect(bx+5+R()*5,bz+5+R()*5,(w2?138:60)+R()*9,49+R()*10,13+R()*12,['#a06a54','#978b78','#80685a','#a97f66','#77787a'][(R()*5)|0],'block');if(w2)bx+=80;}
     for(let i=0;i<14;i++)L.rails.push({x0:-600,z0:300+i*10,x1:600,z1:320+i*10});}
@@ -50,6 +50,7 @@ function tgtLayout(type,R){
 }
 function tgtDraw(g,L,type,dmg,R){
   const P=v=>(v+TGS/2)/TGS*TPX,S=v=>v/TGS*TPX;
+  if(JV)L.ships.forEach((s,i)=>{if(!s.wag&&(s.l===98||type==='harbor'&&s.ry!==undefined&&i%3===0)){s.dd=1;s.l=102;s.b=9.2;}});
   if(type==='convoy'){for(const s of L.ships){g.save();g.translate(P(s.x),P(s.z));g.rotate(s.ry||0);const w=g.createLinearGradient(-S(s.l)*2.6,0,S(s.l)*.5,0);w.addColorStop(0,'rgba(225,238,240,0)');w.addColorStop(1,'rgba(235,245,246,.85)');g.fillStyle=w;g.beginPath();g.moveTo(S(s.l)*.52,0);g.lineTo(-S(s.l)*.5,-S(s.b)*.9);g.lineTo(-S(s.l)*2.6,-S(s.b)*2.6);g.lineTo(-S(s.l)*2.2,0);g.lineTo(-S(s.l)*2.6,S(s.b)*2.6);g.lineTo(-S(s.l)*.5,S(s.b)*.9);g.fill();g.restore();}return;}
   if(type==='air'){tgtAir(g,L,P,S,R);}else{
   /* tanah kompleks bertepi tidak sekata supaya tiada petak gelap di tengah landskap */
@@ -109,9 +110,9 @@ function placeTarget(){
   L.towers.forEach((t,i)=>{M4.compose(V.set(t.x,0,t.z),Q.set(0,0,0,1),Sv.set(t.r,t.r*2.2,t.r));ct.setMatrixAt(i,M4);});ct.count=L.towers.length;
   const ch=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,1,1,8).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x2a2724}),Math.max(1,L.chim.length));
   L.chim.forEach((t,i)=>{M4.compose(V.set(t.x,0,t.z),Q.set(0,0,0,1),Sv.set(4,t.h,4));ch.setMatrixAt(i,M4);});ch.count=L.chim.length;
-  const sh=L.ships.filter(s=>!s.wag),sp=new THREE.InstancedMesh(tgtShip(),new THREE.MeshLambertMaterial({color:0x6a6e6b,vertexColors:true}),Math.max(1,sh.length));
+  const jx=JV&&JVX.on,sh=L.ships.filter(s=>!s.wag&&!(jx&&s.dd)),sp=new THREE.InstancedMesh(tgtShip(),new THREE.MeshLambertMaterial({color:0x6a6e6b,vertexColors:true}),Math.max(1,sh.length));
   sh.forEach((s,i)=>{Q.setFromAxisAngle(new THREE.Vector3(0,1,0),-(s.ry||0));M4.compose(V.set(s.x,0,s.z),Q,Sv.set(s.l,8,s.b));sp.setMatrixAt(i,M4);});sp.count=sh.length;
-  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;m.renderOrder=-7;airFog(m.material);m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];tgtG.userData.near=cvy?[]:bumi3D(tgtG);
+  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;m.renderOrder=-7;airFog(m.material);m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];if(jx)tgtG.userData.solid.push(...jvShips(tgtG,L.ships.filter(s=>s.dd)));tgtG.userData.near=cvy?[]:bumi3D(tgtG);
   // asap dari serangan lebih awal (kumpulan lain mendahului kita) dan dari kerosakan kempen
   const before=!(mis&&mis.slot==='lead'&&mis.pos==='lead')&&Math.random()<.75;
   const nPre=(before?2+((Math.random()*4)|0):0)+(dmg>30?1:0);for(let k=0;k<nPre;k++){const x=rnd(-450,450),z=rnd(-450,450);tgtCol(x,z,rnd(.6,1.1));tgtCrater(g,(x+TGS/2)/TGS*TPX,(z+TGS/2)/TGS*TPX,9,true);}

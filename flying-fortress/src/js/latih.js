@@ -9,7 +9,7 @@ const TRC=[
   {k:'eng',n:'ENGINEER',d:'Cool a hot engine, save fuel from a leak, stop an engine, fight a fire. Then two at once.'},
   {k:'med',n:'FIRST AID',d:'Stop the bleeding, bandage, tie it off, get him breathing. Then one man alone.'},
   {k:'obs',n:'FORMATION OBSERVER',d:'Watch the ships around us, report who is in trouble, count chutes. Then once alone.'},
-  {k:'ditch',n:'WATER LANDING',d:'Lighten the ship, brace, get everybody out, find the rescue boat.'},
+  {k:'ditch',n:'WATER LANDING',d:'Lighten the ship, brace, get everybody out, find the rescue '+(JV?'plane':'boat')+'.'},
   {k:'storm',n:'BAD WEATHER',d:'Reel in the antenna before a storm, ride through it, find another field.'},
   {k:'hung',n:'STUCK BOMB',d:'Make the fuse safe, free the hook, let it go over empty ground.'},
   {k:'bomb',n:'BOMBSIGHT',d:'Find the target, teach the sight, let the bombs go. Then one run alone.'}];
@@ -166,7 +166,7 @@ const trInfo=k=>({
   eng:[EGN+', engineer',['Watch heat, oil and fuel on every engine','Move fuel away from a leaking tank','Stop a dying engine before the oil is gone'],'An engine without oil cannot be stopped cleanly. Its propeller can run away and tear off. It drags the ship back until we fall out of formation.'],
   med:['Whoever is nearest',['Press on the wound to stop the bleeding','Bandage and tie it off','Open the oxygen and get him breathing'],'Good work means fewer missions in hospital. Slow work can cost you a man for weeks.'],
   obs:[(DE?'Otto':'Walt')+', formation observer',['Find the ship that is in trouble','Report what is wrong with her','Count the parachutes'],'A right report can make the leader slow down for a cripple, and helps rescue boats find men in the water.'],
-  ditch:['The whole crew',['Throw out what the ship can live without','Hold on when she hits the water','Get the wounded and the rafts out before she sinks','Fire a flare when the boat is close'],'Lose too many engines and you will not reach home. What you throw out, and whether the radio sent our position, decides how it ends.'],
+  ditch:['The whole crew',['Throw out what the ship can live without','Hold on when she hits the water','Get the wounded and the rafts out before she sinks',JV?'Fire a flare when the flying boat is close':'Fire a flare when the boat is close'],'Lose too many engines and you will not reach home. What you throw out, and whether the radio sent our position, decides how it ends.'],
   storm:[RGN+' and '+NVN,['Get the antenna in before the lightning','Ask other fields about their weather','Choose where all of us will land'],'Lightning runs down a long antenna and burns out the radio. Without a radio, nobody can tell you that home is closed until you are over it.'],
   hung:[RGN+', in the bomb bay',['Stop the fuse before the bomb is live','Work the hook open with a bar','Drop it where nobody lives'],'The pilot will not land with a live bomb on board. If it is still there when you reach home, everybody has to jump.'],
   bomb:[TRW.b+', bombardier',['Find the target in the sight','Hold the cross on it while the sight learns the drift','Let the bombs go, or drop them yourself'],'The result is counted from where your bombs really land. Nobody corrects them for you.']})[k];

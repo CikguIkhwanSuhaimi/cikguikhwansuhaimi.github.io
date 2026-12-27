@@ -27,7 +27,7 @@ function fmLoad(M,file){
 }
 /* kipas kedua (pejuang enjin berkembar): ikut putaran dan keadaan kipas pertama */
 function fmP2(m){const p2=m.userData.prop2;if(!p2)return;const p=m.userData.prop;p2.rotation.z=-p.rotation.z*1.03;p2.children.forEach((c,i)=>{const s=p.children[i];if(s)c.visible=s.visible;});}
-function p51Load(){if(JV){fmLoad(A6M,'zerogeo.json');fmLoad(KI43,'ki43geo.json');return;}fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P47,'p47geo.json');}
+function p51Load(){if(JV){fmLoad(A6M,'zerogeo.json');fmLoad(KI43,'ki43geo.json');jvxLoad();return;}fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P47,'p47geo.json');}
 /* escort sebelum 1 Dis 1943 (kempen Eropah) ialah P-47 */
 const escP47=()=>P47.on&&typeof escName==='function'&&escName().indexOf('P-47')===0;
 function fmApply(g,style){

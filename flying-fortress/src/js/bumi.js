@@ -102,7 +102,7 @@ function bumi3D(G){
       for(const[h,w]of[[H*.72,9],[H*.88,6]])L([x-nx*w,h,z-nz*w],[x+nx*w,h,z+nz*w]);
       if(n!==BM.py[i])for(const[h,w]of[[H*.70,-9],[H*.70,9],[H*.86,6]]){let a=null;for(let k=0;k<=6;k++){const t=k/6,y=h-Math.sin(t*Math.PI)*6,b=[x+nx*w+(n[0]-x)*t,y,z+nz*w+(n[1]-z)*t];if(a)L(a,b);a=b;}}});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x3a3a33}));m.userData.o=.55;o.push(m);}
-  if(BM.pl&&BM.pl.length){const m=new THREE.InstancedMesh(tgtPlane(),new THREE.MeshLambertMaterial({color:0x8d9478,vertexColors:true}),BM.pl.length);BM.pl.forEach((h,i)=>{M4.compose(V.set(h[0],0,h[1]),Q.setFromAxisAngle(Y,-h[2]),S.set(1,1,1));m.setMatrixAt(i,M4);});o.push(m);}
+  if(JV&&JVX.on&&BM.pl&&BM.pl.length)o.push(...jvPark(BM.pl));else if(BM.pl&&BM.pl.length){const m=new THREE.InstancedMesh(tgtPlane(),new THREE.MeshLambertMaterial({color:0x8d9478,vertexColors:true}),BM.pl.length);BM.pl.forEach((h,i)=>{M4.compose(V.set(h[0],0,h[1]),Q.setFromAxisAngle(Y,-h[2]),S.set(1,1,1));m.setMatrixAt(i,M4);});o.push(m);}
   o.forEach(m=>{m.frustumCulled=false;m.renderOrder=-7;m.visible=false;airFog(m.material);m.material.transparent=true;m.material.opacity=0;G.add(m);});return o;}
 /* bumbung kilang gigi gergaji dan blok bandar, untuk kotak 3D */
 const bmRoof=(()=>{const T={};return k=>{if(T[k])return T[k];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),R=srand(9);g.fillStyle='#d8d4c8';g.fillRect(0,0,128,128);
