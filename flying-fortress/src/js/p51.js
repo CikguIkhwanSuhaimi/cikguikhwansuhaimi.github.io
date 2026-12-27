@@ -27,15 +27,16 @@ function fmLoad(M,file){
 }
 /* kipas kedua (pejuang enjin berkembar): ikut putaran dan keadaan kipas pertama */
 function fmP2(m){const p2=m.userData.prop2;if(!p2)return;const p=m.userData.prop;p2.rotation.z=-p.rotation.z*1.03;p2.children.forEach((c,i)=>{const s=p.children[i];if(s)c.visible=s.visible;});}
-function p51Load(){fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P47,'p47geo.json');}
+function p51Load(){if(JV){fmLoad(A6M,'zerogeo.json').then(jvKi);return;}fmLoad(P51,'p51geo.json');fmLoad(BF109,'bfgeo.json');fmLoad(P47,'p47geo.json');}
 /* escort sebelum 1 Dis 1943 (kempen Eropah) ialah P-47 */
 const escP47=()=>P47.on&&typeof escName==='function'&&escName().indexOf('P-47')===0;
 function fmApply(g,style){
   if(DE)style=g.userData.rk||(style==='escort'?(g.userData.rk=Math.random()<.3?'zE':'bfE'):(g.userData.rk=Math.random()<.58?'hurri':'spit'));
+  else if(JV)style=g.userData.rk||(jvArmy()?'ki43':'a6m');
   else if(style==='escort'&&(g.userData.forceP47||(escP47()&&!g.userData.noP47)))style='p47';
   const M=FMOD[style];if(!M||!M.on||g.userData.fm)return;g.userData.fm=style;
   const body=g.children[0];body.geometry=M.hi;body.material=M.mats;
-  const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(!c.material.isDisc)pg.remove(c);else c.material=style==='escort'||style==='p47'?propDisc4:style==='spit'||style==='hurri'?propDiscMat:propDiscDE;});
+  const pg=g.userData.prop;pg.children.slice().forEach(c=>{if(!c.material.isDisc)pg.remove(c);else c.material=style==='escort'||style==='p47'?propDisc4:style==='spit'||style==='hurri'||JV?propDiscMat:propDiscDE;});
   pg.position.copy(M.hub);const hs=hubSplit(M.prop,.46),pm=new THREE.Mesh(hs.blade,M.pmats),hm=new THREE.Mesh(hs.hub,M.pmats);[pm,hm].forEach(o=>o.scale.set(1/pg.scale.x,1/pg.scale.y,1));hm.userData.hub=true;pg.add(pm,hm);pm.visible=false;g.userData.pblade=pm;
   if(M.hub2){const p2=new THREE.Group();p2.position.copy(M.hub2);p2.scale.copy(pg.scale);pg.children.forEach(c=>{const q=c.clone();p2.add(q);});g.add(p2);g.userData.prop2=p2;}
   if(g.userData.glows)g.userData.glows.forEach(s=>{s.position.y=M.hub.y;});
@@ -50,7 +51,7 @@ function fmAll(){
   if(typeof fighters!=='undefined')fighters.forEach(f=>f.m&&fmApply(f.m,'enemy'));
   if(typeof dispM!=='undefined')fmApply(dispM,'escort');
   if(typeof dispE!=='undefined')fmApply(dispE,'enemy');
-  if(typeof dispT!=='undefined'&&(P47.on||DE))fmApply(dispT,'escort');
+  if(typeof dispT!=='undefined'&&(P47.on||DE||JV))fmApply(dispT,'escort');
   if(typeof dispZ!=='undefined'&&DE)fmApply(dispZ,'escort');
 }
 /* pejuang patah: sayap / ekor tercabut ikut komponen yang musnah (hidung +z, ekor -z) */

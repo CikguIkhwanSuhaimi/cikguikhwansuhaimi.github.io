@@ -1,4 +1,4 @@
-const VER=200,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=201,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -12,6 +12,9 @@ const DE=(()=>{try{let f=localStorage.getItem(FACK);
     if(f==='de'){localStorage.setItem('kubuTerbangKempenDE1',localStorage.getItem('kubuTerbangKempen1'));localStorage.removeItem('kubuTerbangKempen1');}   /* migrasi v140 */
     localStorage.setItem(FACK,f);}
   return f==='de';}catch(e){return false;}})();
+/* barisan USAAF kedua: 'mal' = Malaya & Borneo 1942 (B-17E dari Jawa), simpanan kempen sendiri. Ditetapkan semasa boot seperti fraksi */
+const FRNK='kubuFront1',JV=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='mal';}catch(e){return false;}})(),THID=DE?'bob':JV?'mal':'eur',FCID=DE?'de':JV?'my':'us';
+const HH=k=>DE||k===2||k===3||k===6||k===7||JV&&k===5;   /* senapang yang dipegang dengan tangan */
 const GOFF=new Set(DE?[4,6,7]:[]);   /* slot turret tiada dalam He 111 */
 const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);
 const EGK=DE?1:0,EGN=DE?'Otto':'Hank',EGR='Hank',EGI=DE?[0,2]:[0,1,2,3];
@@ -148,7 +151,7 @@ function ctStep(dt){
   const op={clear:.55,haze:.3,over:.08,fog:0,dawn:.42,night:0}[weather]??.3;
   ambCT.children.forEach(m=>{m.position.z+=SPEED*dt*m.userData.v;if(m.position.z>5500){m.position.z=-9000-Math.random()*2000;m.position.x=(Math.random()-.5)*7000;}
     m.material.opacity+=(op*clamp(1-Math.abs(m.position.z)/9500,0,1)*.85-m.material.opacity)*Math.min(1,dt);});
-  ambCT.visible=state==='play'||state==='menu'||state==='end';
+  ambCT.visible=!JV&&(state==='play'||state==='menu'||state==='end');
 }
 let landF=1,cruiseGround=false;setTimeout(()=>useCruiseGround(true),0);
 function pip(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;i++,j=i-1){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}

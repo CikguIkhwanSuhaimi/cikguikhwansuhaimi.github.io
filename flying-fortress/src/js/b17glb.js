@@ -96,7 +96,7 @@ function ballIn(hs){if(!blIn||hs.userData.bi)return;const W=1024,Hh=512,c=docume
 const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
 function glbApplyTo(g,i,own){
   if(i===undefined)i=g.userData.livI||0;if(own===undefined)own=g===bomber;
-  const body=g.children[0],scheme=(LIVD[i]&&LIVD[i].gp)||'orig';
+  const body=g.children[0],scheme=JV?'od':(LIVD[i]&&LIVD[i].gp)||'orig';
   body.geometry=GLB.hull.g;body.material=glbMats(GLB.hull.src,scheme,own);
   // buang decal lama (nombor kod, ekor, kesan ekzos) — model ada tanda sendiri; nose art diletak semula
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
@@ -108,7 +108,8 @@ function glbApplyTo(g,i,own){
   if(g.userData.gunPiv)g.userData.gunPiv.forEach((pv,k)=>{pv.position.set(GPIV[k][0][0],GPIV[k][0][1],GPIV[k][0][2]);const G=GLB.guns&&GLB.guns[k];if(G){pv.children.slice().forEach(c=>pv.remove(c));pv.add(new THREE.Mesh(G.g,glbMats(G.src,'orig',false)));}
     if(k===7&&GLB.guns&&GLB.guns[2]){pv.children.slice().forEach(c=>pv.remove(c));let gm=GLB.g7m;if(!gm){gm=glbMats(GLB.guns[2].src,'orig',false);const c=x=>{x=x.clone();if(x.roughness!==undefined)x.roughness=Math.max(.8,x.roughness);if(x.metalness!==undefined)x.metalness*=.25;if(x.specular)x.specular.multiplyScalar(.2);return x;};gm=GLB.g7m=Array.isArray(gm)?gm.map(c):c(gm);}
       const q=new THREE.Mesh(GLB.guns[2].g,gm);pv.add(q);pv.position.set(0,.77,-1.55);}else if(k===7){pv.userData.off=true;pv.visible=false;}   /* model asal tiada senapang radio: guna .50 tunggal yang sama dengan waist */
-    const H=GLB.hs&&GLB.hs[k];if(H&&!pv.userData.hs){const hm=new THREE.Mesh(own&&k===1&&GLB.hsOwn?GLB.hsOwn:H.g,glbMats(H.src,scheme,own));hm.position.copy(pv.position);g.userData.gunGrp.add(hm);pv.userData.hs=hm;pv.userData.hsY=k!==1;}if(k===1&&own&&pv.userData.hs)ballIn(pv.userData.hs);if(k===1&&own&&pv.children[0]&&!pv.userData.ds){pv.userData.ds=1;const e=pv.children[0],f=x=>{const y=x.clone();y.onBeforeCompile=x.onBeforeCompile;y.customProgramCacheKey=x.customProgramCacheKey;if(y.specular)y.specular.multiplyScalar(.12);if(y.shininess)y.shininess=12;return y;};e.material=Array.isArray(e.material)?e.material.map(f):f(e.material);}});
+    const H=JV&&k===5?null:GLB.hs&&GLB.hs[k];if(JV&&k===5&&G){pv.children.slice().forEach(c=>pv.remove(c));pv.add(new THREE.Mesh(GLB.guns[2].g,glbMats(GLB.guns[2].src,'orig',false)));}if(H&&!pv.userData.hs){const hm=new THREE.Mesh(own&&k===1&&GLB.hsOwn?GLB.hsOwn:H.g,glbMats(H.src,scheme,own));hm.position.copy(pv.position);g.userData.gunGrp.add(hm);pv.userData.hs=hm;pv.userData.hsY=k!==1;}if(k===1&&own&&pv.userData.hs)ballIn(pv.userData.hs);if(k===1&&own&&pv.children[0]&&!pv.userData.ds){pv.userData.ds=1;const e=pv.children[0],f=x=>{const y=x.clone();y.onBeforeCompile=x.onBeforeCompile;y.customProgramCacheKey=x.customProgramCacheKey;if(y.specular)y.specular.multiplyScalar(.12);if(y.shininess)y.shininess=12;return y;};e.material=Array.isArray(e.material)?e.material.map(f):f(e.material);}});
+  if(JV&&GLB.rib&&!g.userData.rib){const q=g.userData.rib=new THREE.Mesh(GLB.rib,jvRibM());g.add(q);}
   if(!g.userData.wup){const w=new THREE.Mesh(GLB.wup.g,glbMats(GLB.wup.src,scheme,own));g.add(w);g.userData.wup=w;}
   glbCrew(g);
   g.userData.liv=null;   /* tanda asal model dipakai; tiada decal kita */
@@ -178,8 +179,8 @@ function glbLoad(){
   const dec=ldArr;
   const img=f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(b);}));
   fetch('b17geo.json').then(r=>{if(!r.ok)throw new Error('b17geo '+r.status);return r.json();}).then(J=>{
-    const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))];
-    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});
+    const texF=[...new Set(Object.values(J.mats).map(m=>m.tex).filter(Boolean))].map(f=>JV&&f==='b17_tex.png'?'b17e_tex.png':f);
+    return Promise.all(texF.map(f=>img(f).then(im=>[f,im]))).then(L=>{const T={};L.forEach(([f,im])=>{const t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;T[f]=t;});if(JV)T['b17_tex.png']=T['b17e_tex.png'];
       const M={};for(const k in J.mats){const d=J.mats[k];const m=new THREE.MeshBasicMaterial({map:d.tex?T[d.tex]:null,color:new THREE.Color(d.c[0],d.c[1],d.c[2]),transparent:!!d.blend,opacity:d.c[3]});m.name=k;M[k]=m;}
       const S=new THREE.Group();for(const n in J.meshes){const o=J.meshes[n],g=new THREE.Group();g.name=n;g.position.fromArray(o.t);
         o.prims.forEach(p=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(dec(p.pos,Float32Array),3));G.setAttribute('normal',new THREE.BufferAttribute(dec(p.nrm,Float32Array),3));if(p.uv)G.setAttribute('uv',new THREE.BufferAttribute(dec(p.uv,Float32Array),2));G.setIndex(new THREE.BufferAttribute(dec(p.idx,Uint32Array),1));g.add(new THREE.Mesh(G,M[p.mat]));});
@@ -189,14 +190,14 @@ function glbLoad(){
 }
 function glbBuild(gl){{try{
     const S=gl.scene,get=n=>S.getObjectByName(n);
-    GLB.hull=glbMerge(get('hull'));GLB.lo=glbMerge(get('hull_lo'));GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));byHull(GLB.hull);
+    GLB.hull=glbMerge(get('hull'));if(JV)jvBelly(GLB.hull);GLB.lo=glbMerge(get('hull_lo'));if(JV)jvLo(GLB.lo.g);GLB.gear=glbMerge(get('gear'));GLB.wup=glbMerge(get('wheelup'));byHull(GLB.hull);if(JV){const p=GLB.hull.g.attributes.position,o=GLB.hull.g.attributes.gxo;if(o)for(let i=0;i<p.count;i++)if(p.getY(i)<-.8&&p.getZ(i)*BZ<-7.5)o.setX(i,0);}
     GLB.guns=[];for(let k=0;k<8;k++){const o=get('gun'+k);if(o){const p=o.clone();p.position.set(0,0,0);GLB.guns[k]=glbMerge(p);}const h=get('hs'+k);if(h){const q=h.clone();q.position.set(0,0,0);(GLB.hs=GLB.hs||[])[k]=glbMerge(q);if(k===1)ballShell(GLB.hs[1]);}}
     for(let k=0;k<4;k++){const o=get('prop'+k);GLB.hubs.push(o.position.clone());const p=o.clone();p.position.set(0,0,0);GLB.props.push(glbMerge(p));}
     // kedudukan turret/senapang, enjin dan kokpit ikut model sebenar (z praskala BZ)
     const Z=x=>x/BZ;
-    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],[0,-.50,Z(-10.62)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
+    const NT=[[0,1.62,Z(-6.0)],[0,-1.6,Z(-.17)],[-.6,.28,Z(2.62)],[.6,.28,Z(2.62)],[0,.17,Z(12.02)],JV?[0,.17,Z(-10.10)]:[0,-.50,Z(-10.62)],[-.86,-.1,Z(-9.42)],[0,1.0,Z(-1.0)]];
     TURRETS.forEach((T,k)=>{T.p[0]=NT[k][0];T.p[1]=NT[k][1];T.p[2]=NT[k][2]*BZ;TV[k].set(T.p[0],T.p[1],T.p[2]);});
-    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.92,.20,Z(2.41)],0,1.0],[[.92,.20,Z(2.41)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],[[0,-1.40,Z(-10.08)],.2,1.5],[[-.98,-.16,Z(-9.33)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
+    const NP=[[[0,1.42,Z(-6.02)],.13,1.6],[[0,-1.58,Z(-.16)],.14,1.6],[[-.92,.20,Z(2.41)],0,1.0],[[.92,.20,Z(2.41)],0,1.0],[[0,-.08,Z(10.82)],.1,1.4],JV?[[0,.05,Z(-10.62)],0,1.0]:[[0,-1.40,Z(-10.08)],.2,1.5],[[-.98,-.16,Z(-9.33)],0,.9],[[0,1.25,Z(-1.0)],0,1.0]];
     NP.forEach((q,k)=>{GPIV[k][0]=q[0];});
     NT.forEach((t,k)=>{GUNPOS[k][0]=NP[k][0][0]*.6;GUNPOS[k][1]=NP[k][0][1];GUNPOS[k][2]=NP[k][0][2]*BZ;});
     GLB.hubs.forEach((h,k)=>{ENGX[k]=h.x;});
@@ -206,7 +207,7 @@ function glbBuild(gl){{try{
     gearGroup.children.slice().forEach(c=>gearGroup.remove(c));gearGroup.add(new THREE.Mesh(GLB.gear.g,glbMats(GLB.gear.src,'metal',true)));
     // skuadron lain (LOD rendah) dan kapal parkir
     const loM=glbMats(GLB.lo.src,'od',false);sqShips.forEach(f=>{f.m.geometry=GLB.lo.g;f.m.material=loM;});
-    if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=3.13;}
+    if(typeof AFX!=='undefined'&&AFX.park){AFX.park.geometry=GLB.lo.g;AFX.park.material=glbMats(GLB.lo.src,JV?'od':'metal',false);AFX.gear.geometry=GLB.gear.g;AFX.gear.material=glbMats(GLB.gear.src,'metal',false);GLB.parkY=3.13;}
     if(typeof tkLead!=='undefined'&&tkLead&&tkLead.children&&tkLead.children[0]){}
     GLB.on=true;setTurret(cur,false);
   }catch(e){LD.err='build '+e.message;console.warn('GLB',e);}}

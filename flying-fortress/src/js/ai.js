@@ -86,7 +86,7 @@ function spawnFighter(type,sOv,af,q){
   /* serang dari arah matahari: hanya juruterbang berpengalaman, hari cerah */
   if(sk>.55&&(!q||q.tac!=='pincer')&&(weather==='clear'||weather==='dawn')&&(G?G.sun:Math.random()<.55)){const sx=Math.sign(sunDir.x)||1;f.s=sx;p.x=tc.x+sx*Math.abs(p.x-tc.x);p.y+=rnd(250,500);f.sun=true;}
   if(q){const ox=q.j-(q.k-1)/2;if(q.tac==='abreast'){p.x+=ox*rnd(70,110);f.off.x+=ox*rnd(10,18);}else if(q.tac==='dive'){p.y+=rnd(500,850);}else if(q.tac==='low'){p.y-=rnd(250,420);}}
-  pfSet(f,DE?(f.m.userData.rk==='spit'?'spit':'hurri'):'bfG');const v0=f.vL*(f.tac==='dive'?1.12:1.02);if(!head){f.mode='reposition';f.standOff.x=Math.abs(f.standOff.x)*f.s+(q?(q.j-(q.k-1)/2)*70:0);}   /* dipandu memotong dari sisi, kemudian berpusing masuk di belakang (dulu mengejar lurus dari 5 km) */
+  pfSet(f,DE?(f.m.userData.rk==='spit'?'spit':'hurri'):JV?(f.m.userData.fm==='ki43'||!f.m.userData.fm&&jvArmy()?'ki43':'a6m'):'bfG');const v0=f.vL*(f.tac==='dive'?1.12:1.02);if(!head){f.mode='reposition';f.standOff.x=Math.abs(f.standOff.x)*f.s+(q?(q.j-(q.k-1)/2)*70:0);}   /* dipandu memotong dari sisi, kemudian berpusing masuk di belakang (dulu mengejar lurus dari 5 km) */
   wp.copy(tc).add(head?f.off:f.standOff);interceptDir(dd,p,wp,v0);
   initFlyer(f,dd,v0);
   f.af=af||null;scene.add(f.m);fighters.push(f);
@@ -148,7 +148,7 @@ function hitFighter(f,b){
     if(c.eng<=0&&!f.engOut){f.engOut=true;f.leak=false;f.bailT=rnd(6,16);}
   }else if(r==='fuel'){
     c.fuel-=amt;f.fl=true;
-    if(!f.fire&&Math.random()<0.09*amt){f.fire=true;f.fireT=rnd(4,9);}
+    if(!f.fire&&Math.random()<(JV?.26:.09)*amt){f.fire=true;f.fireT=rnd(4,9);}
   }else if(r==='pilot'){
     c.pilot-=amt*(Math.random()<0.35?0.3:1);
     if(c.pilot<=0){killFighter(f,b.owner,'pilot');return;}
@@ -313,7 +313,7 @@ function updateFighter(f,dt){
    Ditala dengan bal2.py ke kadar hilang sebenar (Eighth AF 1943 ~5% setiap sorti, 1944 ~2-3.5%; Black Thursday ~20%). */
 const TUN={op:1.25,bl:1.1,ps:.65,ab:.065,rf:.080,jm:.0004,tw:.6,cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,bb:1.45,ef:DE?.02:.02,dq:DE?1.2:2.6,cr:DE?.09:.013};
 /* cr: jarang, tembakan kena tempat genting (tangki, kabel kawalan, tiang utama): boleh melumpuhkan dengan satu salvo, sebab itu sasaran mudah pun tak pernah 100% selamat */
-function shotDmg(f){if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
+function shotDmg(f){if(JV)return jvDmg(f);if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
   if(DE)return .6*TUN.de*rnd(.6,1.4);const c=Math.random()<TUN.cn;return(c?TUN.dc*rnd(.7,1.3):TUN.mg)*(f.type==='head'?TUN.hd:1);}
 function enemyShot(f){
   const p=f.m.position;
@@ -587,7 +587,7 @@ const GREST=[[0,.15,-1],[0,-.5,-.85],[-1,.1,.25],[1,.1,.25],[0,.05,1],[0,-.25,-1
 const gq=new THREE.Quaternion(),gdv=new V3(),gzv=new V3(0,0,-1),giq=new THREE.Quaternion();
 /* [yaw asas, had yaw +-, dongak min, maks, laju rad/s] ikut pelekap sebenar: atas dan bola 360 darjah, ekor +-30, dagu +-86 */
 const GLIM=DE?[[Math.PI,.66,-.17,.50,1.9],[Math.PI,.34,-.36,.05,1.9],[Math.PI/2,.63,-.49,.42,2.2],[-Math.PI/2,.63,-.49,.42,2.2],[Math.PI,.5,-.5,.5,2],[0,.38,-.26,.31,2],[Math.PI/4,.6,-.4,.4,2],[Math.PI,.6,-.1,1,2]]
- :[[0,9,-.3,1.48,1.15],[0,9,-1.5,-.05,1.15],[Math.PI/2,.66,-.49,.50,2.2],[-Math.PI/2,.66,-.49,.52,2.2],[Math.PI,.41,-.28,.42,1.5],[0,.62,-.62,.11,1.15],[1.36,.30,-.38,.42,2.0],[Math.PI,.55,.66,1.0,1.8]];
+ :[[0,9,-.3,1.48,1.15],[0,9,-1.5,-.05,1.15],[Math.PI/2,.66,-.49,.50,2.2],[-Math.PI/2,.66,-.49,.52,2.2],[Math.PI,.41,-.28,.42,1.5],JV?[0,.50,-.36,.24,2.1]:[0,.62,-.62,.11,1.15],[1.36,.30,-.38,.42,2.0],[Math.PI,.55,.66,1.0,1.8]];
 /* had kamera gunner = had senapang yang sama: pandangan tidak boleh pergi ke tempat yang laras tidak boleh ikut */
 if(!DE)TURRETS[1].pl=[-86,-3];
 GLIM.forEach((L,k)=>{if(L[1]<3){const T=TURRETS[k];if(k!==6)T.b=L[0];T.yl=L[1];T.pl=[L[2]/D,L[3]/D];}});setCheek(TURRETS[6].side);
@@ -599,7 +599,7 @@ function gPmin(k,y){const L=GLIM[k];if(!DE&&k===0){const a=Math.abs(Math.atan2(M
   if(DE&&(k===2||k===3)){const r=(k===2?1:-1)*Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0]));return r>-.05?-.19:r<-.13?.06:-.19+.25*(-.05-r)/.08;}
   return L[2];}
 /* dongak maksimum ikut arah: dagu B-17, bucu atas tingkap hidung menghalang mata */
-function gPmax(k,y){const L=GLIM[k];if(!DE&&k===5){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return L[3]-1.3*Math.max(0,a-.39);}return L[3];}
+function gPmax(k,y){const L=GLIM[k];if(!DE&&!JV&&k===5){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return L[3]-1.3*Math.max(0,a-.39);}return L[3];}
 /* sasaran dalam sektor senapang itu sahaja (kapal lain) */
 function wArc(k,dx,dy,dz){const L=GLIM[k],h=Math.hypot(dx,dz),b=L[0],y=Math.atan2(-dx,-dz)-b,p=Math.atan2(dy,h);if(L[1]<3&&Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))>L[1]+.03)return false;return p>=gPmin(k,y+b)-.03&&p<=gPmax(k,y+b)+.03;}
 function aimGuns(m,gunners,dt){

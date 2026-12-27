@@ -11,7 +11,7 @@ function sqInit(){const sl=(mis&&mis.slot)||'lead';SQ.nm=['lead','high','low'].f
   const L=endless?endLeg|0:0;if(L!==SQ.leg){SQ.leg=L;const D=new Set();if(L>0)sqShips.forEach((f,i)=>{if(i<12&&(f.gone||SQ.dead.has(i))&&Math.random()<.5)D.add(i);});SQ.dead=D;}
   sqShips.forEach((f,i)=>{initComp(f);f.st=f.st||[0,0,0,0];f.st.fill(0);f.q=i/6|0;f.sl=i%6;f.state='form';f.ok=true;f.gone=false;f.fd=0;f.mv=null;f.t=0;f.spin=0;f.vel=f.vel||new V3();f.vel.set(0,0,0);f.base=f.base||{x:0,z:0,y:0};f.said=0;f.avo=f.avs=0;f.brk=null;f.dy=0;
     f.name=`the ${SQ.nm[f.q]} squadron`;f.gunners=SQG.map(()=>({name:'',full:'',kind:'sq',sk:sqSkill(),kills:0,wait:rnd(.5,3),burst:0,t:0,gugup:0}));sqGeo(f);if(!f.m.parent)scene.add(f.m);
-    if(SQ.dead.has(i)||i>=12){f.ok=false;f.state='gone';f.gone=i<12;scene.remove(f.m);}});vgReset();
+    if(JV||SQ.dead.has(i)||i>=12){f.ok=false;f.state='gone';f.gone=i<12&&!JV;scene.remove(f.m);}});vgReset();
   for(let q=0;q<2;q++)sqCompact(q);}
 /* kapal yang tiada sejak awal (shuttle): rapatkan terus sebelum terbang */
 function sqCompact(q){const M=sqShips.filter(f=>f.q===q&&f.ok).sort((a,b)=>a.sl-b.sl);M.forEach((f,k)=>{if(f.sl!==k){const a=SQSLOT[f.sl],b=SQSLOT[k];f.bx+=b[0]-a[0];f.bz+=b[2]-a[2];f.m.position.x+=b[0]-a[0];f.m.position.y+=b[1]-a[1];f.m.position.z+=b[2]-a[2];f.oy+=b[1]-a[1];f.sl=k;}});}

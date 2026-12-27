@@ -55,7 +55,7 @@ function hbStep(dt){if(state!=='play'){if(HB.on&&state!=='landing'&&state!=='dow
   /* bom hidup dan hentakan kuat pada badan kapal */
   const me=UT.on&&UT.id==='hb',R=hdBrain(RGK),c=crw(RGK);if(me){HB.go=0;return;}if(TRN.on)return;
   if(c.dead||c.ox>0||HELP&&HELP.k===RGK||rutNear()&&!pilAI(RGK)||RUT.on&&RUT.k===RGK&&(stnOn()||RUT.tk)||!R||RB.need||RG.on){HB.go=0;return;}
-  HB.ai-=dt;if(HB.ai>0)return;HB.go=1;if(R.cur!==HBT&&!R.gun){if((HB.rt=(HB.rt||0)-dt)<=0){HB.rt=2;rutTask(hbTask(),R);}return;}if(!hbAt())return;const s=rbSk(RGK);
+  HB.ai-=dt;if(HB.ai>0)return;HB.go=1;if(R.cur!==HBT&&!R.gun){if((HB.rt=(HB.rt||0)-dt)<=0){HB.rt=2;rutTask(hbTask(),R);}return;}if(!hbAt())return;const s=rbSk(RGK,'hung');
   if(HB.ph==='pin'){HB.at+=dt;if(HB.at>3){HB.at=0;if(HB.ar>=1)hbArmed();else if(Math.random()<.25+.55*s)hbPin(1);else HB.no=.9;}}
   else if(HB.ph==='free'){HB.at+=dt;if(HB.at>2){HB.h=true;if(HB.L>.70){HB.at=0;hbPry(Math.random()<.45+.45*s);HB.h=false;}}}
   else if(HB.ph==='let'){HB.at+=dt;if(HB.at>1.6&&(!hbBad()||HB.at>40))hbLet();}}

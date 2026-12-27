@@ -37,7 +37,7 @@ us:{
   home2:['Bomb bay is empty. Every mile now is a mile closer to home.','England is out there somewhere under the clouds.','I can almost smell the coffee at Thurleigh.','Keep watching. They love to jump us on the way home.']},
  pre:['I still dream about','Nothing could be worse than','Every time I close my eyes I see','Do not mention'],
  post:['We lost good men there.','The flak was like a black wall.','I never want to see it again.','Thought we were done for that day.'],
- pl:['Saint-Nazaire.','Lorient.','Emden.','Wilhelmshaven.','Bremen.','Kiel.','Hamburg.','Gelsenkirchen.','Cologne.','Schweinfurt.','Regensburg.','Leuna.','Berlin.','Normandy.']
+ pl:['Saint-Nazaire.','Lorient.','Emden.','Wilhelmshaven.','Bremen.','Kiel.','Hamburg.','Gelsenkirchen.','Cologne.','Schweinfurt.','Regensburg.','Leuna.','Berlin.','Normandy.',...(JV?['Miri.','Labuan.','Kuching.','Tarakan.','Sungei Patani.','Jolo.','Balikpapan.','Kuala Lumpur.','Kuantan.','Kendari.','Makassar.','Muntok.','Bali.']:[])]
 },
 de:{
  op:{
@@ -79,7 +79,7 @@ fix:{us:[],de:[
 };
 /*CH2-END*/
 /* ---- ingatan antara misi: baris yang disebut dalam 4 misi terakhir dielak bila ada pilihan lain ---- */
-const VMK='kubuVoxMem1'+(DE?'DE':'');let VMEM={};try{VMEM=JSON.parse(localStorage.getItem(VMK))||{};}catch(e){VMEM={};}
+const VMK='kubuVoxMem1'+(DE?'DE':JV?'MAL':'');let VMEM={};try{VMEM=JSON.parse(localStorage.getItem(VMK))||{};}catch(e){VMEM={};}
 const vmNow=()=>(typeof camp!=='undefined'&&camp&&!endless?(camp.m||0):1000+((typeof endLeg==='number'?endLeg:0)+(VMEM._e||0)*50));
 function vmSave(){try{const n=vmNow();for(const k in VMEM)if(k!=='_e'&&n-VMEM[k]>8)delete VMEM[k];localStorage.setItem(VMK,JSON.stringify(VMEM));}catch(e){}}
 function vmFresh(a){const n=vmNow(),f=a.filter(x=>{const t=typeof x==='string'?x:x[0];const m=VMEM[t];return m===undefined||n-m>=4;});return f.length?f:a;}
@@ -91,7 +91,7 @@ function c2Topic(){const T=[];
   if(weather==='clear'||weather==='dawn')T.push('sky');
   if(!bombDropped&&rstate==='in'){T.push('target','fear');if(mis&&TGT[mis.t]&&TGT[mis.t].d>=1.6)T.push('fear','fear');}
   if(bombDropped)T.push('home2','home2','home');
-  if(escOn)T.push('escort');
+  if(escOn||JV)T.push('escort');
   if(mt>300)T.push('tired');
   T.push('home','food','luck','ship','fear');
   return pick(T);}

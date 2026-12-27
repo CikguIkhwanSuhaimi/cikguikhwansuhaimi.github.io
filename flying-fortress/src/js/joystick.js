@@ -119,7 +119,7 @@ function gpMarks(off){const w=new Map();if(!off&&GP.on&&!gpLayer()){const g=k=>g
 const GPR={off:0,low:.45,med:.75,high:1};
 /* kuat (motor besar), halus (motor kecil), tempoh ms */
 function gpBuzz(s,w,ms){if(GP.ev.length>14)GP.ev.shift();GP.ev.push({s,w,t:ms/1000,d:ms/1000});}
-function gpVib(p){if(GP.idx<0)return;if(p===9){const tw=!DE&&(cur<2||cur===4||cur===5);gpBuzz(DE?.30:tw?.58:.46,DE?.55:.70,DE?85:105);return;}if(Array.isArray(p)){const t=p.reduce((a,b)=>a+b,0);gpBuzz(Math.min(1,t/150),.6,t*1.5);}else gpBuzz(Math.min(1,.25+p/80),Math.min(1,.3+p/90),p*3);}
+function gpVib(p){if(GP.idx<0)return;if(p===9){const tw=!DE&&(cur<2||cur===4||cur===5&&!JV);gpBuzz(DE?.30:tw?.58:.46,DE?.55:.70,DE?85:105);return;}if(Array.isArray(p)){const t=p.reduce((a,b)=>a+b,0);gpBuzz(Math.min(1,t/150),.6,t*1.5);}else gpBuzz(Math.min(1,.25+p/80),Math.min(1,.3+p/90),p*3);}
 function gpRumble(dt){let s=0,w=0;for(let i=GP.ev.length-1;i>=0;i--){const e=GP.ev[i];s=Math.max(s,e.s*Math.min(1,.35+e.t/e.d));w=Math.max(w,e.w*Math.min(1,.35+e.t/e.d));if((e.t-=dt)<=0)GP.ev.splice(i,1);}
   if(!paused&&(state==='play'||state==='takeoff'||state==='landing'||state==='down')){const h=clamp(shake,0,1);if(h>.02){s=Math.max(s,Math.min(1,h*1.15));w=Math.max(w,Math.min(1,h*.8));}
     if(state==='takeoff'&&tkPh==='roll'){w=Math.max(w,.10+Math.min(.35,tkV/150));}else if(state==='landing'&&landPh==='rollout')w=Math.max(w,Math.min(.3,landV/200));

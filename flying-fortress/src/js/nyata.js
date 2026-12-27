@@ -1,6 +1,6 @@
 /* ---------- Perincian nyata: tembakan terkena kawan, perlanggaran, bangkai di darat, kiraan payung, kontrail, bekalan elektrik ---------- */
-const NY={ffT:-99,ff:0,colT:-99,col:0,colF:0,gT:-99,chT:-99,ctr:0,ch:[],el:0,elT:40,elY:0,elP:0,mute:0};
-function nyReset(){Object.assign(NY,{ffT:-99,ff:0,colT:-99,col:0,colF:0,gT:-99,chT:-99,ctr:0,ch:[],el:0,elT:rnd(20,50),mute:0});WRK.splice(0).forEach(w=>w.g.parent&&w.g.parent.remove(w.g));$('sight').style.opacity='';}
+const NY={ffT:-99,ff:0,colT:-99,col:0,colF:0,gT:-99,chT:-99,ctr:0,ch:[],sv:0,el:0,elT:40,elY:0,elP:0,mute:0};
+function nyReset(){Object.assign(NY,{ffT:-99,ff:0,colT:-99,col:0,colF:0,gT:-99,chT:-99,ctr:0,ch:[],sv:0,el:0,elT:rnd(20,50),mute:0});WRK.splice(0).forEach(w=>w.g.parent&&w.g.parent.remove(w.g));$('sight').style.opacity='';}
 /* bentuk kapal sebenar (bukan kotak): badan, sayap, ekor */
 const shipHit=DE?(x,y,z)=>heHit(x,y,z):(x,y,z)=>{const a=Math.abs(x);return (a<1.5&&y>-1.6&&y<1.7&&z>-10.4&&z<12.4)||(a<15.6&&y>-1.2&&y<.9&&z>-5.6+a*.12&&z<1.1-a*.03)||(a<6.6&&y>-.3&&y<1.3&&z>8.6&&z<12.2)||(a<.4&&y>=1&&y<4.6&&z>7.4&&z<12.4);};
 const nyShips=()=>wingmen.concat(sqShips);
@@ -52,11 +52,11 @@ const NUMW=['no','one','two','three','four','five','six','seven','eight','nine',
 function chuteLog(T,ch){if(NET.role==='client')return;NY.ch.push({n:T.sq?`${SQ.nm[T.q]||'another'} squadron`:T.name,ch,w:sgWhere()});
   if(!T.sq||ch<1||mt-NY.chT<16||(T.sq&&T.m.position.length()>1500))return;NY.chT=mt;setTimeout(()=>{if(state!=='play')return;radio(`Walt: I count ${NUMW[ch]} chute${ch>1?'s':''}.`);if(Math.random()<.6)setTimeout(()=>{if(state==='play')radio('Pilot: Mark their position on the chart.');},3400);},5200);}
 function chuteHTML(){if(!NY.ch.length)return'';const size=DE?5:10,F={back:'back in friendly hands',rescued:'rescued at sea',lost:'lost at sea',interned:'interned',kia:'killed',evade:DE?'captured':'evaded',pow:'captured'};
-  if(!NY.chR)NY.chR=NY.ch;const G=new Map();NY.ch.forEach(c=>{const g=G.get(c.n)||{s:0,ch:0,r:{}};g.s++;g.ch+=c.ch;if(!c.r){c.r=[];for(let i=0;i<c.ch;i++){let f=sgFate(c.w);if(f==='lost'&&c.rep!==undefined&&Math.abs(c.rep-c.ch)<=1)f=sgFate(c.w);c.r.push(F[f]);}}c.r.forEach(x=>g.r[x]=(g.r[x]||0)+1);G.set(c.n,g);});
+  if(!NY.chR)NY.chR=NY.ch;const G=new Map();NY.ch.forEach(c=>{const g=G.get(c.n)||{s:0,ch:0,r:{}};g.s++;g.ch+=c.ch;if(!c.r){c.r=[];for(let i=0;i<c.ch;i++){let f=sgFate(c.w);if(f==='lost'&&c.rep!==undefined&&Math.abs(c.rep-c.ch)<=1){f=sgFate(c.w);if(f!=='lost')NY.sv=(NY.sv||0)+1;}c.r.push(F[f]);}}c.r.forEach(x=>g.r[x]=(g.r[x]||0)+1);G.set(c.n,g);});
   return `<details style="text-align:left;font-size:11.5px;margin-top:8px"><summary>${DE?'MISSING CREWS (Vermisste)':'MISSING CREWS'}</summary>${[...G].map(([n,g])=>`<div style="margin:3px 0"><b>${n[0].toUpperCase()+n.slice(1)}</b>${g.s>1?` (${g.s} ships)`:''}: ${g.ch} of ${g.s*size} got out${g.ch?'. '+Object.entries(g.r).map(([k,v])=>v+' '+k).join(', '):''}.</div>`).join('')}</details>`;}
 /* 5. kontrail tebal: formasi nampak dari jauh; mendung menyembunyikan */
 const cvK=()=>.8+.32*ctrF();
-function ctrSay(){if(NY.ctr||state!=='play'||rstate!=='in'||rs<routeL*.05||AL<5000)return;NY.ctr=1;const c=ctrF();if(Math.random()<.6){if(c>.9)radio('Pilot: We are pulling heavy contrails. They can see us for miles.');else if(c<.4&&weather!=='night')radio('Pilot: Good cloud today. They will have trouble finding us.');}}
+function ctrSay(){if(JV||NY.ctr||state!=='play'||rstate!=='in'||rs<routeL*.05||AL<5000)return;NY.ctr=1;const c=ctrF();if(Math.random()<.6){if(c>.9)radio('Pilot: We are pulling heavy contrails. They can see us for miles.');else if(c<.4&&weather!=='night')radio('Pilot: Good cloud today. They will have trouble finding us.');}}
 /* 6. bekalan elektrik: B-17 turret berkuasa (atas, bola, dagu) kena diputar tangan; He 111 interkom terputus */
 const ELP=new Set([0,1,5]);
 function elHit(dmg){if(NY.el>0||mt<NY.elT||state!=='play')return;const gen=DE?0:P.e.filter(v=>v<=0).length;if(Math.random()<.025*Math.min(3,dmg)+.03*gen)elOut();}

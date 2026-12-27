@@ -27,7 +27,7 @@ function inArc(i,p){
   if(i===2)return b<-35&&b>-145;
   if(i===3)return b>35&&b<145;
   if(i===4)return Math.abs(b)>135;
-  if(i===5)return Math.abs(b)<37&&p.y<Math.hypot(p.x,p.z)*.13+4;
+  if(i===5&&JV)return Math.abs(b)<32&&Math.abs(Math.atan2(p.y,Math.hypot(p.x,p.z)))<.42;if(i===5)return Math.abs(b)<37&&p.y<Math.hypot(p.x,p.z)*.13+4;
   if(i===6){const sd=TURRETS[6].side,ab=Math.abs(b);if(DE?ab<45||ab>135:Math.abs(ab*D-GLIM[6][0])>GLIM[6][1]+.03)return false;return DE?(cur===6?(b*sd>0):true):b*sd>0;}
   return Math.abs(b)>100&&p.y>-5;
 }
@@ -316,11 +316,11 @@ applyFov();
 function applyFrame(){$('frame').style.display=SET.frame==='tiada'?'none':'';frames.forEach(g=>{g.children.forEach(c=>{});});const sc=SET.frame==='penuh'?1.5:SET.frame==='tiada'?0:1;frameSc=sc||.0001;fitSight();}
 let kcT=0,kcF=null,kcA=0,garageOn=false,gSel=0,gZ=1,mT=0,mI=0,mA=0;
 const dispM=makeFighter('escort'),dispE=makeFighter('enemy'),dispT=makeFighter('escort'),dispZ=makeFighter('escort');dispM.userData.noP47=true;dispT.userData.forceP47=true;
-if(DE){dispM.userData.rk='bfE';dispE.userData.rk='spit';dispT.userData.rk='hurri';dispZ.userData.rk='zE';}
+if(DE){dispM.userData.rk='bfE';dispE.userData.rk='spit';dispT.userData.rk='hurri';dispZ.userData.rk='zE';}if(JV){dispE.userData.rk='a6m';dispT.userData.rk='ki43';dispM.userData.rk='a6m';}
 [dispM,dispE,dispT,dispZ].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
 function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.name,o:w.m,k:34})),{n:'Bf 109',o:dispM,k:15},{n:'Bf 110',o:dispZ,k:25},{n:'Spitfire',o:dispE,k:15},{n:'Hurricane',o:dispT,k:15}]:[
   {n:'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
-  {n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15}];}
+  ...(JV?[{n:'Zero',o:dispE,k:15},{n:'Ki-43',o:dispT,k:15}]:[{n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15}])];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
 function menuBattle(dt){
   if(garageOn||PB.on){if(fighters.length)fighters.slice().forEach(removeFighter);return;}

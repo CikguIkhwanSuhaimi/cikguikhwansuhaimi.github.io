@@ -77,7 +77,7 @@ function hostSnap(){
     return [fl,r1(p.x),r1(p.y),r1(p.z),q2(q.x),q2(q.y),q2(q.z),q2(q.w),(w.hull/4)|0,(w.tail/4)|0,(w.wl/4)|0,(w.wr/4)|0];});
   const ga=[];CREW.forEach((c,k)=>{let d=null;if(k===cur&&firing&&state==='play'){d=camera.getWorldDirection(nDir2);}else if(NET.occ.has(k)){for(const pp in NET.rem){const r=NET.rem[pp];if(r.k===k&&r.f&&r.dir)d=r.dir;}}else if(c.burst>0&&c.aimV&&c.aimT>0){d=c.aimV;}if(d)ga.push([k,q2(d.x),q2(d.y),q2(d.z)]);});
   if(state==='play'&&!RUT.on)NET.seat=cur;
-  return {fc:DE?'de':'us',mm:mis?[camp.th,mis.t,mis.vi,mis.vo]:0,q:++NET.seq,rt:rstate,ga,st:state,w:weather,dl:mis&&mis.dl&&!mis.dl.done?[+mis.dl.x.toFixed(2),mis.dl.end]:0,v:r1(SPEED),al:Math.round(AL),fu:+fuel.toFixed(3),fd:wxTr?+scene.fog.density.toFixed(5):0,rs:Math.round(rs),k:stats.kills,hc:cur,
+  return {fc:FCID,mm:mis?[camp.th,mis.t,mis.vi,mis.vo]:0,q:++NET.seq,rt:rstate,ga,st:state,w:weather,dl:mis&&mis.dl&&!mis.dl.done?[+mis.dl.x.toFixed(2),mis.dl.end]:0,v:r1(SPEED),al:Math.round(AL),fu:+fuel.toFixed(3),fd:wxTr?+scene.fog.density.toFixed(5):0,rs:Math.round(rs),k:stats.kills,hc:cur,
     p:[Math.round(P.hp),Math.round(P.wl),Math.round(P.wr),Math.round(P.hull),Math.round(P.tail),P.e.map(Math.round),P.fire.map(x=>x?1:0),P.leak.map(x=>x?1:0)],
     f,e,g,a:NET.asg,kn:CREW.map(c=>c.kills|0),sq:sqPack(),s2:sqPack2(),rd:NET.rdq,fx:NET.fxq,wf:NET.wf.splice(0),b:BUILD,sb:state==='end'?netScore():undefined};
 }
@@ -127,7 +127,7 @@ function netClientTick(dt){
     if(h.q!==NET.lastQ){NET.lastQ=h.q;netIngest(h);}
   }
   if(NET.tC<=0){NET.tC=1/15;
-    try{NET.room.presence({c:{t:NET.started?(NET.want>=0?NET.want:cur):-1,s:NET.sreq,sn:NET.sreqN||0,rd:NET.rdy?1:0,rq:NET.rq||null,an:NET.an||null,fc:DE?'de':'us',y:r2(userYaw),p:r2(userPitch),f:(firing&&state==='play')?1:0,n:NET.nick,v:BUILD}});}catch(e){}
+    try{NET.room.presence({c:{t:NET.started?(NET.want>=0?NET.want:cur):-1,s:NET.sreq,sn:NET.sreqN||0,rd:NET.rdy?1:0,rq:NET.rq||null,an:NET.an||null,fc:FCID,y:r2(userYaw),p:r2(userPitch),f:(firing&&state==='play')?1:0,n:NET.nick,v:BUILD}});}catch(e){}
     netBar();
   }
   if(!NET.started&&LOB.on&&performance.now()-NET.hostT>12000){lobClose();netClose();showCoop('The host closed the room.');return;}
@@ -136,7 +136,7 @@ function netClientTick(dt){
 const r2=v=>Math.round(v*1000)/1000;
 function netIngest(h){
   if(h.b!==BUILD){if(!NET.verBad){NET.verBad=1;NET.msg='Version mismatch: the host runs another version. Refresh this page (reload) to update.';const el=$('coopmsg');if(el)el.textContent=NET.msg;show&&state==='play'&&show(NET.msg);}netBar();return;}
-  NET.verBad=0;if(!h.lb&&LOB.h&&LOB.h.lb&&h.st==='play')h.lb=LOB.h.lb;LOB.h=h;{const fc=h.fc||h.lb&&h.lb.fc;if(fc&&fc!==(DE?'de':'us')){if(!NET.fcT){NET.fcT=1;if(!lobSide(fc))lobToast('The host flies the other side. Switch air force on the main menu, then join again.');}return;}if(fc)try{sessionStorage.removeItem('ffjoin');}catch(e){}}
+  NET.verBad=0;if(!h.lb&&LOB.h&&LOB.h.lb&&h.st==='play')h.lb=LOB.h.lb;LOB.h=h;{const fc=h.fc||h.lb&&h.lb.fc;if(fc&&fc!==FCID){if(!NET.fcT){NET.fcT=1;if(!lobSide(fc))lobToast('The host flies another campaign. Switch air force or front on the main menu, then join again.');}return;}if(fc)try{sessionStorage.removeItem('ffjoin');}catch(e){}}
   if(h.lb&&NET.me&&h.lb.kk&&h.lb.kk[NET.me]){lobClose();netClose();showCoop('The host removed you from the room.');return;}
   if(h.lb&&!h.f&&NET.me&&h.lb.p&&h.lb.p[NET.me])NET.seat=h.lb.p[NET.me][0];
   if(h.st==='menu'||h.st==='end')NET.out=false;

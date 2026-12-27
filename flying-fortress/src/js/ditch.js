@@ -63,7 +63,7 @@ const wdT=id=>WD.L.find(q=>q.id===id),wdDone=id=>{const q=wdT(id);return!q||q.p>
 const wdCan=q=>q.p<1&&(!q.need||wdDone(q.need));
 function wdWork(dt){const q=WD.hold&&wdT(WD.hold);WD.act=q&&wdCan(q)?q.id:'';if(WD.act){q.p=Math.min(1,q.p+dt/q.T);shake=Math.max(shake,.02);if(q.p>=1)wdFin(q);}
   /* kawan-kawan turut bekerja, lebih perlahan, pada kerja lain */
-  if(WD.t>2.5){const o=WD.L.find(z=>!z.end&&z.id!==WD.act&&wdCan(z)&&(z.id!=='kit'));if(o){o.p=Math.min(1,o.p+dt/o.T*.20);if(o.p>=1)wdFin(o);}}}
+  if(WD.t>2.5){const o=WD.L.find(z=>!z.end&&z.id!==WD.act&&wdCan(z)&&(z.id!=='kit'));if(o){o.p=Math.min(1,o.p+dt/o.T*(.20+trS('ditch')));if(o.p>=1)wdFin(o);}}}
 function wdFin(q){sfxClunk(.6);vib(25);if(q.id==='raftR'||q.id==='raftL'){const s=q.id==='raftR'?1:-1,G=wdRaft();G.userData.s=s;G.userData.u=0;WD[s>0?'r':'r2']=G;scene.add(G);if(!muted&&AC)noiseBurst(1.6,'highpass',1400,700,.25);if(s>0)radio(pick(DE?['Hans: Raft is out!']:['Zeke: Raft is out!']));}
   else if(q.k!==undefined){const m=WD.M.find(z=>z.k===q.k);if(m)m.go=1;}else if(q.id==='kit')WD.kit=true;else if(q.id==='cut')wdLeave(false);}
 function wdSeatOf(r,i){const q=WDS[i%WDS.length];return q;}
@@ -187,3 +187,10 @@ function wtUi(){const s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=
   $('wtg').classList.toggle('on',!!sw);if(sw){$('wtg').firstChild.lastChild.style.left=(50+46*Math.sin(j.g*6.2832))+'%';}}
 function wtSize(){document.documentElement.style.setProperty('--rgh',$('wtui').offsetHeight+'px');}
 $('wtbtn').addEventListener('click',wtOpen);$('wtx').addEventListener('click',wtOff);$('wtl').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){wtStart(b.dataset.i,RUT.k,0);wtUi();}});$('wtg').lastChild.addEventListener('pointerdown',e=>{e.preventDefault();wtHeave();});addEventListener('resize',()=>WT.on&&wtSize());
+
+/* ================= SIAPA MASIH DI DALAM KAPAL =================
+   Orang yang sudah keluar (ke sayap, ke bot, atau terjun) ialah figura baharu di luar; figura asalnya di dalam mesti hilang pada saat yang sama. Dipanggil selepas krStep */
+const KRLV=[7,2,3,6,5,0,4,1,9,8];
+function krAboard(k){if(WD.on&&(WD.ph==='out'||WD.ph==='raft'||WD.ph==='sea')){if(k===cur||WD.cut)return false;const m=WD.M.find(q=>q.k===k);return!!m&&m.st==='in';}
+  const J=SG.jump;if(J){if(k===cur||J.t>7)return false;const L=KRLV.filter(q=>q!==cur&&ACT.some(R=>R.k===q));return L.indexOf(k)>=J.crew;}return true;}
+function krOff(){if(!(WD.on||SG.jump)||!KRON.v)return;for(const R of ACT)if(!krAboard(R.k)){R.G.visible=false;for(const h of CGHD)if(h.n===R.k)h.G.visible=false;}const u=P.m.userData;for(const o of[u.crewT,u.crewB,u.navF])if(o&&(WD.cut||WD.on&&WD.ph==='out'))o.visible=false;}

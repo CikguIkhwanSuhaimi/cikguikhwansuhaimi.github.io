@@ -4,7 +4,7 @@ const LOB={on:false,el:null,k:{},h:null,m:null,sw:null,nt:null,ntSeen:0,swSeen:0
 let coopQ=false;
 const LBC=['#7cc0ff','#86dd93','#ffa074','#cda4ff','#ff9fc4','#6fdcd2','#e6e27a'];
 const LBWX=[['clear','Clear'],['over','Overcast'],['haze','Haze'],['fog','Dense fog'],['dawn','Dawn'],['night',DE?'Night':'Before sunrise']],LBDF=[['Rookie',1],['Regular',8],['Veteran',18]],LBMD=[['quick','One mission'],['endless','Endless']];const lbMd=()=>saved?[...LBMD,['camp','My campaign']]:LBMD;
-const lbT=()=>(DE?THB:THE).TGT,lbEsc=s=>String(s).replace(/[<>&"]/g,'');
+const lbT=()=>(DE?THB:JV?THJ:THE).TGT,lbEsc=s=>String(s).replace(/[<>&"]/g,'');
 /* [turret, titik pada kapal (0-100), sisi cip, y cip] ; y ikut kedudukan sebenar senapang sepanjang badan */
 const LBS=DE?[[5,180,28,1,14],[0,180,166,1,118],[2,166,200,0,168],[3,194,200,1,198],[1,180,226,0,254]]
  :[[5,180,34,1,8],[6,166,50,0,34],[0,180,104,1,84],[7,180,176,0,138],[1,180,200,1,176],[2,166,244,0,226],[3,194,244,1,252],[4,180,380,1,344]];
@@ -78,19 +78,19 @@ function lobToast(t){const o=LOB.el&&LOB.el.querySelector('.to');if(!o||!t)retur
 const lobHost=()=>NET.role==='host',lobMe=()=>lobHost()?'host':NET.me;
 /* keadaan yang sama untuk hos dan klien */
 function lobState(){if(lobHost()){const p={};for(const id in NET.rem)p[id]=[NET.asg[id]===undefined?-1:NET.asg[id],NET.rem[id].rd?1:0,NET.rem[id].n||'Gunner'];
-    return {fc:DE?'de':'us',hn:NET.nick,hs:NET.seat,p,m:LOB.m,sw:LOB.sw?[LOB.sw.id,LOB.sw.from,LOB.sw.to,LOB.sw.seat]:0,nt:LOB.nt,cd:LOB.cd?Math.max(0,Math.ceil((LOB.cd-performance.now())/1000)):-1,ph:LOB.on?0:1,res:LOB.res,kk:LOB.kk};}
+    return {fc:FCID,hn:NET.nick,hs:NET.seat,p,m:LOB.m,sw:LOB.sw?[LOB.sw.id,LOB.sw.from,LOB.sw.to,LOB.sw.seat]:0,nt:LOB.nt,cd:LOB.cd?Math.max(0,Math.ceil((LOB.cd-performance.now())/1000)):-1,ph:LOB.on?0:1,res:LOB.res,kk:LOB.kk};}
   return LOB.h&&LOB.h.lb;}
 function lobWho(s){const o=lobState();if(!o)return null;if(o.hs===s)return{id:'host',n:o.hn,rd:1,c:LBC[0],h:1};let i=1;for(const id of Object.keys(o.p).sort()){if(o.p[id][0]===s)return{id,n:o.p[id][2],rd:o.p[id][1],c:LBC[i%LBC.length]};i++;}return null;}
 const lobCol=(o,id)=>id==='host'?LBC[0]:LBC[(1+Object.keys(o.p).sort().indexOf(id))%LBC.length];
 const lobMis=m=>m.md==='camp'?{t:{n:'Campaign mission '+(m.cm||1)},s:'The host picks the target at the briefing'}:({t:lbT()[m.t]||lbT()[0],s:`${LBMD.find(x=>x[0]===m.md)[1]} · ${LBDF[m.df][0]} · ${LBWX.find(x=>x[0]===m.wx)[1]}`});
 /* peta laluan kecil: garis pantai sebenar teater, pangkalan, sasaran dan jarak */
-const LBMC={};function lobMap(m){const key=m.t;if(LBMC[key])return LBMC[key];const Q=DE?THB:THE,T=Q.TGT[m.t],B=Q.BASE,cx=(T.x+B.x)/2,cy=(T.y+B.y)/2,sp=Math.max(Math.abs(T.x-B.x)*1.35,Math.abs(T.y-B.y)*4,DE?90:150),k=386/sp,X=x=>((x-cx)*k+193).toFixed(1),Y=y=>(65-(y-cy)*k).toFixed(1);
+const LBMC={};function lobMap(m){const key=m.t;if(LBMC[key])return LBMC[key];const Q=DE?THB:JV?THJ:THE,T=Q.TGT[m.t],B=Q.BASE,cx=(T.x+B.x)/2,cy=(T.y+B.y)/2,sp=Math.max(Math.abs(T.x-B.x)*1.35,Math.abs(T.y-B.y)*4,DE?90:150),k=386/sp,X=x=>((x-cx)*k+193).toFixed(1),Y=y=>(65-(y-cy)*k).toFixed(1);
   const km=Math.round(Math.hypot(T.x-B.x,T.y-B.y)*Q.KMU),tx=+X(T.x),ty=+Y(T.y),bx=+X(B.x),by=+Y(B.y),mx=(tx+bx)/2,my=(ty+by)/2-16;
   return LBMC[key]=`<svg class="mp" viewBox="0 0 386 130" preserveAspectRatio="xMidYMid slice"><path d="${Q.LAND.map(p=>'M'+p.map(a=>X(a[0])+' '+Y(a[1])).join('L')+'Z').join('')}" fill="#3b4431" stroke="#8d9674" stroke-opacity=".55" stroke-width="1"/><path d="M${bx} ${by}Q${mx} ${my} ${tx} ${ty}" fill="none" stroke="#ffc24a" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="${bx}" cy="${by}" r="4.500" fill="#f3ecd8" stroke="#15180f" stroke-width="1.5"/><g transform="translate(${tx} ${ty})" fill="none" stroke="#ff7a5c" stroke-width="1.8"><circle r="7.500"/><path d="M0-11V-4M0 11V4M-11 0H-4M11 0H4"/></g><text x="374" y="118" text-anchor="end" font-size="15" font-weight="600" fill="#f3ecd8" stroke="#15180f" stroke-width="3" paint-order="stroke">${km} km</text></svg>`;}
 function lobOpen(msg){lobMk();LOB.on=true;LOB.k={};LOB.el.classList.add('on');document.body.classList.add('lobon');lobSheet('');if(!LOB.m)LOB.m={t:DE?0:2,wx:'clear',df:1,md:'quick',vi:0,vo:0};lobRender();if(msg)lobToast(msg);}
 function lobClose(){LOB.on=false;LOB.cd=0;if(LOB.el){LOB.el.classList.remove('on');LOB.el.querySelector('.cn').classList.remove('on');}document.body.classList.remove('lobon');}
 function lobRender(){if(!LOB.on)return;const o=lobState(),me=lobMe(),H=lobHost();
-  lobSet('hd','.hd',`<button class="bk" data-a="leave" aria-label="Leave room">${LBI.b}</button><div class="ti"><b>CREW LOBBY</b><span>${o?(DE?'Heinkel He 111 · '+(1+Object.keys(o.p).length)+' of 5 seats':'B-17G Flying Fortress')+(DE?'':' · '+(1+Object.keys(o.p).length)+' of 8'):'Connecting to the host'}</span></div><button class="cd" data-a="share" aria-label="Share room code" style="padding-right:6px"><b>${NET.code}</b><i>${LBI.s}</i></button>`);
+  lobSet('hd','.hd',`<button class="bk" data-a="leave" aria-label="Leave room">${LBI.b}</button><div class="ti"><b>CREW LOBBY</b><span>${o?(DE?'Heinkel He 111 · '+(1+Object.keys(o.p).length)+' of 5 seats':(JV?'B-17E Flying Fortress':'B-17G Flying Fortress'))+(DE?'':' · '+(1+Object.keys(o.p).length)+' of 8'):'Connecting to the host'}</span></div><button class="cd" data-a="share" aria-label="Share room code" style="padding-right:6px"><b>${NET.code}</b><i>${LBI.s}</i></button>`);
   if(!o&&LOB.h&&LOB.h.f){lobSet('ft','[data-z=ft]',`<p>The crew is already in the air</p><button class="go" data-a="late">JOIN THEM NOW</button>`);return;}
   if(!o){lobSet('ft','[data-z=ft]',`<p>Joining room <b>${NET.code}</b></p><button class="go" disabled>PLEASE WAIT</button>`);return;}
   let sh='',ld='';for(const [s,x,y,r,cy] of LBS){const w=lobWho(s),mine=w&&w.id===me,pend=o.sw&&o.sw[3]===s,num=DE&&s===5?5:s+1;
@@ -145,7 +145,7 @@ function lobSwap(from,seat){const w=lobWho(seat);if(!w){if(from==='host')NET.sea
 function lobAns(id,ok){const s=LOB.sw;if(!s||s.id!==id)return;LOB.sw=null;const nm=s.to==='host'?NET.nick:(NET.rem[s.to]||{}).n||'Player';
   if(ok&&lobSeatOf(s.to)===s.seat){const a=lobSeatOf(s.from),put=(p,k)=>{if(p==='host')NET.seat=k;else if(k<0)delete NET.asg[p];else NET.asg[p]=k;};put(s.from,s.seat);if(s.to==='host'&&a<0)NET.seat=lobSeats().find(k=>k!==s.seat&&!Object.values(NET.asg).includes(k));else put(s.to,a);lobSay(s.from,nm+' swapped with you');}
   else lobSay(s.from,nm+' kept the seat');}
-function lobHostC(pid,c,r){r.rd=c.rd?1:0;if(c.fc&&c.fc!==(DE?'de':'us'))r.rd=0;
+function lobHostC(pid,c,r){r.rd=c.rd?1:0;if(c.fc&&c.fc!==FCID)r.rd=0;
   if(c.sn&&r.sn!==c.sn){r.sn=c.sn;const s=c.s|0;if(s>=0&&!GOFF.has(s)&&CREW[s]&&!lobWho(s)&&!LOB.cd){NET.asg[pid]=s;}else if(lobWho(s)&&lobWho(s).id!==pid)lobSay(pid,'That seat was just taken');}
   if(c.rq&&r.rq!==c.rq[0]){r.rq=c.rq[0];if(!LOB.cd)lobSwap(pid,c.rq[1]|0);}
   if(c.an&&LOB.sw&&LOB.sw.to===pid&&c.an[0]===LOB.sw.id)lobAns(c.an[0],!!c.an[1]);}
@@ -162,7 +162,7 @@ function lobBarS(a,hc){const M={};if(hc>=0&&!lobHost())M[hc]=LBC[0];Object.keys(
 function lobStart(){const m=LOB.m,fr=()=>lobSeats().find(k=>k!==NET.seat&&!Object.values(NET.asg).includes(k));for(const p in NET.rem)if(NET.asg[p]===undefined){const k=fr();if(k!==undefined)NET.asg[p]=k;}
   LOB.res=null;LOB.resOn=true;LOB.sw=null;const seat=NET.seat;lobClose();
   if(m.md==='camp'&&saved){document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;coopQ=false;showBase();return;}
-  applyTheatre(DE?'bob':'eur');if(!realCamp)realCamp=camp;camp=newCamp();camp.th=DE?'bob':'eur';if(DE)camp.date=Date.UTC(1940,7,13);camp.m=LBDF[m.df][1];camp.up={hang:0,hosp:0,arm:1,tank:1};
+  applyTheatre(THID);if(!realCamp)realCamp=camp;camp=newCamp();camp.th=THID;if(DE)camp.date=Date.UTC(1940,7,13);if(JV)camp.date=Date.UTC(1942,0,28);camp.m=LBDF[m.df][1];camp.up={hang:0,hosp:0,arm:1,tank:1};
   endless=true;coopQ=m.md==='quick';endLeg=0;endBombSum=0;stats.shK=0;ensureCamp();document.body.classList.remove('menu');$('screen').classList.remove('menu');m.vi=(Math.random()*3)|0;m.vo=(Math.random()*3)|0;
   launch({t:m.t,wx:m.wx},m.vi,m.vo);if(coopQ&&state==='takeoff')beginForm(true);   /* semua naik serentak: takeoff dilangkau */
   NET.seat=seat;if(state==='play')setTurret(seat,false);}
@@ -170,7 +170,7 @@ function lobEnd(kind){const sc=[[NET.nick||'Host',NET.seat,YOU.kills|0]];for(con
   LOB.res={k:kind==='abort'?'abort':kind==='down'||kind==='neut'?'down':'home',bp:bombDropped?Math.round(bombPct):-1,kl:stats.kills|0,ls:wingmen.filter(w=>!w.ok&&!w.abt).length,sc};LOB.resOn=true;
   for(const p in NET.rem)NET.rem[p].rd=0;coopQ=false;castHome();$('fade').style.opacity=0;$('frost').style.opacity=0;menuBoot();setMenuLook(true,false);showCoop('');}
 /* ---- masuk semula selepas tukar pihak, atau dari pautan jemputan ---- */
-function lobSide(fc){try{if(sessionStorage.getItem('ffjoin'))return false;sessionStorage.setItem('ffjoin',JSON.stringify({c:NET.code,n:NET.nick}));localStorage.setItem(FACK,fc);}catch(e){return false;}lobToast(fc==='de'?'The host flies the He 111. Switching aircraft':'The host flies the B-17. Switching aircraft');setTimeout(()=>{netClose();location.reload();},900);return true;}
+function lobSide(fc){try{if(sessionStorage.getItem('ffjoin'))return false;sessionStorage.setItem('ffjoin',JSON.stringify({c:NET.code,n:NET.nick}));localStorage.setItem(FACK,fc==='de'?'de':'us');localStorage.setItem(FRNK,fc==='my'?'mal':'eur');}catch(e){return false;}lobToast(fc==='de'?'The host flies the He 111. Switching aircraft':fc==='my'?'The host flies in Malaya and Borneo. Switching front':'The host flies the B-17. Switching aircraft');setTimeout(()=>{netClose();location.reload();},900);return true;}
 async function lobBoot(){let j=null;try{j=JSON.parse(sessionStorage.getItem('ffjoin')||'null');}catch(e){}
   if(j&&j.c){showCoop('');const er=await netOpen('client',j.c,j.n);if(er){try{sessionStorage.removeItem('ffjoin');}catch(e){}showCoop(er);}else showCoop('');return;}
   const r=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(r.length===4){showCoop('Room '+r+' is ready. Check your name, then join.');$('cp_code').value=r;try{history.replaceState(null,'',location.pathname);}catch(e){}}}

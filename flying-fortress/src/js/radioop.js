@@ -14,26 +14,27 @@ const rgView=()=>RUT.on&&RUT.k===RGK&&!RUT.tk&&!(RUT.gun&&(rutNear()||RG.on&&RG.
 const rgCan=()=>state==='play'&&!RB.need&&!HB.on&&NET.role!=='client'&&rgView()&&!stnOn()&&!paused&&!rutBomb()&&!(NY.mute>0)&&!RB.rd&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===RGK);
 /* ---- isyarat mana yang masuk akal sekarang ---- */
 function rgFoe(){const p=nvAt();let b=null,bd=1e9;for(const a of afs){if(a.n<=0)continue;const dx=a.x-p.x,dy=a.y-p.y,d=Math.hypot(dx,dy);if(d<a.rad*1.7&&d<bd){bd=d;const f=dx*p.hx+dy*p.hy,r=dx*p.hy-dy*p.hx;b={a,c:((Math.round(Math.atan2(r,f)/(Math.PI/6))+12)%12)||12};}}return b;}
-function rgPick(){const L=[];if(rstate==='in'||rstate==='out'){if(RG.wn<=0&&rgFoe())L.push('warn','warn');const e=escPlan&&(rstate==='out'?escPlan.out:escPlan.in);if(e&&!escOn&&(e.miss||e.d-escWait>25)&&!e.rg)L.push('esc','esc','esc');if(mis.fr&&mis.fr.length&&!mis.fr[0].rg)L.push('wx');}
+function rgPick(){const L=[];if(rstate==='in'||rstate==='out'){if(RG.wn<=0&&rgFoe())L.push('warn','warn');const e=escPlan&&(rstate==='out'?escPlan.out:escPlan.in);if(!JV&&e&&!escOn&&(e.miss||e.d-escWait>25)&&!e.rg)L.push('esc','esc','esc');if(mis.fr&&mis.fr.length&&!mis.fr[0].rg)L.push('wx');}
   if(rstate==='out'){if(RG.fix===1&&Math.abs(NV.off)*KMU>4&&nvLead())L.push('fix');if(!mis.rgS&&bombDropped)return'strike';}return L.length?pick(L):null;}
 function rgNew(k){const J=RGJ[k];RG.j={k,f:Math.round(rnd(320,600))*10,w:k==='strike'?(bombPct>=60?'HIT':DE?'TRF':'MIS'):J.s||J.w,s:!!J.s,t:0,ai:k==='sos'?rnd(12,20):rnd(20,34)};RG.st=0;RG.pos=0;RG.bad=0;RG.lk=0;RG.seq='';RG.ans='';
   if(!TRN.on&&k!=='sos'&&!(RUT.on&&RUT.k===RGK)&&RG.said<2){RG.said++;radio(RGN+': I have a signal coming in.');}if(RG.on)rgStage(1);}
 /* ---- kesan sebenar ---- */
 function rgEffect(k,q){if(TRN.on)return;const me=RGN+': ';
+  czRadio(k,q,1);if(k==='esc'&&escPlan){const e=rstate==='out'?escPlan.out:escPlan.in;CZ.s.ed=Math.max(1,Math.round((e.miss?90:(e.d-escWait)*.6)/12));}
   if(k==='warn'){const F=rgFoe();RG.wn=q>.6?110:60;const c=F?F.c:12;radio(me+`Fighters are climbing at ${c} o'clock. Stand by your guns.`);tlAdd('Fighter warning received'+(F?', '+F.a.nm:''));if(F)show('FIGHTERS FROM '+F.a.nm.toUpperCase()+' · '+c+" O'CLOCK");}
   else if(k==='esc'){const e=rstate==='out'?escPlan.out:escPlan.in;e.rg=1;if(e.miss){e.miss=false;e.d=escWait+rnd(45,80);}else e.d=escWait+(e.d-escWait)*.4;radio(me+'I reached the escort. They are coming as fast as they can.');tlAdd('Escort reached by radio');}
   else if(k==='fix'){RG.fix=0;nvFix(NV.off+rnd(-1,1)*(1.5-q));radio(me+'I have a bearing for home. That saves us fuel.');tlAdd('Bearing home by radio');}
   else if(k==='wx'){const f=mis.fr[0];if(f){f.rg=1;const d=Math.max(5,Math.round((f.f*routeL-rs)*KMU/10)*10);radio(me+'Weather ship reports a change ahead of us.');show((WXW[f.wx]||f.wx).toUpperCase()+' IN '+(DE?d+' km':Math.round(d*.621/5)*5+' miles'));tlAdd('Weather report received');}}
   else if(k==='sos')ssSent(q);
   else if(k==='strike'){mis.rgS=1;radio(me+'Strike report is sent. They know at home.');tlAdd('Strike report sent');stats.rgS=1;}}
-function rgFail(k){if(k==='sos'){ssLost();return;}if(RG.j&&RG.j.k==='strike')mis.rgS=1;if(!TRN.on)radio(RGN+': Too much static. I could not read it.');}
+function rgFail(k){czRadio(k,0,0);if(k==='sos'){ssLost();return;}if(RG.j&&RG.j.k==='strike')mis.rgS=1;if(!TRN.on)radio(RGN+': Too much static. I could not read it.');}
 /* ---- setiap bingkai ---- */
 function rgStep(dt){const b=$('rgbtn'),v=rgCan()?'block':'none';if(b.style.display!==v)b.style.display=v;b.classList.toggle('sig',!!RG.j);
   if(state!=='play'){if(RG.on)rgOff();if(state==='takeoff'||state==='menu'){RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;}return;}
   RG.wn=Math.max(0,RG.wn-dt);
   if(NET.role!=='client'&&!TRN.on){const c=crw(RGK),ok=c&&!c.dead&&c.hurt!==2&&!(c.ox>0)&&!(NY.mute>0)&&!RB.rd&&!RB.need&&!HB.on&&!(RB.C&&RB.C.st==='pick');
     if(!RG.j){if(!rutBomb()&&(RG.nx-=dt*(RG.on?2:1))<=0){const k=ok&&rgPick();RG.nx=k?rnd(26,52):5;if(k)rgNew(k);}}
-    else if(!RG.on){RG.j.t+=dt;if(RG.j.t>RG.j.ai&&!rutNear()){const J=RG.j,sk=c&&c.sk?c.sk.lead:.6;RG.j=null;if(ok&&Math.random()<.35+.5*sk)rgEffect(J.k,.5+.4*sk);else if(J.k==='strike')mis.rgS=1;else if(J.k==='sos')ssLost();}}}
+    else if(!RG.on){RG.j.t+=dt;if(RG.j.t>RG.j.ai&&!rutNear()){const J=RG.j,sk=Math.min(1,(c&&c.sk?c.sk.lead:.6)+trS('radio'));RG.j=null;if(ok&&Math.random()<.35+.5*sk)rgEffect(J.k,.5+.4*sk);else if(J.k==='warn')czRadio('warn',0,0);else if(J.k==='strike')mis.rgS=1;else if(J.k==='sos')ssLost();}}}
   RG.gt=RG.on&&RUT.gun?(RG.gt||0)+dt:0;if(!RG.on)return;if(!rgView()||rutBomb()||paused&&0||ext){rgOff();if(RUT.gun)show(RGN.toUpperCase()+' IS ON HIS GUN');return;}
   ff=Math.min(ff,.4);RG.t+=dt;rgPlay(dt);rgSound();
   const J=RG.j;if(!J){if(RG.st!==0)rgStage(0);rgDraw();return;}if(RG.st===0)rgStage(1);

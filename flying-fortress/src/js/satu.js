@@ -4,14 +4,14 @@
 const REAL={on:false,m:null};
 const _rlA=new THREE.Vector3(),_rlB=new THREE.Vector3(),_rlQ=new THREE.Quaternion(),_rlE=new THREE.Euler(0,0,0,'YXZ');
 /* mata tempatan pada senapang k (m, bingkai pivot): paksi pandang melalui pusat sight */
-const REYE=DE?{0:[0,.105,.24],1:[0,.150,.24],2:[0,.150,.18],3:[0,.150,.18],5:[0,.150,.40]}:{0:[0,.004,.02],1:[0,.024,.05],2:[0,.125,.42],3:[0,.125,.42],6:[0,.125,.20],7:[0,.125,.36]};
+const REYE=DE?{0:[0,.105,.24],1:[0,.150,.24],2:[0,.150,.18],3:[0,.150,.18],5:[0,.150,.40]}:{0:[0,.004,.02],1:[0,.024,.05],2:[0,.125,.42],3:[0,.125,.42],...(JV?{5:[0,.125,.36]}:{}),6:[0,.125,.20],7:[0,.125,.36]};
 function realOk(k){const G=P.m.userData.gunPiv,pv=G&&G[k];return KRON.v&&INT.ok&&!!pv&&!pv.userData.off&&!!pv.userData.gp&&(!!REYE[k]||k===4||k===5&&!DE)&&(state==='play'||state==='takeoff'||state==='landing'||state==='down');}
 /* pantulan (reflector sight) dikongsi: turret atas dan sight gantung dagu */
 let rflT=null;function mkRefl(add){if(!rflT){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const ring=(w,s)=>{x.strokeStyle=s;x.lineWidth=w;x.beginPath();x.arc(64,64,48,0,6.283);x.stroke();for(let i=0;i<4;i++){const a=i*1.5708;x.beginPath();x.moveTo(64+Math.cos(a)*48,64+Math.sin(a)*48);x.lineTo(64+Math.cos(a)*34,64+Math.sin(a)*34);x.stroke();}};ring(7,'rgba(30,14,0,.45)');ring(3.4,'rgba(255,176,60,1)');x.fillStyle='rgba(30,14,0,.45)';x.beginPath();x.arc(64,64,6,0,6.283);x.fill();x.fillStyle='#ffc060';x.beginPath();x.arc(64,64,3.8,0,6.283);x.fill();rflT=new THREE.CanvasTexture(c);}
   const gl=add(new THREE.PlaneGeometry(.085,.095),0,.004,-.365,-.62,new THREE.MeshBasicMaterial({color:0xbfe0d8,transparent:true,opacity:.10,side:THREE.DoubleSide,depthWrite:false}));gl.renderOrder=3;const r=add(new THREE.PlaneGeometry(.066,.066),0,.004,-.372,0,new THREE.MeshBasicMaterial({map:rflT,transparent:true,depthWrite:false,fog:false}));r.renderOrder=4;}
 /* sight dagu B-17G: tergantung dari bumbung hidung di depan pengebom, berpusing bersama senapang kawalan jauh */
 let chS=null;const CHP=[0,.15,-10.0];
-function chinSight(){if(DE||!KRON.v||!P.m.userData.gunPiv)return;const pv=P.m.userData.gunPiv[5];if(!chS){const m=new THREE.MeshLambertMaterial({color:0x1b1d1c}),g=chS=new THREE.Group();g.rotation.order='YXZ';const add=(G,x,y,z,rx,mt)=>{const q=new THREE.Mesh(G,mt||m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;g.add(q);return q;};
+function chinSight(){if(DE||JV||!KRON.v||!P.m.userData.gunPiv)return;const pv=P.m.userData.gunPiv[5];if(!chS){const m=new THREE.MeshLambertMaterial({color:0x1b1d1c}),g=chS=new THREE.Group();g.rotation.order='YXZ';const add=(G,x,y,z,rx,mt)=>{const q=new THREE.Mesh(G,mt||m);q.position.set(x,y,z);if(rx)q.rotation.x=rx;g.add(q);return q;};
     add(new THREE.BoxGeometry(.050,.042,.085),0,-.098,-.385);add(new THREE.CylinderGeometry(.018,.021,.04,14),0,-.058,-.37);for(const s of[-1,1]){add(new THREE.BoxGeometry(.005,.10,.016),s*.044,0,-.365,-.62);}add(new THREE.BoxGeometry(.012,.175,.012),.056,.006,-.385);add(new THREE.BoxGeometry(.070,.012,.012),.028,-.080,-.385);add(new THREE.BoxGeometry(.012,.012,.385),.056,.094,-.195);mkRefl(add);
     g.position.set(...CHP);ACT[0].W.add(g);const p=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.42,10),m);p.position.set(0,CHP[1]+.31,CHP[2]);ACT[0].W.add(p);const q=new THREE.Mesh(new THREE.BoxGeometry(.13,.014,.03),m);g.add(q);q.position.set(.028,.100,0);}
   chS.rotation.set(pv.userData.pt||0,pv.userData.yw||0,0);}
@@ -35,7 +35,7 @@ function realStep(hv,dt){const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on
   _rlA.set(0,0,-1).applyQuaternion(camera.quaternion).applyQuaternion(P.m.getWorldQuaternion(_rlQ).invert());_rlA.z/=BZ;_rlA.normalize();u.yw=Math.atan2(-_rlA.x,-_rlA.z);u.pt=Math.asin(clamp(_rlA.y,-1,1));pv.quaternion.setFromEuler(_rlE.set(u.pt,u.yw,0));
   const hs=u.hs;if(hs){if(u.hsY)hs.rotation.set(0,u.yw,0);else hs.quaternion.copy(pv.quaternion);}
   if(k===4){tailSight();_rlB.set(TLE[0],TLE[1],TLE[2]/BZ);}
-  else if(k===5&&!DE){chinSight();chS.updateWorldMatrix(true,false);_rlB.set(0,.004,.03);chS.localToWorld(_rlB);P.m.worldToLocal(_rlB);}
+  else if(k===5&&!DE&&!JV){chinSight();chS.updateWorldMatrix(true,false);_rlB.set(0,.004,.03);chS.localToWorld(_rlB);P.m.worldToLocal(_rlB);}
   else{const e=REYE[k];_rlB.set(e[0],e[1],e[2]);pv.updateMatrix();_rlB.applyMatrix4(pv.matrix);}
   if(HPF.ft>0&&HPF.e0){const q=HPF.ft*HPF.ft;_rlB.lerp(HPF.e0,q);}
   camera.position.copy(P.m.localToWorld(_rlB));if(shake>.02)camera.position.y+=rnd(-1,1)*shake*.004;camera.position.y+=CU.y*.35;{const s=gnS(k);if(s.r)camera.position.addScaledVector(_rlA.set(0,0,1).applyQuaternion(camera.quaternion),s.r*.0035);}

@@ -33,6 +33,7 @@ langit
 b17glb
 p51
 de
+jawa
 suria
 dalaman
 bay
@@ -82,6 +83,7 @@ ditch
 ribut
 sangkut
 tugas
+sebab
 pentas
 photo
 lobi

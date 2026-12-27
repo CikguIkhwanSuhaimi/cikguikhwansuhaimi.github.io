@@ -5,7 +5,7 @@ import json,base64,zlib,os,sys,glob
 import numpy as np
 from PIL import Image
 K='/home/claude/kubu/'
-MESH=['b17geo','he111geo','p51geo','p47geo','bfgeo','spitgeo','hurrigeo','bf110geo','intusgeo','intdegeo','crewus','crewde','faceus','facede']
+MESH=['b17geo','he111geo','p51geo','p47geo','bfgeo','spitgeo','hurrigeo','bf110geo','zerogeo','intusgeo','intdegeo','crewus','crewde','faceus','facede']
 FL={'pos':('<f4',3),'nrm':('<f4',3),'uv':('<f4',2),'idx':('<u4',1)}
 IN={'p':('<i2',3),'n':('i1',3),'c':('u1',3),'u':('<u2',2),'i':('<u2',1),'s':('u1',1),'rem':('<u4',1),'remi':('<u4',1)}
 def planes(a):   # pisah bait

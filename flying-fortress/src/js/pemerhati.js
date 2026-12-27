@@ -23,7 +23,7 @@ const obTask=()=>[OBAT[RUT.k],'Watching the formation',[[OBLK[RUT.k],600]],''];
 /* hantar laporan: dibandingkan dengan keadaan sebenar */
 function obSend(w,k,ch,ai,by){const OBR=obR(by===undefined?RUT.k:by),T=obTrue(w),ok=T.has(k),nm=w.name;OV.rp.add(obKey(w,k));radio(`${OBR}: ${nm} ${obSay[k]}.`);
   if(!ok){OV.nBad++;OV.rp.delete(obKey(w,k));OV.cr=Math.max(.2,OV.cr-.35);OV.last={ok:false};setTimeout(()=>{if(state==='play')radio('Pilot: Say again? He looks fine from up here.');},3000);return false;}
-  OV.nOk++;OV.last={ok:true,e:0};if(k==='lag'||k==='eng'){OV.kn.set(w,mt);if(FRM.dec>3)FRM.dec=rnd(1.5,3);}
+  OV.nOk++;if(!ai)CZ.s.om=1;OV.last={ok:true,e:0};if(k==='lag'||k==='eng'){OV.kn.set(w,mt);if(FRM.dec>3)FRM.dec=rnd(1.5,3);}
   if(k==='down'){const c=NY.ch.slice().reverse().find(c=>c.n===nm);if(c){c.rep=ch;OV.last.e=Math.abs(ch-c.ch);}setTimeout(()=>{if(state!=='play')return;radio(ch?`${OBR}: I count ${NUMW[ch]} chute${ch>1?'s':''}.`:`${OBR}: No chutes. I do not see any chutes.`);if(ch)setTimeout(()=>{if(state==='play')radio('Pilot: Mark their position on the chart.');},3400);},2600);}
   else if(!ai)setTimeout(()=>{if(state==='play')radio('Pilot: Good eyes. Passing it to the lead.');},3000);
   return true;}
@@ -33,7 +33,7 @@ function obStep(dt){const b=$('obbtn'),v=obCan()&&(RUT.k===OBK||OV.nw&&obBest(OV
   if(NET.role!=='client'){for(const w of wingmen)if(w.m&&!w.ok&&w.endk==='shot'&&!OV.dn.has(w)){OV.dn.set(w,mt);const L=obDir(w.m.position);OV.dk.set(w,L.includes(OBK)?OBK:L.length?L[0]:OBK);}
     OV.nw=obNews();b.classList.toggle('sig',!!OV.nw&&RUT.on&&obBest(OV.nw[0])===RUT.k);
     /* dia sendiri melapor bila pemain tidak buat: lambat atau terlepas ikut kemahiran dan keadaan */
-    if(OV.nw&&!OV.on&&!TRN.on){const[w,k]=OV.nw,i=obKey(w,k),bk=obBest(w),c=crw(bk<0?OBK:bk),sk=(c.sk&&c.sk.lead)||.5;if(OV.t[i]===undefined)OV.t[i]=rnd(6,12)+14*(1-sk)+(RUT.on&&RUT.k===bk?8:0);OV.t[i]-=dt*(krFoe&&krFoe()?.45:1);
+    if(OV.nw&&!OV.on&&!TRN.on){const[w,k]=OV.nw,i=obKey(w,k),bk=obBest(w),c=crw(bk<0?OBK:bk),sk=Math.min(1,((c.sk&&c.sk.lead)||.5)+trS('obs'));if(OV.t[i]===undefined)OV.t[i]=rnd(6,12)+14*(1-sk)+(RUT.on&&RUT.k===bk?8:0);OV.t[i]-=dt*(krFoe&&krFoe()?.45:1);
       if(OV.t[i]<=0){if(!c.dead&&bk>=0&&Math.random()<.55+.35*sk){const r=k==='down'?NY.ch.slice().reverse().find(c=>c.n===w.name):null,n=r?clamp(r.ch+(Math.random()<.35*(1-sk)?(Math.random()<.5?-1:1):0),0,DE?5:10):0;obSend(w,k,n,true,bk);}else OV.rp.add(i);}}}
   if(!OV.on)return;if(!obView()||rutBomb()||rstate!=='in'&&rstate!=='out'){obOff();if(rutNear())show(crw(RUT.k).name.toUpperCase()+' IS ON HIS GUN');return;}
   ff=Math.min(ff,.12);if(OV.mt>0&&(OV.mt-=dt)<=0)OV.msg='';if((OV.fr=(OV.fr||0)+1)%6===0)obUi();if(OV.fr%15===1)obSize();}

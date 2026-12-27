@@ -11,7 +11,7 @@ const dfOn=e=>fighters.reduce((n,f)=>n+(f.state==='fly'&&f.duel===e?1:0),0);
 function dfPick(p){let b=null,bs=1e9;for(const e of dfFree()){const s=p.distanceTo(e.m.position)+dfOn(e)*900+(e.gd?500:0);if(s<bs){bs=s;b=e;}}return b;}
 /* tugas semasa dilancar */
 function dfRole(f,G){f.duel=null;f.cap=false;if(state!=='play'||!dfFree().length)return;const n=fighters.filter(o=>o.cap&&o.state==='fly').length;if(n>=dfFree().length+1)return;
-  let c;if(DE)c=Math.random()<(f.m.userData.rk==='spit'?.65:.1);else{if(G&&G.cap===undefined)G.cap=Math.random()<.27;c=G?G.cap:Math.random()<.27;}
+  if(JV)return;let c;if(DE)c=Math.random()<(f.m.userData.rk==='spit'?.65:.1);else{if(G&&G.cap===undefined)G.cap=Math.random()<.27;c=G?G.cap:Math.random()<.27;}
   if(!c)return;f.cap=true;f.duel=dfPick(f.m.position);f.mode='dog';f.dt=0;DF.caps++;}
 const dfTail=(a,b,r,c)=>{_dv.copy(b.m.position).sub(a.m.position);const d=_dv.length();return d<r&&d>15&&a.fw.dot(_dv)>c*d&&b.fw.dot(_dv)>.2*d;};   /* a di ekor b */
 const _dv=new V3(),_dw=new V3();

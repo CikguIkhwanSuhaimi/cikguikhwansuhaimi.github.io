@@ -2,14 +2,14 @@
    Ribut ialah tempat di peta (jarak sepanjang laluan), bukan masa. Di dalamnya: gelap, gelora, kilat; pejuang tidak masuk. Kapal boleh disambar: antena panjang yang masih terjulur menarik kilat dan membakar radio.
    Pangkalan boleh ditutup cuaca. Radio memberitahu; navigator memilih padang lain ikut jarak, bahan api dan keadaan yang hanya diketahui jika ditanya. Tanpa radio, kita baru tahu bila sampai. */
 const RB={S:null,k:0,g:0,fl:0,f2:0,nx:3,need:false,an:null,rd:false,rt:0,hits:0,bl:[],cl:false,C:null,rn:0,rl:0,el:[],T:null,R:null,sv:null,said:{},ls:null};
-const RBF=DE?[['Saint-Omer',2.24,50.73],['Abbeville',1.83,50.14],['Amiens',2.39,49.87],['Cambrai',3.15,50.22],['Beauvais',2.11,49.45],['Brussels',4.48,50.90],['Antwerp',4.46,51.19],['Chartres',1.52,48.46]]
+const RBF=JV?[['Madioen',111.52,-7.63],['Soerabaja',112.71,-7.20],['Semarang',110.37,-6.97],['Djokjakarta',110.43,-7.79],['Andir',107.58,-6.90],['Batavia',106.85,-6.15],['Djambi',103.64,-1.64],['Pakan Baroe',101.45,.46],['Bandjermasin',114.76,-3.44]]:DE?[['Saint-Omer',2.24,50.73],['Abbeville',1.83,50.14],['Amiens',2.39,49.87],['Cambrai',3.15,50.22],['Beauvais',2.11,49.45],['Brussels',4.48,50.90],['Antwerp',4.46,51.19],['Chartres',1.52,48.46]]
  :[['Wittering',-.48,52.61],['Bradwell Bay',.90,51.73],['Coltishall',1.36,52.75],['Manston',1.35,51.34],['Boscombe Down',-1.75,51.15],['Ford',-.59,50.82],['Exeter',-3.41,50.73],['Woodbridge',1.41,52.09]];
-const rbLand=()=>curTh==='eur'||curTh==='bob';
+const rbLand=()=>curTh==='eur'||curTh==='bob'||curTh==='mal';
 function rbReset(){Object.assign(RB,{S:null,k:0,g:0,fl:0,f2:0,nx:3,need:false,an:{u:1,tn:0,sl:0,ai:0,wk:0,hold:false},rd:false,rt:0,hits:0,cl:false,C:null,rn:0,rl:0,said:{},el0:0});for(const b of RB.bl)rbBolX(b);RB.bl.length=0;if(RB.T)RB.T.visible=false;if(RB.R)RB.R.visible=false;for(const s of RB.el)s.visible=false;}
 /* rancangan cuaca misi: ribut petir musim panas, garisan ribut musim sejuk. Angka anggaran sendiri */
-function rbPlan(){rbReset();if(NET.role||TRN.on||!mis||!routeL)return;const mo=camp&&camp.date?new Date(camp.date).getUTCMonth():6,sm=[.10,.10,.10,.12,.17,.26,.30,.30,.20,.14,.12,.10][mo],w=({clear:.7,haze:1,over:1.5,fog:.4,dawn:.9,night:1})[weather]||1;
+function rbPlan(){rbReset();if(NET.role||TRN.on||!mis||!routeL)return;const mo=camp&&camp.date?new Date(camp.date).getUTCMonth():6,sm=JV?.46:[.10,.10,.10,.12,.17,.26,.30,.30,.20,.14,.12,.10][mo],w=({clear:.7,haze:1,over:1.5,fog:.4,dawn:.9,night:1})[weather]||1;
   if(Math.random()<sm*w){const t=sT/routeL;let f=rnd(.16,.88);for(let i=0;i<9&&(Math.abs(f-t)<.10||f*routeL<50);i++)f=rnd(.16,.88);if(Math.abs(f-t)>=.10)RB.S={s:f*routeL,w:rnd(11,17),p:rnd(.55,1),st:''};}
-  if(rbLand()&&!endless&&camp){let p=[.13,.12,.09,.07,.05,.05,.05,.05,.06,.10,.14,.14][mo];if(RB.S&&RB.S.s>routeL*.62)p+=.30;const l=mis.fr&&mis.fr.length?mis.fr[mis.fr.length-1].wx:weather;if(l==='fog')p+=.16;else if(l==='over')p+=.07;const L=camp.log;if(L&&L.length&&L[L.length-1].dv)p*=.3;RB.cl=Math.random()<p;}RB.rl=routeL;}
+  if(rbLand()&&!endless&&camp){let p=JV?.10:[.13,.12,.09,.07,.05,.05,.05,.05,.06,.10,.14,.14][mo];if(RB.S&&RB.S.s>routeL*.62)p+=.30;const l=mis.fr&&mis.fr.length?mis.fr[mis.fr.length-1].wx:weather;if(l==='fog')p+=.16;else if(l==='over')p+=.07;const L=camp.log;if(L&&L.length&&L[L.length-1].dv)p*=.3;RB.cl=Math.random()<p;}RB.rl=routeL;}
 /* ================= SETIAP BINGKAI ================= */
 function rbStep(dt){rbFx(dt);if(state!=='play'){RB.k+=(0-RB.k)*Math.min(1,dt);RB.need=false;if(state==='landing'){RB.rn+=((RB.C&&RB.C.st==='go'&&RB.C.w==='low'?.8:0)-RB.rn)*Math.min(1,dt);if(RB.rn>.5&&(RB.nx-=dt)<=0){RB.nx=rnd(5,11);rbFar(rnd(2600,4200));}}else RB.rn=0;return;}
   RB.rn+=(RB.k-RB.rn)*Math.min(1,dt);const S=RB.S;if(NET.role)return;if(routeL!==RB.rl&&!TRN.on){if(!(RB.C&&RB.C.st==='go'))RB.S=null;RB.rl=routeL;}
@@ -28,7 +28,7 @@ function rbStep(dt){rbFx(dt);if(state!=='play'){RB.k+=(0-RB.k)*Math.min(1,dt);RB
     if(!RB.said.e&&RB.k>.5){RB.said.e=1;RUTSAY(3,(DE?'Hans':'Zeke')+': There is blue fire on my gun! It is not burning anything!');RUTSAY(7.5,(DE?'Otto':'Hank')+': That is only the storm. Leave it alone and it leaves you alone.');}}
   rbAnt(dt);rbHome(dt);
   if(RB.rd&&(RB.rt-=dt)<=0&&RB.rt>-99){RB.rt=-999;if(!crw(RGK).dead&&Math.random()<.35+.45*rbSk(RGK)){RB.rd=false;radio(RGN+': The set is alive again. Weak, but it works.');tlAdd('Radio repaired');}else radio(RGN+': It is no use. The set is burned out.');}}
-const rbSk=k=>{const c=crw(k);return c&&c.sk?c.sk.lead:.6;},rbOk=()=>{const c=crw(RGK);return!RB.rd&&!!c&&!c.dead&&!(c.ox>0)&&!(NY.mute>0);};
+const rbSk=(k,t)=>{const c=crw(k);return Math.min(1,(c&&c.sk?c.sk.lead:.6)+trS(t||'storm'));},rbOk=()=>{const c=crw(RGK);return!RB.rd&&!!c&&!c.dead&&!(c.ox>0)&&!(NY.mute>0);};
 /* ================= ANTENA PANJANG ================= */
 const rbAT=['x','Reeling in the antenna',[],''];
 function rbATask(){const T=RUTA.find(a=>a.k===RGK).T[0],V=T[2].find(v=>v[2]==='knob');rbAT[0]=T[0];rbAT[2]=[[V[0],600,...V.slice(2)]];return rbAT;}
@@ -50,7 +50,7 @@ function rbFar(d){const an=rnd(-1.1,1.1),x=Math.sin(an)*d,z=-Math.cos(an)*d*(RB.
   if(AC&&!muted){const t=Math.min(9,d/340)*1000,v=.05+.32*n*n;setTimeout(()=>{if((state==='play'||state==='landing')&&!paused&&!muted){noiseBurst(1.6+d/900,'lowpass',170+240*n,42,v);if(d<700)noiseBurst(.10,'bandpass',2600,900,v*.8);}},t);}}
 const _rbV=new THREE.Vector3();
 /* kita disambar */
-function rbHit(){const a=RB.an,ant=a.u>.25,s=Math.random()<.5?-1:1;RB.hits++;const p=new V3(ant?0:s*rnd(9,14),ant?-1:.5,ant?9:rnd(-3,1));P.m.localToWorld(p);rbBolt(new V3(p.x+rnd(-60,60),p.y+190,p.z-rnd(40,120)),p,.32,.36);rbBolt(p,new V3(p.x+rnd(-80,80),p.y-260,p.z+rnd(20,120)),.28,.36);RB.fl=1;RB.f2=.11;dlAdd(p,2.4,12,9000,.34);shake=Math.max(shake,.55);vib([60,30,90]);gpBuzz(.9,.9,260);
+function rbHit(){const a=RB.an,ant=a.u>.25;if(ant)CZ.s.ha=1;const s=Math.random()<.5?-1:1;RB.hits++;const p=new V3(ant?0:s*rnd(9,14),ant?-1:.5,ant?9:rnd(-3,1));P.m.localToWorld(p);rbBolt(new V3(p.x+rnd(-60,60),p.y+190,p.z-rnd(40,120)),p,.32,.36);rbBolt(p,new V3(p.x+rnd(-80,80),p.y-260,p.z+rnd(20,120)),.28,.36);RB.fl=1;RB.f2=.11;dlAdd(p,2.4,12,9000,.34);shake=Math.max(shake,.55);vib([60,30,90]);gpBuzz(.9,.9,260);
   if(AC&&!muted){sndBoom&&sndBoom(.8);noiseBurst(.16,'highpass',2400,1200,.55);noiseBurst(1.8,'lowpass',420,45,.5);}sparks(p,16,SPEED);
   damageAt(P,P.m.worldToLocal(p.clone()),rnd(.8,1.8));show('LIGHTNING STRIKE');
   if(ant){a.u=0;RB.need=false;a.wk=0;if(UT.on&&UT.id==='ant')utOff();tlAdd('Lightning burned off the antenna');if(Math.random()<.72){RB.rd=true;RB.rt=rnd(70,115);if(RG.j)RG.j=null;if(RG.on)rgOff();radio(RGN+': It came down the antenna! My set is dead!');tlAdd('Radio burned out');}else radio(RGN+': It took the antenna with it! The set still works.');}
@@ -85,7 +85,7 @@ function rbElmo(){const k=clamp((RB.k-.35)*1.8,0,1),u=P.m.userData;if(k<=0||stat
   RB.el0=1;RB.el.forEach((s,i)=>{s.visible=s.userData.e===undefined||P.e[s.userData.e]>0;s.material.opacity=k*(s.userData.e===undefined?.75:.16)*(.6+.4*Math.sin(time*(17+i*2.3)+i));});}
 /* ================= PANGKALAN DITUTUP ================= */
 const rbU=o=>{const q=nvAt();return Math.hypot(o.x-q.x,o.y-q.y);},rbFu=km=>Math.round(100*(fuel-km/2900*.86/Math.max(.65,1-Math.hypot(windV.x,windV.y)*.6)));
-function rbFields(){const q=nvAt(),D=[];for(const f of RBF){if(f[0]==='Woodbridge'&&camp.date<D43(1943,11,15))continue;const o={n:f[0],x:GLX(f[1]),y:GLY(f[2]),kn:false};o.dh=Math.hypot(o.x-BASE.x,o.y-BASE.y)*KMU;o.km=Math.hypot(o.x-q.x,o.y-q.y)*KMU;if(o.dh<25)continue;const r=Math.random(),ps=.06+.66*Math.exp(-o.dh/85);o.w=r<ps?'shut':r<ps+.34?'low':'open';D.push(o);}
+function rbFields(){const q=nvAt(),D=[];for(const f of RBF){if(JV&&jvWhere({x:GLX(f[1]),y:GLY(f[2])})!=='eng')continue;if(f[0]==='Woodbridge'&&camp.date<D43(1943,11,15))continue;const o={n:f[0],x:GLX(f[1]),y:GLY(f[2]),kn:false};o.dh=Math.hypot(o.x-BASE.x,o.y-BASE.y)*KMU;o.km=Math.hypot(o.x-q.x,o.y-q.y)*KMU;if(o.dh<25)continue;const r=Math.random(),ps=.06+.66*Math.exp(-o.dh/85);o.w=r<ps?'shut':r<ps+.34?'low':'open';D.push(o);}
   D.sort((a,b)=>a.km-b.km);return[D[0],D[1+(Math.random()*2|0)],D[3+(Math.random()*(D.length-3)|0)]].sort((a,b)=>a.km-b.km);}
 function rbShut(why){RB.C={st:'pick',F:rbFields(),ak:null,ai:rnd(4,7),n:0,t:0,mx:20+14*(1-rbSk(NVK)),w:'',i:-1};tlAdd('Home base closed by weather');show('HOME BASE IS CLOSED');
   if(why)radio('Control: This is home. We are closed. Rain and cloud down to the ground. Go somewhere else.');else radio('Pilot: Home should be right under us. I cannot see a thing. Nobody told us they were closed.');RUTSAY(5.5,'Pilot: Navigator, find me another field. Watch the fuel.');}

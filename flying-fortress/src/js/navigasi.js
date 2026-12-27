@@ -4,7 +4,7 @@
 const NV={off:0,c:0,wx:0,wy:0,lg:0,sf:0,oe:0,de:0,nf:0,due:false,dt:0,on:false,st:0,A:null,B:null,a:[0,0],P:null,F:null,h:0,hd:0,wr:0,fx:null,dg:false,strict:false,dn:0,n:0,msg:'',P1:null,wp:null,tn:1};
 const NVK0=DE?5:6,NVK1=DE?0:5;   /* pengganti bila navigator cedera parah: Frank di carta (US), Willi dengan bearing radio (DE) */
 let NVK=NVK0,NVN=DE?'Karl':'Ray';
-const NVS=(DE?[['CALAIS',1.86,50.95],['RADIO PARIS',2.35,48.85],['CHERBOURG',-1.62,49.64],['DROITWICH',-2.1,52.3],['HILVERSUM',5.17,52.22],['BREST',-4.49,48.39]]:
+const NVS=(JV?[['SOERABAJA',112.75,-7.25],['BATAVIA',106.83,-6.17],['PALEMBANG',104.75,-2.98],['SINGAPORE',103.80,1.35],['BANDJERMASIN',114.60,-3.32],['MAKASSAR',119.42,-5.14],['MEDAN',98.67,3.58]]:DE?[['CALAIS',1.86,50.95],['RADIO PARIS',2.35,48.85],['CHERBOURG',-1.62,49.64],['DROITWICH',-2.1,52.3],['HILVERSUM',5.17,52.22],['BREST',-4.49,48.39]]:
   [['CROMER',1.3,52.93],['CALAIS',1.86,50.95],['HILVERSUM',5.17,52.22],['RADIO PARIS',2.35,48.85],['RENNES',-1.68,48.1],['BREMEN',8.8,53.08],['HAMBURG',9.99,53.55],['LANGENBERG',7.13,51.35],['FRANKFURT',8.68,50.11],['LEIPZIG',12.37,51.34],['MUNICH',11.58,48.14],['BERLIN',13.4,52.52]]);
 const nvLeg=s=>{let i=1;while(i<4&&s>rcum[i])i++;return i;},nvDeg=r=>((Math.round(r*57.29578)%360)+360)%360,nv3=d=>String(d%360).padStart(3,'0');
 function nvAt(o){const q=routeAt(rs),v=o===undefined?NV.off:o;q.x+=q.hy*v;q.y-=q.hx*v;return q;}
@@ -22,7 +22,7 @@ function nvMove(d){if(TRN.on)return d;const i=nvLeg(rs);if(i!==NV.lg){const a=ro
   return d*k;}
 /* pembetulan daripada satu kedudukan: hanyutan dikira daripada beza dua kedudukan */
 function nvFix(o,rel){const ds=rs-NV.sf;if(ds>6)NV.de=clamp((o-NV.oe)/ds-NV.c,-.2,.2);else if(NV.n===0&&rs>8)NV.de=clamp(o/rs,-.2,.2);NV.oe=o;NV.sf=rs;NV.n++;const left=Math.max(14,Math.min(rcum[nvLeg(rs)]-rs,34));NV.c=clamp(rel===undefined?clamp(-o/left,-.35,.35)-NV.de:rel-NV.de,-.6,.6);NV.nf=rs+rnd(34,50);NV.due=false;NV.dt=0;}
-function nvAI(q){const c=crw(NVK),sk=nvLead()?(c&&c.sk?c.sk.lead:.6)*(c&&c.hurt?.7:1):.72,bad=weather==='fog'||weather==='over'||weather==='night'?1.5:1,sd=(.8+3.4*(1-sk))*bad*(q||1)*(nvLead()&&NVK!==NVK0?1.8:1);nvFix(NV.off+(Math.random()+Math.random()+Math.random()-1.5)*1.7*sd);}
+function nvAI(q){const c=crw(NVK),sk=nvLead()?Math.min(1,(c&&c.sk?c.sk.lead:.6)*(c&&c.hurt?.7:1)+trS('nav')):.72,bad=weather==='fog'||weather==='over'||weather==='night'?1.5:1,sd=(.8+3.4*(1-sk))*bad*(q||1)*(nvLead()&&NVK!==NVK0?1.8:1);nvFix(NV.off+(Math.random()+Math.random()+Math.random()-1.5)*1.7*sd);}
 /* ---- pilih dua stesen yang garisnya bersilang elok ---- */
 function nvPair(P){const L=(curTh==='fic'?AFS.map(a=>[a.nm.toUpperCase(),a.x,a.y]):NVS.map(s=>[s[0],GLX(s[1]),GLY(s[2])])).map(s=>({n:s[0],x:s[1],y:s[2],b:Math.atan2(s[1]-P.x,s[2]-P.y),d:Math.hypot(s[1]-P.x,s[2]-P.y)})).filter(s=>s.d>12);let b=null,bs=-9;
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const v=Math.abs(Math.sin(L[i].b-L[j].b))*1.5-(L[i].d+L[j].d)/260+rnd(0,.12);if(v>bs){bs=v;b=[L[i],L[j]];}}return b;}

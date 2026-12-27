@@ -1,7 +1,7 @@
 /* ---------- JURUTERA SEBENAR: Hank (B-17), Otto (He 111) ----------
    Suhu, minyak pelincir dan tangki kiri/kanan kapal sendiri dikira betul-betul. Enjin yang bocor minyak akan panas, kemudian mati. Kalau minyak habis, kipas tidak boleh dikunci dan menyeret kapal.
    Tiada skrip: juruterbang komputer ikut kemahiran dan masa tindak balas orangnya; pemain di panel membuat kerja yang sama dengan tangan yang sama. */
-const juSkill=()=>{const c=crw(EGK);return clamp(.35+.55*((c.sk&&c.sk.lead)||.5)+.1*(1-((c.sk&&c.sk.nerve)||.5)),0,1)*(c.hurt?.7:1);};
+const juSkill=()=>{const c=crw(EGK);return clamp(trS('eng')+.35+.55*((c.sk&&c.sk.lead)||.5)+.1*(1-((c.sk&&c.sk.nerve)||.5)),0,1)*(c.hurt?.7:1);};
 const juLbl=i=>DE?(i<2?'LEFT':'RIGHT'):String(i+1),juNm=i=>DE?(i<2?'left engine':'right engine'):'number '+(i+1),juS=i=>i<2?0:1;
 function juReset(){for(const k of['h'])JU[k].fill(.3);JU.ol.fill(1);for(const k of['lk','fl','ft','sv','wm','bn','dry'])JU[k].fill(0);JU.pw.fill(1);JU.tk=[1,1];JU.cap=1;JU.xf=JU.xa=0;JU.ts=[0,0];JU.r={};JU.q=null;JU.sy={};JU.n={};JU.wk=null;JU.fc=undefined;if(JU.on)juOff();}
 /* kuasa sebenar kapal: enjin hidup, kuasa diturunkan, penyejuk terbuka, kipas mati yang masih berpusing */

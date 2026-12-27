@@ -8,6 +8,7 @@ const sgSay=(k,a)=>{if(SG.said[k])return;SG.said[k]=1;radio(pick(a));};
 function sgWhere(){
   if(!mis||!rpts.length)return'eng';const q=nvAt();
   const onL=LAND.some(pl=>pip(q.x,q.y,pl));if(!onL)return'sea';
+  if(JV)return jvWhere(q);
   const home=LAND.find(pl=>pip(BASE.x,BASE.y,pl));if(home&&pip(q.x,q.y,home))return'eng';
   if(curTh!=='eur')return'occ';   /* bob: England = wilayah musuh */
   const lon=q.x/34.3-5,lat=q.y/55.6+47;
@@ -98,4 +99,4 @@ function sgFate(where,isYou){const r=Math.random(),bad=weather==='fog'||weather=
   if(where==='neutral')return'interned';
   if(where==='ger')return r<.04?'kia':r<.07?'evade':'pow';
   return r<.05?'kia':r<.24?'evade':'pow';}
-const FATE_TXT={back:'came down over '+(DE?'France':'England')+' and made it back to base',rescued:DE?'was pulled out of the sea by a rescue boat':'was pulled out of the sea by Air-Sea Rescue',lost:'was lost at sea',interned:'was interned',kia:'did not survive the jump',evade:DE?'evaded capture and got across the Channel in a fishing boat':'evaded capture with help from the Resistance',pow:'was captured and sent to a prison camp'};
+const FATE_TXT={back:'came down over '+(DE?'France':JV?'friendly ground':'England')+' and made it back to base',rescued:DE?'was pulled out of the sea by a rescue boat':JV?'was picked up from the sea by a Dutch flying boat':'was pulled out of the sea by Air-Sea Rescue',lost:'was lost at sea',interned:'was interned',kia:'did not survive the jump',evade:DE?'evaded capture and got across the Channel in a fishing boat':JV?'was hidden from the Japanese by villagers in the interior':'evaded capture with help from the Resistance',pow:'was captured and sent to a prison camp'};
