@@ -177,21 +177,27 @@ function gxOccStep(){if(!GX.occ.length)return;const gl=renderer.getContext(),act
     const on=act&&m&&m.visible&&m.parent;o.b.visible=!!on;if(!on){o.h=0;gxOccSet(o,false);continue;}m.getWorldPosition(o.b.position);const d=o.b.position.distanceTo(camera.position);if(d<45){o.h=0;o.b.visible=false;}m.getWorldQuaternion(o.b.quaternion);gxOccSet(o,o.h>=4);}}
 
 /* ===== PANTULAN SKRIN (SSR): landasan dan lopak basah memantulkan kapal, bangunan dan langit ===== */
-const GXSS={tC:{value:null},tD:{value:null},uWt:{value:0},uPV:{value:new THREE.Matrix4()},uIP:{value:new THREE.Matrix4()},uV:{value:new THREE.Matrix4()},uP:{value:new THREE.Matrix4()},nf:{value:new THREE.Vector2()},sky:GXS.sky,n3:GXS.n3,rn:{value:0},tm:GXS.time};
-function gxWetMat(m,base){if(!m||m.userData.gxw)return;m.userData.gxw=1;const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o&&o(s);Object.assign(s.uniforms,GXSS);s.vertexShader='varying vec3 gxP;varying vec3 gxL;\n'+s.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>\n #ifdef USE_INSTANCING\n gxL=(instanceMatrix*vec4(position,1.0)).xyz;\n #else\n gxL=position;\n #endif\n gxP=(modelMatrix*vec4(gxL,1.0)).xyz;gxL=gxP;`);
-  s.fragmentShader=GXN+`uniform sampler2D tC,tD,sky;uniform float uWt,rn,tm;uniform mat4 uPV,uV;uniform vec2 nf;varying vec3 gxP;varying vec3 gxL;
+const GXSS={tC:{value:null},tD:{value:null},uWt:{value:0},uPV:{value:new THREE.Matrix4()},uIP:{value:new THREE.Matrix4()},uV:{value:new THREE.Matrix4()},uP:{value:new THREE.Matrix4()},nf:{value:new THREE.Vector2()},sky:GXS.sky,n3:GXS.n3,uRn:{value:0},uAf:{value:new THREE.Matrix4()},uCm:{value:new THREE.Vector3()},tm:GXS.time};
+/* three.js r128 TIDAK menghantar cameraPosition kepada MeshBasicMaterial: guna uCm sendiri */
+function gxWetMat(m,base){if(!m||m.userData.gxw)return;m.userData.gxw=1;const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o&&o(s);Object.assign(s.uniforms,GXSS);s.vertexShader='varying vec3 gxP;varying vec3 gxL;varying vec2 gxC;\n'+s.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>\n #ifdef USE_INSTANCING\n gxL=(instanceMatrix*vec4(position,1.0)).xyz;\n #else\n gxL=position;\n #endif\n gxC=position.xz;gxP=(modelMatrix*vec4(gxL,1.0)).xyz;gxL=gxP;`);
+  s.fragmentShader=GXN+`uniform sampler2D tC,tD,sky;uniform float uWt,uRn,tm;uniform mat4 uPV,uV,uAf;uniform vec3 uCm;varying vec2 gxC;uniform vec2 nf;varying vec3 gxP;varying vec3 gxL;
 float gxZ(vec2 u){float z=texture2D(tD,u).x*2.0-1.0;return 2.0*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}
-`+s.fragmentShader.replace('#include <fog_fragment>',`if(uWt>.02){vec3 V=normalize(cameraPosition-gxP);vec2 pl=gxP.xz-vec2(0.0,rn);float pn=texture(n3,vec3(pl/31.0,.2)).r*.65+texture(n3,vec3(pl/9.0,.7)).g*.35,pd=${base>0?'1.0':'smoothstep(.44,.74,pn+uWt*.05)'};
- float rp=texture(n3,vec3(pl/1.7,tm*.35)).g-.5;vec3 n=normalize(vec3(rp*.022,1.0,(texture(n3,vec3(pl/1.7+.4,tm*.35)).r-.5)*.022)),R=reflect(-V,n);float F=(.05+.95*pow(1.0-max(V.y,0.0),4.0))*uWt*mix(.42,1.0,pd);
- vec3 rc=texture2D(sky,vec2(.5,.5+asin(clamp(R.y,.03,1.0))/3.14159)).rgb;
- if(R.y>.004){float t=.5,ht=0.0;vec2 hu=vec2(0.0);for(int i=0;i<18;i++){vec3 q=gxP+R*t;vec4 c=uPV*vec4(q,1.0);if(c.w<.1)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<0.0||u.x>1.0||u.y<0.0||u.y>1.0)break;float z=gxZ(u),dz=c.w-z;if(dz>0.0&&dz<t*.30+1.2){ht=1.0;hu=u;break;}t*=1.34;}
-  if(ht>.5){vec2 e=smoothstep(vec2(0.0),vec2(.08),hu)*smoothstep(vec2(0.0),vec2(.08),1.0-hu);rc=mix(rc,texture2D(tC,hu).rgb,e.x*e.y);}}
- gl_FragColor.rgb=mix(gl_FragColor.rgb*(1.0-.22*uWt),rc,clamp(F,0.0,.9));${base>0?'gl_FragColor.a=max(gl_FragColor.a,clamp(F,0.0,.85)*uWt);':''}}
+`+s.fragmentShader.replace('#include <fog_fragment>',`${base>0?'':'{vec2 pc=(uAf*vec4(gxP,1.0)).xz;float fa=1.0-smoothstep(60.0,400.0,distance(uCm,gxP));float c1=texture(n3,vec3(pc/19.0,.55)).r-.5,c2=texture(n3,vec3(pc/2.7,.15)).g-.5,c3=texture(n3,vec3(pc.x/5.0,pc.y/5.0,.85)).r;gl_FragColor.rgb*=1.0+(c1*.30+c2*.22*fa)*.8-smoothstep(.62,.74,c3)*.16*fa;}'}\nif(uWt>.02){vec3 V=normalize(uCm-gxP);float ds=distance(uCm,gxP);vec2 pl=(uAf*vec4(gxP,1.0)).xz;
+ /* konkrit lembap: gelap sekata dengan kilat kabur; lopak hanya sedikit, di lekuk yang tetap pada jalan (koordinat pangkalan) */
+ float a1=texture(n3,vec3(pl/47.0,.2)).r,a2=texture(n3,vec3(pl/13.0,.7)).r,a3=texture(n3,vec3(pl/3.1,.4)).g,pn=a1*.56+a2*.40+a3*.04;
+ float pd=${base>0?'smoothstep(1.0,.72,length(gxC)+(a3-.5)*.55)':'smoothstep(.560,.640,pn)'};pd*=1.0-.85*smoothstep(90.0,320.0,ds);
+ float rp=(1.0-smoothstep(8.0,45.0,ds))*uRn;vec3 n=normalize(vec3((texture(n3,vec3(pl/.55,tm*.9)).g-.5)*.016*rp,1.0,(texture(n3,vec3(pl/.55+.4,tm*.9)).r-.5)*.016*rp)),R=reflect(-V,n);
+ float fr=pow(1.0-max(V.y,0.0),5.0),Fd=(.015+.30*fr)*uWt,Fp=(.03+.80*fr)*uWt;
+ vec3 sk=texture2D(sky,vec2(.5,.5+asin(clamp(R.y+.30,.03,1.0))/3.14159)).rgb*.80,rc=texture2D(sky,vec2(.5,.5+asin(clamp(R.y,.03,1.0))/3.14159)).rgb*.88;float hk=0.0;
+ if(R.y>.004&&ds<260.0){float t=.5,ht=0.0;vec2 hu=vec2(0.0);for(int i=0;i<18;i++){vec3 q=gxP+R*t;vec4 c=uPV*vec4(q,1.0);if(c.w<.1)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<0.0||u.x>1.0||u.y<0.0||u.y>1.0)break;float z=gxZ(u),dz=c.w-z;if(dz>0.0&&dz<t*.30+1.2){ht=1.0;hu=u;break;}t*=1.34;}
+  if(ht>.5){vec2 e=smoothstep(vec2(0.0),vec2(.08),hu)*smoothstep(vec2(0.0),vec2(.08),1.0-hu);hk=e.x*e.y;vec3 h=texture2D(tC,hu).rgb;rc=mix(rc,h,hk);sk=mix(sk,h,hk*.45);}}
+ vec3 bs=gl_FragColor.rgb*(1.0-.30*uWt)*(.96+.08*a2);
+ ${base>0?'gl_FragColor.rgb=mix(bs*.62,rc,Fp);gl_FragColor.a=pd*uWt*.86;':'gl_FragColor.rgb=mix(mix(bs,sk,Fd),mix(bs*.62,rc,Fp),pd);'}}
 #include <fog_fragment>`);};const k='gxw'+base;m.customProgramCacheKey=()=>k;m.needsUpdate=true;}
 function gxSsrInit(){const L=new Set();airfield.traverse(o=>{if(!o.isMesh||!o.geometry)return;const m=o.material;if(Array.isArray(m)||m.transparent)return;const c=m.color;if(m===AFX.rwMat||!DE&&m.isMeshBasicMaterial&&m.polygonOffset&&c&&Math.abs(c.r-c.g)<.03&&Math.abs(c.g-c.b)<.03&&c.r<.45)L.add(m);});L.forEach(m=>gxWetMat(m,0));if(AFX.puddles[0])gxWetMat(AFX.puddles[0].material,1);
   const dt=new THREE.DepthTexture(4,4);dt.type=THREE.UnsignedIntType;GX.dz=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthTexture:dt});GX.dm=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,fog:false});GXSS.tD.value=dt;}
-function gxWetStep(dt){const g=state==='takeoff'||state==='landing'||state==='menu',w=g&&(weather==='over'||weather==='fog'||weather==='night')?(weather==='over'?1:.7):0;GX.wet=w;GXSS.uWt.value=!w||gxQ()<1?0:w;GXSS.rn.value=airfield.position.z;}
-function gxSsr(){if(!GX.dz||!GXSS.uWt.value||!airfield.visible)return;const p=GX.post;GXSS.nf.value.set(camera.near,camera.far);
+function gxWetStep(dt){const g=state==='takeoff'||state==='landing'||state==='menu',w=g&&(weather==='over'||weather==='fog'||weather==='night')?(weather==='over'?1:.7):0;GX.wet=w;GXSS.uWt.value=!w||gxQ()<1?0:w;GXSS.uRn.value=weather==='over'&&GSN.s.value<.35?1:0;}
+function gxSsr(){if(GX.dz&&airfield.visible){camera.getWorldPosition(GXSS.uCm.value);airfield.updateWorldMatrix(true,false);GXSS.uAf.value.copy(airfield.matrixWorld).invert();}if(!GX.dz||!GXSS.uWt.value||!airfield.visible)return;const p=GX.post;GXSS.nf.value.set(camera.near,camera.far);
   if(gxQ()<2||AL>400){GXSS.tC.value=p.cp;if(!GX.dzc){GX.dzc=1;}return;}
   const s=renderer.getDrawingBufferSize(_gxV),w=Math.max(8,s.x/3|0),h=Math.max(8,s.y/3|0);if(GX.dz.width!==w||GX.dz.height!==h)GX.dz.setSize(w,h);
   /* kedalaman benda tegak sahaja (bukan tanah, langit, awan): lapisan 3 */
