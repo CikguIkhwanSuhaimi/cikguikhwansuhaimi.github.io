@@ -514,7 +514,7 @@ body.wd #hud>*:not(#radio):not(#pausebtn){visibility:hidden!important}body.wd #c
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=203,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=204,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -742,7 +742,7 @@ const trnRec=()=>{try{return JSON.parse(localStorage.getItem(TRNK)||'{}');}catch
 const PB={on:false,g:null,A:[],t:0,sh:0,st:0,dog:null,ball:null,props:null,sad:false,wx:'',fall:null,tal:null,fade:0};   /* pangkalan hidup di menu (pangkalan.js) */
 /* ---------- FAIL KECIL: model dalam *.q.json (kedudukan 16-bit, normal 11-bit, beza berturut, deflate) dan gambar dalam WebP; dijana oleh dev/int/pack.py. Pelayar tanpa DecompressionStream guna fail asal ---------- */
 const LDZ=typeof DecompressionStream==='function'&&(()=>{try{new DecompressionStream('deflate-raw');return true;}catch(e){return false;}})();
-const LDW=new Set(["b17_eng.png","b17_gun.png","b17_int.png","b17_tex.png","b17e_tex.png","bf110_tex.png","bf_tex.jpg","he111_gun.png","he111_int.png","he111_pilot.png","he111_prop.png","he111_tex.png","hurri_Pilot_1.png","hurri_Pilot_2.png","hurri_dirt.png","hurri_hurricane-iib.png","hurri_hurricane-tx-00.png","hurri_hurricane-tx-00a.png","hurri_oxygen-tube.png","hurri_panel-blind.png","hurri_pedal.png","hurri_waterdrops.png","int_de.png","int_us.png","jvx_kate.png","jvx_pby_box02.png","jvx_pby_circle15.png","jvx_pby_gor_oper.png","jvx_pby_krilo_lev.png","jvx_pby_krilo_prav.png","jvx_pby_line11.png","jvx_pby_line16.png","jvx_pby_line17.png","jvx_pby_line32.png","jvx_pby_sphere02.png","jvx_val.png","ki43_cowl.png","ki43_fus.png","ki43_prop.png","p47_Flap.png","p47_Material.005.png","p47_Material.011.png","p47_Material.014.png","p47_fus.png","p47_wing.png","p51_bot.png","p51_glass.png","p51_pal.png","p51_side.png","p51_top.png","spit_Pilot_1.png","spit_Pilot_2.png","spit_Spitfirepanel.png","spit_hex-bolt-M8.png","spit_large-bezel.png","spit_leather.png","spit_oxygen-tube.png","spit_seat-padding.png","spit_spitfire-tx-00.png","spit_spitfire-tx-01.png","spit_spitfire-tx-02.png","spit_spitfire-tx-05.png","sun_de.png","sun_us.png","zero_Zero.png","zero_panel.png"]);
+const LDW=new Set(["b17_eng.png","b17_gun.png","b17_int.png","b17_tex.png","b17e_tex.png","bf110_tex.png","bf_tex.jpg","he111_gun.png","he111_int.png","he111_pilot.png","he111_prop.png","he111_tex.png","hurri_Pilot_1.png","hurri_Pilot_2.png","hurri_dirt.png","hurri_hurricane-iib.png","hurri_hurricane-tx-00.png","hurri_hurricane-tx-00a.png","hurri_oxygen-tube.png","hurri_panel-blind.png","hurri_pedal.png","hurri_waterdrops.png","int_de.png","int_us.png","jvx_kate.png","jvx_lib.png","jvx_pby_box02.png","jvx_pby_circle15.png","jvx_pby_gor_oper.png","jvx_pby_krilo_lev.png","jvx_pby_krilo_prav.png","jvx_pby_line11.png","jvx_pby_line16.png","jvx_pby_line17.png","jvx_pby_line32.png","jvx_pby_sphere02.png","jvx_val.png","ki43_cowl.png","ki43_fus.png","ki43_prop.png","p47_Flap.png","p47_Material.005.png","p47_Material.011.png","p47_Material.014.png","p47_fus.png","p47_wing.png","p51_bot.png","p51_glass.png","p51_pal.png","p51_side.png","p51_top.png","spit_Pilot_1.png","spit_Pilot_2.png","spit_Spitfirepanel.png","spit_hex-bolt-M8.png","spit_large-bezel.png","spit_leather.png","spit_oxygen-tube.png","spit_seat-padding.png","spit_spitfire-tx-00.png","spit_spitfire-tx-01.png","spit_spitfire-tx-02.png","spit_spitfire-tx-05.png","sun_de.png","sun_us.png","veh_amb.png","veh_banana.png","veh_house.png","veh_jeep.png","veh_opamb.png","veh_opel.png","veh_tree.png","zero_Zero.png","zero_panel.png"]);
 const ldArr=(b,T)=>{if(typeof b!=='string')return b instanceof T?b:T.from(b);const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer);};
 async function ldUnpack(J){if(!J||J.q!==1)return J;const z=ldArr(J.z,Uint8Array),raw=new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());let o=0;
   const TY={f16:[Float32Array,2],f11:[Float32Array,2],i2:[Int16Array,2],i1:[Int8Array,1],u1:[Uint8Array,1],u2:[Uint16Array,2],u4:[Uint32Array,4]},A=J.a.map(m=>{const[T,w]=TY[m.t],n=m.n,l=m.l,a=new T(l*n),fl=m.t==='f16',nn=m.t==='f11';
@@ -4441,7 +4441,7 @@ function showRecords(){
   <button id="farc">FILM ARCHIVE</button><button id="bk" class="pri">BACK</button>`;
   $('farc').addEventListener('click',showFilmArc);$('bk').addEventListener('click',showMenu);
 }
-function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT+(JV?' · A6M2 Zero: FlightGear A6M2 by Syd Adams and Tatsuhiro Nishioka, GPL v2 or later · Ki-43: "Nakajima Ki-43 Hayabusa" by 42manako (sketchfab.com/42manako), CC BY 4.0, yellow wing bands painted over · Nakajima B5N "Kate" and Aichi D3A "Val" by helijah (sketchfab.com/helijah), CC BY 4.0, simplified, Val tail repainted · "Japanese destroyer Kikuzuki in 1942" by DD KIKUZUKI ASSOC. (sketchfab.com/kikuzukikai), CC BY 4.0, simplified · "Pby" by manilov.ap (sketchfab.com/manilov.ap), CC BY 4.0, markings changed to early 1942':'')+(GLB.on?'':' · (model not loaded yet)');c.appendChild(p);}},0);
+function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT+(JV?' · A6M2 Zero: FlightGear A6M2 by Syd Adams and Tatsuhiro Nishioka, GPL v2 or later · Ki-43: "Nakajima Ki-43 Hayabusa" by 42manako (sketchfab.com/42manako), CC BY 4.0, yellow wing bands painted over · Nakajima B5N "Kate" and Aichi D3A "Val" by helijah (sketchfab.com/helijah), CC BY 4.0, simplified, Val tail repainted · "Japanese destroyer Kikuzuki in 1942" by DD KIKUZUKI ASSOC. (sketchfab.com/kikuzukikai), CC BY 4.0, simplified · "Pby" by manilov.ap (sketchfab.com/manilov.ap), CC BY 4.0, markings changed to early 1942':'')+(DE?' · Vehicles: "opel blitz" by mamont nikita (sketchfab.com/mamontnikita62) · "WW2 Ambulance Van (based on Opel) FREE" by Libau Media (sketchfab.com/robinmikart), CC BY 4.0, repainted and simplified':' · Vehicles: "Willys MB Jeep_Texture Update" by BedoyaCamilo (sketchfab.com/BedoyaCamilo) · "Ambulance - WW2" by Andy woodhead (sketchfab.com/Andywoodhead), CC BY 4.0, repainted and simplified')+(JV?' · "Liberty ship" by AlanTinka (sketchfab.com/AlanTinka) · "Simple House" by COSdelque (sketchfab.com/COSdelque) · "Banana Tree" by DJMiddi (sketchfab.com/DJMiddi) · "Jungle Tree" by kobaltsecond6c7d6150917a4267 (sketchfab.com/kobaltsecond6c7d6150917a4267), CC BY 4.0, simplified':'')+(GLB.on?'':' · (model not loaded yet)');c.appendChild(p);}},0);
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">HOW TO PLAY</div>
   <p style="font-size:12.5px;line-height:1.5">You are the gunner. Drag the screen to aim, press FIRE. Switch turrets with the buttons below. Guns heat up and can jam (CLEAR JAM). The other gunners shoot on their own. Your ship and the other fortresses can go down if they take enough damage. </p><p style="font-size:12.5px;line-height:1.5">Bomb run: tap BOMBSIGHT to take the bombardier's place. Drag to hold the cross on the target. Every correction teaches the sight how fast the ground moves, and the bombs drop by themselves when the two pointers meet. If you lead, the others drop on you.</p>
   <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. ${JV?'There is no escort in Java in 1942: five ships at most, and Zeros that can reach far out to sea.':'Mustangs only fly as far as their fuel allows.'} The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
@@ -4632,7 +4632,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
       if(JV)return;   /* kampung Jawa: rumah papan bumbung atap, tiada gereja batu */
       const cg=new THREE.Group(),st=new THREE.MeshLambertMaterial({color:0x8d8676});const tw=new THREE.Mesh(new THREE.BoxGeometry(6,18,6),st);tw.position.y=9;cg.add(tw);const sp=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,4),new THREE.MeshLambertMaterial({color:0x5a5650}));sp.position.y=24.5;sp.rotation.y=Math.PI/4;cg.add(sp);
       const nave=new THREE.Mesh(new THREE.BoxGeometry(9,8,22),st);nave.position.set(0,4,14);cg.add(nave);cg.position.set(cx,0,cz);airfield.add(cg);};
-    vil(1250,-2300,26);vil(-1500,-350,20);vil(-700,1400,16);hm.count=rm.count=n;airfield.add(hm,rm);}
+    vil(1250,-2300,26);vil(-1500,-350,20);vil(-700,1400,16);hm.count=rm.count=n;AFX.vil={hm,rm};airfield.add(hm,rm);}
   // semak pagar dan pokok (ladang Inggeris)
   {const hd=new THREE.InstancedMesh(new THREE.BoxGeometry(1,3,1).translate(0,1.5,0),new THREE.MeshLambertMaterial({color:0x334a24}),900);let n=0;
     const inA=(x,z)=>x>-760&&x<760&&z>-2000&&z<200;
@@ -4643,7 +4643,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const tr=new THREE.InstancedMesh(treeGeo(),treeMat(),700),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.4,.5,4,5).translate(0,2,0),new THREE.MeshLambertMaterial({color:0x3a2c20}),700);let m=0,pn=0;const pd=pdMk(7.5),pm=JV?new THREE.InstancedMesh(jvPalm(),jvPalmMat(),700):null;if(JV)jvPeaks(airfield);
     for(let i=0;i<700;i++){let x,z;if(i<220){const p=crv.getPointAt(Math.random()),a=Math.random()*6.283,r=rnd(120,260);x=p.x+Math.cos(a)*r;z=p.z+Math.sin(a)*r;if(inA(x,z))continue;}
       else{const c=(i/12)|0;const cx=Math.sin(c*12.9)*2600,cz=Math.cos(c*7.3)*3000-1200;x=cx+rnd(-60,60);z=cz+rnd(-60,60);if(inA(x,z))continue;}
-      const s=rnd(.7,1.5);{let ok=pd(x,z,s);for(let q=0;q<10&&!ok;q++){x+=rnd(-11,11);z+=rnd(-11,11);ok=!inA(x,z)&&pd(x,z,s);}if(!ok)continue;}   /* tajuk pokok tidak bertindih */Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);if(pm&&i%5<3){pm.setMatrixAt(pn++,M4);continue;}tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}
+      const s=rnd(.7,1.5);{let ok=pd(x,z,s);for(let q=0;q<10&&!ok;q++){x+=rnd(-11,11);z+=rnd(-11,11);ok=!inA(x,z)&&pd(x,z,s);}if(!ok)continue;}   /* tajuk pokok tidak bertindih */Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);if(JV&&(i<220?i%4===1:i%24===5)){(AFX.rimba=AFX.rimba||[]).push(M4.clone().compose(Vp,Q,S.setScalar(.62+s*.18)));continue;}if(pm&&i%5<3){pm.setMatrixAt(pn++,M4);continue;}tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}
     tr.count=tk.count=m;airfield.add(tr,tk);if(pm){pm.count=pn;airfield.add(pm);}}
   // kenderaan: trak minyak, jeep, traktor+treler bom (instanced, warna di vertex)
   {const om=DE?[.27,.285,.29]:[.29,.31,.22],dk=[.12,.12,.11],wt=[.85,.85,.8];
@@ -4658,7 +4658,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const crash=mergeGeos([{g:new THREE.BoxGeometry(2.5,2.6,7).translate(0,1.7,0),c:om},{g:new THREE.BoxGeometry(.3,.3,6).translate(.6,3.2,0),c:[.6,.6,.55]},{g:new THREE.CylinderGeometry(.9,.9,2.4,10).rotateZ(Math.PI/2).translate(0,2.2,2.2),c:[.5,.12,.1]},
       ...[-1,1].flatMap(s=>[-2.4,0,2.4].map(z=>({g:new THREE.CylinderGeometry(.55,.55,.45,10).rotateZ(Math.PI/2).translate(s*1.25,.55,z),c:dk})))]);
     const mk=(geo,n)=>{const m=new THREE.InstancedMesh(geo,VC,n);m.count=0;airfield.add(m);return m;};
-    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);AFX.geo={jeep,bowser,trailer};
+    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);AFX.geo={jeep,bowser,trailer};bowser.rotateY(Math.PI);trailer.rotateY(Math.PI);   /* hadapan = +z, arah gerak rondaan */
     // ambulans dan trak bomba: objek bergerak (kejar kapal selepas mendarat bila rosak)
     AFX.amb=new THREE.Mesh(amb,VC);AFX.crash=new THREE.Mesh(crash,VC);AFX.amb.visible=AFX.crash.visible=false;airfield.add(AFX.amb,AFX.crash);
     // lampu suar merah atas ambulans
@@ -5156,8 +5156,8 @@ function tgtLayout(type,R){
   else if(type==='harbor'){
     for(let i=0;i<16;i++)rect(-560+i*72,-120-R()*30,55,40+R()*30,10+R()*8,'#7d7466');
     for(let i=0;i<10;i++)rect(-560+R()*1100,-560+R()*360,60+R()*90,40+R()*60,10+R()*12,'#8a857a','saw');
-    for(let i=0;i<4;i++){const sx=-500+i*270;L.rects.push({x:sx,z:110,w:40,d:150,h:2,c:'#5c5a55',k:'slip'});L.ships.push({x:sx,z:150,l:110+R()*40,b:14});}
-    for(let i=0;i<7;i++)L.ships.push({x:-520+R()*1000,z:260+R()*240,l:60+R()*90,b:9+R()*8,ry:R()*.6-.3});
+    for(let i=0;i<4;i++){const sx=-500+i*270;L.rects.push({x:sx,z:110,w:40,d:150,h:2,c:'#5c5a55',k:'slip'});const l=110+R()*40;L.ships.push({x:sx-13,z:152+l/2,l,b:14,ry:Math.PI/2,dk:1});}
+    for(let i=0;i<7;i++)L.ships.push({x:-520+R()*1000,z:335+R()*180,l:60+R()*90,b:9+R()*8,ry:R()*.6-.3});
     for(let i=0;i<10;i++)L.cranes.push({x:-560+R()*1100,z:90+R()*20});
     for(let i=0;i<4;i++)L.chim.push({x:-400+R()*800,z:-400+R()*200,h:40+R()*30});}
   else if(type==='pens'){
@@ -5183,7 +5183,7 @@ function tgtLayout(type,R){
 }
 function tgtDraw(g,L,type,dmg,R){
   const P=v=>(v+TGS/2)/TGS*TPX,S=v=>v/TGS*TPX;
-  if(JV)L.ships.forEach((s,i)=>{if(!s.wag&&(s.l===98||type==='harbor'&&s.ry!==undefined&&i%3===0)){s.dd=1;s.l=102;s.b=9.2;}});
+  if(JV)L.ships.forEach((s,i)=>{if(!s.wag&&(s.l===98||type==='harbor'&&!s.dk&&i%3===0)){s.dd=1;s.l=102;s.b=9.2;}});
   if(type==='convoy'){for(const s of L.ships){g.save();g.translate(P(s.x),P(s.z));g.rotate(s.ry||0);const w=g.createLinearGradient(-S(s.l)*2.6,0,S(s.l)*.5,0);w.addColorStop(0,'rgba(225,238,240,0)');w.addColorStop(1,'rgba(235,245,246,.85)');g.fillStyle=w;g.beginPath();g.moveTo(S(s.l)*.52,0);g.lineTo(-S(s.l)*.5,-S(s.b)*.9);g.lineTo(-S(s.l)*2.6,-S(s.b)*2.6);g.lineTo(-S(s.l)*2.2,0);g.lineTo(-S(s.l)*2.6,S(s.b)*2.6);g.lineTo(-S(s.l)*.5,S(s.b)*.9);g.fill();g.restore();}return;}
   if(type==='air'){tgtAir(g,L,P,S,R);}else{
   /* tanah kompleks bertepi tidak sekata supaya tiada petak gelap di tengah landskap */
@@ -5243,9 +5243,9 @@ function placeTarget(){
   L.towers.forEach((t,i)=>{M4.compose(V.set(t.x,0,t.z),Q.set(0,0,0,1),Sv.set(t.r,t.r*2.2,t.r));ct.setMatrixAt(i,M4);});ct.count=L.towers.length;
   const ch=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,1,1,8).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x2a2724}),Math.max(1,L.chim.length));
   L.chim.forEach((t,i)=>{M4.compose(V.set(t.x,0,t.z),Q.set(0,0,0,1),Sv.set(4,t.h,4));ch.setMatrixAt(i,M4);});ch.count=L.chim.length;
-  const jx=JV&&JVX.on,sh=L.ships.filter(s=>!s.wag&&!(jx&&s.dd)),sp=new THREE.InstancedMesh(tgtShip(),new THREE.MeshLambertMaterial({color:0x6a6e6b,vertexColors:true}),Math.max(1,sh.length));
+  const jx=JV&&JVX.on,sh=L.ships.filter(s=>!s.wag&&!jx),sp=new THREE.InstancedMesh(tgtShip(),new THREE.MeshLambertMaterial({color:0x6a6e6b,vertexColors:true}),Math.max(1,sh.length));
   sh.forEach((s,i)=>{Q.setFromAxisAngle(new THREE.Vector3(0,1,0),-(s.ry||0));M4.compose(V.set(s.x,0,s.z),Q,Sv.set(s.l,8,s.b));sp.setMatrixAt(i,M4);});sp.count=sh.length;
-  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;m.renderOrder=-7;airFog(m.material);m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];if(jx)tgtG.userData.solid.push(...jvShips(tgtG,L.ships.filter(s=>s.dd)));tgtG.userData.near=cvy?[]:bumi3D(tgtG);
+  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;m.renderOrder=-7;airFog(m.material);m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];if(jx)tgtG.userData.solid.push(...jvShips(tgtG,L.ships.filter(s=>s.dd),'dd'),...jvShips(tgtG,L.ships.filter(s=>!s.wag&&!s.dd),'lib'));tgtG.userData.near=cvy?[]:bumi3D(tgtG);
   // asap dari serangan lebih awal (kumpulan lain mendahului kita) dan dari kerosakan kempen
   const before=!(mis&&mis.slot==='lead'&&mis.pos==='lead')&&Math.random()<.75;
   const nPre=(before?2+((Math.random()*4)|0):0)+(dmg>30?1:0);for(let k=0;k<nPre;k++){const x=rnd(-450,450),z=rnd(-450,450);tgtCol(x,z,rnd(.6,1.1));tgtCrater(g,(x+TGS/2)/TGS*TPX,(z+TGS/2)/TGS*TPX,9,true);}
@@ -7247,7 +7247,7 @@ function jvxLoad(){return fetch('jvxgeo.json').then(r=>{if(!r.ok)throw new Error
 const jvLam=(p,o)=>new THREE.MeshLambertMaterial(Object.assign({map:p.map,color:p.c,side:THREE.DoubleSide},o));
 function jvInst(p,n){const m=new THREE.InstancedMesh(p.g,jvLam(p),Math.max(1,n));m.count=n;m.frustumCulled=false;m.renderOrder=-7;m.visible=n>0;return m;}
 /* pemusnah pengiring: haluan ke +x, garis air pada y 0 */
-function jvShips(G,S){const M=new THREE.Matrix4(),q=new THREE.Quaternion(),o=new THREE.Vector3(1,1,1),v=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);return JVX.M.dd.map(p=>{const m=jvInst(p,S.length);S.forEach((s,i)=>{M.compose(v.set(s.x,.4,s.z),q.setFromAxisAngle(Y,-(s.ry||0)),o);m.setMatrixAt(i,M);});airFog(m.material);m.material.transparent=true;m.material.opacity=0;G.add(m);return m;});}
+function jvShips(G,S,K){const M=new THREE.Matrix4(),q=new THREE.Quaternion(),o=new THREE.Vector3(1,1,1),v=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);return JVX.M[K].map(p=>{const m=jvInst(p,S.length);S.forEach((s,i)=>{o.setScalar(K==='lib'?Math.max(.5,s.l/128):1);M.compose(v.set(s.x,.4,s.z),q.setFromAxisAngle(Y,-(s.ry||0)),o);m.setMatrixAt(i,M);});airFog(m.material);m.material.transparent=true;m.material.opacity=0;G.add(m);return m;});}
 /* pesawat parkir di lapangan Jepun: laut = Zero, Kate, Val; darat = Ki-43 */
 function jvParkGeo(F){if(F.pk)return F.pk;let b=null,n=0;F.lo.groups.forEach(g=>{const m=F.lmats[g.materialIndex];if(m.map&&!m.transparent&&g.count>n){n=g.count;b=g;}});if(!b)return null;const S=F.lo.index.array,A=F.lo.attributes,g=new THREE.BufferGeometry(),P=[],N=[],U=[];for(let i=b.start;i<b.start+b.count;i++){const k=S[i];P.push(A.position.getX(k),A.position.getY(k),A.position.getZ(k));N.push(A.normal.getX(k),A.normal.getY(k),A.normal.getZ(k));U.push(A.uv.getX(k),A.uv.getY(k));}
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.rotateX(-.21);g.translate(0,1.75,0);g.rotateY(Math.PI/2);return F.pk={g,map:F.lmats[b.materialIndex].map,c:0xffffff};}
@@ -11435,6 +11435,28 @@ function suFrost(dt){const w=state==='play'||state==='landing'&&AL>1500?clamp((C
 function suRook(){if(SU.rk||state!=='play'||rstate!=='form'||!camp||endless||NET.role==='client')return;SU.rk=1;const L=CREW.map((g,i)=>[g,camp.crew[i]]).filter(([g,r])=>r&&r.kind==='rook'&&!r.msn&&!g.sub&&!g.off);if(!L.length)return;const [g]=L[0];setTimeout(()=>{if(state==='play')radio('Hank: New man on the crew today. Look after him.');},9000);setTimeout(()=>{if(state==='play')radio(g.name+': First mission for me. I will do my best.');},13200);setTimeout(()=>{if(state==='play')radio('Pilot: Welcome aboard, son. Watch your sector and breathe.');},17000);}
 function suStep(dt){if(!KRON.v)return;SU.cd=Math.max(0,SU.cd-dt);suEvents();suRook();suHomeStep(dt);suLoose(dt);suLids(dt);suFrost(dt);}
 const suTaskT=k=>{const q=SUT[k];return[q[0],'Resting his eyes',[[q[1][0],99]],'',undefined,'doze'];};
+/* ================= KENDERAAN DAN KAMPUNG (vehgeo.json, penjana dev/int/veh.py) =================
+   AS: jeep Willys, ambulans Dodge. Jerman: Opel Blitz, ambulans Opel. Medan Malaya: rumah bertiang, pokok pisang, pokok rimba.
+   Dalam fail hadapan = -z (sama dengan orang.js). Versi berakhiran L ialah versi ringan untuk jarak jauh. Selagi belum dimuat, bentuk lama dipakai. */
+const VEH={on:false,M:{},mt:{}};
+function vehMat(p){return VEH.mt[p.k]||(VEH.mt[p.k]=new THREE.MeshLambertMaterial(Object.assign({map:p.map,side:THREE.DoubleSide},/tree/.test(p.k)?{alphaTest:.42}:{})));}
+function vehLoad(){return fetch('vehgeo.json').then(r=>{if(!r.ok)throw new Error('vehgeo '+r.status);return r.json();}).then(J=>{const nd=DE?['opel','opelL','opamb']:JV?['jeep','jeepL','amb','house','houseL','banana','bananaL','bark','leaf']:['jeep','jeepL','amb'],F=[...new Set(nd.map(n=>J.meshes[n].prims[0].mat))];
+  return Promise.all(F.map(f=>fetch(f).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(im=>{const x=new THREE.Texture(im);x.flipY=false;x.anisotropy=4;x.encoding=renderer.outputEncoding;x.needsUpdate=true;return[f,x];}))).then(T0=>{const T=Object.fromEntries(T0);
+    for(const n of nd){const p=J.meshes[n].prims[0],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ldArr(p.pos,Float32Array),3));g.setAttribute('normal',new THREE.Float32BufferAttribute(ldArr(p.nrm,Float32Array),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(ldArr(p.uv,Float32Array),2));g.setIndex(Array.from(ldArr(p.idx,Uint32Array)));VEH.M[n]={g,map:T[p.mat],k:p.mat};}
+    VEH.on=true;vehBase();});}).catch(e=>console.warn('veh',e));}
+/* pangkalan: tukar bentuk lama kepada model sebenar pada tempat yang sama */
+function vehBase(){const set=(m,n,fl,dz)=>{if(!m)return;const p=VEH.M[n],g=p.g.clone();if(fl)g.rotateY(Math.PI);m.geometry=g;m.material=vehMat(p);};const c=DE?'opelL':'jeepL';set(AFX.vj,c,1);set(AFX.mvJ,c,1);set(AFX.amb,DE?'opamb':'amb',1);if(AFX.beac)AFX.beac.position.set(0,DE?3.75:2.5,DE?-.4:.3);
+  /* pemandu kenderaan yang meronda: duduk di tempat duduk kiri, tangan pada stereng */
+  if(AFX.mvJ&&!AFX.mvD){const u=DE?[.30,.33,.33]:[.40,.36,.24],k=[.72,.56,.42],X=DE?.46:.33,Y=DE?1.16:.72,Z=DE?.98:-.40,B=(w,h,d,x,y,z,c,rx)=>{const g=new THREE.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);g.translate(X+x,Y+y,Z+z);return{g,c};},L=[B(.38,.52,.22,0,.30,0,u,-.08),B(.34,.16,.46,0,.06,.24,u)];
+    for(const s of[-1,1])L.push(B(.10,.10,.44,s*.17,.36,.24,u,.12),B(.09,.08,.09,s*.15,.33,.46,k));const h=new THREE.SphereGeometry(.115,10,8);h.scale(.9,1.12,1);h.translate(X,Y+.70,Z+.02);L.push({g:h,c:k});const c=new THREE.CylinderGeometry(.125,.12,.09,10);c.translate(X,Y+.80,Z+.01);L.push({g:c,c:DE?[.22,.24,.28]:[.33,.32,.22]});
+    AFX.mvD=new THREE.InstancedMesh(mergeGeos(L),obM(),4);AFX.mvD.frustumCulled=false;AFX.mvD.instanceMatrix=AFX.mvJ.instanceMatrix;AFX.mvD.count=AFX.mvJ.count;AFX.mvD.onBeforeRender=()=>{AFX.mvD.count=AFX.mvJ.count;};airfield.add(AFX.mvD);}
+  if(!JV)return;const V=AFX.vil;if(V){const M=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),L=[],v=new THREE.Vector3();V.hm.geometry=VEH.M.houseL.g.clone().rotateY(Math.PI/2).scale(1.15,1.15,1.15);V.hm.material=vehMat(VEH.M.houseL);V.hm.material.color.setHex(0xffffff);V.rm.visible=false;
+    /* rumpun pisang di belakang dan tepi rumah */
+    for(let i=0;i<V.hm.count;i++){V.hm.getMatrixAt(i,M);M.decompose(p,q,s);for(let k=0;k<3;k++){const a=i*2.1+k*.55;v.set((k-1)*2.6,0,-9.5-((i*7+k*3)%5)*.7).applyQuaternion(q).add(p);L.push(new THREE.Matrix4().compose(v.clone(),new THREE.Quaternion().setFromAxisAngle(UP0,a*3),s.clone().setScalar(.85+((i+k*2)%5)*.1)));}}
+    const m=new THREE.InstancedMesh(VEH.M.bananaL.g,vehMat(VEH.M.bananaL),L.length);L.forEach((x,i)=>m.setMatrixAt(i,x));m.frustumCulled=false;airfield.add(m);AFX.pis=m;}
+  if(AFX.rimba&&AFX.rimba.length)for(const n of['bark','leaf']){const m=new THREE.InstancedMesh(VEH.M[n].g,vehMat(VEH.M[n]),AFX.rimba.length);AFX.rimba.forEach((x,i)=>m.setMatrixAt(i,x));m.frustumCulled=false;airfield.add(m);}}
+/* dekat pemain: model penuh; pulangkan null kalau belum dimuat. dz mengalih kenderaan supaya belakangnya kekal di tempat yang orang kerja */
+function vehAt(W,n,x,z,ry,sx,sz,dz){if(!VEH.on||!VEH.M[n])return null;const G=new THREE.Group(),m=new THREE.Mesh(VEH.M[n].g,vehMat(VEH.M[n]));m.position.z=dz||0;G.add(m);G.position.set(x,0,z);G.rotation.y=ry||0;W.add(G);const s=orShade(W,sx,sz,.5);s.position.set(x+Math.sin(ry||0)*(dz||0),.018,z+Math.cos(ry||0)*(dz||0));s.rotation.y=ry||0;G.sh=s;return G;}
 /* ---------- ORANG DI DARAT, ANJING, DAN BARANG PANGKALAN ----------
    Badan bertulang dan muka yang sama dengan kru dalam kapal (krMk, fcRig), tetapi berdiri di atas tanah dan dikawal oleh tugas ringkas.
    Koordinat dalam meter; W = kumpulan induk (y = 0 di tanah). Hadapan orang = -z bila ry = 0. */
@@ -11626,7 +11648,7 @@ function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8
       const cc=DE?[.27,.31,.37]:[.36,.30,.18],cg=new THREE.SphereGeometry(1,20,12);cg.scale(.128,.045,.138);cg.rotateX(-.16);cg.translate(0,.075,.004);const cap=obAdd(W,[oC(.094,.050,0,.030,0,DE?[.12,.13,.15]:[.28,.23,.14],0,.100,24),{g:cg,c:cc},(()=>{const g=new THREE.CylinderGeometry(.100,.104,.007,18,1,false,Math.PI*.62,Math.PI*.76);g.scale(1,1,1.25);g.rotateX(.22);g.translate(0,.012,-.020);return{g,c:[.10,.06,.035]};})(),oB(.030,.034,.010,0,.052,-.100,[.72,.60,.28],0,-.15)],C[0]+.10,C[1]+1.35,2.6);cap.position.y=.468;const jc=DE?[.33,.36,.33]:[.36,.22,.12],jd=[jc[0]*.8,jc[1]*.8,jc[2]*.8],rl=(r,l,x,y,z,ax,c)=>oC(r,l,x,y,z,c||jc,ax,undefined,14),jk=obAdd(W,[rl(.042,.43,0,.905,.188,'x'),...[-.16,-.08,0,.08,.16].flatMap((x,i)=>{const a=new THREE.CylinderGeometry(.050,.056,.40,12);a.scale(1,1,.42);a.translate(x,.70,.232);const b=new THREE.CylinderGeometry(.050,.054,.20,12);b.scale(1,1,.42);b.translate(x,.80,.150);return[{g:a,c:i%2?jd:jc},{g:b,c:i%2?jc:jd}];}),...[-1,1].map(q=>{const g=new THREE.CylinderGeometry(.036,.046,.44,12);g.rotateZ(q*.10);g.translate(q*.232,.68,.205);return{g,c:jd};}),...(DE?[]:[rl(.052,.36,0,.930,.200,'x',[.55,.44,.30])])],C[0]+.10,C[1]+1.35,.12);}
   add(obBox(),DE?-4.6:-5.9,DE?-5.2:-6.6,.5,.3,.34,.2);
   add(obBike(),C[0]-2.9,C[1]+2.3,.9,.6,.3,.8);add(obCrate(.95,.5,.62),C[0]-3.3,C[1]+3.4,.3,.6,.7,.5);add(obCrate(.62,.4,.62),C[0]-3.25,C[1]+3.35,.7).position.y=.5;
-  PB.jp=add(obJeep(),DE?8.8:9.6,DE?-15.6:-20.5,.65,1.7,1.2,2.2);
+  if(VEH.on){const vx=DE?10.6:9.6,vz=DE?-18.2:-20.5;PB.jp=vehAt(W,DE?'opel':'jeep',vx,vz,.65,DE?1.7:1.2,DE?3.7:2.2);ob.push([vx,vz,DE?1.9:1.7]);if(DE)for(const s of[-1,1])ob.push([vx+Math.sin(.65)*2*s,vz+Math.cos(.65)*2*s,1.7]);}else PB.jp=add(obJeep(),DE?8.8:9.6,DE?-15.6:-20.5,.65,1.7,1.2,2.2);
   if(!DE){PB.stand=add(obStand(1.15),-5.02,-7.75,0,.8,.75,.6);}
   for(const [x,z,r] of(DE?[[-2.6,-5,.7],[2.6,-5,.7]]:[[-3.2,-5.45,.8],[3.2,-5.45,.8]]))ob.push([x,z,r]);
   const mk=(k,o)=>{const a=orMk(W,k,o);A.push(a);const r=ck(k);if(r&&r.hw===c.m)keBand(a);return a;},at=(a,x,z,ry)=>{a.p.set(x,0,z);a.ry=ry;a.tr=ry;ob.push([x,z,.34]);return a;};
@@ -11864,7 +11886,7 @@ function trStage(){extOff();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWa
   /* anjing berlari menyambut */
   const D=PB.dog=dogMk(W);D.ob=ob;D.p.set(g0[0]-7,0,g0[1]-9);D.sp=5.0;const ka=TR.A.find(a=>a.role==='anjing');TR.ka=ka;if(ka){const t=orLoc(ka,.0,0,.74);D.to=[t.x,t.z];D.r=.20;}else D.st='sit';
   /* ambulans bila ada yang cedera parah */
-  TR.am=null;if(hurt.length){const x=DE?-10.5:-12.5,z=3.4,ry=.7;add(obAmb(),x,z,ry,1.6,1.4,2.8);const b=new THREE.Vector3(0,0,2.34).applyAxisAngle(UP0,ry);const a=mk(hurt[0]);a.role='cedera';TR.am=[x+b.x,z+b.z];a.p.set(x+b.x,0,z+b.z);a.lift=.02;a.ry=a.tr=ry+Math.PI;if(FC.b&&a.fh){a.bn=new THREE.Mesh(FC.b,CREWM);a.fh.add(a.bn);}const m=mk((hurt[0]+4)%8===hurt[0]||!FC.g[(hurt[0]+4)%8]?(FC.g[1]?1:0):(hurt[0]+4)%8,{tint:DE?[.72,.72,.70]:[.80,.80,.72]});m.role='medik';const c=orLoc(a,.62,0,.42);m.p.copy(c);m.ry=m.tr=orFace(m,a.p.x,a.p.z);}
+  TR.am=null;if(hurt.length){const x=DE?-10.5:-12.5,z=3.4,ry=.7;if(VEH.on){const dz=DE?-1.95:-.42;vehAt(W,DE?'opamb':'amb',x,z,ry,DE?1.8:1.5,DE?4.8:3.1,dz);for(const u of DE?[0,-2.2,-4.4]:[0])ob.push([x+Math.sin(ry)*u,z+Math.cos(ry)*u,1.6]);}else add(obAmb(),x,z,ry,1.6,1.4,2.8);const b=new THREE.Vector3(0,0,2.34).applyAxisAngle(UP0,ry);const a=mk(hurt[0]);a.role='cedera';TR.am=[x+b.x,z+b.z];a.p.set(x+b.x,0,z+b.z);a.lift=.02;a.ry=a.tr=ry+Math.PI;if(FC.b&&a.fh){a.bn=new THREE.Mesh(FC.b,CREWM);a.fh.add(a.bn);}const m=mk((hurt[0]+4)%8===hurt[0]||!FC.g[(hurt[0]+4)%8]?(FC.g[1]?1:0):(hurt[0]+4)%8,{tint:DE?[.72,.72,.70]:[.80,.80,.72]});m.role='medik';const c=orLoc(a,.62,0,.42);m.p.copy(c);m.ry=m.tr=orFace(m,a.p.x,a.p.z);}
   for(const a of TR.A){trAct(a,.03,0);a.q={...(ORP[a.po]||ORP.stand)};a.dy=a.dly||0;}
   /* trak menunggu */
   const G=TR.trk=new THREE.Group();G.add(new THREE.Mesh(mergeGeos(obTruck()),obM()));G.wh=obTruckW().map(([R,w,x,z])=>{const m=new THREE.Mesh(mergeGeos(obWheel(R,w,0,0,0)),obM());m.position.set(x,R,z);G.add(m);return m;});W.add(G);const s=orShade(G,1.5,3.6,.5);s.position.set(0,.02,0);TR.tx=DE?-9.2:-10.6;TR.tz=DE?-11:-13.5;G.position.set(TR.tx,0,TR.tz);G.rotation.y=.10;TR.v=0;
@@ -13124,7 +13146,7 @@ function frame(now){
 gxInit();byInit();lgInit();setTurret(0,false);
 WORLD.add(sunL.target);   /* sasaran ikut dunia: tanpa ini, bila TILT beralih (ekor rendah di darat) arah cahaya tersasar sampai 30 darjah */
 [SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
-try{if(DE){heLoad();deFLoad();}else{glbLoad();p51Load();}}catch(e){}
+try{if(DE){heLoad();deFLoad();}else{glbLoad();p51Load();}vehLoad();}catch(e){}
 /* kualiti grafik: Auto turun HIGH->MEDIUM->LOW bila purata bingkai > 34 ms selama 3 s */
 const QL={lv:2,t:0};
 function qualLv(l){const D=window.devicePixelRatio||1;QL.lv=l;if(l===2){pr=Math.min(D,2);qual=1;}else if(l===1){pr=Math.min(D,1.4);qual=1;}else{pr=1;qual=.5;}resize();}

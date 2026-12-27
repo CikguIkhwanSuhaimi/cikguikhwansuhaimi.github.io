@@ -102,7 +102,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
       if(JV)return;   /* kampung Jawa: rumah papan bumbung atap, tiada gereja batu */
       const cg=new THREE.Group(),st=new THREE.MeshLambertMaterial({color:0x8d8676});const tw=new THREE.Mesh(new THREE.BoxGeometry(6,18,6),st);tw.position.y=9;cg.add(tw);const sp=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,4),new THREE.MeshLambertMaterial({color:0x5a5650}));sp.position.y=24.5;sp.rotation.y=Math.PI/4;cg.add(sp);
       const nave=new THREE.Mesh(new THREE.BoxGeometry(9,8,22),st);nave.position.set(0,4,14);cg.add(nave);cg.position.set(cx,0,cz);airfield.add(cg);};
-    vil(1250,-2300,26);vil(-1500,-350,20);vil(-700,1400,16);hm.count=rm.count=n;airfield.add(hm,rm);}
+    vil(1250,-2300,26);vil(-1500,-350,20);vil(-700,1400,16);hm.count=rm.count=n;AFX.vil={hm,rm};airfield.add(hm,rm);}
   // semak pagar dan pokok (ladang Inggeris)
   {const hd=new THREE.InstancedMesh(new THREE.BoxGeometry(1,3,1).translate(0,1.5,0),new THREE.MeshLambertMaterial({color:0x334a24}),900);let n=0;
     const inA=(x,z)=>x>-760&&x<760&&z>-2000&&z<200;
@@ -113,7 +113,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const tr=new THREE.InstancedMesh(treeGeo(),treeMat(),700),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.4,.5,4,5).translate(0,2,0),new THREE.MeshLambertMaterial({color:0x3a2c20}),700);let m=0,pn=0;const pd=pdMk(7.5),pm=JV?new THREE.InstancedMesh(jvPalm(),jvPalmMat(),700):null;if(JV)jvPeaks(airfield);
     for(let i=0;i<700;i++){let x,z;if(i<220){const p=crv.getPointAt(Math.random()),a=Math.random()*6.283,r=rnd(120,260);x=p.x+Math.cos(a)*r;z=p.z+Math.sin(a)*r;if(inA(x,z))continue;}
       else{const c=(i/12)|0;const cx=Math.sin(c*12.9)*2600,cz=Math.cos(c*7.3)*3000-1200;x=cx+rnd(-60,60);z=cz+rnd(-60,60);if(inA(x,z))continue;}
-      const s=rnd(.7,1.5);{let ok=pd(x,z,s);for(let q=0;q<10&&!ok;q++){x+=rnd(-11,11);z+=rnd(-11,11);ok=!inA(x,z)&&pd(x,z,s);}if(!ok)continue;}   /* tajuk pokok tidak bertindih */Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);if(pm&&i%5<3){pm.setMatrixAt(pn++,M4);continue;}tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}
+      const s=rnd(.7,1.5);{let ok=pd(x,z,s);for(let q=0;q<10&&!ok;q++){x+=rnd(-11,11);z+=rnd(-11,11);ok=!inA(x,z)&&pd(x,z,s);}if(!ok)continue;}   /* tajuk pokok tidak bertindih */Q.setFromAxisAngle(UP,rnd(0,6.283));S.set(s,s*rnd(.8,1.2),s);M4.compose(Vp.set(x,0,z),Q,S);if(JV&&(i<220?i%4===1:i%24===5)){(AFX.rimba=AFX.rimba||[]).push(M4.clone().compose(Vp,Q,S.setScalar(.62+s*.18)));continue;}if(pm&&i%5<3){pm.setMatrixAt(pn++,M4);continue;}tr.setMatrixAt(m,M4);tk.setMatrixAt(m,M4);m++;}
     tr.count=tk.count=m;airfield.add(tr,tk);if(pm){pm.count=pn;airfield.add(pm);}}
   // kenderaan: trak minyak, jeep, traktor+treler bom (instanced, warna di vertex)
   {const om=DE?[.27,.285,.29]:[.29,.31,.22],dk=[.12,.12,.11],wt=[.85,.85,.8];
@@ -128,7 +128,7 @@ const AFX={crew:[],arms:[],veh:[],flares:[],sock:null,park:null,gear:null,slots:
     const crash=mergeGeos([{g:new THREE.BoxGeometry(2.5,2.6,7).translate(0,1.7,0),c:om},{g:new THREE.BoxGeometry(.3,.3,6).translate(.6,3.2,0),c:[.6,.6,.55]},{g:new THREE.CylinderGeometry(.9,.9,2.4,10).rotateZ(Math.PI/2).translate(0,2.2,2.2),c:[.5,.12,.1]},
       ...[-1,1].flatMap(s=>[-2.4,0,2.4].map(z=>({g:new THREE.CylinderGeometry(.55,.55,.45,10).rotateZ(Math.PI/2).translate(s*1.25,.55,z),c:dk})))]);
     const mk=(geo,n)=>{const m=new THREE.InstancedMesh(geo,VC,n);m.count=0;airfield.add(m);return m;};
-    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);AFX.geo={jeep,bowser,trailer};
+    AFX.vb=mk(bowser,12);AFX.vj=mk(jeep,14);AFX.vt=mk(trailer,12);AFX.geo={jeep,bowser,trailer};bowser.rotateY(Math.PI);trailer.rotateY(Math.PI);   /* hadapan = +z, arah gerak rondaan */
     // ambulans dan trak bomba: objek bergerak (kejar kapal selepas mendarat bila rosak)
     AFX.amb=new THREE.Mesh(amb,VC);AFX.crash=new THREE.Mesh(crash,VC);AFX.amb.visible=AFX.crash.visible=false;airfield.add(AFX.amb,AFX.crash);
     // lampu suar merah atas ambulans

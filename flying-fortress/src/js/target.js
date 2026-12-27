@@ -23,8 +23,8 @@ function tgtLayout(type,R){
   else if(type==='harbor'){
     for(let i=0;i<16;i++)rect(-560+i*72,-120-R()*30,55,40+R()*30,10+R()*8,'#7d7466');
     for(let i=0;i<10;i++)rect(-560+R()*1100,-560+R()*360,60+R()*90,40+R()*60,10+R()*12,'#8a857a','saw');
-    for(let i=0;i<4;i++){const sx=-500+i*270;L.rects.push({x:sx,z:110,w:40,d:150,h:2,c:'#5c5a55',k:'slip'});L.ships.push({x:sx,z:150,l:110+R()*40,b:14});}
-    for(let i=0;i<7;i++)L.ships.push({x:-520+R()*1000,z:260+R()*240,l:60+R()*90,b:9+R()*8,ry:R()*.6-.3});
+    for(let i=0;i<4;i++){const sx=-500+i*270;L.rects.push({x:sx,z:110,w:40,d:150,h:2,c:'#5c5a55',k:'slip'});const l=110+R()*40;L.ships.push({x:sx-13,z:152+l/2,l,b:14,ry:Math.PI/2,dk:1});}
+    for(let i=0;i<7;i++)L.ships.push({x:-520+R()*1000,z:335+R()*180,l:60+R()*90,b:9+R()*8,ry:R()*.6-.3});
     for(let i=0;i<10;i++)L.cranes.push({x:-560+R()*1100,z:90+R()*20});
     for(let i=0;i<4;i++)L.chim.push({x:-400+R()*800,z:-400+R()*200,h:40+R()*30});}
   else if(type==='pens'){
@@ -50,7 +50,7 @@ function tgtLayout(type,R){
 }
 function tgtDraw(g,L,type,dmg,R){
   const P=v=>(v+TGS/2)/TGS*TPX,S=v=>v/TGS*TPX;
-  if(JV)L.ships.forEach((s,i)=>{if(!s.wag&&(s.l===98||type==='harbor'&&s.ry!==undefined&&i%3===0)){s.dd=1;s.l=102;s.b=9.2;}});
+  if(JV)L.ships.forEach((s,i)=>{if(!s.wag&&(s.l===98||type==='harbor'&&!s.dk&&i%3===0)){s.dd=1;s.l=102;s.b=9.2;}});
   if(type==='convoy'){for(const s of L.ships){g.save();g.translate(P(s.x),P(s.z));g.rotate(s.ry||0);const w=g.createLinearGradient(-S(s.l)*2.6,0,S(s.l)*.5,0);w.addColorStop(0,'rgba(225,238,240,0)');w.addColorStop(1,'rgba(235,245,246,.85)');g.fillStyle=w;g.beginPath();g.moveTo(S(s.l)*.52,0);g.lineTo(-S(s.l)*.5,-S(s.b)*.9);g.lineTo(-S(s.l)*2.6,-S(s.b)*2.6);g.lineTo(-S(s.l)*2.2,0);g.lineTo(-S(s.l)*2.6,S(s.b)*2.6);g.lineTo(-S(s.l)*.5,S(s.b)*.9);g.fill();g.restore();}return;}
   if(type==='air'){tgtAir(g,L,P,S,R);}else{
   /* tanah kompleks bertepi tidak sekata supaya tiada petak gelap di tengah landskap */
@@ -110,9 +110,9 @@ function placeTarget(){
   L.towers.forEach((t,i)=>{M4.compose(V.set(t.x,0,t.z),Q.set(0,0,0,1),Sv.set(t.r,t.r*2.2,t.r));ct.setMatrixAt(i,M4);});ct.count=L.towers.length;
   const ch=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,1,1,8).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x2a2724}),Math.max(1,L.chim.length));
   L.chim.forEach((t,i)=>{M4.compose(V.set(t.x,0,t.z),Q.set(0,0,0,1),Sv.set(4,t.h,4));ch.setMatrixAt(i,M4);});ch.count=L.chim.length;
-  const jx=JV&&JVX.on,sh=L.ships.filter(s=>!s.wag&&!(jx&&s.dd)),sp=new THREE.InstancedMesh(tgtShip(),new THREE.MeshLambertMaterial({color:0x6a6e6b,vertexColors:true}),Math.max(1,sh.length));
+  const jx=JV&&JVX.on,sh=L.ships.filter(s=>!s.wag&&!jx),sp=new THREE.InstancedMesh(tgtShip(),new THREE.MeshLambertMaterial({color:0x6a6e6b,vertexColors:true}),Math.max(1,sh.length));
   sh.forEach((s,i)=>{Q.setFromAxisAngle(new THREE.Vector3(0,1,0),-(s.ry||0));M4.compose(V.set(s.x,0,s.z),Q,Sv.set(s.l,8,s.b));sp.setMatrixAt(i,M4);});sp.count=sh.length;
-  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;m.renderOrder=-7;airFog(m.material);m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];if(jx)tgtG.userData.solid.push(...jvShips(tgtG,L.ships.filter(s=>s.dd)));tgtG.userData.near=cvy?[]:bumi3D(tgtG);
+  [bm,tk,ct,ch,sp].forEach(m=>{m.frustumCulled=false;m.renderOrder=-7;airFog(m.material);m.material.transparent=true;m.material.opacity=0;tgtG.add(m);});tgtG.userData.solid=[bm,tk,ct,ch,sp];if(jx)tgtG.userData.solid.push(...jvShips(tgtG,L.ships.filter(s=>s.dd),'dd'),...jvShips(tgtG,L.ships.filter(s=>!s.wag&&!s.dd),'lib'));tgtG.userData.near=cvy?[]:bumi3D(tgtG);
   // asap dari serangan lebih awal (kumpulan lain mendahului kita) dan dari kerosakan kempen
   const before=!(mis&&mis.slot==='lead'&&mis.pos==='lead')&&Math.random()<.75;
   const nPre=(before?2+((Math.random()*4)|0):0)+(dmg>30?1:0);for(let k=0;k<nPre;k++){const x=rnd(-450,450),z=rnd(-450,450);tgtCol(x,z,rnd(.6,1.1));tgtCrater(g,(x+TGS/2)/TGS*TPX,(z+TGS/2)/TGS*TPX,9,true);}

@@ -73,6 +73,7 @@ pilih
 latih
 main
 suasana
+kenderaan
 orang
 pangkalan
 semangat
