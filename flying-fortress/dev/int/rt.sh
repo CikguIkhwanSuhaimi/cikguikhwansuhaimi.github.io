@@ -1,0 +1,1 @@
+cd /home/claude/t; for c in "an2.py us" "an2.py de" "hf2.py us" "hf2.py de" "ka2.py us" "ka2.py de" "run36.py us" "uia.py us 360 780" "uia.py de 412 915" "camp1.py us 1"; do echo "== $c: $(timeout 220 python3 $c 2>&1 | tail -1 | cut -c1-160)"; done
