@@ -471,7 +471,7 @@ function intelUpdate(notes){
   if(!mis||endless)return;
   let hv=null;
   for(const a of afs){const I=afInfo(a.nm),S=a.S||0,L=a.L||0;
-    I.str=clamp(I.str+(1-I.str)*.12-L*.045,.45,1.5);
+    I.str=clamp(I.str+(1-I.str)*.12*wrRep()-L*.045,.45,1.5);
     I.sk=clamp(I.sk+(.3-I.sk)*.05+(S-L)*.006-L*.018,.12,.78);I.l+=L;
     if(S>0&&(!hv||S>hv.S))hv={nm:a.nm,S,L};}
   for(const k of ['in','out'])camp.ru[k]=camp.ru[k].map((v,i)=>+(v*.6+(i===(k==='in'?mis.vi:mis.vo)?1:0)).toFixed(2));
@@ -486,7 +486,7 @@ function intelUpdate(notes){
 function afInfo(nm){ensureCamp();return camp.af[nm]||(camp.af[nm]={str:1,sk:.3,l:0});}
 function coastNear(a){let bi=0,bd=1e9;COAST.forEach((c,i)=>{const d=Math.hypot(c.x-a.x,c.y-a.y);if(d<bd){bd=d;bi=i;}});return{i:bi,d:bd};}
 function reinf(a){const c=coastNear(a);if(c.d>AR(a.s)*1.8)return 1;const u=(camp.ru.in[c.i]||0)+(camp.ru.out[c.i]||0);return 1+.1*Math.min(4,u);}
-function afStrength(a){return afInfo(a.nm).str*reinf(a);}
+function afStrength(a){return afInfo(a.nm).str*reinf(a)*wrMul(a.nm);}
 const ROM=['','','II','III','IV','V','VI','VII'];
 const fname=f=>f.n+(f.gen>1?' '+(ROM[f.gen]||f.gen):'');
 function buildRoute(t,vi,vo){
@@ -507,7 +507,7 @@ const dif=()=>{const d=mis?TGT[mis.t].d:1;if(curTh==='fic'||endless)return 1+0.0
 /* tenaga pemburu musuh ikut tarikh: Luftwaffe memuncak musim luruh 1943, patah selepas Big Week (Feb 1944), hampir hilang selepas D-Day */
 function lwK(){if(JV)return .72;if(curTh==='bob'||!camp||!camp.date)return 1;const T=[[D43(1943,1,1),1],[D43(1943,10,1),1.15],[D43(1944,1,15),1],[D43(1944,3,15),.42],[D43(1944,5,15),.33],[D43(1944,7,15),.25],[D43(1945,1,1),.2]];
   const x=camp.date;if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const a=T[i-1],b=T[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return .2;}
-const bFlak=()=>2.8*(1+(mis&&!endless?Math.max(0,TGT[mis.t].d-1.5)*.7:0));
+const bFlak=()=>wrFlk()*2.8*(1+(mis&&!endless?Math.max(0,TGT[mis.t].d-1.5)*.7:0));
 const D43=(y,m,d)=>Date.UTC(y,m-1,d);
 function eraK(){if(JV)return 0;if(curTh!=='eur'||!camp||!camp.date||endless)return 1;return camp.date<D43(1943,8,1)?.55:camp.date<D43(1943,12,1)?.8:1;}
 function escName(){if(TDW)return'No';if(JV)return lbLit()?'P-38 Lightning':'No';return DE?'Bf 109E':eraK()<1?'P-47 Thunderbolt':'P-51 Mustang';}
@@ -797,7 +797,7 @@ function endMission(kind){juHome();
   camp.P=lostP?{e:[100,100,100,100],wl:100,wr:100,hull:100,tail:100}:{e:dmgNow.e.map(R),wl:R(dmgNow.wl),wr:R(dmgNow.wr),hull:R(dmgNow.hull),tail:R(dmgNow.tail)};
   try{ripFix(lostP,rp);if(lostP)kitLost(notes);}catch(e){}
   if(lostP){camp.holes=[];camp.patches=[];}else if(camp.holes&&camp.holes.length){const rem=camp.holes.splice(0,Math.ceil(camp.holes.length*Math.min(1,(rp+10)/100)));camp.patches=camp.patches||[];rem.forEach(h=>{if(Math.random()<.5)camp.patches.push([h[0],h[1],h[2],Math.random()*6.28]);});if(camp.patches.length>40)camp.patches.splice(0,camp.patches.length-40);}
-  ensureCamp();
+  ensureCamp();try{wrEnd(lostP,alive);BSU.tab='news';WRL.i=undefined;}catch(e){console.error(e);}
   const tg0=(mis&&camp.tg[mis.t])||0;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];
     if(w.abt){notes.push(`${w.name} aborted with engine trouble`);return;}

@@ -42,7 +42,7 @@ function thCheck(){const L=Object.keys(THQ).map(Number).filter(k=>{const c=crw(k
 /* ---- barang: helmet dan vest tergantung pada dinding sebenar, tali pengikat senapang, surat ---- */
 /* k: [stesen, titik asal sinar, arah] dalam meter */
 const THH=DE?{2:['box',[-.40,.34,-1.20],[-1,0,0]],3:['box',[.40,.34,-1.20],[1,0,0]],5:['seat',[.05,-.05,-7.10],[1,0,0]]}
- :{2:['box',[-.35,.30,1.90],[-1,0,0]],3:['box',[.35,.34,3.40],[1,0,0]],4:['gun',[0,.22,10.05],[-1,0,0]],5:['seat',[0,.47,-9.62],[1,0,0]],7:['desk',[-.20,.36,-1.46],[-1,0,0]]};
+ :{2:['box',[-.35,.30,1.90],[-1,0,0]],3:['box',[.35,.34,3.40],[1,0,0]],4:['gun',[0,.22,10.05],[-1,0,0]],5:['seat',[0,.47,-9.62],[1,0,0]],7:['desk',d7v(-.20,.36,-1.46),[-D7Y,0,0]]};
 function thHelm(){const de=DE,c=de?0x4b5049:0x4c5233,g=new THREE.Group(),m=new THREE.MeshPhongMaterial({color:c,shininess:14,specular:0x2a2a24,side:THREE.DoubleSide}),d=new THREE.SphereGeometry(1,26,14,0,Math.PI*2,0,Math.PI*.56);
   const P0=d.attributes.position;for(let i=0;i<P0.count;i++){let x=P0.getX(i),y=P0.getY(i),z=P0.getZ(i);const low=clamp((.35-y)/.5,0,1),bk=clamp(z*1.2+.2,0,1),sd=Math.abs(x);
     let X=x*.132,Y=.128+y*.128,Z=-.040+z*.152;Y-=low*(.052*sd+.046*bk);if(de){X*=1+low*(.10+.10*sd);Z+=low*(z<0?-.020:.026*bk);}else{X*=1+low*.03;Z+=low*(z<0?-.008:0);}P0.setXYZ(i,X,Y,Z);}d.computeVertexNormals();g.add(new THREE.Mesh(d,m));
@@ -100,7 +100,7 @@ function thTask(a,pov){const k=a.k;if(state!=='play'||!TH.ok||crw(k).hurt||crw(k
 function thSafe(k){const s=k===2?-1:1;
   if(k===2||k===3){if(DE)return pickQ([['sandar','Leaning back for a minute',[[[-s*.30,.45,-.5],rnd(3,5)],[[-s*.8,.2,.9],rnd(3,5)],[[-s*.1,-.6,-.7],rnd(2,4)]],''],['sandar','Reading a letter from home',[[[s*.30,.16,-.26],rnd(9,14),'dua',[s*.285,.10,-.26+s*.085],0,0,[s*.285,.10,-.26-s*.085]]],'',undefined,'surat']]);
     const z=k===2?1.50:3.80;return pickQ([['peti','Sitting on the ammunition box',[[[-s*.30,.35,2.4],rnd(3,5)],[[-s*.7,.1,z],rnd(3,5)],[[0,-.7,z+.3],rnd(2,4)]],''],['peti','Reading a letter from home',[[[s*.26,.00,z],rnd(9,14),'dua',[s*.245,-.055,z+s*.085],0,0,[s*.245,-.055,z-s*.085]]],'',undefined,'surat']]);}
-  if(!DE&&k===7)return['desk','Reading a letter from home',[[[-.42,-.02,-1.30],rnd(9,14),'dua',[-.405,-.075,-1.385],0,0,[-.405,-.075,-1.215]]],'',undefined,'surat'];return null;}
+  if(!DE&&k===7)return['desk','Reading a letter from home',[[d7v(-.42,-.02,-1.30),rnd(9,14),'dua',d7v(-.405,-.075,-1.385),0,0,d7v(-.405,-.075,-1.215)]],'',undefined,'surat'];return null;}
 /* pose tambahan: kaki terbuka dan rendah di DANGER/COMBAT, bersandar di SAFE */
 function thPose(R,o,dt){const s=TH.k[R.k],L=s?s.L:0,st=R.st&&R.w>.5?R.st.po:'';const w=state==='play'&&R.gun&&!(R.mv)&&st==='gun'&&!(RUT.tk&&RUT.k===R.k)?(L===3?1:L===2?.5:0):0;R.wd=(R.wd||0)+(w-(R.wd||0))*Math.min(1,dt*2.4);let d=0;if(R.wd>.01){o.hl+=.20*R.wd;o.hr+=.16*R.wd;o.kl-=.38*R.wd;o.kr-=.32*R.wd;o.ln+=.03*R.wd;d=-.014*R.wd;}
   if(!DE&&R.k===4&&!R.gun){const e=state==='play'&&L===0&&!R.mv?1:0;R.hs0=(R.hs0||0)+(e-(R.hs0||0))*Math.min(1,dt*1.2);}else R.hs0=(R.hs0||0)*(1-Math.min(1,dt*4));

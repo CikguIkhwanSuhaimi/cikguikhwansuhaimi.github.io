@@ -1,6 +1,6 @@
 /* ---------- RUANG BOM: pintu berengsel (kulit asal dipotong ikut sempadan pintu), bom jatuh satu-satu dari rak sebenar ----------
    Lubang pintu: serpihan badan dalam sempadan pintu dibuang di shader (uBay); panel pintu = potongan kulit yang sama, jadi bila tutup tiada beza langsung. */
-const BAYZ=DE?[-5.14,-3.80]:[-4.34,-2.12];
+const BAYZ=DE?[-5.14,-3.80]:LB4?[-4.34,-.72]:[-4.34,-2.12];   /* B-24: dua petak bom */
 /* engsel: [x engsel, x tepi dalam, arah putar]. B-17: dua daun berengsel di tepi luar. He 111: dua pasang di bawah setiap barisan sel ESAC */
 const BAYL=DE?[[-.74,-.565,-1],[-.385,-.565,1],[.385,.565,-1],[.74,.565,1]]:[[-.64,0,-1],[.64,0,1]];
 const BAY={g:null,left:0,tot:0,cum:null,geo:null,cen:null,close:0,said:0,hung:null,dk:null,wq:0};
@@ -21,7 +21,7 @@ function bayClip(geo){   /* potong segi tiga badan kepada kotak daun; kembalikan
     const p=[],n=[],c=[],Q=g.attributes.position,N=g.attributes.normal,col=DE?[.25,.28,.21]:[.30,.34,.19];
     for(let i=0;i<Q.count;i+=3)for(const j of[0,2,1]){const q=i+j,nx=N.getX(q),ny=N.getY(q),d=.022;p.push(Q.getX(q)-nx*d,Q.getY(q)-ny*d,Q.getZ(q));n.push(-nx,-ny,-N.getZ(q));c.push(...col);}
     const yAt=x=>{let b=9,y=0;for(let i=0;i<Q.count;i++){const d=Math.abs(Q.getX(i)-x);if(d<b){b=d;y=Q.getY(i);}}return y;},rib=(xa,xb,z,w,h)=>{const M=new THREE.BoxGeometry(1,h,w).toNonIndexed(),q=M.attributes.position,m=M.attributes.normal,ya=yAt(xa),yb2=yAt(xb);for(let i=0;i<q.count;i++){const u=q.getX(i)+.5;p.push(xa+(xb-xa)*u,ya+(yb2-ya)*u+.03+q.getY(i),z+q.getZ(i));n.push(m.getX(i),m.getY(i),m.getZ(i));c.push(col[0]*.78,col[1]*.78,col[2]*.78);}};
-    const L=ix-hx,ns=DE?1:3,nz=DE?6:8;for(let k=0;k<nz;k++){const z=BAYZ[0]+.03+(BAYZ[1]-BAYZ[0]-.06)*k/(nz-1);for(let s=0;s<ns;s++)rib(L*(s+.04)/ns,L*(s+.98)/ns,z,.022,.04);}
+    const L=ix-hx,ns=DE?1:3,nz=DE?6:LB4?14:8;for(let k=0;k<nz;k++){const z=BAYZ[0]+.03+(BAYZ[1]-BAYZ[0]-.06)*k/(nz-1);for(let s=0;s<ns;s++)rib(L*(s+.04)/ns,L*(s+.98)/ns,z,.022,.04);}
     for(const u of[.05,.96])rib(L*u-.012*Math.sign(L),L*u+.012*Math.sign(L),(BAYZ[0]+BAYZ[1])/2,BAYZ[1]-BAYZ[0],.045);
     const gi=new THREE.BufferGeometry();gi.setAttribute('position',new THREE.Float32BufferAttribute(p,3));gi.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));gi.setAttribute('color',new THREE.Float32BufferAttribute(c,3));gi.computeBoundingSphere();
     return {g,gi,hx,hy,dr};});}
@@ -31,8 +31,8 @@ function bayDoors(m){const u=m.userData;if(u.bayD)return u.bayD;const H=DE?HE.hu
   const x=DE?.80:.66,b=new THREE.Mesh(new THREE.BoxGeometry(x*2,1.6,BAYZ[1]-BAYZ[0]+.1),bayBk);b.position.set(0,-.24,(BAYZ[0]+BAYZ[1])/2);G.add(b);G.userData.bx=b;m.add(G);return u.bayD=G;}
 /* ---- bom dari dalaman (kumpulan 1): dipecahkan ikut sebiji, disusun ikut giliran jatuh ---- */
 function bayBombs(){const g=INT.g;if(BAY.tot||!g||!g.groups[1]||!g.groups[1].count)return;const G=g.groups[1],I=g.index.array,P=g.attributes.position;
-  const C=[];if(DE)for(const z of[-3.96,-4.30,-4.64,-4.98])for(const s of[-1,1])C.push([s*.56,-.16,z]);else for(const y of[-.62,-.14,.34])for(const s of[-1,1])C.push([s*.46,y,-3.22]);
-  const T=C.map(()=>[]);for(let t=G.start;t<G.start+G.count;t+=3){const v=[I[t],I[t+1],I[t+2]];let x=0,y=0,z=0;for(const q of v){x+=P.getX(q)/3;y+=P.getY(q)/3;z+=P.getZ(q)/3;}let b=9e9,k=0;C.forEach((c,i)=>{const d=DE?Math.hypot(x-c[0],z-c[2]):Math.hypot(x-c[0],y-c[1]);if(d<b){b=d;k=i;}});T[k].push(...v);}
+  const C=[];if(DE)for(const z of[-3.96,-4.30,-4.64,-4.98])for(const s of[-1,1])C.push([s*.56,-.16,z]);else for(const z of LB4?[-1.49,-3.22]:[-3.22])for(const y of[-.62,-.14,.34])for(const s of[-1,1])C.push([s*.46,y,z]);
+  const T=C.map(()=>[]);for(let t=G.start;t<G.start+G.count;t+=3){const v=[I[t],I[t+1],I[t+2]];let x=0,y=0,z=0;for(const q of v){x+=P.getX(q)/3;y+=P.getY(q)/3;z+=P.getZ(q)/3;}let b=9e9,k=0;C.forEach((c,i)=>{const d=DE?Math.hypot(x-c[0],z-c[2]):Math.hypot(x-c[0],y-c[1],LB4?z-c[2]:0);if(d<b){b=d;k=i;}});T[k].push(...v);}
   if(DE){const fl=new Set();T.forEach((L,k)=>L.forEach(q=>{if(fl.has(q))return;fl.add(q);P.setY(q,2*C[k][1]-P.getY(q));P.setZ(q,2*C[k][2]-P.getZ(q));}));P.needsUpdate=true;}   /* SC 250 digantung hidung ke atas dalam sel ESAC */
   let o=G.start;BAY.cum=[0];T.forEach(L=>{I.set(L,o);o+=L.length;BAY.cum.push(o-G.start);});g.index.needsUpdate=true;BAY.st=G.start;BAY.n=G.count;
   BAY.geo=T.map((L,k)=>{const p=[],n=[],c=[],N=g.attributes.normal;for(const q of L){const x=P.getX(q)-C[k][0],y=P.getY(q)-C[k][1],z=(P.getZ(q)-C[k][2]);p.push(x,y,z);n.push(N.getX(q),DE?-N.getY(q):N.getY(q),DE?-N.getZ(q):N.getZ(q));const a=DE?-y:z,r=Math.hypot(x,DE?z:y),ye=DE?(a>.30&&a<.42&&r<.14):(a<-.36&&a>-.50&&r>.05);c.push(...(ye?[.48,.36,.06]:DE?[.21,.23,.19]:[.18,.20,.105]));}

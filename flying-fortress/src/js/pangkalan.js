@@ -72,7 +72,7 @@ function pbCast(){const W=PB.g,c=pbCamp(),A=PB.A,K=DE?[0,5,2,3,8,1]:[0,5,2,3,7,8
   const mk=(k,o)=>{const a=orMk(W,k,o);A.push(a);const r=ck(k);if(r&&r.hw===c.m)keBand(a);return a;},at=(a,x,z,ry)=>{a.p.set(x,0,z);a.ry=ry;a.tr=ry;ob.push([x,z,.34]);return a;};
   /* duduk dekat radio */
   if(vet[0]!==undefined){const a=at(mk(vet[0]),C[0]-1.25,C[1]+.55,0);a.tr=a.ry=orFace(a,C[0]+.4,C[1]-.2);a.po='sit';a.lift=0;a.act=PB.sad?pbMourn:pbStory;a.q={...ORP.sit};}
-  if(vet[1]!==undefined){const a=at(mk(vet[1]),C[0]+1.35,C[1]+.40,0);a.tr=a.ry=orFace(a,C[0]-.6,C[1]+.1);a.po='sit';a.act=PB.sad?pbMourn:pbListen;a.lift=.04;a.q={...ORP.sit};}
+  if(vet[1]!==undefined){const a=at(mk(vet[1]),C[0]+1.35,C[1]+.40,0);a.tr=a.ry=orFace(a,C[0]-.6,C[1]+.1);a.po='sit';a.act=PB.sad?pbMourn:wrHas()?wrRead:pbListen;a.lift=.04;a.q={...ORP.sit};}
   /* main bola, atau berdiri diam bila baru kehilangan kawan */
   const b1=DE?[2.2,-15.2]:[2.4,-21.4],b2=DE?[7.0,-11.0]:[7.6,-15.6];
   if(PB.sad){[2,3].forEach((q,i)=>{if(vet[q]===undefined)return;const a=at(mk(vet[q]),C[0]+(i?2.05:-2.05),C[1]+1.75,0);a.tr=a.ry=orFace(a,C[0]+.10,C[1]+1.3);a.act=pbStandSad;});}

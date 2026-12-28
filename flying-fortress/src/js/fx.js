@@ -78,13 +78,12 @@ function updateChutes(dt){
 }
 
 /* ---------- peluru ---------- */
-const mkB=c=>new THREE.MeshBasicMaterial({color:c,fog:false,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
-const bMat={p:mkB(0xffc060),a:mkB(0xfff2c0),e:mkB(0xff4c40),t:mkB(0xff7a2c)};bMat.c=bMat.e;bMat.cp=bMat.p;bMat.ca=bMat.a;
-const trc={p:0,a:0,e:0};
-function tracerize(b,team){if(team==='e'||team==='c'){b.mesh.scale.set(1,1,1);b.mesh.visible=true;return;}const tc=(trc[team]=(trc[team]||0)+1)%5===0;b.mesh.visible=tc;if(tc){b.mesh.material=bMat.t;const k=(team==='p'||team==='cp')?2.1:1.5;b.mesh.scale.set(k,k,1.25);}}
-const bGeo=new THREE.BoxGeometry(0.2,0.2,12);
+/* tracer: 1 dalam 5 (.50 dan MG Jerman); peluru musuh 1 dalam 2 supaya arah tembakan boleh dibaca. Rupa dilukis dalam peluru.js */
+const trc={};
+function tracerize(b,team){const en=team==='e'||team==='c',n=(trc[team]=(trc[team]||0)+1);b.trc=n%(en?2:5)===0;b.sm=b.trc&&(en?n%4===0:true);b.run=0;b.sp=null;b.sq=0;b.sd=Math.random()*9;b.cal=(b.dmg>1.6&&en)?1.7:1;}
+const trStub={visible:false};
 const bullets=[],bpool=[];
-for(let i=0;i<520;i++){const m=new THREE.Mesh(bGeo,bMat.p);m.visible=false;scene.add(m);bpool.push({mesh:m,pos:new V3(),prev:new V3(),vel:new V3(),life:0,team:'p',dmg:1,owner:null});}
+for(let i=0;i<520;i++)bpool.push({mesh:trStub,pos:new V3(),prev:new V3(),vel:new V3(),life:0,team:'p',dmg:1,owner:null,trc:false,run:0,sd:0});
 let npcT=0;const NPS={v:[],m:new Map()},NPN=16,_cv=new THREE.Vector3(),_cw=new THREE.Vector3(),_cr=new THREE.Vector3();
 function sndNpc(team,pos,owner){
   if(!AC||muted||owner===YOU||team==='cp'||!shotBus&&!master)return;
@@ -105,14 +104,14 @@ function sndNpc(team,pos,owner){
 function spawnBulletV(team,pos,vel,life,dmg,owner){if(DE)dmg*=team==='e'?.78:team==='a'?.88:.5;
   sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
-  b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(vel);b.life=life;b.dmg=dmg;
-  b.mesh.position.copy(pos);tracerize(b,team);tmp3.copy(pos).add(vel);b.mesh.lookAt(tmp3);bullets.push(b);
+  b.team=team;b.owner=owner;b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(vel);b.life=life;b.dmg=dmg;
+  tracerize(b,team);bullets.push(b);
 }
 function spawnBullet(team,pos,dir,speed,life,dmg,owner){if(DE){dmg*=.5;if(team!=='e')speed*=.95;}
   sndNpc(team,pos,owner);
   const b=bpool.pop();if(!b)return;
-  b.team=team;b.owner=owner;b.mesh.material=bMat[team];b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(dir).multiplyScalar(speed);b.life=life;b.dmg=dmg;
-  b.mesh.position.copy(pos);tracerize(b,team);tmp3.copy(pos).add(dir);b.mesh.lookAt(tmp3);bullets.push(b);
+  b.team=team;b.owner=owner;b.pos.copy(pos);b.prev.copy(pos);b.vel.copy(dir).multiplyScalar(speed);b.life=life;b.dmg=dmg;
+  tracerize(b,team);bullets.push(b);
 }
 function segDist2(a,b,c){
   const abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z;const l=abx*abx+aby*aby+abz*abz||1e-6;
@@ -128,7 +127,7 @@ const inBox=(p,c)=>DE?heHit(p.x-c.x,p.y-c.y,p.z-c.z):Math.abs(p.x-c.x)<15.5&&Mat
 const BDRAG=.25;
 function updateBullets(dt){
   for(let i=bullets.length-1;i>=0;i--){
-    const b=bullets[i];if(SPEED>1){const k=BDRAG*dt;b.vel.x-=b.vel.x*k;b.vel.y-=b.vel.y*k+9.8*dt;b.vel.z-=(b.vel.z-SPEED)*k;}b.prev.copy(b.pos);b.pos.addScaledVector(b.vel,dt);b.life-=dt;b.mesh.position.copy(b.pos);
+    const b=bullets[i];if(SPEED>1){const k=BDRAG*dt;b.vel.x-=b.vel.x*k;b.vel.y-=b.vel.y*k+9.8*dt;b.vel.z-=(b.vel.z-SPEED)*k;}b.prev.copy(b.pos);b.pos.addScaledVector(b.vel,dt);b.life-=dt;
     let dead=b.life<=0;
     if(!dead){
       if(b.team==='e'){
@@ -138,16 +137,16 @@ function updateBullets(dt){
           if(!dead&&tmp.lengthSq()<2.6e7)for(const T of sqShips){if(!T.ok||T.state!=='form')continue;const c=T.m.position;if(Math.abs(tmp.x-c.x)<17&&Math.abs(tmp.y-c.y)<7&&Math.abs(tmp.z-c.z)<15&&inBox(tmp,c)){hitFleet(T,tmp,b.dmg);stats.enhS=(stats.enhS||0)+1;dead=true;break;}}
         }
         if(!dead)for(const e of escorts){if(segDist2(b.prev,b.pos,e.m.position)<30){hitEscort(e,{dmg:b.dmg,pos:b.pos});dead=true;break;}}
-      }else if(b.team!=='c'&&b.team!=='cp'&&b.team!=='ca'){
+      }else if(b.team!=='c'&&b.team!=='cp'&&b.team!=='ca'&&b.team!=='x'){
         for(const f of fighters){
           if(f.state!=='fly')continue;
           const r=f.r,ai=b.team!=='p'&&!(b.owner&&b.owner.kind==='escort');
-          if(segDist2(b.prev,b.pos,f.m.position)<r*r&&(!ai||figHit(b.prev,b.pos,f))){hitFighter(f,b);dead=true;break;}
+          if(segDist2(b.prev,b.pos,f.m.position)<r*r&&(!ai||figHit(b.prev,b.pos,f))){plHit(b.pos,b.vel);hitFighter(f,b);dead=true;break;}
         }
         if(!dead&&b.team==='p')dead=ffCheck(b);if(!dead&&RD.on&&rdLowOn())dead=rdHit(b);
       }
     }
-    if(dead){b.mesh.visible=false;bpool.push(b);bullets.splice(i,1);}
+    if(dead){bpool.push(b);bullets.splice(i,1);}
   }
 }
 

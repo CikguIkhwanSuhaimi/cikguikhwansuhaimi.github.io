@@ -7,13 +7,13 @@ const rdLowOn=()=>RD.on&&RD.k>.5;
 const CRZ=()=>tdLow()?(TGT[mis.t].prac?420:1500):5500;
 /* ---- bentuk tanah: sama dalam JS dan shader ---- */
 const RDW={plain:4.5,desert:7,hill:6};
-function rdH(x,s){let h=RDW[RD.bio]*(Math.sin(x*.0061+1.3)*Math.cos(s*.0047)*.5+Math.sin(x*.013+s*.009)*.3+Math.sin(s*.021-x*.017)*.2);
+function rdH(x,s){let h=RDW[RD.bio]*(Math.sin(x*.0061+1.3)*Math.cos(s*.0047)*.5+Math.sin(x*.013+s*.009)*.3+Math.sin(s*.021-x*.017)*.2+Math.sin(x*.0019+s*.0007+.6)*Math.cos(s*.0013-x*.0004)*1.5);
   if(RD.hl){const e=sstep(RD.hl[0],RD.hl[0]+3600,s)*(1-sstep(RD.hl[1],RD.hl[1]+3000,s)),a=sstep(230,1300,Math.abs(x-Math.sin(s*.0009)*70));h+=e*a*(230+70*Math.sin(s*.0021+x*.0011)+34*Math.sin(s*.0063-x*.0049));}
   const r=Math.abs(s-RD.rv-Math.sin(x*.0023)*130);h=h*sstep(300,620,r)-3*(1-sstep(300,420,r));
   if(RD.aim){const d=Math.max(Math.abs(x-RD.aim.x)-420,Math.abs(s-RD.aim.s)-560);h*=sstep(-60,260,d);}
   return h;}
 const RDSH=`uniform float uS,uA,uRv;uniform vec2 uHl;uniform vec3 uAm;varying vec2 vW;varying float vR,vD,vH;varying vec3 vN;
-float rh(float x,float s){float h=uA*(sin(x*.0061+1.3)*cos(s*.0047)*.5+sin(x*.013+s*.009)*.3+sin(s*.021-x*.017)*.2);
+float rh(float x,float s){float h=uA*(sin(x*.0061+1.3)*cos(s*.0047)*.5+sin(x*.013+s*.009)*.3+sin(s*.021-x*.017)*.2+sin(x*.0019+s*.0007+.6)*cos(s*.0013-x*.0004)*1.5);
  if(uHl.y>0.){float e=smoothstep(uHl.x,uHl.x+3600.,s)*(1.-smoothstep(uHl.y,uHl.y+3000.,s)),a=smoothstep(230.,1300.,abs(x-sin(s*.0009)*70.));h+=e*a*(230.+70.*sin(s*.0021+x*.0011)+34.*sin(s*.0063-x*.0049));}
  float r=abs(s-uRv-sin(x*.0023)*130.);h=h*smoothstep(300.,620.,r)-3.*(1.-smoothstep(300.,420.,r));
  if(uAm.z>0.){float d=max(abs(x-uAm.x)-420.,abs(s-uAm.y)-560.);h*=smoothstep(-60.,260.,d);}
@@ -43,19 +43,26 @@ function rdGround(){const X=[],Z=[];for(let i=-48;i<=48;i++){const u=Math.abs(i/
   const m=RD.gm=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,side:THREE.DoubleSide,vertexShader:RDSH+`
 void main(){vec3 p=position;float s=uS-p.z,x=p.x;float d=length(p.xz),f=1.-smoothstep(3500.,8000.,d)*(uHl.y>0.?.35:1.);p.y=rh(x,s)*f;float e=max(4.,d*.03);vN=normalize(vec3(rh(x-e,s)-rh(x+e,s),2.*e,rh(x,s+e)-rh(x,s-e)));vN=mix(vec3(0.,1.,0.),vN,f);
  vW=vec2(x,s);vR=abs(s-uRv-sin(x*.0023)*130.);vH=p.y;vec4 mv=modelViewMatrix*vec4(p,1.);vD=length(mv.xyz);gl_Position=projectionMatrix*mv;}`,fragmentShader:`uniform sampler2D uM,uN;uniform float uK,uF,uDs,uS;uniform vec3 uSun,uFc,uL;uniform vec2 uRr;uniform vec3 uAm;varying vec2 vW;varying float vR,vD,vH;varying vec3 vN;
-void main(){vec2 u=vW/900.;vec3 c=texture2D(uM,u).rgb;float n1=texture2D(uN,vW/23.).r,n2=texture2D(uN,vW/310.).r,n3=texture2D(uN,vW/5.3).r;
+void main(){vec2 u=vW/900.;vec3 c=texture2D(uM,u).rgb;if(uDs<.5){vec2 q=vW/2700.;float m=texture2D(uN,q+.37).r+.10*(texture2D(uN,vW/240.).r-.5);vec3 c2=texture2D(uM,vec2(u.y*.81+.13,-u.x*.81+.41)).rgb,c3=texture2D(uM,vec2(-u.x*.57+.7,u.y*.57+.2)).rgb;c=mix(c,c2,smoothstep(.485,.495,m));c=mix(c,c3*.93,smoothstep(.575,.585,m));}float n1=texture2D(uN,vW/23.).r,n2=texture2D(uN,vW/310.).r,n3=texture2D(uN,vW/5.3).r;
  float nr=1.-smoothstep(90.,700.,vD);c*=1.+(n1-.5)*.55*nr+(n3-.5)*.55*(1.-smoothstep(25.,190.,vD));c*=.80+.42*n2;
  if(uDs>.5){float rp=sin(vW.y*.9+sin(vW.x*.13)*2.+n1*5.);c*=1.+rp*.045*(1.-smoothstep(30.,220.,vD));}
  else c=mix(c,vec3(.24,.32,.14)*(.8+.5*n1),smoothstep(26.,95.,vH));
  /* tapak loji: tanah hitam berminyak, kerikil dan jalan konkrit */
  if(uAm.z>.5&&uAm.z<1.5){vec2 q=vW-uAm.xy;float e=max(abs(q.x)-335.,abs(q.y)-350.)+(n2-.5)*60.,k=1.-smoothstep(-14.,14.,e);if(k>0.){vec3 y=mix(vec3(.36,.33,.27),vec3(.20,.18,.15),smoothstep(.35,.75,n2+.35*(n1-.5)))*(.82+.4*n1);vec2 w=abs(mod(q+vec2(26.,0.),vec2(104.,122.))-vec2(52.,61.));float rr=min(w.x,w.y);y=mix(y,vec3(.55,.53,.48)*(.85+.25*n1),1.-smoothstep(3.2,4.4,rr));c=mix(c,y,k*.96);}}
+ /* bandar di utara loji: halaman berdebu, taman, dan jalan berturap mengikut grid blok */
+ if(uAm.z>.5&&uAm.z<1.1){vec2 q=vW-uAm.xy;float e=max(abs(q.x+905.)-440.,abs(q.y-170.)-630.)+(n2-.5)*150.+(n1-.5)*20.,k=1.-smoothstep(-22.,22.,e);if(k>0.){vec3 y=mix(vec3(.50,.45,.35),vec3(.27,.33,.17),smoothstep(.42,.58,n1*.6+n3*.4))*(.80+.4*n2);float sx=abs(mod(-q.x-626.+84.,168.)-84.),sy=abs(mod(q.y+236.+115.,230.)-115.),st=min(sx,sy);y=mix(y,vec3(.52,.50,.46)*(.86+.24*n1),1.-smoothstep(4.6,6.,st));c=mix(c,y,k);}}
  /* jalan tanah dan rel sejajar laluan */
  float rd=abs(vW.x-uRr.y-sin(vW.y*.0016)*26.),rl=abs(vW.x-uRr.x);if(uRr.y!=0.)c=mix(c,vec3(.62,.54,.40)*(.85+.3*n1),1.-smoothstep(3.,4.6,rd));
+ if(uRr.y!=0.){float xs=mod(vW.y-700.-sin(vW.x*.0031)*34.+1125.,2250.)-1125.,xa=abs(xs),pk=uAm.z>.5?smoothstep(380.,420.,max(abs(vW.x-uAm.x),abs(vW.y-uAm.y))):1.;c=mix(c,vec3(.60,.52,.39)*(.82+.3*n1),(1.-smoothstep(2.4,3.8,xa))*pk);c=mix(c,vec3(.42,.40,.25)*(.8+.4*n3),smoothstep(3.6,4.4,xa)*(1.-smoothstep(5.2,6.4,xa))*.6*pk);}
  if(uRr.x!=0.){c=mix(c,vec3(.36,.33,.29)*(.75+.5*n3),1.-smoothstep(2.4,3.6,rl));float tie=step(.5,fract(vW.y*.8))*(1.-smoothstep(60.,240.,vD));c=mix(c,vec3(.17,.12,.08),tie*step(rl,1.35)*.8);c=mix(c,vec3(.55,.53,.50),(1.-smoothstep(.05,.13,abs(rl-.72)))*(1.-smoothstep(120.,500.,vD)));}
  float li=.60+.52*max(0.,dot(normalize(vN),normalize(uSun)));c*=li;
  float wr=1.-smoothstep(318.,326.,vR);if(wr>0.){vec3 w=mix(vec3(.30,.36,.34),vec3(.55,.63,.66),pow(clamp(1.-abs(normalize(vec3(0.,1.,0.)).y*60./max(60.,vD)),0.,1.),3.));w*=.93+.14*texture2D(uN,vW/vec2(38.,16.)).r;c=mix(c,w,wr);}else c=mix(c,vec3(.68,.62,.46),(1.-smoothstep(326.,352.,vR))*.8);
  c*=uL;float f=1.-exp(-uF*uF*vD*vD);gl_FragColor=vec4(mix(c,uFc,f),uK);}`}));
   m.frustumCulled=false;m.renderOrder=-9;return m;}
+/* kaki gunung Carpathian di utara: bayang biru jauh di kiri dan belakang (kita terbang ke tenggara dari Floresti) */
+const _mtC=new THREE.Color(.33,.42,.50);
+function rdMtn(){const R=srand(77),P=[],I=[],n=150,h=a=>{const u=a/n;return (Math.pow(Math.sin(u*Math.PI),.6))*(420+300*Math.sin(u*19+1)+190*Math.sin(u*47+2)+110*Math.sin(u*103)+60*R());};for(let i=0;i<=n;i++){const a=-1.25-3.0*(i/n),x=Math.sin(a)*21000,z=-Math.cos(a)*21000,y=Math.max(0,h(i));P.push(x,-600,z,x,y*1.35,z);if(i<n){const q=i*2;I.push(q,q+1,q+2,q+1,q+3,q+2);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x8899aa,side:THREE.DoubleSide,fog:false,depthWrite:false}));m.frustumCulled=false;m.renderOrder=-10;m.visible=false;return m;}
 /* ---- bentuk ---- */
 const rdB=(r,x,y,z,c,sx,sy,sz)=>{const g=new THREE.IcosahedronGeometry(r,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=1+.16*Math.sin(p.getX(i)*5.1+x)*Math.sin(p.getY(i)*4.3)*Math.cos(p.getZ(i)*4.7+z);p.setXYZ(i,p.getX(i)*k*(sx||1),p.getY(i)*k*(sy||1),p.getZ(i)*k*(sz||sx||1));}g.computeVertexNormals();g.translate(x,y,z);return{g,c};};
 const rdRoof=(w,h,d,x,y,z,c)=>{const X=w/2,Z=d/2,P=[-X,0,-Z,-X,0,Z,0,h,Z,-X,0,-Z,0,h,Z,0,h,-Z,X,0,Z,X,0,-Z,0,h,-Z,X,0,Z,0,h,-Z,0,h,Z,-X,0,Z,X,0,Z,0,h,Z,X,0,-Z,-X,0,-Z,0,h,-Z],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();g.translate(x,y,z);return{g,c};};
@@ -90,6 +97,12 @@ const RDS={
  b88(){return[dvC(.13,4.6,0,.15,-2.9,RDC.fg,'z',.09,10),dvC(.20,1.8,0,.15,-.5,RDC.fg,'z',.17,10),dvB(.34,.36,.7,0,.15,.55,RDC.dk,.04),dvC(.10,2.0,0,-.22,-.5,RDC.fg,'z',.10,8),dvB(2.2,1.6,.06,0,.1,-1.0,RDC.fg,.03),dvB(.12,.9,.5,.42,-.1,0,RDC.fg,.02),dvB(.12,.9,.5,-.42,-.1,0,RDC.fg,.02)];},
  man(){return[dvC(.14,.82,-.12,.41,0,[.27,.30,.26],0,.11,6),dvC(.14,.82,.12,.41,0,[.27,.30,.26],0,.11,6),dvB(.46,.62,.26,0,1.10,0,[.32,.35,.30],.08),dvC(.055,.6,-.27,1.16,-.14,[.32,.35,.30],0,.05,5),dvC(.055,.6,.27,1.16,-.14,[.32,.35,.30],0,.05,5),rdB(.12,0,1.55,0,[.72,.52,.40]),dvL([[.17,0],[.16,.07],[.09,.14],[0,.155]],9,0,0,1.55,0,[.25,.28,.25])];},
  civ(){return[dvC(.15,.8,-.1,.4,0,[.70,.66,.56],0,.11,6),dvC(.15,.8,.1,.4,0,[.70,.66,.56],0,.11,6),dvB(.44,.62,.26,0,1.08,0,[.80,.76,.66],.08),dvC(.05,.62,-.26,1.62,0,[.78,.72,.62],0,.045,5),dvC(.055,.6,.27,1.12,0,[.80,.76,.66],0,.05,5),rdB(.12,0,1.53,0,[.72,.52,.40]),dvL([[.25,0],[.24,.03],[.12,.05],[.11,.13],[0,.14]],9,0,0,1.58,0,[.70,.58,.32])];},
+ /* menara minyak kayu, wagon tangki, stesen dengan bumbung rata, pencawang, blok bandar */
+ drk(){const L=[];for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const q=dvB(.28,27,.28,0,0,0,RDC.wd,0);q.g.rotateZ(a*.098);q.g.rotateX(-b*.098);q.g.translate(a*2.35,13.4,b*2.35);L.push(q);}for(let i=0;i<6;i++){const y=1.2+i*4.5,w=7.1-i*.90;for(const s of[-1,1]){L.push(dvB(w,.18,.18,0,y,s*w/2,RDC.wd,0),dvB(.18,.18,w,s*w/2,y,0,RDC.wd,0));const q=dvB(Math.hypot(w,4.5),.12,.12,0,0,0,RDC.wd,0);q.g.rotateZ((i%2?1:-1)*Math.atan2(4.5,w));q.g.translate(0,y+2.25,s*(w/2-.2));L.push(q);}}L.push(dvB(2.6,.3,2.6,0,27,0,RDC.wd,0),dvC(.5,.3,0,27.6,0,RDC.dk,'x',.5,10),dvB(5,3,7,6.4,1.5,0,[.34,.28,.20],.06),rdRoof(5.6,1.3,7.6,6.4,3,0,[.40,.34,.28]),dvB(.4,.5,6.4,3.2,3.4,0,RDC.wd,0));return L;},
+ tc(){const L=[dvB(2.5,.3,9.4,0,1.25,0,RDC.dk,.02),dvC(1.25,8.2,0,2.75,0,[.24,.23,.22],'z',1.25,14),dvC(.42,.7,0,4.2,0,RDC.dk,0,.42,10)];for(const s of[-1,1])for(const z of[-3.2,3.2])L.push(dvC(.48,.16,s*.8,.55,z,RDC.dk,'x',.48,10));return L;},
+ sta(){const L=[dvB(13,8,34,0,4,0,[.74,.68,.56],.05),dvB(13.6,.5,34.6,0,8.2,0,RDC.wh,.02),dvB(5,.25,40,-9,4.4,0,RDC.gy,.03)];for(let i=0;i<8;i++){for(const s of[-1,1])for(const y of[2.3,5.9])L.push(dvB(.1,1.7,1.3,s*6.52,y,-14.5+i*4.1,RDC.dk,0));L.push(dvC(.11,4.3,-11,2.15,-17+i*4.9,RDC.dk,0,.11,6));}return L;},
+ sub(){const L=[];for(let i=0;i<3;i++){const z=-7+i*7;L.push(dvB(2.6,2.8,3.4,0,1.6,z,RDC.gy,.05));for(const q of[-.8,0,.8])L.push(dvC(.12,1.3,q,3.6,z,RDC.wh,0,.09,6));for(const s of[-1,1])L.push(dvB(.3,2.2,2.8,s*1.55,1.5,z,RDC.st,0));}for(const x of[-5,5]){for(const z of[-10,10])L.push(dvB(.3,9,.3,x,4.5,z,RDC.st,0));L.push(dvB(.3,.3,20,x,8.8,0,RDC.st,0));}for(const z of[-10,10])L.push(dvB(10,.3,.3,0,8.8,z,RDC.st,0));for(let i=0;i<10;i++)for(const s of[-1,1])L.push(dvB(.08,1.8,.08,s*8,.9,-13+i*2.9,RDC.wd,0));return L;},
+ blk(){const L=[dvB(11,9.6,15,0,4.8,0,[.78,.70,.57],.06),rdRoof(12.2,3.2,16.2,0,9.6,0,[.47,.27,.19]),dvB(.9,1.8,.9,2,12.2,3,RDC.br,.02)];for(let i=0;i<4;i++)for(const y of[1.8,4.9,7.9])for(const s of[-1,1])L.push(dvB(.08,1.5,1.0,s*5.52,y,-5.4+i*3.6,RDC.dk,0));for(const y of[4.9,7.9])for(const x of[-3.4,0,3.4])for(const s of[-1,1])L.push(dvB(1.0,1.5,.08,x,y,s*7.52,RDC.dk,0));return L;},
  /* loji */
  stack(){return[dvC(1.9,50,0,25,0,RDC.br,0,1.25,14),dvL([[1.3,-.5],[1.55,-.4],[1.55,.4],[1.3,.5]],14,0,0,49.4,0,RDC.dk),dvB(5.4,3,5.4,0,1.5,0,RDC.br,.1),dvL([[1.44,-.3],[1.62,-.2],[1.62,.2],[1.44,.3]],14,0,0,38,0,RDC.wh)];},
  boil(){const L=[dvB(20,15,62,0,7.5,0,RDC.br,.1),dvB(12,3,56,0,16.4,0,RDC.gy,.1),dvB(9,7,50,14,3.5,0,RDC.gy,.1)];for(let i=0;i<9;i++)for(const s of[-1,1])L.push(dvB(.1,6.5,3.4,s*10.02,8.5,-26+i*6.5,[.20,.24,.26],0));for(let i=0;i<3;i++)L.push(dvB(3.4,6,.1,-6+i*6,8,31.02,[.20,.24,.26],0));return L;},
@@ -105,11 +118,11 @@ const RDS={
  flat(){const L=[dvB(2.8,.3,10,0,1.25,0,RDC.dk,.03),dvC(.22,.9,0,1.85,0,RDC.fg,0,.16,8)];for(const s of[-1,1])L.push(dvB(.14,.8,9.8,s*1.36,1.8,0,RDC.sb,.03),dvB(2.7,.8,.14,0,1.8,s*4.85,RDC.sb,.03));for(const s of[-1,1])for(const z of[-3.4,3.4])L.push(dvC(.48,.16,s*.8,.55,z,RDC.dk,'x',.48,12));return L;},
  bal(){const L=[dvL([[0,-9.4],[1.6,-8.6],[3.2,-5.6],[3.9,-1.5],[3.7,2.5],[2.6,6.4],[1.2,8.8],[0,9.4]],16,'z',0,0,0,[.66,.67,.66])];for(const a of[0,2.09,4.19]){const q=dvB(.5,3.6,4.2,0,3.4,7.2,[.60,.61,.60],.2);q.g.rotateZ(a);L.push(q);}return L;}
 };
-const RDCAP={tree:1100,pop:360,bush:520,scrub:900,rock:200,hay:260,house:130,barn:40,church:6,well:30,pole:150,pylon:16,cart:12,truck:24,wreck:16,tent:10,drum:160,lime:260,frame:26,flag:24,pit:34,pit8:12,tow:12,b20:52,b88:12,man:150,civ:60,stack:14,boil:3,col:16,still:10,rack:18,tank:40,cool:5,off:12,wall:40,loco:1,wag:6,flat:5,bal:14};
+const RDCAP={tree:1500,pop:360,bush:520,scrub:900,rock:200,hay:260,house:330,blk:90,drk:40,tc:60,sta:1,sub:2,barn:40,church:6,well:30,pole:150,pylon:16,cart:12,truck:24,wreck:16,tent:10,drum:160,lime:260,frame:26,flag:24,pit:34,pit8:12,tow:12,b20:52,b88:12,man:150,civ:60,stack:14,boil:3,col:16,still:10,rack:18,tank:40,cool:5,off:12,wall:40,loco:1,wag:6,flat:5,bal:14};
 const _rm=new THREE.Matrix4(),_rq=new THREE.Quaternion(),_re=new THREE.Euler(),_rs=new THREE.Vector3(),_rp=new THREE.Vector3(),_ri=new THREE.Matrix4(),_rv=new THREE.Vector3(),_ra=new THREE.Vector3(),_rb=new THREE.Vector3();
-function rdPool(k){let p=RD.P[k];if(p)return p;const L=RDS[k](),y1={tree:4,pop:5,stack:12,boil:6,col:8,tank:4,house:2,bal:.1,b20:.1,b88:.1}[k]||1.4,g=dvEnd(L,y1),m=new THREE.InstancedMesh(g,RD.mat||(RD.mat=new THREE.MeshLambertMaterial({vertexColors:true})),RDCAP[k]);m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(RDCAP[k]*3).fill(1),3);RD.G.add(m);return RD.P[k]={m,i:0};}
+function rdPool(k){let p=RD.P[k];if(p)return p;const L=RDS[k](),y1={tree:4,pop:5,stack:12,boil:6,col:8,tank:4,house:2,blk:4,drk:6,bal:.1,b20:.1,b88:.1}[k]||1.4,g=dvEnd(L,y1),m=new THREE.InstancedMesh(g,RD.mat||(RD.mat=new THREE.MeshLambertMaterial({vertexColors:true})),RDCAP[k]);m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(RDCAP[k]*3).fill(1),3);RD.G.add(m);return RD.P[k]={m,i:0};}
 /* bayang sentuh: setiap benda melekat pada tanah */
-const RDSW={tree:[3.6],pop:[2.4],bush:[2],hay:[2.9],house:[5.4,7],barn:[6.6,10.5],church:[7,14],truck:[1.9,4],wreck:[2.6,4],pit:[4.2],pit8:[7],tow:[3.6],tent:[5.5,6.5],rock:[2.4,1.8],scrub:[1.2],boil:[24,42],still:[14,12],col:[4.4],tank:[19],cool:[8,22],off:[8.5,17],stack:[4.8],rack:[3.4,21],well:[1.6],cart:[1.5,4],pylon:[2.6]};
+const RDSW={tree:[3.6],pop:[2.4],bush:[2],hay:[2.9],house:[5.4,7],blk:[7.6,9.6],drk:[7],tc:[1.8,5.2],sta:[9,19],sub:[8,14],barn:[6.6,10.5],church:[7,14],truck:[1.9,4],wreck:[2.6,4],pit:[4.2],pit8:[7],tow:[3.6],tent:[5.5,6.5],rock:[2.4,1.8],scrub:[1.2],boil:[24,42],still:[14,12],col:[4.4],tank:[19],cool:[8,22],off:[8.5,17],stack:[4.8],rack:[3.4,21],well:[1.6],cart:[1.5,4],pylon:[2.6]};
 function rdBlob(){let p=RD.P._b;if(p)return p;orShT||orShade(new THREE.Group(),1);const m=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:orShT,transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-14}),1500);m.count=0;m.frustumCulled=false;m.renderOrder=0;RD.G.add(m);return RD.P._b={m,i:0};}
 /* letak satu benda; y = tinggi tambahan di atas tanah. Pulangkan nombor instans */
 function rdPut(k,x,s,ry,sc,y,col,sy){const p=rdPool(k),n=p.i++%RDCAP[k];sc=sc||1;_rm.compose(_rp.set(x,rdH(x,s)+(y||0),-(s-RD.S0)),_rq.setFromEuler(_re.set(0,ry||0,0)),_rs.set(sc,sy||sc,sc));p.m.setMatrixAt(n,_rm);p.m.count=Math.min(p.i,RDCAP[k]);p.m.instanceMatrix.needsUpdate=true;const sw=RDSW[k];if(sw&&!y){const b=rdBlob(),w=2*sw[0]*sc,l=2*(sw[1]||sw[0])*sc,i=b.i++%1500;_rm.compose(_rp.set(x,rdH(x,s)+.10,-(s-RD.S0)),_rq.setFromEuler(_re.set(0,ry||0,0)),_rs.set(w,1,l));b.m.setMatrixAt(i,_rm);b.m.count=Math.min(b.i,1500);b.m.instanceMatrix.needsUpdate=true;}if(col!==undefined){const a=p.m.instanceColor;a.setXYZ(n,col,col,col);a.needsUpdate=true;}return n;}
@@ -117,7 +130,7 @@ function rdPut(k,x,s,ry,sc,y,col,sy){const p=rdPool(k),n=p.i++%RDCAP[k];sc=sc||1
 const RDK={g20:{r:1.7,hp:5,rng:1250,v:860,rof:.15,mag:20,rl:2.4,tr:1.25,sc:.013,dmg:.38,h:1.05,g:1,n:'20 millimetre gun'},g37:{r:2,hp:7,rng:1750,v:800,rof:.36,mag:12,rl:2.0,tr:.85,sc:.011,dmg:.8,h:1.05,g:1,n:'37 millimetre gun',b:1.35},g88:{r:3.2,hp:13,rng:2700,rof:4.2,tr:.38,h:1.55,g:2,n:'eighty-eight'},truck:{r:2.6,hp:6,h:1.4},loco:{r:3.2,hp:15,h:2.6},wag:{r:3.8,hp:9,h:2.4},tank:{r:10.5,hp:26,h:5},pr:{r:3,hp:4,h:1.2}};
 function rdTgt(kind,x,s,o){const K=RDK[kind],T=Object.assign({gt:1,kind,K,x,s,y:rdH(x,s)+K.h,state:'fly',hp:K.hp,m:{position:new THREE.Vector3(0,0,-9e3)},vel:new THREE.Vector3(0,0,90),r:K.r,al:0,nt:0,rt:rnd(.5,2.6),yw:rnd(-1,1),pt:.25,sup:0,mg:K.mag||0,ft:rnd(0,.5),gs:Math.random(),ln:0,men:[],v:0},o||{});RD.T.push(T);return T;}
 /* satu kubu meriam dengan krewnya */
-function rdGun(k,x,s,o){o=o||{};const big=k==='g88',up=o.tow?10.75:o.flat?.85:0;if(!o.flat)rdPut(o.tow?'tow':big?'pit8':'pit',x,s,o.tow?0:rnd(0,6.28),1,0);const T=rdTgt(k,x,s,Object.assign({up},o));T.y=rdH(x,s)+up+(big?1.55:1.05);const p=rdPool(big?'b88':'b20');T.bi=p.i++%RDCAP[big?'b88':'b20'];p.m.count=Math.min(p.i,RDCAP[big?'b88':'b20']);
+function rdGun(k,x,s,o){o=o||{};const big=k==='g88',up=o.roof?o.roof:o.tow?10.75:o.flat?.85:0;if(o.roof)rdPut('pit',x,s,rnd(0,6.28),1,o.roof);else if(!o.flat)rdPut(o.tow?'tow':big?'pit8':'pit',x,s,o.tow?0:rnd(0,6.28),1,0);const T=rdTgt(k,x,s,Object.assign({up},o));T.y=rdH(x,s)+up+(big?1.55:1.05);const p=rdPool(big?'b88':'b20');T.bi=p.i++%RDCAP[big?'b88':'b20'];p.m.count=Math.min(p.i,RDCAP[big?'b88':'b20']);
   const n=big?5:3;for(let i=0;i<n;i++){const a=i/n*6.28+.8,r=big?2.4+i%2*.9:1.35;T.men.push({x:Math.cos(a)*r,z:Math.sin(a)*r,ry:rnd(0,6.28),i:rdPool('man').i++%RDCAP.man});}rdPool('man').m.count=Math.min(RD.P.man.i,RDCAP.man);rdMen(T);return T;}
 function rdMen(T){const p=rdPool('man');for(const m of T.men){const dn=T.state!=='fly',cr=!dn&&T.sup>0;_rm.compose(_rp.set(T.x+m.x,rdH(T.x+m.x,T.s+m.z)+(T.up||0)+(dn?.18:0),-(T.s+m.z-RD.S0)),_rq.setFromEuler(_re.set(dn?1.5:cr?-.35:0,T.al&&!dn?T.yw:m.ry,0,'YXZ')),_rs.set(1.05,cr?.58:1.05,1.05));p.m.setMatrixAt(m.i,_rm);}p.m.instanceMatrix.needsUpdate=true;}
 /* ---- rancang laluan: apa yang ada di setiap 150 m ---- */
@@ -132,10 +145,13 @@ function rdSeg(n){const s0=n*RSG,R=srand(n*7919+(RD.seed||1)),low=QL.lv<1?.55:1,
   put('bush',11,[.8,1.2],.8,.35);put('tree',RD.bio==='hill'?46:19,[.75,.8],.75,.45);
   for(let b=0;b<2;b++)if(R()<.8){/* barisan pokok di sempadan ladang */const x0=wx(),dx=(R()-.5)*1.2,k=R()<.4?'pop':'tree';for(let i=0;i<11*low;i++){const s=s0+i*RSG/11,x=x0+dx*(s-s0)+R()*3;if(ok(x,s))rdPut(k,x,s,R()*6.28,.8+R()*.5,0,.8+R()*.35);}}
   if(R()<.5){const x0=wx()*.8,s1=at();for(let i=0;i<7;i++){const x=x0+(i%4)*17,s=s1+((i/4)|0)*22;if(ok(x,s))rdPut('hay',x,s,0,.8+R()*.4);}}
-  if(n%2===0&&RD.road&&!rv(s0+30)&&far(s0+30)){for(let i=0;i<3;i++){const s=s0+i*50;rdPut('pole',RD.road+Math.sin(s*.0016)*26+6.5,s,0,1);}}
-  if(n%2&&RD.road&&!rv(s0+30)&&far(s0+30))for(let i=0;i<3;i++){const s=s0+i*50;rdPut('pole',RD.road+Math.sin(s*.0016)*26+6.5,s,0,1);}
-  if(R()<.17){/* kampung */const x0=(R()<.5?-1:1)*(150+R()*500),s1=s0+40,nh=5+((R()*8)|0);for(let i=0;i<nh;i++){const x=x0+(i%2?16:-16)+R()*6,s=s1+((i/2)|0)*24;if(ok(x,s)){rdPut('house',x,s,(i%2?-1.57:1.57)+(R()-.5)*.2,.9+R()*.25,0,.85+R()*.25);if(R()<.4)rdPut('civ',x+(i%2?-7:7),s+R()*5,R()*6.28,1);}}if(R()<.45&&ok(x0+38,s1+50))rdPut('church',x0+44,s1+50,R()*6.28,1);if(ok(x0,s1-14))rdPut('well',x0,s1-14,R()*6.28,1);}
-  else if(R()<.16){const x=wx(),s=at();if(ok(x,s)){rdPut('barn',x,s,R()*3.14,1);rdPut('house',x+20,s+6,R()*6.28,1);rdPut('well',x+9,s-14,R()*6.28,1);rdPut('civ',x+12,s-9,R()*6.28,1);}}
+  if(n%2===0&&RD.road&&!rv(s0+30)&&far(s0+30)){for(let i=0;i<3;i++){const s=s0+i*50;rdPut('pole',RD.road+Math.sin(s*.0016)*26+6.5,s,0,1);if(!rv(s+50)&&far(s+50))rdTele(s);}}
+  if(n%2&&RD.road&&!rv(s0+30)&&far(s0+30))for(let i=0;i<3;i++){const s=s0+i*50;rdPut('pole',RD.road+Math.sin(s*.0016)*26+6.5,s,0,1);if(!rv(s+50)&&far(s+50))rdTele(s);}
+  if(RD.road&&RD.bio!=='desert')rdTown(s0,R,ok);
+  if(R()<.10){/* hutan kecil */const x0=(R()<.5?-1:1)*(120+R()*700),s1=at();for(let i=0;i<46*low;i++){const x=x0+(R()+R()-1)*95,s=s1+(R()+R()-1)*70;if(ok(x,s))rdPut('tree',x,s,R()*6,.9+R()*.6,0,.72+R()*.3);}}
+  if(R()<(RD.bio==='hill'?.34:.05)){/* medan minyak */const x0=(R()<.5?-1:1)*(130+R()*560),s1=at(),k=RD.bio==='hill'?3+((R()*4)|0):2;for(let i=0;i<k;i++){const x=x0+(R()-.5)*170,s=s1+(R()-.5)*150;if(ok(x,s)&&rdFree(x,0,20))rdPut('drk',x,s,R()*6,.85+R()*.25);}}
+  if(!RD.road&&R()<.17){/* kampung */const x0=(R()<.5?-1:1)*(150+R()*500),s1=s0+40,nh=5+((R()*8)|0);for(let i=0;i<nh;i++){const x=x0+(i%2?16:-16)+R()*6,s=s1+((i/2)|0)*24;if(ok(x,s)){rdPut('house',x,s,(i%2?-1.57:1.57)+(R()-.5)*.2,.9+R()*.25,0,.85+R()*.25);if(R()<.4)rdPut('civ',x+(i%2?-7:7),s+R()*5,R()*6.28,1);}}if(R()<.45&&ok(x0+38,s1+50))rdPut('church',x0+44,s1+50,R()*6.28,1);if(ok(x0,s1-14))rdPut('well',x0,s1-14,R()*6.28,1);}
+  else if(R()<.10){const x=wx(),s=at();if(ok(x,s)){rdPut('barn',x,s,R()*3.14,1);rdPut('house',x+20,s+6,R()*6.28,1);rdPut('well',x+9,s-14,R()*6.28,1);rdPut('civ',x+12,s-9,R()*6.28,1);}}
   if(R()<.10){const s=at(),x=RD.road?RD.road+Math.sin(s*.0016)*26:wx();if(ok(x+12,s))rdPut('cart',x,s,R()<.5?0:3.14,1);}
   /* pertahanan: makin rapat dengan sasaran makin banyak. Sebahagian menyamar sebagai timbunan jerami */
   if(A&&!RD.prac){const d=A.s-s0,inb=d>700&&d<6200,out=d<-700&&d>-3200;if(inb||out){const p=(inb?.10+.50*(1-(d-700)/5500):.34)*RD.fl;
@@ -145,9 +161,18 @@ function rdSeg(n){const s0=n*RSG,R=srand(n*7919+(RD.seed||1)),low=QL.lv<1?.55:1,
   /* talian voltan tinggi merentang laluan */
   if(RD.wire.includes(n)){const s=s0+75,X=[-520,-300,-95,95,300,520].map(x=>x+20);X.forEach(x=>rdPut('pylon',x,s,0,1));rdWires(X,s);}
 }
+/* kampung Wallachia: rumah berbaris di tepi jalan besar dan jalan simpang, halaman di belakang, gereja di simpang. Setiap 2250 m, sama dengan simpang dalam shader */
+const rdRx=s=>RD.road+Math.sin(s*.0016)*26,rdXs=(x,k)=>700+k*2250+Math.sin(x*.0031)*34;
+function rdTown(s0,R,ok){const k=Math.round((s0+75-700)/2250),c=700+k*2250;if(Math.abs(s0+75-c)>320)return;const sz=.55+.45*Math.abs(Math.sin(k*2.3+RD.seed)),yard=(x,s,d)=>{if(R()<.5&&ok(x+d*15,s+4))rdPut('tree',x+d*15,s+4,R()*6,.55+R()*.4,0,.8+R()*.3);if(R()<.28&&ok(x+d*19,s-4))rdPut('hay',x+d*19,s-4,0,.7+R()*.3);if(R()<.22&&ok(x+d*8,s+8))rdPut('civ',x+d*8,s+8,R()*6,1);};
+  for(let i=0;i<7;i++){const s=s0+i*21.4+R()*3,rx=rdRx(s);if(Math.abs(s-c)<8+0*sz||Math.abs(s-c)>290*sz)continue;for(const d of[-1,1]){if(R()<.16)continue;const x=rx+d*(13.5+R()*2.5);if(Math.abs(s-rdXs(x,k))<15)continue;if(ok(x,s)){rdPut('house',x,s,(d>0?-1.5708:1.5708)+(R()-.5)*.10,.86+R()*.26,0,.84+R()*.26);yard(x,s,d);}}}
+  if(c>=s0&&c<s0+RSG){for(let i=1;i<9*sz+2;i++)for(const e of[-1,1])for(const d of[-1,1]){if(R()<.2)continue;const rx=rdRx(c),x=rx+e*(16+i*21+R()*3),s=rdXs(x,k)+d*(12.5+R()*2);if(ok(x,s)){rdPut('house',x,s,(d>0?0:3.1416)+(R()-.5)*.10,.84+R()*.24,0,.84+R()*.26);if(R()<.5&&ok(x,s+d*17))rdPut('tree',x+4,s+d*17,R()*6,.6+R()*.4,0,.9);}}
+    const x=rdRx(c)+24,s=rdXs(x,k)+34;if(ok(x,s)&&rdFree(x,0,12))rdPut('church',x,s,1.5708,1);if(ok(x-34,s-50))rdPut('well',x-40,s-52,R()*6,1);}}
+/* wayar telegraf di antara tiang tepi jalan */
+function rdTele(s){let l=RD.tw;const N=170*16;if(!l){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3).setUsage(THREE.DynamicDrawUsage));l=RD.tw=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x26261f,transparent:true,opacity:.55}));l.frustumCulled=false;l.i=0;RD.G.add(l);}
+  const a=l.geometry.attributes.position,x0=rdRx(s)+6.5,x1=rdRx(s+50)+6.5,h0=rdH(x0,s),h1=rdH(x1,s+50);for(const o of[-.8,.8])for(let j=0;j<4;j++)for(const u of[j/4,(j+1)/4]){a.setXYZ(l.i,x0+(x1-x0)*u+o,h0*(1-u)+h1*u+7.15-2.6*u*(1-u),-(s+50*u-RD.S0));l.i=(l.i+1)%N;}a.needsUpdate=true;}
 function rdDummy(T){T.men=[];}
 /* wayar: garis melendut antara menara */
-function rdWires(X,s){const P=[];for(const o of[-7.2,0,7.2])for(let i=0;i<X.length-1;i++)for(let j=0;j<8;j++)for(const u of[j/8,(j+1)/8]){const x=X[i]+(X[i+1]-X[i])*u;P.push(x+o,(rdH(X[i],s)*(1-u)+rdH(X[i+1],s)*u)+18.9-9*u*(1-u),-(s-RD.S0));}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x24241f,transparent:true,opacity:.75}));l.frustumCulled=false;RD.G.add(l);RD.wr.push({l,s,h:26});}
+function rdWires(X,s,far){const P=[];for(const o of[-7.2,0,7.2])for(let i=0;i<X.length-1;i++)for(let j=0;j<8;j++)for(const u of[j/8,(j+1)/8]){const x=X[i]+(X[i+1]-X[i])*u;P.push(x+o,(rdH(X[i],s)*(1-u)+rdH(X[i+1],s)*u)+18.9-9*u*(1-u),-(s-RD.S0));}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x24241f,transparent:true,opacity:.75}));l.frustumCulled=false;RD.G.add(l);RD.wr.push({far,l,s,h:26});}
 /* ---- loji penapisan ---- */
 function rdPlant(A){const T=TGT[mis.t],R=srand(1943+mis.t),X=(dx,ds)=>[A.x+dx,A.s+ds],B=(k,dx,ds,ry,sc,o)=>{const[x,s]=X(dx,ds);rdPut(k,x,s,ry||0,sc||1,0,.9+R()*.15);if(o)A.L.push(Object.assign({x,s},o));};A.L=[];
   const pr=T.prac;if(pr){/* rangka dari tong, kapur dan tiang, saiz sebenar */const box=(dx,ds,w,l,main)=>{for(const e of[-1,1]){for(let i=0;i<l/10;i++)B('lime',dx+e*w/2,ds-l/2+5+i*10);for(let i=0;i<w/10;i++){const[x,s]=X(dx-w/2+5+i*10,ds+e*l/2);rdPut('lime',x,s,1.5708);}for(const q of[-1,1])B('flag',dx+e*w/2,ds+q*l/2);}for(let i=0;i<l/14;i++)B(i%2?'drum':'frame',dx,ds-l/2+7+i*14,0,1);A.L.push({x:A.x+dx,s:A.s+ds,w:w/2,l:l/2,main});};
@@ -165,6 +190,15 @@ function rdPlant(A){const T=TGT[mis.t],R=srand(1943+mis.t),X=(dx,ds)=>[A.x+dx,A.
   for(const[dx,ds]of G){const[x,s]=X(dx,ds),n=rdPut('tank',x,s,R()*6,.95+R()*.1,0,.85+R()*.25);rdTgt('tank',x,s,{ti:n});}
   /* pertahanan dalam kawasan loji */
   const f=RD.fl;for(const[dx,ds,k,t]of[[-55,-230,'g20'],[60,-240,'g20'],[-140,-250,'g37'],[150,-260,'g37'],[-50,60,'g20',1],[92,20,'g20',1],[-120,120,'g20',1],[130,190,'g37'],[-60,260,'g20'],[70,270,'g20'],[-260,-240,'g88'],[-290,-216,'g88'],[250,-280,'g88'],[280,-256,'g88'],[-240,240,'g37'],[260,250,'g20']])if(R()<.62+.38*f)rdGun(k,A.x+dx,A.s+ds,{tow:t&&rdFree(A.x+dx,0,17)});
+  /* pencawang di hujung loji dan talian voltan tinggi ke luar, tidak merentas lorong kapal */
+  {const xs=A.x+300,ss=A.s+330;rdPut('sub',xs,ss,1.5708,1);const X=[];for(let i=0;i<8;i++)X.push(xs+34+i*165);X.forEach(x=>rdPut('pylon',x,ss,0,.92));rdWires(X,ss,1);}
+  /* limbungan rel: barisan wagon tangki */
+  if(RD.rail){const x0=RD.rail+(RD.rail>A.x?1:-1);for(let j=1;j<3;j++)for(let i=0;i<13;i++)if(R()<.86)B('tc',RD.rail-A.x+j*5.2,-150+i*10.4);}
+  else for(let i=0;i<9;i++)B('tc',-128,-90+i*10.4);
+  /* Astra Romana: stesen kereta api bersebelahan dengan dua meriam di atas bumbung (Field Order 58, lampiran risikan) */
+  if(T.ty==='astra'&&RD.rail){const x=RD.rail+32,s=A.s-372;rdPut('sta',x,s,0,1);for(const q of[-10,10])rdGun('g20',x,s+q,{tow:0,roof:8.45});}
+  /* bandar Ploesti di sebelah utara loji: blok rapat, kemudian rumah */
+  if(!T.hill){const w=QL.lv<1?.5:1;for(let i=0;i<20;i++)for(let j=0;j<26;j++){if(R()>.62*w)continue;const x=A.x-500-i*42-R()*6,s=A.s-420+j*46+R()*8;if(Math.abs(x)<470)continue;const c=i<9&&j>5&&j<20;if((i%4===3)||(j%5===4))continue;rdPut(c&&R()<.6?'blk':'house',x,s,(R()<.5?0:1.5708),.9+R()*.3,0,.82+R()*.28);if(R()<.16)rdPut('tree',x+13,s+9,R()*6,.7+R()*.4,0,.8);}rdPut('church',A.x-760,A.s+190,0,1.25);}
   /* gelombang terdahulu sudah membakar sesuatu */
   RD.T.filter(q=>q.kind==='tank').forEach(q=>{if(R()<.16)rdBurn(q,1);});
   /* belon di sekeliling, kabel keluli ke bumi */
@@ -210,6 +244,8 @@ function rdHit(b){_ra.copy(b.prev).applyMatrix4(_ri);_rb.copy(b.pos).applyMatrix
   const s=RD.S-_rb.z,h=rdH(_rb.x,s)-AL;if(_rb.y>h)return false;
   if(b.team==='p'||Math.random()<.4){_rp.set(_rb.x,h+.3,_rb.z);WORLD.localToWorld(_rp);const wt=Math.abs(s-RD.rv-Math.sin(_rb.x*.0023)*130)<320;spawnPart(wt?'ctr':'dust',_rp.x,_rp.y,_rp.z,0,wt?5:3,0,.8,wt?3.4:4.6,wt?.6:1.3,SPEED);}
   for(const T of RD.A)if(T.K.g&&T.state==='fly'&&Math.hypot(T.x-_rb.x,T.s-s)<8.5&&Math.random()<(b.team==='p'?.5:RD.tl2?.30:.22)){if(b.team==='p'&&!T.pg){T.pg=1;RD.ysp=(RD.ysp||0)+1;}rdSup(T,rnd(1.6,4.2));/* serpihan dan batu yang terpelanting mengenai krew */if(Math.random()<.6&&(T.hp-=1.7)<=0)rdKill(T,b);}
+  /* peluru memantul dari tanah keras: satu daripada enam, hanya yang datang landai */
+  if(!RD.aim||Math.abs(s-RD.rv-Math.sin(_rb.x*.0023)*130)>320){if(b.trc&&b.vel.y<0&&-b.vel.y<b.vel.length()*.5&&Math.random()<.35){b.team='x';b.vel.x=b.vel.x*.42+rnd(-40,40);b.vel.z=SPEED+(b.vel.z-SPEED)*.42+rnd(-40,40);b.vel.y=rnd(40,130);b.life=rnd(.5,1.1);b.pos.y+=1.2;b.run=0;b.sm=false;return false;}}
   return true;}
 function rdMk(){const h=$('sight');if(h){h.classList.add('hit');clearTimeout(RD.mk);RD.mk=setTimeout(()=>h.classList.remove('hit'),110);}}
 /* sasaran untuk gunner AI: yang sedang menembak dahulu */
@@ -243,9 +279,9 @@ function rdBombLand(b){const s=RD.S-b.pos.z,x=b.pos.x;for(let i=0;i<3;i++)spawnP
   if(b.dud||b.junk)return;if(b.own!==false||b.k%4===0)RD.bm.push({t:RD.t+rnd(12,20),x,s,k:b.own===false?1.05:.95,own:b.own!==false});
   if(b.own!==false&&!RD.ld){RD.ld=1;RD.ts=RD.t;setTimeout(()=>{if(state==='play')rdSay(TGT[mis.t].prac?(bombPct>=55?'prGood':'prBad'):bombPct>=55?'inGood':bombPct>=30?'inFair':'inBad',1);},1500);}}
 /* ---- mula dan tamat ---- */
-function rdReset(){ground.visible=true;if(RD.gm)RD.gm.visible=false;if(RD.G){for(const k in RD.P){RD.P[k].i=0;RD.P[k].m.count=0;}for(const w of[...(RD.wr||[]),...RD.cab]){RD.G.remove(w.l);w.l.geometry.dispose();w.l.material.dispose();}RD.G.visible=false;if(RD.sk)for(const m of[RD.sk,RD.fr]){m.geometry.attributes.aB.array.fill(0);m.geometry.attributes.aB.needsUpdate=true;}}
+function rdReset(){ground.visible=true;if(RD.gm)RD.gm.visible=false;if(RD.G){for(const k in RD.P){RD.P[k].i=0;RD.P[k].m.count=0;}for(const w of[...(RD.wr||[]),...RD.cab]){RD.G.remove(w.l);w.l.geometry.dispose();w.l.material.dispose();}RD.G.visible=false;if(RD.tw){RD.tw.geometry.attributes.position.array.fill(0);RD.tw.geometry.attributes.position.needsUpdate=true;}if(RD.mt)RD.mt.visible=false;if(RD.sk)for(const m of[RD.sk,RD.fr]){m.geometry.attributes.aB.array.fill(0);m.geometry.attributes.aB.needsUpdate=true;}}
   if(RD.fog){RD.fog=null;applyWeather(weather);}Object.assign(RD,{on:false,k:0,S:0,S0:0,seg:0,T:[],A:[],bm:[],sm:[],smi:0,aim:null,hl:null,rv:-1e6,t:0,gk:0,yk:0,yt:0,vk:0,py:0,sg:0,ph:'',msg:{},dk:0,cab:[],wr:[],wire:[],tall:[],lanes:[],tn:null,tl:0,rel:0,you:0,fe:undefined,ld:0,ts:0,prac:0,trn:0,px:0,run:0,dt0:0,hop:0,cr:0,lr:null,ss:0,cv:null,vy:0,dks:0,bs:0,cz:0,nb:undefined,stk:0,ym:0,ta:0,th:0,ysp:0,tc:0});const b=$('rdb');if(b){b.classList.remove('on');$('rds').classList.remove('on');}document.body.classList.remove('rdl');}
-function rdInit(b){if(!RD.G){RD.G=new THREE.Group();WORLD.add(RD.G);RD.gm=rdGround();WORLD.add(RD.gm);rdSmoke();rdShInit();KINDS.dust={c:0xb79a6c,add:false,op:.42,pw:1.1};}
+function rdInit(b){if(!RD.G){RD.G=new THREE.Group();WORLD.add(RD.G);RD.gm=rdGround();WORLD.add(RD.gm);RD.mt=rdMtn();WORLD.add(RD.mt);rdSmoke();rdShInit();KINDS.dust={c:0xb79a6c,add:false,op:.42,pw:1.1};}
   RD.tx=RD.tx||{};const t=b==='desert'?'desert':'plain';if(!RD.tx[t])RD.tx[t]=rdTex(t);RD.bio=b;RD.U.uM.value=RD.tx[t];RD.U.uDs.value=t==='desert'?1:0;KINDS.dust.c=t==='desert'?0xc4a676:0x9c8a62;RD.G.visible=true;RD.gm.visible=true;}
 const rdLift=p=>{const g=rdH(p.x,RD.S-p.z)-AL+3.2;if(p.y<g)p.y=g;};
 function rdLanes(){const L=[0];for(const w of wingmen)if(w.ok&&w.state==='form')L.push(w.base.x);for(const f of sqShips)if(f.ok&&f.state==='form'&&Math.abs(f.m.position.x)<700)L.push(f.m.position.x);RD.lanes=L;}
@@ -263,7 +299,7 @@ function rdStep(dt){
   if(!RD.on){if(!tdLow()||state!=='play')return;if(rdWant()&&climbV<=0){const pr=TGT[mis.t].prac;rdBegin(RD.trn?4200:pr?11500:13200);rdSay(pr?'downPr':'down',1);tlAdd('Going down to low level');}else{const d=CRZ()-AL;if(climbV<=0&&Math.abs(d)>1&&!RD.dn)AL+=clamp(d,-14*dt,9*dt);return;}}
   document.body.classList.toggle('rdl',AL<2400);RD.t+=dt;const low=rdWant()||RD.trn,pr=RD.prac,dn=state==='down';
   /* ketinggian: juruterbang mengikut tanah di hadapan, melompat wayar */
-  let hA=0;for(let i=0;i<5;i++)hA=Math.max(hA,rdH(0,RD.S+60+i*70));let hop=0;for(const w of RD.wr){const z=w.s-RD.S;if(z>-30&&z<330)hop=Math.max(hop,w.h+15);if(z<900&&z>860&&!w.m){w.m=1;rdSay('wires',1);}}
+  let hA=0;for(let i=0;i<5;i++)hA=Math.max(hA,rdH(0,RD.S+60+i*70));let hop=0;for(const w of RD.wr){if(w.far)continue;const z=w.s-RD.S;if(z>-30&&z<330)hop=Math.max(hop,w.h+15);if(z<900&&z>860&&!w.m){w.m=1;rdSay('wires',1);}}
   const bomb=rstate==='bomb',base=pr?34:bomb?46:30,tA=low?Math.max(hA+base,hop):CRZ(),sk=P.sink>1.9?P.sink*.9:0;
   if(dn){AL-=(6+downT*9)*dt;}else{const d=tA-AL,mx=AL>300?30:d<0?Math.min(20,3+Math.abs(d)*.35):9;RD.vy=(RD.vy||0)+(clamp(d*.55,-mx,mx)-(RD.vy||0))*Math.min(1,dt*1.5);AL+=(RD.vy-(low&&AL>200?0:sk))*dt;for(const c of clouds){c.position.y-=RD.vy*dt;if(AL<800){const m=240+(c.id%7)*34-AL*.2;if(c.position.y<m)c.position.y+=(m-c.position.y)*Math.min(1,dt*2);}}
     if(AL-rdH(0,RD.S)<7&&AL<200){rdCrash();}}
@@ -272,8 +308,8 @@ function rdStep(dt){
   if(rstate==='in'&&!RD.trn){const u=RD.S/(RD.D-1980);rs=Math.max(rs,Math.min(sT-5,RD.r0+(sT-5-RD.r0)*u));if(u>=1)rs=sT-5;}
   if(!low&&!RD.ta&&!dn&&!RD.trn){RD.ta=1;rdTally();rdSay(pr?'upPr':'up',1);}
   if(!low&&RD.k<=0&&AL>1000){rdReset();RD.dn=1;return;}
-  RD.S+=SPEED*dt;RD.G.position.set(0,-AL,RD.S-RD.S0);RD.gm.position.y=-AL;RD.G.visible=RD.k>.35;WORLD.updateMatrixWorld(true);_ri.copy(WORLD.matrixWorld).invert();
-  const U=RD.U;U.uS.value=RD.S;U.uA.value=RDW[RD.bio];U.uRv.value=RD.rv;U.uHl.value.set(RD.hl?RD.hl[0]:0,RD.hl?RD.hl[1]:0);U.uAm.value.set(RD.aim?RD.aim.x:0,RD.aim?RD.aim.s:0,RD.aim?(pr?2:1):0);U.uK.value=RD.k;U.uSun.value.copy(sunDir);U.uRr.value.set(RD.rail,RD.road);
+  RD.S+=SPEED*dt;RD.G.position.set(0,-AL,RD.S-RD.S0);RD.gm.position.y=-AL;RD.G.visible=RD.k>.35;if(RD.mt){RD.mt.visible=RD.k>.6&&RD.bio!=='desert';RD.mt.position.y=-AL*.9-40;RD.mt.material.color.copy(RD.U.uFc.value).lerp(_mtC,.30);RD.mt.rotation.y=RD.bio==='hill'?-1.1:0;}WORLD.updateMatrixWorld(true);_ri.copy(WORLD.matrixWorld).invert();
+  const U=RD.U;U.uS.value=RD.S;U.uA.value=RDW[RD.bio];U.uRv.value=RD.rv;U.uHl.value.set(RD.hl?RD.hl[0]:0,RD.hl?RD.hl[1]:0);U.uAm.value.set(RD.aim?RD.aim.x:0,RD.aim?RD.aim.s:0,RD.aim?(pr?2:RD.hl?1.2:1):0);U.uK.value=RD.k;U.uSun.value.copy(sunDir);U.uRr.value.set(RD.rail,RD.road);
   /* asap tebal: gelap sekejap bila menembusinya */
   let dk=0;for(const q of RD.sm){if(!q||q.sc<.5)continue;const h=AL/(420*q.sc),w=(17+150*Math.pow(Math.min(1,h),.8))*q.sc*.5,dx=q.x+(windV.x||.2)*AL,dz=q.s-RD.S;if(Math.abs(dx)<w&&Math.abs(dz)<w)dk=Math.max(dk,1-Math.abs(dx)/w);}RD.dk+=(dk-RD.dk)*Math.min(1,dt*3.5);
   const wx=WX[weather]||WX.clear;if(!RD.fog)RD.fog=[wx.fog,new THREE.Color(wx.fogc)];const hz=RD.prac?.00014:.00010;scene.fog.density=RD.fog[0]+hz*RD.k+RD.dk*.011;scene.fog.color.copy(RD.fog[1]);if(RD.prac)scene.fog.color.lerp(_drC.setRGB(.86,.77,.62),.35*RD.k);scene.fog.color.lerp(_drC.setRGB(.10,.09,.085),Math.min(.92,RD.dk*1.3));U.uF.value=scene.fog.density;U.uFc.value.copy(scene.fog.color);{const g=wx.gnd?_drC.setHex(wx.gnd):_drC.setRGB(1,1,1);U.uL.value.copy(g);}

@@ -2,7 +2,7 @@
    Satu bom tidak lepas dari raknya. US: kipas kecil fius ekor berputar dalam angin ruang bom terbuka, dan bila cukup berputar bom itu hidup. DE: palam cas fius masih memercik.
    Dan / Willi mesti mengamankan fius, membuka cangkuk dengan tuil, dan melepaskannya di atas tempat kosong. Bom hidup yang masih ada bila sampai rumah = juruterbang tidak akan mendarat. */
 const HB={on:false,ph:'',pin:false,ar:0,an:0,fr:0,L:0,h:false,no:0,m:null,k:-1,ai:0,at:0,msg:'',mt:0,bl:'',bt:0,sw:0,sv:0,t:0,said:{},tk:null,g:null,c:null,res:'',hid:false};
-const HBI=DE?1:5,HBZ=DE?-.02:0,HBN=DE?'WILLI':'DAN';
+const HBI=DE?1:LB4?11:5,HBZ=DE?-.02:0,HBN=DE?'WILLI':'DAN';
 /* titik kerja (meter, bingkai kabin): fius, tuil cangkuk */
 const HBP=DE?{f:[.385,.16,-3.73],l:[.40,.40,-3.66],b:[.56,-.16,-3.73]}:{f:[.44,.32,-2.25],l:[.42,.50,-2.60],b:[.46,.34,-3.033]};
 const hbHang=()=>!!mis&&state==='play'&&!NET.role&&!TRN.on&&Math.random()<.04+.07*(CU.cold||0)+(NY.el>0?.12:0);
@@ -27,7 +27,7 @@ function hbPose(){if(!HB.g)return;const B=HBP.b,sw=HB.sw;
   else{hbHr[0]=lx;hbHr[1]=ly;hbHr[2]=lz;hbHl[0]=B[0]-(DE?.18:.19);hbHl[1]=DE?.04:B[1]+.02;hbHl[2]=DE?B[2]+.10:-2.52;hbLk[0]=l.x+(DE?-.05:.03);hbLk[1]=l.y-(DE?.04:.20);hbLk[2]=l.z;}}
 const _hbV=new THREE.Vector3();
 /* tempat berdiri: atas titian di sebelah ekor bom (US), di lorong antara sel (DE) */
-function hbSt(){const a=RUTA.find(q=>q.k===RGK);if(!KRST[RGK].gantung){KRST[RGK].gantung=DE?{p:[-.12,-.82,-3.74],ry:-1.7,po:'gun',s:KRSC[RGK]}:{p:[-.02,-.95,-2.36],ry:-1.45,po:'gun',s:KRSC[RGK]};a.s.gantung=a.s.bay;}return'gantung';}
+function hbSt(){const a=RUTA.find(q=>q.k===RGK);if(!KRST[RGK].gantung){KRST[RGK].gantung=DE?{p:[-.12,-.82,-3.74],ry:-1.7,po:'gun',s:KRSC[RGK]}:{p:[-.02,-.95,-2.36],ry:-1.45,po:'gun',s:KRSC[RGK]};a.s.gantung=LB4?a.s.rak:a.s.bay;}return'gantung';}
 const HBT=['bay','Working on the stuck bomb',[[hbLk,600,'dua',hbHr,0,0,hbHl]],''];
 function hbTask(){HBT[0]=hbSt();return HBT;}
 const hbWork=k=>k===RGK&&HB.on&&HB.go>0?hbTask():null;

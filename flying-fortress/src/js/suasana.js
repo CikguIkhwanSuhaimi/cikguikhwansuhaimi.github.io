@@ -18,7 +18,7 @@ const _suH=[0,0];function suHead(R,dt){const g=R.ge;let p=0,y=0;if(g){g.t+=dt;if
 /* tangan kiri mengepal ke atas; benar walaupun tangan kanan masih pada senapang */
 function suHand(R,o){const g=R.ge;if(!g||!wsFist(R)||g.t<=0||!R.eyeOk||R.mv)return 0;const S=STN[R.k];if(R.gun&&S&&(S.rl>0||S.jam>0))return 0;if(g.k==='mata')return wsRub(R,o);const y=R.yaw||0,s=Math.sin(y),c=Math.cos(y),f=.30,x=-.17;o.set(R.eye.x+c*x-s*f,R.eye.y-.24+.10*Math.abs(Math.sin(g.t*8)),R.eye.z-s*x-c*f);return 1;}
 /* tugas tambahan dalam perjalanan pulang */
-const SUT=DE?{0:['seat',[[-.30,-.55,-2.9],7]],5:['seat',[[.12,-.60,-7.7],7]]}:{7:['desk',[[-.45,-.30,-1.35],7]],5:['seat',[[0,-.62,-10.4],7]],6:['table',[[-.58,-.20,-8.72],7]]};
+const SUT=DE?{0:['seat',[[-.30,-.55,-2.9],7]],5:['seat',[[.12,-.60,-7.7],7]]}:{7:['desk',[d7v(-.45,-.30,-1.35),7]],5:['seat',[[0,-.62,-10.4],7]],6:['table',[[-.58,-.20,-8.72],7]]};
 const B0=()=>rutBomb()||rutNear();
 function suTask(a,pov){if(!saLow()||!(suHome()||state==='play'&&!B0()&&thL(a.k)===0)||Math.random()>(pov?.42:.30)*(suHome()?1:.45))return null;const q=SUT[a.k];if(!q||crw(a.k).hurt)return null;if(SU.dzk!==undefined&&SU.dzk!==a.k&&(k=>{const R=hdBrain(k);return R&&R.dz>.05;})(SU.dzk))return null;SU.dzk=a.k;return[q[0],'Resting his eyes',[[q[1][0],pov?11:rnd(12,24)]],'',undefined,'doze'];}
 /* kelopak mata bila melihat melalui mata orang yang mengantuk */

@@ -43,7 +43,7 @@ function dkInit(){if(DK.ok||!ACT[0]||!krG)return;DK.ok=true;const W=DK.W=ACT[0].
   for(const A of ACT){const k=A.k;if(DK.R[k])continue;const q=DK.R[2],r=q.r.clone(),g=q.g.clone(),cl=q.cl.clone();r.pap=r.children[3];g.gw=g.children[1];r.visible=g.visible=cl.visible=false;W.add(r,g,cl);DK.R[k]={r,g,cl};}
   if(!DE&&krAct(7)){const q=DK.C[2],b=q.b.clone(),c=q.c.clone();W.add(b,c);DK.C[7]={k:7,b,c,cof:c.children[2],h:SA7,st:'home',v:new THREE.Vector3(),wv:0};}
   dkCards(W);}
-const SA7=[-.66,-.232,-1.72];
+const SA7=d7v(-.66,-.232,-1.67);
 /* kotak kecil dan kad */
 function dkCards(W){const w=DE?.14:.20,h=DE?.17:.21,d=.27,b=new THREE.Group(),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),dkMat(DE?0x5d4c33:0x8a6a40));m.position.y=h/2;b.add(m);for(const y of[.03,h-.03]){const q=new THREE.Mesh(new THREE.BoxGeometry(w+.008,.022,d+.008),dkMat(DE?0x463923:0x6d5230));q.position.y=y;b.add(q);}
   const top=new THREE.Mesh(new THREE.BoxGeometry(w+.012,.010,d+.012),dkMat(DE?0x67553a:0x977548));top.position.y=h+.003;b.add(top);b.H=h+.009;W.add(b);
@@ -79,7 +79,7 @@ function dkRest(k,o){const s=dkS(k),st=dkSt(),h=thS(k).sh,nv=dkNv(k),c=DK.C[k],F
 function dkLihat(k){const s=dkS(k),z=DE?-.75:2.5;const q=dkMk('gun','Watching the others through the window',0,null,[0,0,0],{g:'lihat'});q.T[2]=[[[s*9,-.7,z-3],3.4],[[s*9,-.5,z+2.5],3.2],[[s*9,-.6,z-6],2.6]];return q;}
 const dkLst=()=>'lantai';
 /* tempat duduk semasa takeoff dan landing: berbeza setiap kali, dan kedua-duanya sentiasa berasingan (>= .9 m). Bangku bilik radio hanya muat seorang */
-function dkBrace(k){if(!DK.ok||!KRST[2]||!KRST[2].lantai)return null;if(DK.bk!==state||!DK.bs){DK.bk=state;const N=DE?['duduk','lantai']:['bangku','lantai','peti','teman'],L=[],J=!DE&&KRST[1].rest.p;for(const a of N)for(const b of N){const p=KRST[2][a]&&KRST[2][a].p,q=KRST[3][b]&&KRST[3][b].p;if(!p||!q||a==='bangku'&&b==='bangku'||DE&&a==='teman'&&b==='teman')continue;const d=(u,v)=>Math.hypot(u[0]-v[0],u[2]-v[2]);if(d(p,q)<(DE?.62:.9)||J&&(d(p,J)<.7||d(q,J)<.7))continue;L.push([a,b]);}const V=L.filter(q=>!DK.bl||q[0]!==DK.bl[0]&&q[1]!==DK.bl[1]);DK.bs=DK.bl=pickQ(V.length?V:L);}
+function dkBrace(k){if(!DK.ok||!KRST[2]||!KRST[2].lantai)return null;if(DK.bk!==state||!DK.bs){DK.bk=state;const N=DE?['duduk','lantai']:LB4?['lantai','peti','teman']:['bangku','lantai','peti','teman'],L=[],J=!DE&&KRST[1].rest.p;for(const a of N)for(const b of N){const p=KRST[2][a]&&KRST[2][a].p,q=KRST[3][b]&&KRST[3][b].p;if(!p||!q||a==='bangku'&&b==='bangku'||DE&&a==='teman'&&b==='teman')continue;const d=(u,v)=>Math.hypot(u[0]-v[0],u[2]-v[2]);if(d(p,q)<(DE?.62:.9)||J&&(d(p,J)<.7||d(q,J)<.7))continue;L.push([a,b]);}const V=L.filter(q=>!DK.bl||q[0]!==DK.bl[0]&&q[1]!==DK.bl[1]);DK.bs=DK.bl=pickQ(V.length?V:L);}
   const st=DK.bs[k-2],F=(f,y,z)=>dkFt(k,st,f,y,z);return[st,state==='takeoff'?'Braced for takeoff':'Braced for landing',[[F(1.5,.10),3.5,'riba',[0,0,0]],[F(1.1,-.25,.5),3,'riba',[0,0,0]],[F(1.2,.05,-.6),2.6,'riba',[0,0,0]]],''];}
 function dkKad(){const K=DK.K;DK.gk=state;for(const k of[2,3]){const st=dkLst(),p=K.play;DK.T[k]=dkMk(st,'Playing cards with '+DKN[k],54,'kad',[p[0],p[1]+.20,p[2]],{g:'kad'});}K.ph='tunggu';K.t=0;K.s=0;K.n=0;K.L=rnd(34,46);}
 /* kawan datang duduk di sebelah: menenangkan (tangan di bahu) atau tidur bersandar */

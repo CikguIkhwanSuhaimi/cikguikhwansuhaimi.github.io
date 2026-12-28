@@ -1,0 +1,7 @@
+import json,sys
+W,H=sys.argv[1:3] if len(sys.argv)>2 else (412,860)
+S="window.__n='0';window.SIM=n=>{const r=renderer.render;renderer.render=()=>{};for(let i=0;i<n;i++)update(1/30);renderer.render=r;};if(!window.__cc){window.__cc=1;camp=newCamp();applyTheatre(THID);camp.th=THID;if(typeof startDate==='function')camp.date=startDate();ensureCamp();}"
+def go(b): return S+"ensureCamp();if(!camp.offers)genOffers();const o=camp.offers[0];const f0=afs.reduce?afs.length:0;launch(o,1,1);beginForm(true);SIM(30);const bf=bFlak().toFixed(2)+' n='+afs.reduce((s,a)=>s+a.n,0);mis.recalled=false;mis.ev='';bombDropped=true;bombPct=%d;bombT=0;const k=wrKind(mis.t),nm=TGT[mis.t].n;endMission('home');SIM(5);const N=camp.war.news.slice(-1)[0];return bf+' '+nm+' '+k+' '+JSON.stringify(N)+' f='+JSON.stringify(camp.war.f)+' mul='+afs.map(a=>wrMul(a.nm).toFixed(2)).slice(0,5)"%b
+def tab(y): return S+"BSU.tab='news';WRL.i=undefined;showBase();window.__cam=()=>{};return new Promise(r=>r())?$('card').scrollHeight+' ov='+[...document.querySelectorAll('.btb button,.npr *,.s2 *')].filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth>0).map(e=>e.className+e.textContent.slice(0,20)).slice(0,5):''"
+C=[["m1",go(85)],["t1",tab(0)],["t1b",S+"$('screen').scrollTop=520;return $('screen').scrollTop"],["m2",go(45)],["m3",go(75)],["t3",tab(0)],["t3b",S+"$('screen').scrollTop=9999;return $('screen').scrollTop"]]
+json.dump(C,open('/tmp/nw.json','w'))

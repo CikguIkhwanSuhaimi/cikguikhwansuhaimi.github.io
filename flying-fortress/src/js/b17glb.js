@@ -37,7 +37,7 @@ bool ripCut(vec3 p){p.z*=${BZ.toFixed(6)};for(int i=0;i<6;i++){if(float(i)>=uRc)
 `;
 function ripSh(sh){Object.assign(sh.uniforms,RIPU);sh.fragmentShader=sh.fragmentShader.replace('void main() {',ripGLSL()+'void main() {\nif(uRc>.5&&ripCut(vOP))discard;');}
 /* sempadan lubang pintu bom (bingkai badan) */
-function bayGLSL(inn){return DE?`vOP.z>-5.14&&vOP.z<-3.80&&abs(vOP.x)>.385&&abs(vOP.x)<.74&&vOP.y<${inn?'(abs(vOP.x)>.70?-.79:-.875)':'-.62'}`:`vOP.z>-4.34&&vOP.z<-2.12&&abs(vOP.x)<.64&&vOP.y<${inn?'-1.085':'-.95'}`;}
+function bayGLSL(inn){return DE?`vOP.z>-5.14&&vOP.z<-3.80&&abs(vOP.x)>.385&&abs(vOP.x)<.74&&vOP.y<${inn?'(abs(vOP.x)>.70?-.79:-.875)':'-.62'}`:`vOP.z>-4.34&&vOP.z<${LB4?"-.72":"-2.12"}&&abs(vOP.x)<.64&&vOP.y<${inn?'-1.085':'-.95'}`;}
 function glbMat(srcM,scheme,own){const key=srcM.uuid+'|'+scheme+'|'+own;if(GLB.mats[key])return GLB.mats[key];
   const glass=srcM.transparent||srcM.opacity<1;
   const pbr=!glass&&renderer.capabilities.isWebGL2,kd=DE||LB4||scheme==='od'?'paint':'metal',m=pbr?gxStd({map:srcM.map||null,color:srcM.map?0xffffff:srcM.color.getHex(),side:own?THREE.DoubleSide:THREE.FrontSide},kd):new THREE.MeshPhongMaterial({map:srcM.map||null,color:srcM.map?0xffffff:glass?0x7f9498:srcM.color.getHex(),shininess:glass?140:scheme==='od'?14:46,specular:glass?0xe8eef2:scheme==='od'?0x222222:0x666660,transparent:glass,opacity:glass?.3:1,depthWrite:!glass,side:own?THREE.DoubleSide:THREE.FrontSide});
@@ -153,7 +153,7 @@ function glbCrew(g){
   if(g.userData.crew)return;CGL=g===bomber?'h':'l';const fig=(p,c,n)=>{const q=mkFig(p,c,0);q.userData.fig.n=n;return q;};
   const S=[[fig('sit',0x5b4a32,5),0,-.78,-9.55,0,.82],          // pengebom
     [fig('sit',0x5b4a32,8),-.4,-.3,-7.05,0,.92],[fig('sit',0x6a5a40,9),.4,-.3,-7.05,0,.92],   // juruterbang
-    CGEO.us_desk_l?[fig('desk',0x6a5a40,7),-.14,-.88,-1.3,Math.PI/2,.9]:[fig('sit',0x6a5a40),.32,-.32,-1.55,Math.PI/2,.85]];            // operator radio di meja (nampak melalui tingkap bumbung)
+    CGEO.us_desk_l?[fig('desk',0x6a5a40,7),...d7v(-.14,-.88,-1.3),D7Y*Math.PI/2,.9]:[fig('sit',0x6a5a40),.32,-.32,-1.55,Math.PI/2,.85]];            // operator radio di meja (nampak melalui tingkap bumbung)
   const m=new THREE.Mesh(crewGeo(S),CREWM);m.userData.lod=1;g.userData.gunGrp.add(m);
   {const pr=new THREE.Mesh(crewGeo([[crewProps(),0,0,0,0,1]]),CREWM);m.add(pr);g.userData.radO=pr;}   /* perabot hidung ringkas: diganti dalaman penuh bila dekat */
   {const sh=new THREE.Group(),q=new THREE.Mesh(new THREE.BoxGeometry(.62,.5,.04),new THREE.MeshLambertMaterial({color:0x34362e}));q.position.set(0,.28,10.55);sh.add(q);   /* penembak ekor + perisai: mesh sendiri supaya hilang bersama ekor yang patah */

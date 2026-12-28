@@ -159,7 +159,7 @@ function showBase(){$('screen').classList.remove('brief');
   const col=v=>v>66?'#93b05e':v>33?'#e0a63c':'#e0553a',stc=s=>s>=70?'#ff6a4c':s>=45?'#ffb04a':s>=25?'#d8d0a0':'#8fd06a';
   const cond=(n,v)=>{v=Math.max(0,Math.round(v));return `<div class="bc"><span>${n}</span><i><b style="width:${v}%;background:${col(v)}"></b></i><em style="color:${col(v)}">${v}%</em></div>`;};
   const sec=(t,h)=>`<h3>${t}</h3><div class="bp">${h}</div>`,none='<div class="bn">Nothing yet.</div>';
-  const T={};
+  const T={};if(q==='news')T.news=wrTab();
   T.ship=(BSU.let?`<div class="blet"><b>LETTER FOR ${BSU.let.nm.toUpperCase()}</b>${BSU.let.t}</div>`:'')
     +sec('Our aircraft',(DE?[['Left engine',p.e[0]],['Right engine',p.e[2]]]:p.e.map((v,i)=>['Engine '+(i+1),v])).concat([['Left wing',p.wl],['Right wing',p.wr],['Hull',p.hull],['Tail',p.tail]]).map(x=>cond(x[0],x[1])).join(''))
     +sec(DE?'The Kette':'The squadron',c.fort.map(f=>`<div class="br"><span>${fname(f)}</span><em style="color:${f.out>0?'#ffb04a':'#8fd06a'}">${f.out>0?`back in ${f.out} mission${f.out>1?'s':''}`:'ready'}</em></div>`).join(''));
@@ -174,7 +174,7 @@ function showBase(){$('screen').classList.remove('brief');
   const tired=c.crew.some((r,i)=>!GOFF.has(i)&&(r.st||0)>=55&&!(r.out>0)),buy=Object.keys(UPN).some(k=>lvl(k)<KMX[k]&&c.cr>=upCost(k));
   const sg=STG.on;$('card').className='card basec'+(sg?' sg':'');
   $('card').innerHTML=`<div class="bh"><div class="bht"><div><h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1} of ${tourN()}</p></div><div class="bcr"><b>${c.cr}</b>credit</div></div>
-  <div class="btb">${[['ship','SHIP',0],['crew','CREW',tired],['up','UPGRADES',buy],['rec','RECORDS',0]].map(t=>`<button data-bt="${t[0]}" class="${q===t[0]?'on':''}">${t[1]}${t[2]?'<i></i>':''}</button>`).join('')}</div></div>
+  <div class="btb">${[['ship','SHIP',0],['crew','CREW',tired],['up','UPGRADES',buy],['news','NEWS',wrS().news.length&&!wrS().rd],['rec','RECORDS',0]].map(t=>`<button data-bt="${t[0]}" class="${q===t[0]?'on':''}">${t[1]}${t[2]?'<i></i>':''}</button>`).join('')}</div></div>
   ${sg?`<div id="stgv"></div>${q==='crew'?`<div id="stgn">${STR.filter(z=>!GOFF.has(z[0])).map(z=>`<b data-k="${z[0]}">${stgRec(z[0])?stgNm(z[0]).split(' ').pop():z[0]===8?'Pilot':'Co-pilot'}</b>`).join('')}</div>`:''}`:''}<div class="bb">${T[q]}</div>
   <div class="bf"><button id="tomenu" class="ghost">MENU</button>${NET.role==='host'?'<button id="tolob" class="ghost">LOBBY</button>':''}<button id="tomap" class="pri">PICK MISSION</button></div>`;
   $('screen').scrollTop=BSU.same?keep:0;BSU.same=0;const re=()=>{BSU.same=1;showBase();};

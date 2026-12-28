@@ -39,10 +39,14 @@ function tlAt(k,u,o){const b=TL.L.find(b=>b.k===k);if(!b||!b.D)return false;cons
 /* mod foto dalam kapal kawan: salinan pegun kotak, carta dan tali (bahagian ini dipotong keluar dari mesh dalaman yang dikongsi) */
 function tlFoto(){const on=!!photo;for(const w of wingmen){const u=w.m.userData,v=on&&u.intM&&u.intM.visible;if(v&&!u.kjc&&TL.key){const c=KJ.root.clone();c.scale.z=1/BZ;c.traverse(o=>{if(o===KJ.to)o.visible=false;});w.m.add(c);u.kjc=c;}if(u.kjc)u.kjc.visible=!!v;}}
 /* pasang tali baharu: bahagian tali yang sudah keluar dari kotak pada saat u (0..1) masa tukar */
-const tlU=u=>{const e=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};return u<.34?0:u<.48?.40*e((u-.34)/.14):u<.84?.40+.60*e((u-.48)/.36):1;};
+/* urutan tukar tali .50: buka penutup (0-.12), tarik tali dari kotak (-.72), letak dan hempas penutup (-.84), kokang dua kali (-1). tlO memetakan masa baharu ke gerak tangan lama */
+const tlO=u=>u<.12?u:u<.72?.12+(u-.12)*1.2:u<.80?.84+(u-.72)*1.125:u<.84?.93+(u-.80)*1.75:1;
+const tlCov=u=>{const e=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};return u<=0?0:u<.5?e((u-.05)/.08):1-Math.pow(clamp((u-.795)/.035,0,1),2);};   /* 1 = penutup terbuka */
+const tlPull=u=>{const p=(a)=>u<a?0:u<a+.040?(u-a)/.040:u<a+.052?1:u<a+.060?1-(u-a-.052)/.008:0;return Math.max(p(.868),p(.932));};   /* pemegang kokang: tarik penuh, lepas; dua kali */
+const tlU=v=>{const u=tlO(v),e=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};return u<.34?0:u<.48?.40*e((u-.34)/.14):u<.84?.40+.60*e((u-.48)/.36):1;};
 /* tangan kiri: ke hujung tali, tarik naik ke lubang suapan, tekan penutup */
 function tlLoad(R,k,u,o){const b=TL.L.find(b=>b.k===k);if(!b||!b.D)return false;const e=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
-  _tlA.copy(o);if(!tlAt(k,b.pl?Math.max(.05,tlU(u)):Math.max(.40,tlU(u)),_tlB))return false;_tlB.y+=.010;_tlX.set(.0,.062,.045);tlLoc(k,_tlX.clone(),_tlC);
+  if(u>.84)return true;_tlA.copy(o);if(!tlAt(k,b.pl?Math.max(.05,tlU(u)):Math.max(.40,tlU(u)),_tlB))return false;_tlB.y+=.010;u=tlO(u);_tlX.set(.0,.062+.05*tlCov(u<.13?u:u<.9?.5:.83),.030);tlLoc(k,_tlX.clone(),_tlC);
   if(u<.12)o.lerp(_tlC,e(u/.12));else if(u<.20)o.copy(_tlC).y+=.05*Math.sin((u-.12)/.08*Math.PI);else if(u<.46)o.copy(_tlC).lerp(_tlB,e((u-.20)/.20));else if(u<.84)o.copy(_tlB);else if(u<.93)o.copy(_tlB).lerp(_tlC,e((u-.84)/.07));else o.copy(_tlC).lerp(_tlA,e((u-.93)/.07));return true;}
 /* kotak di luar capaian: penembak melangkah ke arah kotak, tarik tali dengan dua tangan, kembali ke senapang (tidak bila pemain memegang senapang) */
-function tlShift(R,dt){const k=R.a.k;if(DE||k!==2&&k!==3)return 0;const S=STN[k],on=S&&S.rl>0&&R.gun&&!(RUT.on&&RUT.tk&&RUT.k===k)&&state==='play',u=on?gnU(S):0,w=on&&u>.18&&u<.60?1:0;R.rlw=(R.rlw||0)+clamp(w-(R.rlw||0),-dt*1.25,dt*1.45);const e=R.rlw*R.rlw*(3-2*R.rlw);return R.rls=e*(k===2?-.20:.62);}
+function tlShift(R,dt){const k=R.a.k;if(DE||k!==2&&k!==3)return 0;const S=STN[k],me=RUT.on&&RUT.tk&&RUT.k===k||REAL.on&&cur===k,on=S&&S.rl>0&&R.gun&&state==='play',u=on?gnU(S):0,w=on&&u>.18&&u<.60?1:0;R.rlw=(R.rlw||0)+clamp(w-(R.rlw||0),-dt*1.25,dt*1.45);const e=R.rlw*R.rlw*(3-2*R.rlw);return R.rls=e*(k===2?-.20:.62)*(me?.45:1);}

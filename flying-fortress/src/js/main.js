@@ -58,7 +58,7 @@ function update(dt){
     if(firing&&!over&&!S.jam&&S.ammo>0&&!(S.rl>0)&&!(RUT.on&&!(RUT.tk&&HPF.rdy))&&!finBlk()){
       fireTimer-=dt;
       while(fireTimer<=0){
-        playerShoot();S.ammo--;fireTimer+=1/ROF;if(!DE&&HH(cur)&&(S.bl=(S.bl||0)+1)>=TLB){S.bl=0;S.rl=btLoad(cur,5.2,1);S.r0=undefined;firing=false;$('fire').classList.remove('on');show('LAST ROUND · LOADING A FRESH BELT');break;}if(NET.role!=='client')heat+=HEAT_SHOT;
+        playerShoot();S.ammo--;fireTimer+=1/ROF;if(!DE&&HH(cur)&&(S.bl=(S.bl||0)+1)>=TLB){S.bl=0;S.rl=btLoad(cur,6.4,1);S.r0=undefined;firing=false;$('fire').classList.remove('on');show('LAST ROUND · LOADING A FRESH BELT');break;}if(NET.role!=='client')heat+=HEAT_SHOT;
         const fr=S.ammo/AMCAP[cur];
         if(S.ammo<=0){S.ammo=0;if(DE)show('DRUM EMPTY · RELOAD');else{radio('You: Out of ammo on this turret! Switch turrets.');show('OUT OF AMMO');}break;}
         if(!DE&&fr<.2&&ammoWarn[cur]>0){ammoWarn[cur]=0;radio(`You: ${TNE[cur]} ammo is down to 20%.`);}
@@ -96,7 +96,7 @@ function update(dt){
     if(cruiseGround)ground.position.y=-Math.max(tdLow()?8:300,AL);
   }
   GALT.value=Math.max(0,AL*.8);evStep(dt);frmStep(dt);sgStep(dt);nyStep(dt);vgStep(dt);egStep(dt);sqStep(dt);sqCrew(dt);rdStep(dt);s3Step(dt);p51Lod();debrStep(dt);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
-  updateBullets(dt);
+  updateBullets(dt);plStep(dt);wrStep(dt);
   updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
   if(state==='landing')SPEED=landV;

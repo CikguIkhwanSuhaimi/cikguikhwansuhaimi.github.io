@@ -1,4 +1,4 @@
-const VER=219,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=220,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -14,6 +14,9 @@ const DE=(()=>{try{let f=localStorage.getItem(FACK);
   return f==='de';}catch(e){return false;}})();
 /* barisan USAAF kedua: 'mal' = Malaya & Borneo 1942 (B-17E dari Jawa), simpanan kempen sendiri. Ditetapkan semasa boot seperti fraksi */
 const FRNK='kubuFront1',LBR=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='bor';}catch(e){return false;}})(),TDW=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='plo';}catch(e){return false;}})(),LB4=LBR||TDW,JV=LBR||!DE&&(()=>{try{return localStorage.getItem(FRNK)==='mal';}catch(e){return false;}})(),THID=DE?'bob':LBR?'bor':TDW?'plo':JV?'mal':'eur',FCID=DE?'de':LBR?'lb':TDW?'td':JV?'my':'us',NCH=JV||TDW;   /* TDW = Tidal Wave 1943: kapal B-24D (LB4) tetapi medan Eropah selatan; NCH = tiada turret dagu, senapang hidung dipegang tangan */   /* LBR = Borneo 1944-45 dengan B-24D: berkongsi medan Asia dengan JV, kapal dan tarikh sendiri */
+/* stesen radio: B-17 di bilik belakang ruang bom; B-24 di dek pilot sebelah kanan. Koordinat ditulis dalam rangka B-17, d7 memindahkannya (pusingan 180 darjah, jadi tangan kiri dan kanan kekal) */
+const d7T=t=>LB4?[t[0],...t.slice(1).map(L=>Array.isArray(L)?(Array.isArray(L[0])&&!Array.isArray(L[0][0])?[L].map(d7s)[0]:L.map(d7s)):L)]:t,d7s=q=>Array.isArray(q)?q.map((v,i)=>Array.isArray(v)&&v.length===3&&(i===0||i===3||i===6)?d7(v):v):q;   /* satu tugas rutin */
+const d7=a=>LB4?[+(.22-a[0]).toFixed(4),+(a[1]+.68).toFixed(4),+(-6.02-a[2]).toFixed(4),...a.slice(3)]:a,d7v=(...a)=>d7(a),D7Y=LB4?-1:1;
 const HH=k=>DE||k===2||k===3||k===6||k===7||NCH&&k===5;   /* senapang yang dipegang dengan tangan */
 const GOFF=new Set(DE?[4,6,7]:LB4?[7]:[]);   /* slot turret tiada dalam He 111 */
 const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);

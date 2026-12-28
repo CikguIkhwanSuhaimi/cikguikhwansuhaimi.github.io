@@ -5,6 +5,7 @@ turret
 audio
 alam
 fx
+peluru
 radio
 prestasi
 ai
@@ -110,6 +111,7 @@ sangkut
 tugas
 aneh
 sebab
+berita
 borneo
 rendah_d
 pentas
