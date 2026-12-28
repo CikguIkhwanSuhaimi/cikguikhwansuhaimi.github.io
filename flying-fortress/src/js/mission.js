@@ -760,7 +760,7 @@ function endMission(kind){juHome();
   if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down'||kind==='neut')endlessDebrief('down');else showShuttle(kind);return;}
   $('clr').style.display='none';$('hurt').style.opacity=0;
   const lostP=kind==='down'||kind==='neut',WH=(SG.res&&SG.res.where)||'occ',ditch=lostP&&dnCause==='ditch'&&kind!=='neut';
-  const wr=ditch?WD.res:RM.res;WD.res=RM.res=null;const cFate=i=>kind==='neut'?'interned':wr?wr.f(i):ditch?(Math.random()<.8?'rescued':'lost'):sgFate(WH);
+  const wr=ditch?WD.res:RM.res;WD.res=RM.res=null;const fTx=f=>wr&&wr.rm&&f==='lost'?'was never found in the jungle':FATE_TXT[f];const cFate=i=>kind==='neut'?'interned':wr?wr.f(i):ditch?(Math.random()<.8?'rescued':'lost'):sgFate(WH);
   const acc=stats.shots?Math.round(100*stats.hits/stats.shots):0;
   const wk=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+g.kills,0),0);
   const wc=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+(g.claims||0),0),0);
@@ -772,10 +772,10 @@ function endMission(kind){juHome();
   const notes=[];czBase(lostP);
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];if(g.off)return;
-    if(g.sub){r.out=Math.max(0,r.out-1);if(r.out===0)r.bk=camp.m+1;if(lostP){const f=cFate(i);if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${FATE_TXT[f]}`);}return;}
+    if(g.sub){r.out=Math.max(0,r.out-1);if(r.out===0)r.bk=camp.m+1;if(lostP){const f=cFate(i);if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${fTx(f)}`);}return;}
     let fate='ok';
     if(g.hurt===3)fate='kia';else if(lostP){const f=cFate(i);fate=f==='back'||f==='rescued'?'ok':f;if(fate==='ok'&&f==='rescued')notes.push(`${r.full} ${FATE_TXT.rescued}`);}
-    if(fate!=='ok'){notes.push(`${r.full} ${FATE_TXT[fate]||'missing'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
+    if(fate!=='ok'){notes.push(`${r.full} ${fTx(fate)||'missing'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
     else{
       if(g.hurt)r.hw=camp.m+1;r.msn++;r.xp+=1+lvl('hosp');r.k=(r.k||0)+(g.kills||0);promote(r,notes);
       if(g.hurt===2){r.out=mdOut(g,Math.max(1,3-lvl('hosp')));czMed(g,Math.max(1,3-lvl('hosp')),r.out);notes.push(`${r.full} badly wounded, hospital for ${r.out} missions`);}
@@ -784,7 +784,7 @@ function endMission(kind){juHome();
   });
   {const sc=netScore();if(sc.length>1)notes.push('Co-op scoreboard: '+sc.map(x=>x[0]+' '+x[1]).join(', '));}
   if(lostP){const yf=kind==='neut'?'interned':wr?wr.you:ditch?(Math.random()<.85?'rescued':'lost'):sgFate(WH,1);
-    if(wr)notes.push(wr.t);notes.unshift(`You ${FATE_TXT[yf].replace(/^was /,'were ')}${kind==='neut'?' in '+SG.res.to:''}.`);
+    if(wr)notes.push(wr.t);notes.unshift(`You ${fTx(yf).replace(/^was /,'were ')}${kind==='neut'?' in '+SG.res.to:''}.`);
     if(yf!=='back'&&yf!=='rescued'){if(SET.fate==='easy'){const dd=Math.round(rnd(20,60));camp.date=(camp.date||0)+dd*864e5;notes.push(yf==='pow'||yf==='interned'?`You escaped and reached ${DE?'France':LBR?'Morotai':JV?'Java':'England'} after ${dd} days.`:`You turned up in ${DE?'France':JV?'Java':'England'} ${dd} days later.`);}
       else camp.over={f:yf,m:camp.m+1,d:camp.date,to:SG.res&&SG.res.to||'',k:(camp.kills||0)};}}
   if(hurtY)notes.push(hurtY>1?'You were badly hurt but recovered in hospital':'You were lightly hurt');

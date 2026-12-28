@@ -90,6 +90,7 @@ ditch
 rimba_alam
 barang
 rimba
+jelajah
 ribut
 tropika
 sangkut

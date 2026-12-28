@@ -8,7 +8,7 @@ def idn(t,ls):
     return np.concatenate([c.audio_int16_array for c in V.synthesize(t,syn_config=SynthesisConfig(length_scale=ls))]).astype(float)
 def pit(a,k):  # k>1 = lebih tinggi dan pendek
     f=Fraction(1/k).limit_denominator(60);return resample_poly(a,f.numerator,f.denominator)
-src=open('/home/claude/kubu/src/js/rimba.js').read()
+src=open('/home/claude/kubu/src/js/rimba.js').read()+open('/home/claude/kubu/src/js/jelajah.js').read()
 L=[]
 for w,t in re.findall(r"rm(?:Say|Talk)\('(\w+)','([^']+)'",src):L.append((w,t))
 L+=[('You',t) for t in('Voices. That is not English.','Somebody is coming. Boots.')]
