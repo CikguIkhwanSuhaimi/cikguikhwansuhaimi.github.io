@@ -101,6 +101,7 @@ ilang
 kem
 haiwan
 catatan
+beg
 ribut
 tropika
 sangkut
