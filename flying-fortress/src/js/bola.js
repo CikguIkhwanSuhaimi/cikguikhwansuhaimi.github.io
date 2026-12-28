@@ -78,6 +78,6 @@ function bolStep(dt){if(DE||!INT.g||!KRON.v||!ACT.length)return;const pv=P.m.use
   const out=pl&&!me&&(R.s>.006||R.to>.1),far=R.s>s1+.35&&R.to>s1,go=out&&!(far&&BO.dr<.02&&0);BO.dn=(out||bbKnock())&&!me;
   const u=pv.userData;BO.al=BO.dn&&Math.abs((u.pt===undefined?0:u.pt)+1.5708)<.03&&Math.abs(angD(0,u.yw||0))<.05;
   let d=!BO.dn?0:R.s<s1?(R.s<.006&&R.to>.1?(BO.al&&!bbHold()?1:0):R.to>=s1?1:kjS(.16,.30,R.s/s1)):BO.al&&!(bbHold()&&BO.dr<.02)?1:0;if(!pl)BO.dr=0;const v=R.s<s1&&BO.dn&&R.to<.01?9:1.1;BO.dr+=clamp(d-BO.dr,-v*dt,v*dt);if(me)BO.dr=0;BO.H.rotation.x=-BO.dr*1.69;
-  {const gp=JV||(LIVD[0]&&LIVD[0].gp)==='od';if(gp!==BO.gp){BO.gp=gp;if(BO.mO.map)BO.mO.map.dispose();BO.mO.map=bolTex(false,gp);BO.mO.needsUpdate=true;}}   /* sewarna dengan cat kapal */
+  {const gp=NCH||(LIVD[0]&&LIVD[0].gp)==='od';if(gp!==BO.gp){BO.gp=gp;if(BO.mO.map)BO.mO.map.dispose();BO.mO.map=bolTex(false,gp);BO.mO.needsUpdate=true;}}   /* sewarna dengan cat kapal */
   BO.G.visible=!!(P.m.userData.intM&&P.m.userData.intM.visible);
   if(pl&&NET.role!=='client'){if(BO.ph!==state){BO.said={};BO.ph=state;}const sy=(id,m)=>{if(!BO.said[id]){BO.said[id]=1;TH.cq.push({t:.1,k:-1,m});}};if(R.to<.01&&R.s>=s1&&R.s<s1+.1&&BO.dn&&!TH.near)sy('in','Jack: Guns are pointing down. Opening the door and climbing in.');if(BO.lu>.02&&R.s<.006&&R.to<.01&&!TH.near)sy('ok','Jack: Door is latched. Ball turret is ready.');}else BO.ph=state;BO.lu=R.s;}

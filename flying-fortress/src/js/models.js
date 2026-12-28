@@ -249,6 +249,8 @@ const LIVC=['#c8362a','#e0b030','#3f7fc8','#7a4fa0','#d86a20'];
 const LIVL=['A','H','E','L','R'];
 const LIVD=LIVN.map((n,i)=>({name:n,emb:[0,1,2,3,1][i],col:LIVC[i],code:'WK',letter:LIVL[i],scheme:'od'}));
 try{const t=JSON.parse(localStorage.getItem('kubuTerbangLiv1')||'null');if(t)t.forEach((d,i)=>{if(LIVD[i]){Object.assign(LIVD[i],d);const o={'KUBU TERBANG':'FLYING FORTRESS','HELANG PERKASA':'MIGHTY EAGLE','ENGGANG EMAS':'GOLDEN FALCON','LAYANG MALAM':'MIDNIGHT SWALLOW','RAJAWALI MERAH':'RED HAWK'};if(o[LIVD[i].name])LIVD[i].name=o[LIVD[i].name];}});}catch(e){}
+/* nama kapal di badan, jaket dan kokpit; nama lalai ikut jenis kapal */
+const lvN=i=>{const n=(LIVD[i]&&LIVD[i].name||'FLYING FORTRESS').toUpperCase();return n==='FLYING FORTRESS'&&LB4?'LIBERATOR':n;};
 const saveLiv=()=>{try{localStorage.setItem('kubuTerbangLiv1',JSON.stringify(LIVD));}catch(e){}};
 const rcL=new THREE.Raycaster();
 function mkCv(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;return{cv,cx,tex,redraw:(a,b)=>{cx.clearRect(0,0,w,h);fn(cx,a,b);tex.needsUpdate=true;}};}
@@ -262,7 +264,7 @@ function artFn(i){return(g,tally,kills)=>{
   else if(e===6){g.beginPath();g.arc(0,-30,8,0,6.283);g.fill();g.stroke();g.beginPath();g.moveTo(-8,-34);g.quadraticCurveTo(-22,-20,-14,-4);g.quadraticCurveTo(-8,-14,-6,-22);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-6,-22);g.lineTo(6,-22);g.lineTo(9,-4);g.lineTo(34,22);g.lineTo(-34,22);g.lineTo(-9,-4);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-10,22);g.lineTo(-18,50);g.moveTo(10,22);g.lineTo(18,50);g.lineWidth=4;g.stroke();g.beginPath();g.moveTo(-22,2);g.lineTo(-8,-12);g.moveTo(22,2);g.lineTo(8,-12);g.stroke();}
   else{g.beginPath();g.ellipse(0,6,16,34,0.5,0,6.28);g.fill();g.stroke();g.beginPath();g.moveTo(-14,-24);g.lineTo(-30,-34);g.lineTo(-20,-18);g.closePath();g.fill();g.stroke();}
   g.restore();
-  g.font='italic bold 27px Georgia,serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#15130c';g.fillStyle='#f4ecd0';g.strokeText(D.name,128,122);g.fillText(D.name,128,122);
+  g.font='italic bold 27px Georgia,serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#15130c';g.fillStyle='#f4ecd0';g.strokeText(D.name==='FLYING FORTRESS'&&LB4?'LIBERATOR':D.name,128,122);g.fillText(D.name==='FLYING FORTRESS'&&LB4?'LIBERATOR':D.name,128,122);
   const n=Math.min(26,tally||0);g.fillStyle='#f4ecd0';g.strokeStyle='#15130c';g.lineWidth=2;
   for(let k=0;k<n;k++){const x=12+k*9;g.fillRect(x,134,7,7);g.strokeRect(x,134,7,7);}
   {const nk=Math.min(13,kills||0);g.strokeStyle='#15130c';g.lineWidth=3;for(let k=0;k<nk;k++){const x=16+k*18,y=151;g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.stroke();}}
@@ -290,7 +292,7 @@ function refreshLivery(){
 }
 const GUNPOS=[[0,1.8,-3.4],[0,-1.5,.4],[-.6,.24,3.0],[.6,.24,4.4],[0,.48,12.7],[0,-.75,-9.0],[-.45,.07,-7.4],[0,1.0,1.6]].map(g=>[g[0],g[1],g[2]*BZ]);
 const bomber=makeB17();bomber.children[0].material=B17OWN;livery(bomber,0);scene.add(bomber);
-const P={m:bomber,isPlayer:true,hp:100,ok:true,name:LBR?'Liberator 1':'Fortress 1',st:[0,0,0,0],state:'form'};
+const P={m:bomber,isPlayer:true,hp:100,ok:true,name:LB4?'Liberator 1':'Fortress 1',st:[0,0,0,0],state:'form'};
 initComp(P);
 const WNAMES=DE?['Berta','Caesar','Dora','Emil']:['Eagle','Falcon','Swallow','Hawk'];
 const WBASE=[[-62,-8,26],[66,6,50],[-124,12,88],[126,-14,6]];

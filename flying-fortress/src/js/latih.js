@@ -13,6 +13,7 @@ const TRC=[
   {k:'storm',n:'BAD WEATHER',d:'Reel in the antenna before a storm, ride through it, find another field.'},
   {k:'hung',n:'STUCK BOMB',d:'Make the fuse safe, free the hook, let it go over empty ground.'},
   {k:'bomb',n:'BOMBSIGHT',d:'Find the target, teach the sight, let the bombs go. Then one run alone.'}];
+if(TDW)TRC.splice(1,0,{k:'low',n:'LOW LEVEL',d:'Shoot at things on the ground that slide away under you, keep flak crews down, drop the bombs by eye.'});
 if(LBR)TRC.push({k:'rimba',n:'JUNGLE',d:'Get out of the trees, move through the forest without being seen, leave a cobra alone, meet the people who can hide you.'});
 /* ---- sasaran tunda: kain merah putih ditarik kapal terbang, seperti sekolah penembak sebenar ---- */
 function trSleeve(){if(TRN.sl)return TRN.sl;const g=new THREE.Group(),c=document.createElement('canvas');c.width=256;c.height=16;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#e9e2d0':'#d8481f';x.fillRect(i*32,0,32,16);}
@@ -36,6 +37,11 @@ function trOff(){const s=TRN.sl;if(!s)return 9;camera.getWorldDirection(_trD);re
 /* ---- langkah: t tajuk, x arahan, hi butang disorot, s mula, u kemas kini -> 0..1 (1 = siap) ---- */
 const trBtn=(sel)=>()=>document.querySelector(sel);
 function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
+  if(c==='low'){const pit=(k,x,d)=>{const q=rdGun(k,x,RD.S+d,{lv:1,rt:.6});q.lv=1;return q;};return[
+    {t:'THE GROUND SLIDES AWAY',x:'Old trucks and pits stand beside red flags. They slide back under you, so aim a little BEHIND them. 3 hits.',hi:()=>$('fire'),v:C+'See the red flags? Everything down there runs away toward the tail. Aim behind it.',s(){setTurret(2,false);userPitch=-.12;RD.tc=0;T.h0=RD.th;},u(){return(RD.th-T.h0)/3;}},
+    {t:'KEEP THEIR HEADS DOWN',x:'These pits have a crew and shoot back. You do not have to kill them. Put rounds close and they duck. Do it twice.',v:C+'Now they shoot back. Put it close to them and they stop aiming.',s(){RD.tc=1;T.h0=RD.ysp;T.w=0;T.n=0;},u(dt){T.w-=dt;if(T.w<=0){T.w=3.4;pit('g20',-rnd(60,120),1500);T.n++;}return(RD.ysp-T.h0)/2;}},
+    {t:'DROP BY EYE',x:'You are in the nose now. Watch the white outline come closer. Tap DROP when it says NOW.',hi:()=>$('rdb'),v:B+'Up here there is no time for the bombsight. Watch the white lines and press when I would.',s(){setTurret(5,false);userPitch=-.12;userYaw=0;RD.aim={x:0,s:RD.S+3000,L:[]};RD.rel=0;RD.ld=0;RD.bs=0;bombDropped=false;BAY.left=BAY.tot||8;bombT=0;rstate='bomb';wstate='bomb';},u(){if(bombDropped){T.bp=bombPct;return 1;}return clamp(1-(RD.aim.s-RD.S)/3000,0,.95);}},
+    {t:'ON YOUR OWN',x:'Four pits ahead on the left. Make every one of them duck before we are past.',ex:1,v:C+'Four of them. Nobody helps you this time.',s(){rstate='in';wstate='fight';setTurret(2,false);userPitch=-.12;T.L=[0,1,2,3].map(i=>pit(i===2?'g37':'g20',-(60+i%2*45),1500+i*330));},u(){const n=T.L.filter(q=>q.pg||q.state!=='fly').length,z=T.L[3].s-RD.S;if(n===4||z<-160){T.sc=clamp(n-1,0,3);T.txt=`${n} of 4 gun crews kept down, ${T.bp||0}% of the bombs inside the lines`;return 1;}return Math.min(.96,1-(z+160)/2700);}}];}
   if(c==='gun')return[
     {t:'LOOK AROUND',x:'Drag the screen until the ring is on the striped target.',v:G+'See that striped sleeve? Put your ring on it.',s(){setTurret(0,false);trPlace(DE?Math.PI-.42:.85,.2,190);T.n=0;T.h=0;},
       u(dt){const k=T.n;T.w=trOff()<.045?(T.w||0)+dt:0;if(T.w>.7){T.w=0;T.n++;sfxClunk(.4);trPlace(DE?Math.PI+.42:-.7,.14,190);}return T.n>=2?1:(k+Math.min(1,T.w/.7))/2;}},
@@ -133,6 +139,7 @@ function trnFly(){const c=TRN.c;TRN.on=true;TRN.no='';TRN.say=false;trSleeveOff(
   afs=[];flz=[];mis.rcl=0;mis.fr=[];mis.obs=0;mis.radar=0;mis.sec=0;mis.slot=mis.pos='lead';FLK.tr.length=0;FLK.sh.length=0;FLK.tgH=0;rstate='in';climbV=0;AL=5500;queue=[];windX=TRN.run?6:3.5;mis.t=t;
   TRN.rs=rs=sT*.55;document.body.classList.add('trn');SET.bcam==='off'||(TRN.bc=1);setTurret(0,false);
   if(c==='bomb'){rs=TRN.rs=sT-6;beginBomb();trnHold(16);if(tgtG&&tgtG.userData.smk){tgtG.userData.smk.forEach(m=>tgtG.remove(m));tgtG.userData.smk=null;}}
+  if(c==='low'){mis.t=TGT.findIndex(q=>q.prac);buildRoute(mis.t,1,1);TRN.rs=rs=sT*.5;AL=40;RD.trn=1;RD.dn=0;rdStep(1/60);RD.k=.99;}
   TRN.S=trnSteps(c);trnGo(0);}
 function trnHold(s){bombT-=s;tgtG.position.z-=SPEED*s;}
 function trnGo(i){TRN.i=i;TRN.t=0;TRN.ok=0;TRN.no='';TRN.p=0;const S=TRN.S[i];S.s();if(S.v&&TRN.ps!==TRN.c+TRN.run+i){TRN.ps=TRN.c+TRN.run+i;TRN.say=true;radio._m&&radio._m.delete(S.v);radio(S.v);TRN.say=false;}trnUi();}
@@ -162,6 +169,7 @@ function trnEnd(quit){const c=TRN.c,r=trnRec();if(!quit&&TRN.sc>0&&(r[c]||0)<TRN
 const trStars=n=>'<span class="trs">'+[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
 /* butiran kursus: siapa, apa yang dibuat, dan kesannya dalam misi (dipapar bila kursus dipilih, sebelum START) */
 const trInfo=k=>({
+  low:['Any gunner, and the man in the nose',['Aim behind targets that slide back under you','Keep flak crews down with rounds that land close','Drop the bombs by eye from a hundred feet'],'At treetop height the guns on the ground are your worst enemy, and they can see you too. A crew that ducks does not shoot at you, or at the group behind you.'],
   gun:['Any gunner',['Lay the sight ahead of a moving target','Fire short bursts so the gun stays cool','Clear a jam while he is still coming'],'You decide which attackers get through. A gun that fires too long, or gets too cold, jams in the middle of a pass.'],
   crew:['The whole crew',['Look through the eyes of any man on board','Take his gun, use the sight, hand it back','Move to the gun that faces the attack'],'Fighters come from every side. Knowing how to change position fast is worth more than one good gun.'],
   radio:[RGN+', radio operator',['Tune the dial until the station is clear','Copy Morse letters by ear and by lamp','Tap out your own message on the key','Fire the colors of the day at our own coast'],'Warnings tell the crew where fighters will come from. Miss one and they find out late. Your key also sends the position of crews in the sea.'],

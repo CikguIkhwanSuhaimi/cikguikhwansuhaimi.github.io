@@ -62,6 +62,7 @@ function flkTarget(){const L=fleet.filter(T=>T.ok&&T.m.visible);return L.length?
 /* dipanggil setiap frame dari updateRoute; pulangkan keamatan (flakRate) untuk sistem lain */
 function flakSys(dt,pos){
   if(state==='play')flkVis(dt,pos);
+  if(RD.on)return RD.prac?0:Math.min(1.6,RD.A.reduce((a,T)=>a+(T.K.g&&T.al&&T.sup<=0?.14:0),0));
   if(!FLK.tr.length||state!=='play')return 0;
   const u=KMU*1000/FLK.cs,v=Math.max(40,SPEED||80);
   /* trek sebenar tempatan: pusingan elak (EV.b) ubah arah, arah kembali perlahan selepas pusingan */

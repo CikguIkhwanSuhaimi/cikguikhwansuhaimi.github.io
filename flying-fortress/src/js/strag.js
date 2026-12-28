@@ -8,13 +8,13 @@ const sgSay=(k,a)=>{if(SG.said[k])return;SG.said[k]=1;radio(pick(a));};
 function sgWhere(){
   if(!mis||!rpts.length)return'eng';const q=nvAt();
   const onL=LAND.some(pl=>pip(q.x,q.y,pl));if(!onL)return'sea';
-  if(JV)return jvWhere(q);
+  if(JV)return jvWhere(q);if(TDW)return tdWhere(q);
   const home=LAND.find(pl=>pip(BASE.x,BASE.y,pl));if(home&&pip(q.x,q.y,home))return'eng';
   if(curTh!=='eur')return'occ';   /* bob: England = wilayah musuh */
   const lon=q.x/34.3-5,lat=q.y/55.6+47;
   if(lat<47.8&&lon>6&&lon<10.5)return'neutral';
   if(lon>7||(lon>6.1&&lat>49.5&&lat<51.8))return'ger';return'occ';}
-function sgNeutral(){if(curTh!=='eur'||!rpts.length)return null;const q=nvAt();
+function sgNeutral(){if(TDW&&rpts.length){const q=nvAt(),x=TDX(27.2),y=TDY(38.4);return{to:'Turkey',fld:'Izmir',x,y,d:Math.hypot(x-q.x,y-q.y)*KMU};}if(curTh!=='eur'||!rpts.length)return null;const q=nvAt();
   const N=[{to:'Switzerland',fld:'Dubendorf',x:GLX(8.6),y:GLY(47.4)},{to:'Sweden',fld:'Bulltofta',x:GLX(13),y:GLY(55.6)}];
   let b=null;for(const n of N){const d=Math.hypot(n.x-q.x,n.y-q.y)*KMU;if(!b||d<b.d)b=Object.assign({d},n);}return b;}
 function sgHomeKm(){if(!rpts.length)return 0;const q=nvAt();return Math.hypot(BASE.x-q.x,BASE.y-q.y)*KMU;}
@@ -35,7 +35,7 @@ function sgStep(dt){
   if(SG.sep)wingmen.forEach(w=>{if(w.ok&&w.base.z<=-860){w.m.visible=false;w.sep=true;}});
   if(SG.cloudT>0){for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode==='approach'&&Math.random()<dt*.12){f.mode='egress';f.age=99;}SG.cloudT-=dt;if(SG.cloudT<=0)radio(pick(['Pilot: Out of the cloud. Eyes open again.','Pilot: We are in the clear. They may find us again.']));}
   if(SG.div){SG.div.T-=dt;
-    if(SG.div.T<12&&!SG.div.s1){SG.div.s1=1;radio(SG.div.to==='Switzerland'?'Pilot: Swiss border below. Two fighters with white crosses coming up. They want us to follow them down.':'Pilot: Swedish coast ahead. A Swedish fighter is waving us down.');}
+    if(SG.div.T<12&&!SG.div.s1){SG.div.s1=1;radio(SG.div.to==='Turkey'?'Pilot: Turkish coast ahead. Two fighters are waving us down.':SG.div.to==='Switzerland'?'Pilot: Swiss border below. Two fighters with white crosses coming up. They want us to follow them down.':'Pilot: Swedish coast ahead. A Swedish fighter is waving us down.');}
     if(SG.div.T<=0){SG.res={kind:'neut',to:SG.div.to,fld:SG.div.fld,where:'neutral'};tlAdd(`Landed in ${SG.div.to}, crew interned`);startLanding();}
     return;}
   if(VG.in&&!(P.hull<15||P.wl<12||P.wr<12||P.tail<12||P.spread.some(Boolean)))return;   /* sudah ada formasi lain: pilot kekal bersama mereka */
@@ -49,10 +49,10 @@ function sgStep(dt){
     radio(pick(['Pilot: We will never catch them. Frank, salvo the bombs. We are turning for home.','Pilot: That is it, we are aborting. Bombs away safe, turning back for England.']));
     tlAdd('Aborted alone, bombs jettisoned');mis.abortAlone=1;const c=nvAt(),c2={x:c.x,y:c.y};rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;NV.off=NV.oe=NV.c=0;NV.sf=0;NV.lg=4;NV.nf=rnd(20,34);rstate='out';wstate='fight';return;}
   if(nt&&eng<=2&&nt.d<hk*.5&&nt.d<380&&(fuelKm<hk*1.05||P.hp<40)&&where!=='sea'){SG.div={to:nt.to,fld:nt.fld,T:rnd(70,100)};SG.sep=true;
-    radio(nt.to==='Switzerland'?pick(['Pilot: We will not make England. Switzerland is closer. Turning south.','Pilot: Not enough fuel or engines to get home. Heading for Switzerland, boys. The war is over for us.'])
+    radio(nt.to==='Turkey'?pick(['Pilot: We will not make Africa. Turkey is closer, and Turkey is neutral.','Pilot: Turning for Turkey. Better interned than in the drink.']):nt.to==='Switzerland'?pick(['Pilot: We will not make England. Switzerland is closer. Turning south.','Pilot: Not enough fuel or engines to get home. Heading for Switzerland, boys. The war is over for us.'])
       :pick(['Pilot: We will not make it across the North Sea. Sweden it is.','Pilot: Turning for Sweden. Better interned than in the drink.']));
-    setTimeout(()=>{if(state==='play')radio(pick(['Zeke: Switzerland? Chocolate and no flak. I can live with that.','Jack: Interned... my mother will not even know where I am.','Hank: Keep shooting till we are over the border. They do not care where we are going.']));},4000);return;}
-  if(cloudy&&SG.cloudT<=0&&Math.random()<.6){SG.cloudT=rnd(60,110);AL=Math.max(1500,AL-rnd(250,450));
+    setTimeout(()=>{if(state==='play')radio(pick(TDW?['Jack: Interned... my mother will not even know where I am.','Hank: Keep shooting till we are over the border. They do not care where we are going.']:['Zeke: Switzerland? Chocolate and no flak. I can live with that.','Jack: Interned... my mother will not even know where I am.','Hank: Keep shooting till we are over the border. They do not care where we are going.']));},4000);return;}
+  if(cloudy&&!(TDW&&AL<2500)&&SG.cloudT<=0&&Math.random()<.6){SG.cloudT=rnd(60,110);AL=Math.max(1500,AL-rnd(250,450));
     radio(pick(['Pilot: Diving for that cloud deck. Hold on to something.','Pilot: Going down into the clouds. Let them try to find us in there.']));return;}
   if(where==='sea'&&eng<=1)return;
   sgSay('alone',['Pilot: We are going home alone. Gunners, they will come in close. Make every burst count.','Pilot: Just us now. Keep calling them out, I will turn into their attacks.']);
@@ -60,7 +60,7 @@ function sgStep(dt){
 /* pengurangan serangan semasa dalam awan: dipakai oleh pemilihan sasaran / pelancaran */
 function sgTargetW(){return SG.cloudT>0?.35:VG.in?1.15:(SG.on||SG.lone)?2.1:1;}
 /* ---- bail out: loceng, kau tekan JUMP (auto selepas 8 s) ---- */
-function sgBailOrder(why){if(state!=='play')return;dnCause=why==='fire'?'api':'badan';
+function sgBailOrder(why){if(state!=='play')return;if(RD.on&&AL<400){rdCrash();return;}dnCause=why==='fire'?'api':'badan';
   SG.bailSaid=1;radio(why==='bomb'?'Pilot: Everybody out! Jump! I am right behind you!':why==='low'?'Pilot: We are too low to go on. Everybody out! Jump!':why==='fire'?'Pilot: The wing is burning, she is going to blow! Bail out! Bail out!':'Pilot: She is coming apart! Bail out! Everybody out!');SG.low=why==='low';loseP(dnCause);SG.low=false;}
 function sgBellTick(dt){if(!AC||muted)return;SG.bell-=dt;if(SG.bell>0)return;SG.bell=.11;const t=AC.currentTime;
   const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1180;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1);}
@@ -99,4 +99,4 @@ function sgFate(where,isYou){const r=Math.random(),bad=weather==='fog'||weather=
   if(where==='neutral')return'interned';
   if(where==='ger')return r<.04?'kia':r<.07?'evade':'pow';
   return r<.05?'kia':r<.24?'evade':'pow';}
-const FATE_TXT={back:'came down over '+(DE?'France':JV?'friendly ground':'England')+' and made it back to base',rescued:DE?'was pulled out of the sea by a rescue boat':JV?'was picked up from the sea by a '+(LBR?'':'Dutch ')+'flying boat':'was pulled out of the sea by Air-Sea Rescue',lost:'was lost at sea',interned:'was interned',kia:'did not survive the jump',evade:DE?'evaded capture and got across the Channel in a fishing boat':JV?'was hidden from the Japanese by villagers in the interior':'evaded capture with help from the Resistance',pow:'was captured and sent to a prison camp'};
+const FATE_TXT={back:'came down over '+(DE?'France':JV||TDW?'friendly ground':'England')+' and made it back to base',rescued:DE?'was pulled out of the sea by a rescue boat':JV?'was picked up from the sea by a '+(LBR?'':'Dutch ')+'flying boat':'was pulled out of the sea by Air-Sea Rescue',lost:'was lost at sea',interned:'was interned',kia:'did not survive the jump',evade:DE?'evaded capture and got across the Channel in a fishing boat':TDW?'was hidden by partisans in the hills':JV?'was hidden from the Japanese by villagers in the interior':'evaded capture with help from the Resistance',pow:'was captured and sent to a prison camp'};

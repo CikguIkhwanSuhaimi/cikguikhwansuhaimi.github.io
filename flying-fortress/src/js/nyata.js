@@ -2,7 +2,7 @@
 const NY={ffT:-99,ff:0,colT:-99,col:0,colF:0,gT:-99,chT:-99,ctr:0,ch:[],sv:0,el:0,elT:40,elY:0,elP:0,mute:0};
 function nyReset(){Object.assign(NY,{ffT:-99,ff:0,colT:-99,col:0,colF:0,gT:-99,chT:-99,ctr:0,ch:[],sv:0,el:0,elT:rnd(20,50),mute:0});WRK.splice(0).forEach(w=>w.g.parent&&w.g.parent.remove(w.g));$('sight').style.opacity='';}
 /* bentuk kapal sebenar (bukan kotak): badan, sayap, ekor */
-const shipHit=DE?(x,y,z)=>heHit(x,y,z):LBR?(x,y,z)=>{const a=Math.abs(x);return (a<1.25&&y>-1.85&&y<1.45&&z>-10.9&&z<11.3)||(a<16.8&&y>-.1+a*.055&&y<1.15+a*.012&&z>-6.6+a*.11&&z<-1.5)||(Math.abs(a-3.43)<.75&&y>-.35&&y<1.15&&z>-7.3&&z<-2)||(Math.abs(a-7.91)<.75&&y>-.25&&y<1.2&&z>-6.9&&z<-2.5)||(a<4&&y>.85&&y<1.25&&z>6.8&&z<10.5)||(a>3.3&&a<4.15&&y>-.55&&y<3.1&&z>6.4&&z<10.8);}:(x,y,z)=>{const a=Math.abs(x);return (a<1.5&&y>-1.6&&y<1.7&&z>-10.4&&z<12.4)||(a<15.6&&y>-1.2&&y<.9&&z>-5.6+a*.12&&z<1.1-a*.03)||(a<6.6&&y>-.3&&y<1.3&&z>8.6&&z<12.2)||(a<.4&&y>=1&&y<4.6&&z>7.4&&z<12.4);};
+const shipHit=DE?(x,y,z)=>heHit(x,y,z):LB4?(x,y,z)=>{const a=Math.abs(x);return (a<1.25&&y>-1.85&&y<1.45&&z>-10.9&&z<11.3)||(a<16.8&&y>-.1+a*.055&&y<1.15+a*.012&&z>-6.6+a*.11&&z<-1.5)||(Math.abs(a-3.43)<.75&&y>-.35&&y<1.15&&z>-7.3&&z<-2)||(Math.abs(a-7.91)<.75&&y>-.25&&y<1.2&&z>-6.9&&z<-2.5)||(a<4&&y>.85&&y<1.25&&z>6.8&&z<10.5)||(a>3.3&&a<4.15&&y>-.55&&y<3.1&&z>6.4&&z<10.8);}:(x,y,z)=>{const a=Math.abs(x);return (a<1.5&&y>-1.6&&y<1.7&&z>-10.4&&z<12.4)||(a<15.6&&y>-1.2&&y<.9&&z>-5.6+a*.12&&z<1.1-a*.03)||(a<6.6&&y>-.3&&y<1.3&&z>8.6&&z<12.2)||(a<.4&&y>=1&&y<4.6&&z>7.4&&z<12.4);};
 const nyShips=()=>wingmen.concat(sqShips);
 /* 1. peluru kita sendiri boleh kena kapal kawan */
 function ffCheck(b){if(state!=='play')return false;

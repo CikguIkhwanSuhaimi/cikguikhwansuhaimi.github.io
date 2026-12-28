@@ -4,7 +4,7 @@ const WS={lv:0,hot:0,k:[],q:[],wq:[],tst:0,al:0,fa:120,fat:0,cd:0};
 const WSD=DE?{0:.70,1:.75,2:.85,3:.85,5:.40}:{0:.92,1:1,2:.85,3:.85,4:.90,5:.40,6:.35,7:.55};
 function wsReset(){WS.lv=WS.hot=WS.fat=0;WS.k.length=WS.q.length=WS.wq.length=0;WS.tst=0;WS.fa=rnd(60,160);WS.cd=0;}
 /* di atas kawasan musuh: dari pantai masuk hingga pantai keluar */
-function wsHostile(){if(state!=='play')return false;if(rstate==='bomb')return true;if(rstate==='in')return rs/Math.max(sT,1)>.28;if(rstate==='out')return(rs-sT)/Math.max(routeL-sT,1)<.5;return false;}
+function wsHostile(){if(state!=='play')return false;if(rstate==='bomb'||RD.on)return true;if(rstate==='in')return rs/Math.max(sT,1)>.28;if(rstate==='out')return(rs-sT)/Math.max(routeL-sT,1)<.5;return false;}
 function wsCan(k){return state==='play'&&KRON.v&&WSD[k]!==undefined&&!GOFF.has(k)&&!!CREW[k]&&kbFree(k)&&!rutBz(k)&&!(rutBomb()&&!(RUTA.find(a=>a.k===k)||{}).fx)&&!(BT.run&&BT.run.k===k)&&!(SH&&(SH.k===k||SH.v===k))&&!(CAB&&CAB.k===k)&&!(HELP&&HELP.k===k);}
 const wsHold=k=>!(MD.on&&HELP&&HELP.k===k)&&!(LO.on&&LO.k===k)&&!(RPX.job&&RPX.job.k===k)&&!(k===(DE?0:7)&&(RG.on||RG.j||TRN.on))&&!(k===(DE?1:0)&&(JU.on||JU.wk||TRN.on&&TRN.c==='eng'))&&!(k===(DE?5:6)&&(NV.on||NV.due||TRN.on&&TRN.c==='nav'))&&!(BB.gj&&BB.gj.k===k)&&!(BB.cr&&BB.cr.k===k)&&!(BB.hp&&BB.hp.k===k)&&!!(WS.k[k]&&WS.k[k].on);
 /* arah sekarang yang laras sepatutnya tuju, dan jelingan mata yang mendahului laras */

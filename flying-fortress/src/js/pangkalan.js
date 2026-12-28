@@ -4,7 +4,7 @@
 const pbReady=()=>orOk()&&INT.ok&&(GLB.on||HE.on)&&airfield&&AFX.slots.length>8&&NET.role!=='client';
 const pbCamp=()=>camp||saved||null;
 const pbKey=()=>{const c=pbCamp();return c?[c.th,c.m,c.date,c.kills,(c.fallen||[]).length,(c.holes||[]).length,pbMood(c)].join():'x';};
-function pbWx(){const c=pbCamp(),n=c?(c.m||0)*7+(c.date?Math.floor(c.date/864e5):0):new Date().getDate();const L=['clear','dawn','clear','over','dawn','haze','clear','fog'];return c?L[((n%8)+8)%8]:'dawn';}
+function pbWx(){const c=pbCamp(),n=c?(c.m||0)*7+(c.date?Math.floor(c.date/864e5):0):new Date().getDate();const L=TDW?['clear','dawn','clear','haze','dawn','haze','clear','clear']:['clear','dawn','clear','over','dawn','haze','clear','fog'];return c?L[((n%8)+8)%8]:'dawn';}
 /* bingkai di atas slot: roda utama di (s.x, s.z), kapal menghadap ry */
 function pbPlace(si){const s=AFX.slots[si],a=s.ry,q={x:s.x,z:s.z-WPIV.z};airfield.position.set(-q.x,-AGH(),-q.z);setTilt(TAIL0,0,a);
   if(!PB.g){PB.r=new THREE.Group();PB.g=new THREE.Group();PB.r.add(PB.g);airfield.add(PB.r);PB.r.userData.net=1;}
@@ -28,6 +28,7 @@ function pbOff(){if(!PB.on)return;PB.on=false;PB.g&&(PB.r.visible=false);pbClear
 /* papak konkrit / tanah padat di bawah kapal, bertompok minyak */
 function pbPad(){const W=PB.g;if(!PB.pdT){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');let r=7;const R=()=>(r=(r*9301+49297)%233280)/233280;
     if(DE){g.fillStyle='#6d6248';g.fillRect(0,0,1024,1024);for(let i=0;i<5200;i++){g.fillStyle=['rgba(96,104,58,.30)','rgba(130,116,84,.26)','rgba(76,64,44,.26)'][i%3];g.beginPath();g.ellipse(R()*1024,R()*1024,2+R()*14,1+R()*7,R()*3,0,7);g.fill();}}
+    else if(TDW)dsPaint(g,1024,91);
     else{g.fillStyle='#77797a';g.fillRect(0,0,1024,1024);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=112+R()*18|0;g.fillStyle=`rgb(${v},${v+1},${v+1})`;g.fillRect(x*128+1.5,y*128+1.5,125,125);}for(let i=0;i<9000;i++){const v=R()<.5?70:150;g.fillStyle=`rgba(${v},${v},${v},.13)`;g.fillRect(R()*1024,R()*1024,1+R()*3,1+R()*3);}
       g.strokeStyle='rgba(40,40,40,.35)';g.lineWidth=1.4;for(let i=0;i<14;i++){let x=R()*1024,y=R()*1024;g.beginPath();g.moveTo(x,y);for(let k=0;k<7;k++){x+=(R()-.5)*60;y+=(R()-.5)*60;g.lineTo(x,y);}g.stroke();}}
     const oil=(X,Z,s)=>{const x=512+X/42*1024,y=512+Z/42*1024;for(let i=0;i<9;i++){const q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,'rgba(18,15,12,.30)');q.addColorStop(1,'rgba(18,15,12,0)');g.save();g.translate((R()-.5)*s*1.4,(R()-.5)*s*1.4);g.fillStyle=q;g.beginPath();g.arc(x,y,s,0,7);g.fill();g.restore();}};

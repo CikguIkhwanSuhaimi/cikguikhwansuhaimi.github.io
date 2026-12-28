@@ -58,7 +58,7 @@ if(!DE){const a=RUTA.find(q=>q.k===4);a.p=[[0,.74,10.12],[0,.36,9.75],[0,.22,9.4
   RUTBR[4]=['rest',[[.6,-.1,4.1],3.6,'riba',[0,0,0]],[[-.1,.1,2.4],2.8,'riba',[0,0,0]]];}
 const PJG=[[4,-.71],[6,-.62],[7,-.57],[7.6,-.55],[8,-.54],[8.6,-.50],[9,-.47],[9.6,-.425],[10,-.385],[10.6,-.31]],pjFl=z=>{let i=0;while(i<PJG.length-2&&z>PJG[i+1][0])i++;const A=PJG[i],B=PJG[i+1];return A[1]+(B[1]-A[1])*clamp((z-A[0])/(B[0]-A[0]),0,1);};
 const pjWz=z=>kjS(6.75,7.15,z)*(1-kjS(8.98,9.30,z));
-function pjWalt(R){if(DE||LBR||R.k!==4)return 0;const z=R.p.z;let w=pjWz(z);if(w<=0)return 0;const c=Math.cos(R.by);w*=kjS(.25,.80,Math.abs(c));if(w<=0)return 0;const d=c<0?1:-1;pjCrawl(R,z-d*.12,d,pjFl,.225,.235,1.24,w);return w;}
+function pjWalt(R){if(DE||LB4||R.k!==4)return 0;const z=R.p.z;let w=pjWz(z);if(w<=0)return 0;const c=Math.cos(R.by);w*=kjS(.25,.80,Math.abs(c));if(w<=0)return 0;const d=c<0?1:-1;pjCrawl(R,z-d*.12,d,pjFl,.225,.235,1.24,w);return w;}
 /* Walt duduk di waist semasa takeoff dan landing, dan boleh keluar bila sudah rendah dan tenang */
 const waOut=()=>!DE&&saHome()&&saLow()&&saCalm()&&thL(4)<=1&&!thKn(4)&&state==='play';
 const pjVm=(R,a)=>!DE&&a.k===4?(R.p.z>6.7&&R.p.z<9.3?(TH.near||R.gun&&!R.hw?.95:.52):TH.near?1.5:.85):0;
@@ -89,7 +89,7 @@ function pjBuild(){const g=INT.g,p=g.attributes.position.array;
   /* bangku Frank: tiang di sisi kiri, tapak berengsel terlipat naik bila dia bangun ke kanan */
   {const q=PJ.fc=new THREE.Group();q.position.set(-.185,-.480,-9.46);M(new THREE.BoxGeometry(.36,.020,.34),sk,.180,-.004,0,q);M(new THREE.BoxGeometry(.335,.028,.315),ln,.180,.020,0,q);M(new THREE.CylinderGeometry(.010,.010,.35,10).rotateX(Math.PI/2),sk,0,-.004,0,q);ACT[0].W.add(q);M(new THREE.CylinderGeometry(.018,.020,.245,12),sk,-.195,-.600,-9.46,T);M(new THREE.CylinderGeometry(.060,.068,.012,16),sk,-.195,-.715,-9.46,T);}
   {const q=PJ.dc=new THREE.Group();q.position.set(.070,-.482,-1.22);M(new THREE.BoxGeometry(.31,.022,.25),sk,-.155,-.011,0,q);M(new THREE.BoxGeometry(.285,.030,.225),ln,-.155,.010,0,q);M(new THREE.CylinderGeometry(.010,.010,.262,10).rotateX(Math.PI/2),sk,0,-.011,0,q);ACT[0].W.add(q);M(new THREE.CylinderGeometry(.020,.022,.40,12),sk,.085,-.68,-1.22,T);M(new THREE.CylinderGeometry(.070,.078,.014,16),sk,.085,-.873,-1.22,T);M(new THREE.BoxGeometry(.018,.10,.12),sk,.092,-.475,-1.22,T);}
-  const T0=T;{const T=LBR?new THREE.Group():T0;   /* B-24: ekor ada turret dengan kerusi sendiri (lb_tail.py) */
+  const T0=T;{const T=LB4?new THREE.Group():T0;   /* B-24: ekor ada turret dengan kerusi sendiri (lb_tail.py) */
   for(const x of[-.115,.115]){M(new THREE.BoxGeometry(.135,.050,.20),ln,x,-.180,10.27,T);M(new THREE.BoxGeometry(.145,.014,.21),st,x,-.211,10.27,T);for(const z of[10.20,10.34])M(new THREE.CylinderGeometry(.010,.010,.17,8),st,x,-.295,z,T);}
   const D=PJ.sd=new THREE.Group();M(new THREE.CylinderGeometry(.115,.105,.040,24),ln,0,0,0,D).scale.z=.80;M(new THREE.CylinderGeometry(.108,.108,.012,24),st,0,-.026,0,D).scale.z=.80;D.position.set(0,.115,10.165);T.add(D);PJ.po=M(new THREE.CylinderGeometry(.017,.017,1,10),st,0,0,10.165,T);M(new THREE.CylinderGeometry(.026,.026,.10,12),st,0,-.335,10.165,T);
   /* sekatan di atas roda ekor: dahulu kelihatan kulit luar sirip */
@@ -100,7 +100,7 @@ function pjStep(dt){nrStep(dt);if(!INT.g||!KRON.v||!ACT.length)return;if(DE&&!PJ
     ryStep(dt);bbStep(dt);}
   if(state==='play'&&NET.role!=='client'){if(PJ.sp!==state){PJ.sp=state;PJ.said={};}const sy=(id,m,d)=>{if(!PJ.said[id]){PJ.said[id]=1;TH.cq.push({t:d||.1,k:-1,m});}};
     if(DE){if(PJ.cu>.02&&PJ.cu<.2&&(PJ.lc||0)<PJ.cu&&!TH.near)sy('in','Otto: Going down into the gondola. Mind your boots, boys.');if(PJ.cu>=1&&(PJ.lc||0)<1&&!TH.near)sy('ok','Otto: I am on my belly. Looking aft and down.');if(PJ.cu<.98&&(PJ.lc||0)>=.98&&!TH.near&&!R_gun(1))sy('up','Otto: Coming up. Somebody move his feet.');PJ.lc=PJ.cu;}
-    else{const R=hdBrain(4),z=R.p.z;if(z>5.6&&z<6.6&&R.to<.5&&!TH.near)sy('in',LBR?'Walt: Going back to the tail turret. See you boys at home.':'Walt: Crawling back to the tail. See you boys at home.');if(z>10.05&&(PJ.lz||0)<=10.05&&PJ.said.in&&!TH.near)sy('ok','Walt: Tail position. Guns are up.');if(z<9.3&&(PJ.lz||0)>=9.3&&R.to>4&&!TH.near)sy('up','Walt: Coming out of the tail. It is colder than I remembered.');PJ.lz=z;}}else PJ.sp=state;}
+    else{const R=hdBrain(4),z=R.p.z;if(z>5.6&&z<6.6&&R.to<.5&&!TH.near)sy('in',LB4?'Walt: Going back to the tail turret. See you boys at home.':'Walt: Crawling back to the tail. See you boys at home.');if(z>10.05&&(PJ.lz||0)<=10.05&&PJ.said.in&&!TH.near)sy('ok','Walt: Tail position. Guns are up.');if(z<9.3&&(PJ.lz||0)>=9.3&&R.to>4&&!TH.near)sy('up','Walt: Coming out of the tail. It is colder than I remembered.');PJ.lz=z;}}else PJ.sp=state;}
 const R_gun=k=>{const R=hdBrain(k);return!!(R&&R.gun);};
 
 /* ================= RAY: dua senapang pipi, seorang penembak =================

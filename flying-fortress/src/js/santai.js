@@ -8,7 +8,7 @@ const saCalm=()=>state==='play'&&!TH.near&&!TH.wr&&!rutBomb()&&flakRate<.5;
 /* pecahan perjalanan pulang; pantai sendiri dilepasi di fc */
 const saF=()=>rstate==='finish'?1:rstate==='out'?(rs-sT)/Math.max(routeL-sT,1):-1,saC=()=>clamp((rcum[3]-sT)/Math.max(routeL-sT,1)||0,.42,.66);
 /* seluruh kumpulan turun bersama selepas pantai: kedudukan relatif tidak berubah, hanya tanah yang mendekat */
-function saSink(dt){if(NET.role==='client'||climbV>0||SG.on||!saCalm()&&AL>3400||saF()<0){SA.dv=0;return 0;}const a=saC()-.02,f=saF(),b=a+(1-a)*.40;if(f<a)return SA.dv=0;const lo=weather==='over'||weather==='fog'?3420:2620,to=5500+(lo-5500)*kjS(a,b,f),d=clamp((AL-to)*.6,0,140);SA.dv+=(d-SA.dv)*Math.min(1,dt*.8);return SA.dv*dt;}
+function saSink(dt){if(tdLow()||NET.role==='client'||climbV>0||SG.on||!saCalm()&&AL>3400||saF()<0){SA.dv=0;return 0;}const a=saC()-.02,f=saF(),b=a+(1-a)*.40;if(f<a)return SA.dv=0;const lo=weather==='over'||weather==='fog'?3420:2620,to=5500+(lo-5500)*kjS(a,b,f),d=clamp((AL-to)*.6,0,140);SA.dv+=(d-SA.dv)*Math.min(1,dt*.8);return SA.dv*dt;}
 /* laluan bola: keluar melalui pintu di belakang, bukan menembusi kubah */
 if(DE){const a=RUTA.find(q=>q.k===1);a.p.push([.08,.30,2.02]);a.f.push(-.655);a.s.lepak=a.p.length-1;}
 function saStations(){if(DE&&KRST[1])KRST[1].lepak={p:[.10,-.655,2.10],ry:0,po:'duduk',s:KRSC[1],dk:1};}

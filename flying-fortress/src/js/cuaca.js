@@ -20,7 +20,7 @@ function cuStep(dt){dt=Math.min(dt,.05);const fly=state==='play'||((state==='tak
   const holes=Math.min(1.2,holeS.length*.02),frz=T<0;
   const iw=!fly||!frz?0:clamp(.16+.34*clamp(-T/28,0,1)+CU.in*.62+(weather==='night'||weather==='dawn'?.12:0)+holes*.10,0,.80);
   CU.ice+=clamp(iw-CU.ice,-dt*(frz?.006:.05),dt*(.0035+CU.in*.030));
-  const ground=state==='takeoff'||state==='landing',rain=weather==='fog'?.45:weather==='over'?.62:weather==='haze'?.06:weather==='dawn'?.14:0,ww=(ground||fly)&&T>-4?clamp(rain*(AL<3300?1:0)+CU.in*.55,0,1)*clamp((T+4)/5,0,1):0;
+  const ground=state==='takeoff'||state==='landing',rain=weather==='fog'?.45:weather==='over'?.62:weather==='haze'?.06:weather==='dawn'?.14:0,dry=TDW&&(ground||RD.prac||tlKm<900||RD.on),ww=/* Cyrenaica musim panas: tiada hujan */dry?0:(ground||fly)&&T>-4?clamp(rain*(AL<3300?1:0)+CU.in*.55,0,1)*clamp((T+4)/5,0,1):0;
   {const r=RB.rn>.1&&T>(JV?-9:-4)?/* arus naik tropika membawa titisan air sejuk lampau setinggi ini */RB.rn:0;if(r>ww)CU.wet=Math.max(CU.wet,Math.min(r,CU.wet+dt*.6));}CU.wet+=(ww-CU.wet)*Math.min(1,dt*(ww>CU.wet?.5:.16));CU.ct+=dt*clamp((P.v||SPEED||0)/70,.05,1.25);
   if(REAL.on&&CUG1.has(cur)){CU.wk=Math.min(1,CU.wk+dt*.011*(1+CU.in*2));if(heat>.4)CU.wk=Math.max(0,CU.wk-dt*.03*heat);frost=CU.ice*CU.wk*1.25;}else if(!REAL.on)CU.wk+=((RUT.on?.55:1)-CU.wk)*Math.min(1,dt*.3);
   CUU.uCr.value=RUT.on||walk||REAL.on?1:0;   /* dari dalam, kaca jernih (He 111 dulu berkabus kelabu di depan sight) */

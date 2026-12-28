@@ -1,0 +1,8 @@
+import json
+exec(open('/tmp/lo3.py').read().split("\njson.dump(")[0])
+H=C[0][1]
+def G(m,o,al=210):return H.replace("camp.date=TDDAY[4];camp.m=4","camp.date=TDDAY[%d];camp.m=%d"%(m,m)).replace("launch(camp.offers[0]","launch(camp.offers[%d]"%o).replace("rs=sT-99;","rs=%s;"%("sT-99" if m==4 else "7"))
+FX="JSON.stringify([...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return r.width>innerWidth*.9&&r.height>innerHeight*.9&&c.display!=='none'&&+c.opacity>.05&&(c.backgroundColor!=='rgba(0, 0, 0, 0)'||c.backgroundImage!=='none');}).map(e=>e.id+' '+getComputedStyle(e).opacity+' '+getComputedStyle(e).backgroundColor))"
+C=[["pr",G(3,0)+";return INF()"],["pr1",C[1][1].split('ext=true')[0]+"setTurret(2,false);SIM(700);return INF()+"+FX],["prtgt","let n=0;while(GD(),!RD.A.some(T=>T.pr&&T.kind==='truck'&&T.m.position.z>-200)&&n++<2600)SIM(1);const T=RD.A.find(T=>T.pr&&T.m.position.z>-200);if(T)LKK(T,9,5,14);return n+INF()"],["prref","window.__cam=null;let n=0;while(GD(),!(RD.S>RD.aim.s-420)&&n++<4000)SIM(1);const p=WORLD.localToWorld(new THREE.Vector3(RD.aim.x,-AL+4,-(RD.aim.s-RD.S)));LKK(p,60,60,170);return n+INF()"],["prx","window.__cam=null;ext=true;extYaw=.7;extPitch=.12;SIM(60);return INF()"],["prtail","ext=false;setTurret(4,false);SIM(560);return INF()+' '+bombPct+' '+RD.py"],
+["hill",G(4,2)+";GD();return INF()+TGT[mis.t].n"],["hill1","ext=true;extYaw=.15;extPitch=.1;let n=0;while(GD(),!(RD.S>RD.aim.s-3200)&&n++<4000)SIM(1);return INF()"],["hill2","ext=false;setTurret(5,false);let n=0;while(GD(),!(RD.S>RD.aim.s-900)&&n++<4000)SIM(1);return INF()"],["fx","SIM(120);return "+FX]]
+json.dump(C,open('/tmp/lo4.json','w'))

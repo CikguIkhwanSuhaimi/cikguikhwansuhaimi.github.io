@@ -85,17 +85,17 @@ function update(dt){
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
   if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${DE?Math.max(0,Math.round(AL/10)*10).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')+' ft'} · ${DE?Math.round((state==='takeoff'?tkV:landV)*3.6)+' km/h':Math.round((state==='takeoff'?tkV:landV)*2.237)+' mph'}`;if(ae.textContent!==tx)ae.textContent=tx;}
-  if(state==='down'&&RM.on)rmStep(dt);else if(state==='down'&&(WD.on||WD.pend)){if(WD.on)wdStep(dt);}else if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(!sgDownStep(dt)){if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}}
+  if(state==='down'&&RM.on)rmStep(dt);else if(state==='down'&&(WD.on||WD.pend)){if(WD.on)wdStep(dt);}else if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(!(RD.on?rdDown():sgDownStep(dt))){if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}}
   if(state==='play'&&rstate==='finish'&&!CL){AL-=saSink(dt);if(cruiseGround)ground.position.y=-Math.max(300,AL);}
   if(state==='play'&&rstate!=='finish'&&!CL){
-    AL-=P.sink*dt*4+saSink(dt);
-    if(AL<3300&&alWarn<1&&(P.sink>1.5||SG.on)){alWarn=1;radio('Pilot: We are losing altitude too fast. Passing eleven thousand.');}
-    if(AL<1800&&alWarn<2&&P.sink>.5&&!DTS.w&&NET.role){alWarn=2;radio('Pilot: We will never make the field like this. Prepare to ditch.');show('CRITICAL ALTITUDE');}
-    if(AL<400)dtDown();
-    if(climbV>0&&AL>=5500){AL=5500;climbV=0;alWarn=0;radio(pick(['Pilot: Level at eighteen thousand. Oxygen check, everyone.','Pilot: Bombing altitude. Leveling off. Check your oxygen.']));}
-    if(cruiseGround)ground.position.y=-Math.max(300,AL);
+    if(!RD.on)AL-=P.sink*dt*4+saSink(dt);
+    if(!tdLow()&&AL<3300&&alWarn<1&&(P.sink>1.5||SG.on)){alWarn=1;radio('Pilot: We are losing altitude too fast. Passing eleven thousand.');}
+    if(!tdLow()&&AL<1800&&alWarn<2&&P.sink>.5&&!DTS.w&&NET.role){alWarn=2;radio('Pilot: We will never make the field like this. Prepare to ditch.');show('CRITICAL ALTITUDE');}
+    if(AL<(tdLow()?120:400)&&!RD.on)dtDown();
+    if(climbV>0&&AL>=CRZ()){AL=CRZ();climbV=0;alWarn=0;if(tdLow()){if(!TGT[mis.t].prac)rdSay('level',1);}else radio(pick(['Pilot: Level at eighteen thousand. Oxygen check, everyone.','Pilot: Bombing altitude. Leveling off. Check your oxygen.']));}
+    if(cruiseGround)ground.position.y=-Math.max(tdLow()?8:300,AL);
   }
-  GALT.value=Math.max(0,AL*.8);evStep(dt);frmStep(dt);sgStep(dt);nyStep(dt);vgStep(dt);egStep(dt);sqStep(dt);sqCrew(dt);s3Step(dt);p51Lod();debrStep(dt);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
+  GALT.value=Math.max(0,AL*.8);evStep(dt);frmStep(dt);sgStep(dt);nyStep(dt);vgStep(dt);egStep(dt);sqStep(dt);sqCrew(dt);rdStep(dt);s3Step(dt);p51Lod();debrStep(dt);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
   updateBullets(dt);
   updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);

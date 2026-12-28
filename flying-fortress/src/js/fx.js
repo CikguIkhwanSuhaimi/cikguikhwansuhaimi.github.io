@@ -144,7 +144,7 @@ function updateBullets(dt){
           const r=f.r,ai=b.team!=='p'&&!(b.owner&&b.owner.kind==='escort');
           if(segDist2(b.prev,b.pos,f.m.position)<r*r&&(!ai||figHit(b.prev,b.pos,f))){hitFighter(f,b);dead=true;break;}
         }
-        if(!dead&&b.team==='p')dead=ffCheck(b);
+        if(!dead&&b.team==='p')dead=ffCheck(b);if(!dead&&RD.on&&rdLowOn())dead=rdHit(b);
       }
     }
     if(dead){b.mesh.visible=false;bpool.push(b);bullets.splice(i,1);}

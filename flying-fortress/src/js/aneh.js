@@ -62,7 +62,7 @@ function mcStep(dt){if(MC.on){if(!(RUT.on&&RUT.k===RGK)&&!TRN.on&&(MC.ai-=dt)<=0
 function pgTry(dt){if(PGY.on||PGY.done||state!=='play'||NET.role)return;for(const w of wingmen){const m=w.mv;if(!m||m.ck||w.state!=='form'||m.t<m.T*.4)continue;m.ck=1;const o=wingmen.filter(q=>q!==w&&q.ok&&q.state==='form'&&!q.mv).sort((a,b)=>a.m.position.distanceToSquared(w.m.position)-b.m.position.distanceToSquared(w.m.position))[0];if(!o)continue;
     if(!pgGo.f&&Math.random()>.012+.05*Math.min(1,CU.tb||0)+(w.hp<60?.03:0)+(w.e.some(v=>v<=0)?.02:0))continue;pgStart(o,w);return;}}
 const pgGo={f:0};
-const PGO=DE?new V3(-.5,-2.15,1.1):JV&&LBR?new V3(-.7,-3.0,1.3):new V3(-1.0,-2.75,1.3);
+const PGO=DE?new V3(-.5,-2.15,1.1):LB4?new V3(-.7,-3.0,1.3):new V3(-1.0,-2.75,1.3);
 function pgStart(a,b){Object.assign(PGY,{on:true,done:1,a,b,t:0,ph:'in',c:rnd(5,8),n:0,v:new V3(0,0,0),r:0,s0:b.m.position.clone().sub(a.m.position)});b.mv=null;pgSet(b);radio(DE?'Hans: He is sliding under him! Pull up! Pull up!':'Eddie: He is sliding under him! Pull up! Pull up!');}
 const pgSet=T=>{T.state='lost';T.pg=1;T.soft=true;T.ok=false;T.t=0;T.vel.set(0,0,0);T.cause='stuck';T.endk='pow';};
 function pgHit(){pgSet(PGY.a);const a=PGY.a,b=PGY.b,p=a.m.position;PGY.ph='on';PGY.t=0;stats.lost+=2;tlAdd(`${b.name} and ${a.name} collide and stick together`);show(`${a.name} and ${b.name} are stuck together!`);b.cause='collided and stuck to '+a.name;a.cause='collided and stuck to '+b.name;

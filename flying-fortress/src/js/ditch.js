@@ -175,7 +175,7 @@ function dtStep(dt){DTS.al-=dt;const nd=wtLive()<=(DE?1:2)&&P.sink>.4&&(rstate==
   const w=sgWhere(),hm=wtHome(),rc=wtReach();
   if(w==='sea'){if(!DTS.w&&AL<2300&&rc<hm){DTS.w={name:'our ship',self:1,sv:0,ss:'none',ok:false};SOS.q=DTS.w;SOS.t=0;if(RG.j&&!RG.on)RG.j=null;radio('Pilot: We are not going to make it. Prepare to ditch. Radio, send our position.');show('PREPARE TO DITCH');tlAdd('Preparing to ditch');}
     else if(DTS.w&&rc>hm*1.15&&!DTS.up){DTS.up=1;radio('Pilot: She is holding better now. We may still make it.');}}
-  else if(AL<950)sgBailOrder('low');}
+  else if(AL<950&&!tdLow())sgBailOrder('low');}
 function dtDown(){if(sgWhere()==='sea')loseP('ditch');else sgBailOrder('low');}
 /* latihan tamat: markah ikut siapa yang selamat dan pegangan */
 function dtTrn(r){const n=WD.M.filter(m=>m.lost).length,b=(WD.br[0]>0)+(WD.br[1]>0);TRN.sc=n?1:r.you!=='rescued'?1:b===2&&WD.fl>0?3:2;TRN.txt=`${WD.n-n} of ${WD.n} in the raft, ${r.you==='rescued'?(JV?'found by the Catalina':'found by the rescue boat'):JV?'the Catalina never saw you':'the boat never saw you'}`;trnEnd();}

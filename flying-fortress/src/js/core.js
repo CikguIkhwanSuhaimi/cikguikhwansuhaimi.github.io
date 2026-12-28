@@ -1,4 +1,4 @@
-const VER=218,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=219,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -13,9 +13,9 @@ const DE=(()=>{try{let f=localStorage.getItem(FACK);
     localStorage.setItem(FACK,f);}
   return f==='de';}catch(e){return false;}})();
 /* barisan USAAF kedua: 'mal' = Malaya & Borneo 1942 (B-17E dari Jawa), simpanan kempen sendiri. Ditetapkan semasa boot seperti fraksi */
-const FRNK='kubuFront1',LBR=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='bor';}catch(e){return false;}})(),JV=LBR||!DE&&(()=>{try{return localStorage.getItem(FRNK)==='mal';}catch(e){return false;}})(),THID=DE?'bob':LBR?'bor':JV?'mal':'eur',FCID=DE?'de':LBR?'lb':JV?'my':'us';   /* LBR = Borneo 1944-45 dengan B-24D: berkongsi medan Asia dengan JV, kapal dan tarikh sendiri */
-const HH=k=>DE||k===2||k===3||k===6||k===7||JV&&k===5;   /* senapang yang dipegang dengan tangan */
-const GOFF=new Set(DE?[4,6,7]:LBR?[7]:[]);   /* slot turret tiada dalam He 111 */
+const FRNK='kubuFront1',LBR=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='bor';}catch(e){return false;}})(),TDW=!DE&&(()=>{try{return localStorage.getItem(FRNK)==='plo';}catch(e){return false;}})(),LB4=LBR||TDW,JV=LBR||!DE&&(()=>{try{return localStorage.getItem(FRNK)==='mal';}catch(e){return false;}})(),THID=DE?'bob':LBR?'bor':TDW?'plo':JV?'mal':'eur',FCID=DE?'de':LBR?'lb':TDW?'td':JV?'my':'us',NCH=JV||TDW;   /* TDW = Tidal Wave 1943: kapal B-24D (LB4) tetapi medan Eropah selatan; NCH = tiada turret dagu, senapang hidung dipegang tangan */   /* LBR = Borneo 1944-45 dengan B-24D: berkongsi medan Asia dengan JV, kapal dan tarikh sendiri */
+const HH=k=>DE||k===2||k===3||k===6||k===7||NCH&&k===5;   /* senapang yang dipegang dengan tangan */
+const GOFF=new Set(DE?[4,6,7]:LB4?[7]:[]);   /* slot turret tiada dalam He 111 */
 const ENGN=i=>DE?(i<2?'The left engine':'The right engine'):'Number '+(i+1),ENGU=i=>DE?(i<2?'Left engine':'Right engine'):'Engine '+(i+1);
 const EGK=DE?1:0,EGN=DE?'Otto':'Hank',EGR='Hank',EGI=DE?[0,2]:[0,1,2,3];
 const stnOn=()=>RG.on||NV.on||JU.on||MD.on||OV.on||CDF.on||WT.on||UT.on;   /* mana-mana panel stesen sedang terbuka */
@@ -69,7 +69,13 @@ const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex('rgba(255,250,2
 sun.position.copy(sunDir).multiplyScalar(5000);sun.scale.set(1500,1500,1);scene.add(sun);
 
 /* tanah jauh */
+/* padang gurun Cyrenaica: pasir, batu kapur, semak onta dan jejak tayar; petak boleh disambung di semua tepi */
+function dsPaint(g,N,sd,trk){const R=srand(sd),wr=(x,y,r,f)=>{for(const a of[0,-N,N])for(const e of[0,-N,N])if(x+a>-r&&x+a<N+r&&y+e>-r&&y+e<N+r)f(x+a,y+e);};g.fillStyle='#bfa274';g.fillRect(0,0,N,N);
+  for(let k=0;k<70;k++){const x=R()*N,y=R()*N,r=N*(.05+R()*.14),q=['208,180,132','170,138,94','198,164,114','156,128,90'][(R()*4)|0];wr(x,y,r,(a,e)=>{const h=g.createRadialGradient(a,e,0,a,e,r);h.addColorStop(0,`rgba(${q},.5)`);h.addColorStop(1,`rgba(${q},0)`);g.fillStyle=h;g.fillRect(a-r,e-r,r*2,r*2);});}
+  for(let k=0;k<N*4;k++){const x=R()*N,y=R()*N,t=R();g.fillStyle=t<.4?'rgba(104,88,58,.45)':t<.8?'rgba(228,206,164,.40)':'rgba(108,102,64,.6)';g.beginPath();g.arc(x,y,.5+R()*1.6,0,6.3);g.fill();}
+  if(trk)for(let k=0;k<6;k++){const y=R()*N,q=R()*6,v=k%2;g.strokeStyle='rgba(120,94,60,.38)';g.lineWidth=1.3;for(const o of[-1.6,1.6]){g.beginPath();for(let x=0;x<=N;x+=16){const z=y+o+Math.sin(x/N*6.283+q)*34;v?g.lineTo(z,x):g.lineTo(x,z);}g.stroke();}}}
 const GROUND_REP=4;const groundTex=(function(){
+  if(TDW){const c=document.createElement('canvas');c.width=c.height=1024;dsPaint(c.getContext('2d'),1024,29,1);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);t.anisotropy=8;return t;}
   /* desa dari dekat (petak 960 m): ladang tak sekata dengan pagar semak; tiada garis bersilang rawak yang terputus di tepi petak */
   const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),R=Math.random;
   const cols=['#5f7a47','#668048','#74854f','#7f8557','#56703f','#8a8559','#4f6a3d','#6a7f4c'],F=[];

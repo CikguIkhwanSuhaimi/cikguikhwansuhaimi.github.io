@@ -27,13 +27,14 @@ function voiceLineTTS(msg){
   speechSynthesis.speak(u);
 }
 var VOX={st:0,idx:null,buf:{},busy:0};
-function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/';fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx=j;return Promise.all(Object.keys(j).map(k=>fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VOX.buf[k]=buf;}).catch(()=>{})));}).then(()=>{voxMerge();VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
-/* pek suara tambahan "Nama_x": sambung ke penimbal penutur asal, ofset idx dianjak */
-function voxMerge(){for(const k of Object.keys(VOX.buf).sort()){const m=k.match(/^(.+)_(x|c|n)$/);if(!m)continue;const b=m[1],A=VOX.buf[b],X=VOX.buf[k];
-  if(A&&X&&VOX.idx[b]){const N=AC.createBuffer(1,A.length+X.length,A.sampleRate);N.getChannelData(0).set(A.getChannelData(0),0);N.getChannelData(0).set(X.getChannelData(0),A.length);
-    const d=A.length/A.sampleRate;for(const t in VOX.idx[k])VOX.idx[b][t]=[VOX.idx[k][t][0]+d,VOX.idx[k][t][1]];VOX.buf[b]=N;}
-  else if(X){VOX.buf[b]=X;VOX.idx[b]=VOX.idx[k];}
-  delete VOX.buf[k];delete VOX.idx[k];}}
+/* suara kru disimpan sebagai PCM 16-bit pada 12 kHz: penapis radio memotong di 2.7 kHz, jadi tiada yang hilang. Dulu dua jam suara disimpan sebagai float 48 kHz (~1.4 GB, dan dua kali ganda semasa disambung).
+   VOX.buf[penutur] = senarai pek; idx = [mula, lama, nombor pek]. Penimbal bunyi dibina hanya untuk ayat yang sedang disebut. */
+const VXR=12000;
+function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/',O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let cx=AC;try{if(O)cx=new O(1,1,VXR);}catch(e){}
+  fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx={};const Q=Object.keys(j).filter(k=>TDW||!/_t$/.test(k)).sort((a,b)=>/_/.test(a)-/_/.test(b)),one=()=>{const k=Q.shift();if(!k)return Promise.resolve();return fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>cx.decodeAudioData(b,ok,no))).then(buf=>{const f=buf.getChannelData(0),d=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=f[i];d[i]=v>1?32767:v<-1?-32767:v*32767;}
+      const b=k.replace(/_(x|c|n|t)$/,''),P=VOX.buf[b]||(VOX.buf[b]=[]),I=VOX.idx[b]||(VOX.idx[b]={}),n=P.push({d,r:buf.sampleRate})-1;for(const t in j[k])if(!I[t]||b!==k)I[t]=[j[k][t][0],j[k][t][1],n];}).catch(()=>{}).then(one);};return Promise.all([one(),one(),one()]);}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
+/* satu ayat = satu penimbal kecil; pulangkan [penimbal, [[mula, lama]..]] */
+function voxClip(sp,L){const P=VOX.buf[sp],r=P[0].r,S=[];let n=0;for(const[o,d,q]of L){const p=P[q||0],a=Math.max(0,Math.floor(o*p.r)),b=Math.min(p.d.length,Math.ceil((o+d)*p.r));S.push([p.d,a,b,n]);n+=b-a+60;}const B=AC.createBuffer(1,Math.max(1,n),r),D=B.getChannelData(0);for(const[d,a,b,m]of S)for(let i=a;i<b;i++)D[m+i-a]=d[i]/32767;return[B,S.map(q=>[q[3]/r,(q[2]-q[1])/r])];}
 const VALIAS=DE?{'Anton':'Pilot','Air-Sea Rescue':'Messerschmitt','Observer':'Karl','Bombardier':'Karl','Navigator':'Karl','Intercom':'Willi','Escort':'Messerschmitt'}:{'Fortress 1':'Pilot','Liberator 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
 function voxKeys(I,t){
   if(I[t])return[t];
@@ -56,7 +57,7 @@ function voxSeg(I,t){const w=t.split(/\s+/).filter(Boolean),n=w.length;if(!n||n>
   for(let i=0;i<n;i++){if(!best[i])continue;for(let j=Math.min(n,i+32);j>i;j--){const k=w.slice(i,j).join(' ');if(I[k]&&(!best[j]||best[j].length>best[i].length+1))best[j]=best[i].concat([k]);}}
   return best[n]&&best[n].length<=6?best[n]:null;}
 function voxSay(sp,t){
-  const I=VOX.idx&&VOX.idx[sp],B=VOX.buf[sp];if(!I||!B){(VOX.miss=VOX.miss||[]).push(sp+'|'+t);return false;}
+  const I=VOX.idx&&VOX.idx[sp],B0=VOX.buf[sp];if(!I||!B0){(VOX.miss=VOX.miss||[]).push(sp+'|'+t);return false;}
   const ks=voxKeys(I,t);if(!ks){(VOX.miss=VOX.miss||[]).push(sp+'|'+t);return false;}VOX.hit=(VOX.hit||0)+1;
   const now=AC.currentTime;if(now<VOX.busy-6)return true;
   const tense=P.hp<60||CREW.some(g=>g.gugup>1),rate=tense?1.07:1;
@@ -70,8 +71,8 @@ function voxSay(sp,t){
   vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(vo);vo.connect(master);
   // dropout / fading seperti sinyal lemah
   const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.25,t);vg.gain.linearRampToValueAtTime(.55+Math.random()*.25,t+.02);vg.gain.linearRampToValueAtTime(1.25,t+.05+Math.random()*.06);}
-  for(const k of ks){const [o,d]=I[k];const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
-  fcTalk(sp,T0,T1,B,ks.map(k=>I[k]),rate);
+  const[B,SG0]=voxClip(sp,ks.map(k=>I[k]));for(const[o,d]of SG0){const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
+  fcTalk(sp,T0,T1,B,SG0,rate);
   VOX.busy=at+.3;
   // statik: hiss berterusan + retak
   if(noiseBuf){const ns=AC.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;const nb=AC.createBiquadFilter();nb.type='bandpass';nb.frequency.value=2000;nb.Q.value=.6;const ng=AC.createGain();ng.gain.value=.085;
@@ -122,7 +123,7 @@ function radio(msg){
   if(state==='menu'||SQ.mute||(NY.mute>0&&state==='play')||lpMute(String(msg)))return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
-  if(JV&&!jvTx(String(msg)))return;
+  if((JV||TDW)&&!(JV?jvTx:tdTx)(String(msg)))return;
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
   msg=deTx(msg);const d=document.createElement('div');{const t=escW(subFix(msg)),q=t.match(/^([^:]{2,22}): (.*)$/);if(q){const b=document.createElement('b');b.textContent=q[1];d.append(b,q[2]);}else d.textContent=t;}radioEl.appendChild(d);
   while(radioEl.children.length>3)radioEl.removeChild(radioEl.firstChild);
