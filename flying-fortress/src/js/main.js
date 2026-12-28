@@ -85,7 +85,7 @@ function update(dt){
   if(state==='landing'){P.v=landV;P.sink=0;updateLanding(dt);}
   if(state==='takeoff'&&!CL){P.v=tkV;P.sink=0;updateTakeoff(dt);}
   if(state==='takeoff'||state==='landing'){const ae=$('altl');const tx=`ALT ${DE?Math.max(0,Math.round(AL/10)*10).toLocaleString('en-US')+' m':Math.max(0,Math.round(AL*3.2808/10)*10).toLocaleString('en-US')+' ft'} · ${DE?Math.round((state==='takeoff'?tkV:landV)*3.6)+' km/h':Math.round((state==='takeoff'?tkV:landV)*2.237)+' mph'}`;if(ae.textContent!==tx)ae.textContent=tx;}
-  if(state==='down'&&(WD.on||WD.pend)){if(WD.on)wdStep(dt);}else if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(!sgDownStep(dt)){if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}}
+  if(state==='down'&&RM.on)rmStep(dt);else if(state==='down'&&(WD.on||WD.pend)){if(WD.on)wdStep(dt);}else if(state==='down'){downT+=dt;downRoll+=downSign*dt*(0.5+downT*0.4);P.v=40;P.sink=35;shake=Math.max(shake,.4);if(!sgDownStep(dt)){if(downT>2.2)$('fade').style.opacity=1;if(downT>4.2)endMission('down');}}
   if(state==='play'&&rstate==='finish'&&!CL){AL-=saSink(dt);if(cruiseGround)ground.position.y=-Math.max(300,AL);}
   if(state==='play'&&rstate!=='finish'&&!CL){
     AL-=P.sink*dt*4+saSink(dt);

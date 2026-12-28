@@ -760,7 +760,7 @@ function endMission(kind){juHome();
   if(endless){$('clr').style.display='none';$('hurt').style.opacity=0;if(kind==='down'||kind==='neut')endlessDebrief('down');else showShuttle(kind);return;}
   $('clr').style.display='none';$('hurt').style.opacity=0;
   const lostP=kind==='down'||kind==='neut',WH=(SG.res&&SG.res.where)||'occ',ditch=lostP&&dnCause==='ditch'&&kind!=='neut';
-  const wr=ditch?WD.res:null;WD.res=null;const cFate=i=>kind==='neut'?'interned':wr?wr.f(i):ditch?(Math.random()<.8?'rescued':'lost'):sgFate(WH);
+  const wr=ditch?WD.res:RM.res;WD.res=RM.res=null;const cFate=i=>kind==='neut'?'interned':wr?wr.f(i):ditch?(Math.random()<.8?'rescued':'lost'):sgFate(WH);
   const acc=stats.shots?Math.round(100*stats.hits/stats.shots):0;
   const wk=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+g.kills,0),0);
   const wc=wingmen.reduce((a,w)=>a+w.gunners.reduce((b,g)=>b+(g.claims||0),0),0);

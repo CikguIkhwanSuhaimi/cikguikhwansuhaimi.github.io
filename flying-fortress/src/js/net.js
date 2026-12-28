@@ -253,7 +253,7 @@ function netTick(dt){
 
 /* senapang pandangan pertama dilukis selepas dunia (depth dikosongkan) supaya tak menembusi badan kapal sendiri */
 let _ltT=0;
-function renderMain(){mzDraw();if(!GX.ok){renderScn();return;}gxPre();lgPre();gxVapCam();gxSsr();byStep();rbPre();renderScn();rbPost();gxPost();gxAfter();}
+function renderMain(){if(RM.on&&state!=='down')rmStop();if(RMK.on){rmDraw();return;}mzDraw();if(!GX.ok){renderScn();return;}gxPre();lgPre();gxVapCam();gxSsr();byStep();rbPre();renderScn();rbPost();gxPost();gxAfter();}
 function renderScn(){
   if(!((GLB.on||HE.on)&&FPV&&barrels.visible&&!ckOn)){renderer.render(scene,camera);return;}
   barrels.traverse(o=>o.layers.set(1));

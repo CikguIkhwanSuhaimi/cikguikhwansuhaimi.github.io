@@ -79,11 +79,11 @@ function sgDownStep(dt){
   if(Math.random()<dt*1.6&&J.crew<7){J.crew++;spawnChutes(new V3(rnd(-8,8),rnd(-4,2),rnd(-6,10)),1);}
   if(Math.random()<dt*25){spawnPart('fire',rnd(-6,6),0,rnd(-3,3),0,rnd(0,2),0,3,3,.4,SPEED);spawnPart('smoke',rnd(-6,6),0,rnd(-3,3),0,rnd(1,3),0,4,12,3,SPEED);}
   if(J.t>11){$('fade').style.opacity=1;}
-  if(J.t>13.5){SG.jump=null;if(b)b.style.display='none';endMission('down');}
+  if(J.t>13.5&&!(LBR&&RKP&&!RM.ld&&!NET.role&&J.t<24)){SG.jump=null;if(b)b.style.display='none';if(rmCan()&&sgWhere()==='occ')rmStart();else endMission('down');}
   return true;}
 function sgJump(){SG.wantJump=false;document.body.classList.add('bail');const b=$('bailbtn');if(b)b.style.display='none';
   const T=TURRETS[cur],p=new V3(T.p[0],T.p[1],T.p[2]);
-  SG.jump={t:0,p,v:new V3(p.x<0?-4:p.x>0?4:0,-2,0),chute:false,crew:0};tlAdd('Bailed out');
+  if(LBR&&!NET.role)rmLoad();SG.jump={t:0,p,v:new V3(p.x<0?-4:p.x>0?4:0,-2,0),chute:false,crew:0};tlAdd('Bailed out');
   radio(pick(['You: Going out! Going out now!','You: Out the hatch!']));vib([40,30,80]);}
 /* kamera semasa terjun: lihat kapal jatuh, langit dan payung kru */
 function sgCam(time){const J=SG.jump;if(!J)return false;

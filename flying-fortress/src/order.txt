@@ -85,6 +85,8 @@ lagu
 kesan
 turun
 ditch
+rimba_alam
+rimba
 ribut
 sangkut
 tugas

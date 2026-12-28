@@ -23,7 +23,7 @@ function byInit(){if(!GX.ok)return;try{const C=THREE.ShaderChunk,a='float getSha
   /* lampu bayangan: kedudukan sebenar di dunia, berkongsi `shadow` dengan matahari */
   const L=BY.L=new THREE.DirectionalLight();L.shadow=h;
   /* three.js memanggil ini di dalam render(): guna lampu bayangan kita, kaca disorok semasa laluan bayang sahaja */
-  const sm=renderer.shadowMap,r0=sm.render;sm.render=function(l,s,c){if(!sm.needsUpdate||s!==scene||!(c.layers.mask&1))return;for(const m of BY.tr)m.visible=false;try{r0.call(sm,[L],s,c);}finally{for(const m of BY.tr)m.visible=true;}};
+  const sm=renderer.shadowMap,r0=sm.render;sm.render=function(l,s,c){if(RMK.on){r0.call(sm,l,s,c);return;}if(!sm.needsUpdate||s!==scene||!(c.layers.mask&1))return;for(const m of BY.tr)m.visible=false;try{r0.call(sm,[L],s,c);}finally{for(const m of BY.tr)m.visible=true;}};
   BY.g=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2),new THREE.ShadowMaterial({color:0x0a0f1a,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-48}));
   {const n=BY.g.geometry.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,-1,0);}   /* normalBias menolak satah ini ke BAWAH: bayang bermula tepat di tapak kaki, bukan 15 cm di sebelah */
   BY.g.receiveShadow=true;BY.g.renderOrder=10;BY.g.visible=false;BY.g.userData.byX=1;airfield.add(BY.g);BY.ok=true;}catch(e){console.warn('bayang',e);}}
