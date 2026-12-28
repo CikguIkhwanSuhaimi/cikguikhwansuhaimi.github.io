@@ -21,6 +21,7 @@ function fmLoad(M,file){
           A.push(...P);N.push(...Nn);U.push(...Uv);for(let i=0;i<Ix.length;i++)I.push(Ix[i]+ov);G.addGroup(oi,Ix.length,mats.length);mats.push(Mt[p.mat]);ov+=P.length/3;oi+=Ix.length;});
         G.setAttribute('position',new THREE.Float32BufferAttribute(A,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeBoundingSphere();return{g:G,m:mats};};
       const b=geo(J.meshes.body),l=geo(J.meshes.body_lo),pr=geo(J.meshes.prop);
+      if(M===P47)[b,l].forEach(o=>o.g.rotateZ(.2372));   /* model asal condong 13.6 darjah pada paksi badan (sayap kiri tinggi): diluruskan */
       M.hi=b.g;M.mats=b.m;M.lo=l.g;M.lmats=l.m;M.prop=pr.g;M.pmats=pr.m;M.hub.fromArray(J.meshes.prop.t);if(J.hub2)M.hub2=new THREE.Vector3().fromArray(J.hub2);M.on=true;
       fmAll();});
   }).catch(e=>console.warn('fighter model',file,e));

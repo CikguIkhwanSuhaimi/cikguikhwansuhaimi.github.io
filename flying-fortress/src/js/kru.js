@@ -164,7 +164,7 @@ function krGrip(R){const gk=R.st&&R.st.gk!==undefined?R.st.gk:R.k,rc=gnS(gk).r*.
 function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],near=!R.mv&&!R.hold&&Math.abs(R.to-R.s)<.05,t=KRON.t+R.k*3;let ac=near&&!R.out?q[2]:null,H=ac&&q[3],L=q&&q[4]===1;if(!H)ac=null;
   /* kapal bergegar kuat: capai benda terdekat untuk berpaut */
   if(!ac&&!R.gun&&R.w<.3&&(shake>.28||R.rx.dk>.5)&&R.a.hs&&Math.hypot(R.p.x-R.a.hs[0],R.p.z-R.a.hs[2])<.75){ac='hold';H=R.a.hs;L=false;}
-  const kj=ac&&KJH[ac]?kjHands(R,ac,q,dt):0;const both=ac==='two'||ac==='grip'||ac==='yoke',md=ac==='yoke'?R.a.p[0][0]:0;let wR=ac&&(!L||both)?1:0,wL=ac&&(L||both)?1:0;
+  const kj=ac&&KJH[ac]?kjHands(R,ac,q,dt):0;const both=ac==='sight'||ac==='two'||ac==='grip'||ac==='yoke',md=ac==='yoke'?R.a.p[0][0]:0;let wR=ac&&(!L||both)?1:0,wL=ac&&(L||both)?1:0;
   if(kj){const e=Math.min(1,dt*14),a=L?R.tL:R.tR,b=L?R.tR:R.tL;a.lerp(_kjM,(L?R.iL:R.iR)<.05?1:e);if(kj===true){wR=wL=1;b.lerp(_kjO,(L?R.iR:R.iL)<.05?1:e);}}
   else if(H){const g=R.lt||0;_hP.set(H[0],H[1],H[2]);
     if(ac==='key'){_hP.y+=.012+.010*Math.sign(Math.sin(t*17)*Math.sin(t*5.3+1)+.15);}
@@ -172,11 +172,12 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
     else if(ac==='yoke'||ac==='thr'){ykHand(R,ac,_hP,L);}
     else if(ac==='plot'){kjPlot(R,g,_hP,t);(R.nt=R.nt||new THREE.Vector3()).copy(_hP);penHold(R,false,_hP);}
     else if(ac==='val'){const c=t*2.1;_hP.x+=Math.cos(c)*.045;_hP.z+=Math.sin(c)*.045;_hP.y+=.02;R.val=c;R.vi=q[5]===1?1:0;}
+    else if(ac==='sight'){_hP.y+=Math.cos(t*2.6)*.005;_hP.z+=Math.sin(t*2.6)*.005;}
     else if(ac==='knob'){_hP.x+=Math.sin(t*2.3)*.008;_hP.y+=Math.cos(t*2.3)*.008;}
     else if(ac==='sw'){_hP.y+=g>.7&&g<1.0?-.03:.015;}
     else if(ac==='pat'){_hP.y+=Math.abs(Math.sin(g*2.6))*.05;}
     else if(ac==='help'){_hP.y+=Math.sin(t*3)*.012;}
-    if(!L||both)R.tR.lerp(_hP,R.iR<.05?1:Math.min(1,dt*(ac==='key'||ac==='pen'||ac==='plot'||ac==='engkol'?22:9)));if(L||both){if(both){if(ac==='yoke')ykHand(R,ac,_hP,true);else _hP.x=2*md-_hP.x;}R.tL.lerp(_hP,R.iL<.05?1:Math.min(1,dt*9));}}
+    if(!L||both)R.tR.lerp(_hP,R.iR<.05?1:Math.min(1,dt*(ac==='key'||ac==='pen'||ac==='plot'||ac==='engkol'?22:9)));if(L||both){if(both){if(ac==='yoke')ykHand(R,ac,_hP,true);else if(ac==='sight'){const l=NRH[1];_hP.set(l[0],l[1]+Math.cos(t*1.9)*.004,l[2]);}else _hP.x=2*md-_hP.x;}R.tL.lerp(_hP,R.iL<.05?1:Math.min(1,dt*9));}}
   /* navigator: tangan kiri menekan tepi carta, bukan di bawah meja */
   if(ac==='plot'){wL=1;_gpL.set(-.47,-.075,-8.47);R.tL.lerp(_gpL,R.iL<.05?1:Math.min(1,dt*6));}
   /* tangan kosong dan sejuk: gosok kedua-dua tangan di depan dada */

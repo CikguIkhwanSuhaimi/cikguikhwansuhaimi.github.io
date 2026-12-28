@@ -4,6 +4,7 @@ const RUT={p:new THREE.Vector3(),gun:false,on:false,k:-1,a:null,s:0,to:0,v:0,yaw
 /* p = laluan [x,y,z] (z dalam meter); s = indeks hentian; b = arah asal bila duduk */
 const PILD={name:'Co-pilot',full:'Co-pilot',hurt:0,dead:false,ox:0,bd:0,burst:0},PILC={name:'Pilot',full:'Pilot',hurt:0,dead:false,ox:0,bd:0,burst:0};const crw=k=>CREW[k]||(k===9?PILD:PILC);   /* juruterbang tiada dalam senarai gunner */
 const WBOX={2:[-.52,-.425,1.66,0],3:[.54,-.375,3.62,1]};
+const NRH0=DE?[-.110,-.235,-7.600]:[.235,-.352,-10.120];   /* tombol kanan teropong bom; tangan kiri NRH[1] (norden.js) */
 const RUTA=DE?[
  {k:0,nm:'WILLI',job:'RADIO',full:'RADIO OPERATOR',f:[-.74,-.74,-.74,-.74,-1.16],hs:[.27,.2,-3.52],p:[[0,.44,-3.42],[-.19,.34,-2.76],[0,.48,-2.80],[0,.44,-1.84],[0,-.30,-1.40]],s:{bay:0,set:1,seat:2,aft:2,help:4},
   T:[['set','At the FuG 10 set',[[[-.42,.12,-3.21],2.8,'knob',[-.44,.10,-3.205]],[[-.62,-.27,-2.84],3.6,'key',[-.60,-.238,-2.845],1],[[-.64,-.28,-2.98],4.6,'pen',[-.60,-.279,-3.0]],[[.40,.10,-3.21],2.4,'knob',[.38,.08,-3.205]]],'Dan: Log entry made. Nothing but static out here.'],
@@ -17,7 +18,7 @@ const RUTA=DE?[
      ['tail','Checking the control cables',[[[.60,.54,1.62],3.4,'hold',[.595,.545,1.62],1,.30],[[-.60,.54,1.62],3.4,'hold',[-.595,.545,1.62],0,.30],[[0,.72,2.6],2.0]],'Hank: Control cables look fine back here.']]},
  {k:5,nm:'KARL',job:'OBSERVER',full:'OBSERVER · BOMBARDIER',f:[-.47,-.47,-.47,-.47],p:[[.17,.02,-7.62],[.12,.20,-7.25],[.14,.46,-6.6],[.24,.52,-5.98]],s:{sight:0,seat:1,up:3},
   T:[['seat','Studying the ground',[[[.1,-.6,-9],2.6],[[-2,-1.2,-9],2.2],[[2,-1.4,-9],2.2],[[-.16,-.35,-7.62],1.8]],'Frank: Visibility is good. I can follow the river.'],
-     ['sight','Setting the Lotfe sight',[[[-.16,-.34,-7.60],3.0,'knob',[-.050,-.38,-7.62],1],[[.1,-1.2,-9],2.4],[[0,.2,-10],1.6]],'Frank: Sight is level. Waiting for the target.'],
+     ['sight','Setting the Lotfe sight',[[[-.16,-.18,-7.47],3.0,'sight',NRH0],[[.1,-1.2,-9],2.4],[[0,.2,-10],1.6]],'Frank: Sight is level. Waiting for the target.'],
      ['up','Comparing the map with the pilot',[[[.60,-.18,-6.02],3.2],[[-.27,.66,-5.85],2.0],[[.60,-.18,-6.02],2.0]],'Frank: On course. Hold this heading.']]},
  ...[2,3].map(k=>{const s=k===2?-1:1;return{k,fx:1,nm:k===2?'HANS':'HEINZ',job:k===2?'BEAM L':'BEAM R',full:'BEAM GUNNER',f:[-.73,-.72,-.72],hs:[s*.66,.36,-.30],p:[[s*.30,.50,-.44],[s*.32,.48,-.74],[s*.33,.46,-1.05]],s:{gun:0,stand:0,box:2},
   T:[['gun','Watching his sector',[[[s*9,.5,-6.6],3.2],[[s*9,1.3,-7.8],2.8],[[s*9,.9,-5.4],3.0]],k===2?'Zeke: I swear the clouds down there look like mashed potatoes.':'Eddie: Do the veterans ever stop being afraid?'],
@@ -40,7 +41,7 @@ const RUTA=DE?[
      ['bay','Checking the bomb bay',[[[.40,.05,-3.2],4.0,'torch',[-.275,.30,-4.20]],[[-.40,-.05,-3.2],4.0,'torch',[-.275,.30,-4.20]]],'Dan: Racks look good. All bombs secure.']]},
  {k:5,nm:'FRANK',job:'BOMBARDIER',full:'BOMBARDIER',f:[-.72,-.72,-.72,-.72],p:[[0,.08,-9.74],[.08,.17,-9.50],[.31,.22,-9.40],[.24,.24,-9.08]],by:{map:1.15},s:{sight:0,seat:1,map:3},
   T:[['seat','Studying the ground',[[[0,-.5,-12],2.6],[[-2,-1.4,-12],2.2],[[2,-1.4,-12],2.2]],'Frank: Visibility is good. I can follow the river.'],
-     ['sight','Setting the Norden sight',[[[0,-.16,-10.32],3.2,'two',[.105,-.165,-10.21]],[[0,-1.6,-12],2.2,'two',[.105,-.165,-10.21]],[[-.8,-.2,-9.9],2.4,'sw',[-.62,-.12,-9.88],1]],'Frank: Sight is level. Waiting for the target.'],
+     ['sight','Setting the Norden sight',[[[-.05,-.19,-10.13],3.2,'sight',NRH0],[[0,-1.6,-12],2.2,'sight',NRH0],[[-.8,-.2,-9.9],2.4,'sw',[-.62,-.12,-9.88],1]],'Frank: Sight is level. Waiting for the target.'],
      ['map','Checking the map with the navigator',[[[-.74,-.06,-8.93],3.6,'point',[-.16,.02,-8.86]],[[-.42,.30,-9.2],2.0],[[-.74,-.06,-8.93],2.2,'point',[-.16,.02,-8.86]]],'Frank: On course. Hold this heading.']]},
  ...[2,3].map(k=>{const s=k===2?-1:1;return{k,fx:1,nm:k===2?'ZEKE':'EDDIE',job:k===2?'WAIST L':'WAIST R',full:'WAIST GUNNER',f:[-.79,k===2?-.79:-.76,k===2?-.80:-.73],hs:[s*.62,.42,2.95],p:[[s*.27,.46,2.26],[s*.23,.44,k===2?2.0:2.8],[s*.17,k===2?.30:.36,k===2?1.84:3.46]],s:{gun:0,stand:0,box:2},
   T:[['gun','Watching his sector',[[[s*9,-.6,2.2],3.2],[[s*9,.4,-1.2],2.8],[[s*9,.3,5.6],3.0]],k===2?'Zeke: My feet went numb an hour ago. I am pretty sure they are still attached.':'Eddie: Do the veterans ever stop being afraid?'],
