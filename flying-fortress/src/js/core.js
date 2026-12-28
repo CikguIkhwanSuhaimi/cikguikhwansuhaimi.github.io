@@ -1,4 +1,4 @@
-const VER=211,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=212,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -84,6 +84,8 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000).rotateX(-Math.P
 ground.position.y=-5500;scene.add(ground);let groundTile=3750;
 const GALT={value:0};
 const GSN={s:{value:0},t:{value:new THREE.Color(1,1,1)}};
+/* rumput pangkalan ikut musim yang sama dengan ladang (warna musim dan salji) */
+function grSeason(m,noMap){m.onBeforeCompile=s=>{s.uniforms.gSnow=GSN.s;s.uniforms.gTint=GSN.t;s.fragmentShader='uniform float gSnow;uniform vec3 gTint;\n'+(noMap?s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=1.0-gSnow*.75;'):s.fragmentShader.replace('#include <map_fragment>','\n#ifdef USE_MAP\nvec3 gsC=texture2D(map,vUv).rgb;float sK=clamp(gSnow*1.25-(gsC.g-.40)*1.6*(1.0-gSnow),0.0,1.0);diffuseColor.rgb*=mix(gsC*gTint,vec3(.80,.84,.89)+(gsC.g-.44)*.35,sK*.93);\n#endif\n'));};m.customProgramCacheKey=()=>'grS'+(noMap?1:0);return m;}
 function airFog(m,seas){m.onBeforeCompile=sh=>{sh.uniforms.gAlt=GALT;sh.uniforms.gSnow=GSN.s;sh.uniforms.gTint=GSN.t;let fs=sh.fragmentShader;
   if(seas)fs=fs.replace('#include <map_fragment>','#include <map_fragment>\n float gLm=dot(diffuseColor.rgb,vec3(.33));\n diffuseColor.rgb*=gTint;\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.98)*(.8+.35*gLm)*diffuse,gSnow*'+(seas===1?.92:seas).toFixed(2)+');');
   sh.fragmentShader='uniform float gAlt;uniform float gSnow;uniform vec3 gTint;\n'+fs.replace('#include <fog_fragment>','#ifdef USE_FOG\n float fdA=max(0.0,fogDepth-gAlt);\n #ifdef FOG_EXP2\n float fogFactor=1.0-exp(-fogDensity*fogDensity*fdA*fdA);\n #else\n float fogFactor=smoothstep(fogNear,fogFar,fdA);\n #endif\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif');};m.needsUpdate=true;return m;}
@@ -186,14 +188,15 @@ const clouds=[];
 let CLG=0;
 /* tapak awan duduk pada paras pemeluwapan yang sama (kumulus sebenar bertapak rata, sama tinggi); saiz berbeza, puncak berbeza. k2 = lautan awan jauh sampai ke ufuk */
 const CLB=[-560,-270,170];
+let TPG=0;   /* pertumbuhan kumulus tropika (tropika.js) */
 function placeCloud(c,far){
   const u=c.userData;let x,y,z,n=0,s;
   if(u.k2){s=rnd(1100,2500)*cloudMul;x=rnd(-7800,7800);z=far?rnd(-7300,-6700):rnd(-7300,4100);y=-1230+rnd(-45,45)+s*.17;c.scale.set(s,s*.55,1);c.position.set(x,y,z);return;}
   if(u.deck){s=rnd(850,1750)*cloudMul;x=rnd(-3500,3500);z=far?rnd(-3400,-3100):rnd(-3300,1450);y=-1120+rnd(-40,40)+s*.17;c.scale.set(s,s*.55,1);c.position.set(x,y,z);return;}
-  s=(190+Math.pow(Math.random(),1.7)*520)*cloudMul;const bs=CLG?235:CLB[Math.random()<.46?0:Math.random()<.62?1:2];
-  do{x=rnd(-2100,2100);y=bs+rnd(-14,14)+s*.17;z=far?rnd(-3400,-3000):rnd(-3300,1400);n++;}
-  while(n<20&&Math.abs(x)<Math.max(150,s*.34)&&Math.abs(y)<Math.max(100,s*.24)&&z>-420&&z<520);
-  c.position.set(x,y,z);c.scale.set(s,s*.55,1);
+  const tr=TPG,tl=.55*(1+.5*tr);s=(190+Math.pow(Math.random(),1.7)*520)*cloudMul*(1+.25*tr);const bs=CLG?235:tr&&Math.random()<.16?-70:CLB[Math.random()<.46?0:Math.random()<.62?1:2];/* tropika: kumulus membesar dan meninggi bila hari meningkat */
+  do{x=rnd(-2100,2100);y=bs+rnd(-14,14)+s*.31*tl;z=far?rnd(-3400,-3000):rnd(-3300,1400);n++;}
+  while(n<20&&Math.abs(x)<Math.max(150,s*.34)&&Math.abs(y)<Math.max(100,s*.44*tl)&&z>-420&&z<520);
+  c.position.set(x,y,z);c.scale.set(s,s*tl,1);
 }
 /* semasa berpusing di beacon (ASM.psi) dunia dipusing; awan disimpan dalam bingkai dunia */
 function cloudTurn(c){if(!ASM.psi)return;const s=Math.sin(ASM.psi),k=Math.cos(ASM.psi),x=c.position.x,z=c.position.z;c.position.x=x*k+z*s;c.position.z=-x*s+z*k;}

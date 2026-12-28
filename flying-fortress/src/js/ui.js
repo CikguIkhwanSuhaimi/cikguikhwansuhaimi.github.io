@@ -240,7 +240,7 @@ function pickWx(){const r=Math.random();if(JV)return r<.34?'clear':r<.60?'over':
 /* angin, front cuaca, rancangan escort: nilai dinamik setiap misi */
 const WXTR={clear:['over','haze'],over:['clear','fog','haze'],haze:['clear','over'],fog:['over','haze'],dawn:[],night:[]};
 function mkWind(){const a=rnd(-.7,.7)+(Math.random()<.15?Math.PI:0),s=rnd(.04,.22);return{x:+(Math.cos(a)*s).toFixed(3),y:+(Math.sin(a)*s).toFixed(3)};}
-function mkFronts(wx){const fr=[];let w=wx;const n=(Math.random()<.45?1:0)+(Math.random()<.15?1:0);
+function mkFronts(wx){const fr=[];let w=wx;const n=(Math.random()<(JV?.7:.45)?1:0)+(Math.random()<(JV?.35:.15)?1:0);
   for(let i=0;i<n;i++){const o=WXTR[w];if(!o||!o.length)break;w=o[(Math.random()*o.length)|0];fr.push({f:+(rnd(.12,.88)).toFixed(2),wx:w});}
   return fr.sort((a,b)=>a.f-b.f);}
 let windV={x:0,y:0},fuel=1,fuelSaid=100,fuelOutT=0,escPlan=null,escWait=0,wxTr=null,boxF=1,boxSaid=5,fuelShort=false;

@@ -9,7 +9,7 @@ function cuStep(dt){dt=Math.min(dt,.05);const fly=state==='play'||((state==='tak
   let cl=0;if(fly){cl=cuCloud();if(wxTr)cl=Math.max(cl,Math.exp(-Math.pow((wxTr.t-4)/2.1,2)));if((weather==='over'||weather==='fog')&&AL>420&&AL<3300)cl=Math.max(cl,.8);if(weather==='fog')cl=Math.max(cl,.38);if(state==='play')cl=Math.max(cl,RB.k*.85);}
   CU.in+=(cl-CU.in)*Math.min(1,dt*(cl>CU.in?2.4:.9));
   /* gelora: tenang di atas awan, kasar dalam awan dan dekat tanah; hembusan datang berselang-seli */
-  const base=!fly?0:(weather==='fog'?.16:weather==='over'?.14:weather==='haze'?.05:.02)+(AL<2200?.16*(1-AL/2200):0)+CU.in*.46+RB.k*.42;CU.gt-=dt;if(CU.gt<=0){CU.gt=rnd(2.5,8)/(1+base*2);if(base>.10){CU.g=rnd(.4,1)*Math.min(1,base*1.5);if(CU.g>.42){const s=Math.random()<.5?-1:1;for(const h of CGHD.concat(KRX)){h.sv+=s*rnd(.5,1.2)*CU.g*1.5;h.sxv+=rnd(-.8,.8)*CU.g;}if(RUT.on){RUT.sv+=s*rnd(.5,1.1)*CU.g*1.5;RUT.srv+=s*rnd(.3,.9)*CU.g*1.4;}if(AC&&!muted&&CU.g>.6){noiseBurst(.45,'lowpass',210,70,.10*CU.g);if(Math.random()<.6)cuCreak();}}}}
+  const base=!fly?0:(weather==='fog'?.16:weather==='over'?.14:weather==='haze'?.05:.02)+(AL<2200?.16*(1-AL/2200):0)+CU.in*.46+RB.k*.42+TRP.k*.30;CU.gt-=dt;if(CU.gt<=0){CU.gt=rnd(2.5,8)/(1+base*2);if(base>.10){CU.g=rnd(.4,1)*Math.min(1,base*1.5);if(CU.g>.42){const s=Math.random()<.5?-1:1;for(const h of CGHD.concat(KRX)){h.sv+=s*rnd(.5,1.2)*CU.g*1.5;h.sxv+=rnd(-.8,.8)*CU.g;}if(RUT.on){RUT.sv+=s*rnd(.5,1.1)*CU.g*1.5;RUT.srv+=s*rnd(.3,.9)*CU.g*1.4;}if(AC&&!muted&&CU.g>.6){noiseBurst(.45,'lowpass',210,70,.10*CU.g);if(Math.random()<.6)cuCreak();}}}}
   CU.g*=Math.exp(-dt*1.1);CU.tb+=((base+CU.g*.55)-CU.tb)*Math.min(1,dt*1.8);
   /* gerak lembut kepala terhadap kabin (inersia), dalam meter; condong kecil dunia luar */
   const t=CU.t,q=CU.tb;CU.y=q*(Math.sin(t*4.1)*.010+Math.sin(t*7.7+1.2)*.006+Math.sin(t*1.3)*.010);CU.x=q*(Math.sin(t*3.3+2)*.007+Math.sin(t*6.1)*.004);CU.r=q*(Math.sin(t*.83)*.016+Math.sin(t*1.71+1)*.010);
@@ -21,7 +21,7 @@ function cuStep(dt){dt=Math.min(dt,.05);const fly=state==='play'||((state==='tak
   const iw=!fly||!frz?0:clamp(.16+.34*clamp(-T/28,0,1)+CU.in*.62+(weather==='night'||weather==='dawn'?.12:0)+holes*.10,0,.80);
   CU.ice+=clamp(iw-CU.ice,-dt*(frz?.006:.05),dt*(.0035+CU.in*.030));
   const ground=state==='takeoff'||state==='landing',rain=weather==='fog'?.45:weather==='over'?.62:weather==='haze'?.06:weather==='dawn'?.14:0,ww=(ground||fly)&&T>-4?clamp(rain*(AL<3300?1:0)+CU.in*.55,0,1)*clamp((T+4)/5,0,1):0;
-  {const r=RB.rn>.1&&T>-4?RB.rn:0;if(r>ww)CU.wet=Math.max(CU.wet,Math.min(r,CU.wet+dt*.6));}CU.wet+=(ww-CU.wet)*Math.min(1,dt*(ww>CU.wet?.5:.16));CU.ct+=dt*clamp((P.v||SPEED||0)/70,.05,1.25);
+  {const r=RB.rn>.1&&T>(JV?-9:-4)?/* arus naik tropika membawa titisan air sejuk lampau setinggi ini */RB.rn:0;if(r>ww)CU.wet=Math.max(CU.wet,Math.min(r,CU.wet+dt*.6));}CU.wet+=(ww-CU.wet)*Math.min(1,dt*(ww>CU.wet?.5:.16));CU.ct+=dt*clamp((P.v||SPEED||0)/70,.05,1.25);
   if(REAL.on&&CUG1.has(cur)){CU.wk=Math.min(1,CU.wk+dt*.011*(1+CU.in*2));if(heat>.4)CU.wk=Math.max(0,CU.wk-dt*.03*heat);frost=CU.ice*CU.wk*1.25;}else if(!REAL.on)CU.wk+=((RUT.on?.55:1)-CU.wk)*Math.min(1,dt*.3);
   CUU.uCr.value=RUT.on||walk||REAL.on?1:0;   /* dari dalam, kaca jernih (He 111 dulu berkabus kelabu di depan sight) */
   CUU.uFr.value=CU.ice;CUU.uRn.value=CU.wet;CUU.uCT.value=CU.ct;CUU.uWk.value=CU.wk;const li=clamp(.10+hemi.intensity*.62+(SX.night?0:sunL.intensity*.34),.08,1.02);CUU.uCL.value.setRGB(li,li,li*1.02);

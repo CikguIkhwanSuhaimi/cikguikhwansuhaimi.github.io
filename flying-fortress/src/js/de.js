@@ -261,7 +261,7 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
     const dg=[];const add=(g,x,z,ry)=>{const m=new THREE.Mesh(g,dm);m.position.set(x,.115,z);m.rotation.y=ry||0;m.renderOrder=3;af.add(m);};
     {const N=260,w=11,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,p=AFX.crv.getPointAt(t%1),q=AFX.crv.getTangentAt(t%1),nx=-q.z,nz=q.x;pos.push(p.x+nx*w/2,0,p.z+nz*w/2,p.x-nx*w/2,0,p.z-nz*w/2);uv.push(0,t*90,1,t*90);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new THREE.Mesh(g,dmL);m.position.y=.115;m.renderOrder=3;af.add(m);}
-    const padG=new THREE.CircleGeometry(17,18).rotateX(-Math.PI/2);
+    const padG=new THREE.CircleGeometry(17,72).rotateX(-Math.PI/2);
     AFX.slots.forEach(s=>{add(padG,s.x,s.z);const sx=s.x<0?-1:1,len=Math.abs(s.x)-96;add(new THREE.PlaneGeometry(len,6).rotateX(-Math.PI/2),sx*(96+len/2),s.z);});
     AFX.xz=[-110,-230,-350,-470,-590,-710,-830,-950,-1070,-1190];AFX.xz.forEach(z=>[-1,1].forEach(sx=>add(new THREE.PlaneGeometry(74,9).rotateX(-Math.PI/2),sx*60,z)));
     if(AFX.puddles)AFX.puddles.forEach(p=>{p.material=p.material.clone();p.material.color.setHex(0x6a5a3e);p.material.opacity=.6;});
@@ -271,10 +271,10 @@ function deAirfield(af,cv,pm,VC,mergeGeos){
       for(let i=0;i<900;i++){const v=Math.random();g.fillStyle=v<.5?'rgba(40,60,20,.25)':'rgba(150,160,90,.18)';g.fillRect(Math.random()*W,Math.random()*H,2,3+Math.random()*5);}
       g.strokeStyle='rgba(70,58,38,.45)';g.lineWidth=4;[40,52,76,88].forEach(x=>{g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+6,H*.3,x-6,H*.6,x+3,H);g.stroke();});
       for(let i=0;i<25;i++){g.fillStyle='rgba(90,72,46,.35)';g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,4+Math.random()*8,8+Math.random()*16,0,0,6.283);g.fill();}});
-    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,14);AFX.rwMat.map=t;AFX.rwMat.color.setHex(0xffffff);AFX.rwMat.needsUpdate=true;}
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,14);AFX.rwMat.map=t;AFX.rwMat.color.setHex(0xffffff);grSeason(AFX.rwMat);AFX.rwMat.needsUpdate=true;}
   /* padang rumput luas di sekitar landasan (sedikit lebih gelap, tidak dipotong) */
   {const t=cv(256,256,(g,W,H)=>{g.fillStyle='#55703a';g.fillRect(0,0,W,H);for(let i=0;i<3000;i++){g.fillStyle=Math.random()<.5?'rgba(30,50,15,.22)':'rgba(140,150,80,.16)';g.fillRect(Math.random()*W,Math.random()*H,2,4);}});
-    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,18);const f=new THREE.Mesh(new THREE.PlaneGeometry(1500,2300).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial(pm({map:t})));f.position.set(0,.07,-850);af.add(f);}
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,18);const f=new THREE.Mesh(new THREE.PlaneGeometry(1500,2300).rotateX(-Math.PI/2),grSeason(new THREE.MeshBasicMaterial(pm({map:t}))));f.position.set(0,.07,-850);af.add(f);}
   /* hangar melengkung Perancis (Bessonneau/Hangar Caquot style), pintu kayu */
   {const roof=L(0x6a6c62),wall=L(0x7a7460),door=new THREE.MeshLambertMaterial({map:cv(128,64,(g,W,H)=>{g.fillStyle='#5a4a36';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=8){g.fillStyle='#4a3c2c';g.fillRect(x,0,1,H);}})});
     [[-300,-230],[-300,-400]].forEach(([x,z])=>{const g=new THREE.Group();const r=new THREE.Mesh(new THREE.CylinderGeometry(17,17,44,18,1,true,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2),roof);r.material.side=THREE.DoubleSide;g.add(r);

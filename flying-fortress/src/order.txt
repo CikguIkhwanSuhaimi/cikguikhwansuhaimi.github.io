@@ -78,6 +78,7 @@ main
 suasana
 liberator
 kenderaan
+darat
 orang
 pangkalan
 semangat
@@ -90,6 +91,7 @@ rimba_alam
 barang
 rimba
 ribut
+tropika
 sangkut
 tugas
 aneh
