@@ -106,5 +106,5 @@ function update(dt){
   ambient(dt);
   for(const c of clouds)cloudMove(c,(GROT.on?0:SPEED)*dt);cloudSync();
   groundStep(dt);gxStep(dt);jkStep(dt);ctStep(dt);targetStep(dt);
-  bumiStep();bsDrift(dt);bsStep(dt);bsView(dt);rgStep(dt);nvStep(dt);juStep(dt);ebStep(dt);wtStep(dt);hbStep(dt);utStep(dt);ripStep(dt);kitStep();mdStep(dt);obStep(dt);czStep(dt);cdStep(dt);pilStep(dt);pnView(dt);obTags();jbStep(dt);trnStep(dt);updateHud();drawRadar();drawCompass();drawDmg(time);
+  bumiStep();bsDrift(dt);bsStep(dt);bsView(dt);rgStep(dt);nvStep(dt);juStep(dt);ebStep(dt);wtStep(dt);hbStep(dt);anStep(dt);utStep(dt);ripStep(dt);kitStep();mdStep(dt);obStep(dt);czStep(dt);cdStep(dt);pilStep(dt);pnView(dt);obTags();jbStep(dt);trnStep(dt);updateHud();drawRadar();drawCompass();drawDmg(time);
 }

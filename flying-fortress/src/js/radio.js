@@ -111,7 +111,8 @@ function pickTac(type,k){const r=Math.random();
   if(type==='side')return r<.45?'pincer':(r<.7?'string':'dive');
   return r<.35?'string':(r<.6?'abreast':(r<.85?'dive':'low'));}
 /* era P-47: nama escort dalam paparan ikut pesawat sebenar */
-function escW(s){s=String(s);if(typeof escP47!=='function'||!escP47())return s;return s.replace(/\bMustangs\b/g,'Thunderbolts').replace(/\bMustang\b/g,'Thunderbolt');}
+const escP38=()=>LBR&&lbLit();
+function escW(s){s=String(s);if(LBR)return s.replace(/\bMustangs\b/g,'Lightnings').replace(/\bMustang\b/g,'Lightning');if(typeof escP47!=='function'||!escP47())return s;return s.replace(/\bMustangs\b/g,'Thunderbolts').replace(/\bMustang\b/g,'Thunderbolt');}
 /* subtitle sahaja (suara guna teks asal): huruf kecil selepas pembuka berkoma, cth "By my figures, look at that sky." */
 const SUBPROP=/^(I|I’[a-z]+|I'[a-z]+|Berlin|Biggin|Bremen|Cologne|Dover|Emden|England|Filton|Gelsenkirchen|Hamburg|Hawkinge|Hornchurch|Kenley|Kiel|Leuna|London|Lorient|Manston|Normandy|North|Portland|Regensburg|Saint-Nazaire|Schweinfurt|Thames|Willi|Karl|Woolston|Wilhelmshaven|Control|Pilot|Navigator|Fortress|Mustang|Spitfire|Hurricane|Germany|American|British|English|God|Lord|Heinz)$/;
 function subFix(t){if(DE)return t;return t.replace(/\b(By my figures|Just so you know|So I was thinking|According to my map|Down here in the bathtub|For the record|If you ask me|In Spain we used to say|Get this|Hey, fellas|Gentlemen|Listen up|Alright, boys),\s+([A-Z][A-Za-z’']*)/g,(m,a,w)=>SUBPROP.test(w)?m:a+', '+w[0].toLowerCase()+w.slice(1));}

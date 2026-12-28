@@ -316,11 +316,11 @@ applyFov();
 function applyFrame(){$('frame').style.display=SET.frame==='tiada'?'none':'';frames.forEach(g=>{g.children.forEach(c=>{});});const sc=SET.frame==='penuh'?1.5:SET.frame==='tiada'?0:1;frameSc=sc||.0001;fitSight();}
 let kcT=0,kcF=null,kcA=0,garageOn=false,gSel=0,gZ=1,mT=0,mI=0,mA=0;
 const dispM=makeFighter('escort'),dispE=makeFighter('enemy'),dispT=makeFighter('escort'),dispZ=makeFighter('escort');dispM.userData.noP47=true;dispT.userData.forceP47=true;
-if(DE){dispM.userData.rk='bfE';dispE.userData.rk='spit';dispT.userData.rk='hurri';dispZ.userData.rk='zE';}if(JV){dispE.userData.rk='a6m';dispT.userData.rk='ki43';dispM.userData.rk='a6m';}
+if(DE){dispM.userData.rk='bfE';dispE.userData.rk='spit';dispT.userData.rk='hurri';dispZ.userData.rk='zE';}if(JV){dispE.userData.rk='a6m';dispT.userData.rk='ki43';dispM.userData.rk=LBR?'p38':'a6m';}
 [dispM,dispE,dispT,dispZ].forEach(m=>{m.position.set(0,-4000,0);m.rotation.y=Math.PI;m.visible=false;scene.add(m);});
 function garageList(){return DE?[{n:'Anton',o:P.m,k:34},...wingmen.map(w=>({n:w.name,o:w.m,k:34})),{n:'Bf 109',o:dispM,k:15},{n:'Bf 110',o:dispZ,k:25},{n:'Spitfire',o:dispE,k:15},{n:'Hurricane',o:dispT,k:15}]:[
   {n:LBR?'Liberator 1':'Fortress 1',o:P.m,k:46},...wingmen.map(w=>({n:w.name,o:w.m,k:46})),
-  ...(JV?[{n:'Zero',o:dispE,k:15},{n:'Ki-43',o:dispT,k:15},...(LBR?[]:[{n:'B-24D',o:LIB.o,k:29,lib:1}])]:[{n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15},{n:'B-24D',o:LIB.o,k:29,lib:1}])];}
+  ...(JV?[{n:'Zero',o:dispE,k:15},{n:'Ki-43',o:dispT,k:15},...(LBR?[{n:'P-38',o:dispM,k:16}]:[{n:'B-24D',o:LIB.o,k:29,lib:1}])]:[{n:'Mustang',o:dispM,k:15},{n:'Bf 109',o:dispE,k:15},{n:'Thunderbolt',o:dispT,k:15},{n:'B-24D',o:LIB.o,k:29,lib:1}])];}
 let mbT=6,mfT=3,mShot=null;const V3UP=new THREE.Vector3(0,1,0);
 function menuBattle(dt){
   if(garageOn||PB.on){if(fighters.length)fighters.slice().forEach(removeFighter);return;}

@@ -1,8 +1,9 @@
 """Enjin susunan muzik: rakaman VSCO-2-CE (CC0). Lagu = kelas S; not = (rentak, nada midi, panjang, kuat)."""
 import json,os,subprocess,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve
-SR=44100;U=json.load(open('ukur.json'));C={}
+SR=44100;U=json.load(open('ukur.json'));C={};JAUH={}
 for k,L in U.items():
+    if k in('sp','rc','bl','mh'):continue
     for q in L:
         o={'pn':0,'sv':0}.get(k,12)
         if q['o']!=o:q['o']=o;q['c']=0
@@ -40,11 +41,11 @@ class S:
             x,sr=sf.read(q['f'],always_2d=True);x=np.repeat(x,2,1) if x.shape[1]==1 else x;C[q['f']]=x[int(max(0,q['on']-.004)*sr):]
         x=C[q['f']];r=2**((m-(q['n']+q['o']+q['c']))/12);p=np.arange(int((dur+.05)*SR))*r+skip*SR;p=p[p<len(x)-2];i=p.astype(int);f=(p-i)[:,None]
         a,b,c_,d_=x[np.maximum(i-1,0)],x[i],x[i+1],x[np.minimum(i+2,len(x)-1)];y=b+.5*f*(c_-a+f*(2*a-5*b+4*c_-d_+f*(3*(b-c_)+d_-a)))
-        if d>4:print('  ! jauh',k,m,d)
+        if d>4:JAUH.setdefault((k,m),d)
         return y
     def not_(s,bus,k,b,m,h,v,want=None,a=.02,r=.2,pan=0,skip=0.,late=0.,cut=None,hum=.008,shape=None):
         d=s.t(b+h)-s.t(b)+r*.7;y=s.raw(k,m,d,want,skip)
-        if k in('pn','pz'):y=y/max(1e-6,np.abs(y[:int(.4*SR)]).max())*.45
+        if k in('pn','pz','sp','bl'):y=y/max(1e-6,np.abs(y[:int(.4*SR)]).max())*.45
         else:
             q=y[int(min(.15,d*.3)*SR):int(min(1.5,d)*SR)];y=y/np.sqrt((q**2).mean()+1e-9)*.1
         if cut:y=lp(y,cut,1)
@@ -83,4 +84,4 @@ class S:
         os.makedirs(out,exist_ok=True);sf.write('/tmp/r.wav',mix,SR,subtype='PCM_24')
         subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/r.wav','-af',f'loudnorm=I={lufs}:TP=-1.5:LRA=14','-ar','44100','-ac','1' if mono else '2','-c:a','libmp3lame','-b:a',f'{kb}k',f'{out}/{nama}.mp3'],check=True)
         db=lambda x:round(float(20*np.log10(np.sqrt((x**2).mean())+1e-9)))
-        print(nama,'%.1f s'%(e/SR),{k:db(x) for k,x in A.items()});return A
+        print('jauh',JAUH);print(nama,'%.1f s'%(e/SR),{k:db(x) for k,x in A.items()});return A

@@ -22,7 +22,7 @@ function mzGun(m,k,dir,o){if(!m)return;const pv=m.userData.gunPiv&&m.userData.gu
   /* kapal jauh tanpa senapang bergerak: sepanjang arah tembakan, melekat pada kapal */
   m.updateMatrixWorld();_mzQ.copy(m.getWorldQuaternion(_mzQ)).invert();_mzB.copy(dir).applyQuaternion(_mzQ);m.worldToLocal(_mzA.copy(o));_mzA.addScaledVector(_mzB,1.25);mzPut(k*2,m,_mzA,_mzB,DE?.62:1);}
 /* laras pejuang [x, y, z] kiri dan kanan; diukur dengan sinar pada model setiap jenis (dev/tests mzg_*.json) */
-const MZKF={spit:[[2.05,-.99,2.85],[3.05,-.87,2.80],[3.40,-.84,2.77],[3.75,-.81,2.72]],hurri:[[2.0,-.12,2.67],[2.2,-.12,2.65],[2.4,-.09,2.62],[2.6,-.09,2.61]],bfE:[[.16,.53,2.80],[2.15,-.24,2.35]],enemy:[[.16,.53,2.80],[0,.38,4.52]],zE:[[.13,.16,6.03],[.27,.02,5.69]],
+const MZKF={p38:[[.09,.19,5.62],[.24,.08,5.36],[0,.03,5.52]],spit:[[2.05,-.99,2.85],[3.05,-.87,2.80],[3.40,-.84,2.77],[3.75,-.81,2.72]],hurri:[[2.0,-.12,2.67],[2.2,-.12,2.65],[2.4,-.09,2.62],[2.6,-.09,2.61]],bfE:[[.16,.53,2.80],[2.15,-.24,2.35]],enemy:[[.16,.53,2.80],[0,.38,4.52]],zE:[[.13,.16,6.03],[.27,.02,5.69]],
   escort:[[2.05,-.12,2.14],[2.35,-.09,2.11],[2.65,-.09,2.09]],p47:[[2.6,-.24,2.46],[2.85,-.24,2.86],[3.1,-.21,2.44],[3.35,-.18,2.45]],a6m:[[.17,.33,2.65],[2.10,-.48,2.78]],ki43:[[.17,.66,2.75]]},MZKL={};
 function mzList(f){const st=f.m.userData.fm;if(!st||!MZKF[st])return null;if(!MZKL[st]){MZKL[st]=[];for(const g of MZKF[st])for(const s of g[0]?[1,-1]:[1])MZKL[st].push(new THREE.Vector3(g[0]*s,g[1],g[2]));}return MZKL[st];}
 function mzFtr(f){const L=mzList(f);_mzB.set(0,0,1);if(!L){mzPut(0,f.m,_mzA.set(0,0,4.6),_mzB,.9);return;}

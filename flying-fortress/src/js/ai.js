@@ -252,6 +252,7 @@ function updateFighter(f,dt){
   if(!fighterStatus(f,dt))return;
   if(!f.tgt.ok)f.tgt=pickTarget(f.sk);
   if(f.mode==='dog'&&dfFighter(f,dt))return;
+  if(f.tr&&spFly(f,dt))return;
   if(!f.called&&!f.duel&&p.length()<2700){f.called=true;callout(f);}
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
@@ -449,6 +450,7 @@ function updateFleet(dt,time,vis){
     if(T.state==='gone')return;
     const m=T.m;
     if(vis&&!T.isPlayer&&(!m.visible||!m.parent))return;
+    if(!T.isPlayer&&T.pg&&T.state==='lost')return;
     if(!T.isPlayer&&T.state==='lost'){
       if(vis){if(!T.soft){m.updateMatrixWorld(true);for(let k=0;k<4;k++){const e=m.userData.eng[k];tmp.copy(e).applyMatrix4(m.matrixWorld);
         if(Math.random()<dt*30){spawnPart('fire',tmp.x,tmp.y,tmp.z,0,rnd(0,2),0,2.8,2,.35,SPEED);spawnPart('smoke',tmp.x,tmp.y,tmp.z,0,rnd(1,3),0,3.2,9,2.4,SPEED);}}}return;}
@@ -525,12 +527,12 @@ function updateFleet(dt,time,vis){
 /* keep = sasaran yang sedang diikut: gunner kekal padanya kecuali ada yang jauh lebih dekat (atau rakan minta lindung) */
 function nearestFor(i,range,keep){
   let best=null,bd=range;
-  for(const f of fighters){if(f.state!=='fly'||!inArc(i,f.m.position))continue;{const q=f.m.position,o=TV[i];if(!wArc(i,q.x-o.x,q.y-o.y,q.z-o.z))continue;}const d=f.m.position.distanceTo(TV[i]);if(d>range)continue;const e=d*btPri(i,f)*(f===keep?.6:1);if(e<bd){bd=e;best=f;}}
+  for(const f of fighters){if(f.state!=='fly'||f.tr||!inArc(i,f.m.position))continue;{const q=f.m.position,o=TV[i];if(!wArc(i,q.x-o.x,q.y-o.y,q.z-o.z))continue;}const d=f.m.position.distanceTo(TV[i]);if(d>range)continue;const e=d*btPri(i,f)*(f===keep?.6:1);if(e<bd){bd=e;best=f;}}
   return best;
 }
 function nearestAround(pos,range,k,keep){
   let best=null,bd=range;
-  for(const f of fighters){if(f.state!=='fly')continue;const q=f.m.position,d0=q.distanceTo(pos),d=d0*(f===keep?.6:1);if(d0<range&&d<bd&&(k===undefined||wArc(k,q.x-pos.x,q.y-pos.y,q.z-pos.z))){bd=d;best=f;}}
+  for(const f of fighters){if(f.state!=='fly'||f.tr)continue;const q=f.m.position,d0=q.distanceTo(pos),d=d0*(f===keep?.6:1);if(d0<range&&d<bd&&(k===undefined||wArc(k,q.x-pos.x,q.y-pos.y,q.z-pos.z))){bd=d;best=f;}}
   return best;
 }
 const gA=new V3(),gD=new V3(),gM=new V3();
@@ -655,7 +657,7 @@ function spawnEscorts(n,near){
   for(let i=0;i<(n||2);i++){
     const e={m:makeFighter('escort'),state:'fly',kind:'escort',name:'Mustang',hp:14,leak:false,leakT:0,kills:0,claims:0,tgt:null,retarget:0,cool:0,engT:0,ft:0,wi:[0,2,1,3][i%4],alt:[120,175,235,290][i%4],vmin:95,vmax:285,vc:150,g:4,roll:1.8,wpv:new V3()};
     e.m.position.set((i%2?1:-1)*((near?450:900)+(i>1?130:0)),e.alt,(near?950:4800)+(i>1?160:0));scene.add(e.m);
-    pfSet(e,DE?(e.m.userData.rk==='zE'?'zE':'bfE'):escP47()?'p47':'p51');initFlyer(e,new V3(0,0,-1),near?e.vc:e.vL);
+    pfSet(e,DE?(e.m.userData.rk==='zE'?'zE':'bfE'):LBR?'p38':escP47()?'p47':'p51');initFlyer(e,new V3(0,0,-1),near?e.vc:e.vL);
     escorts.push(e);
   }
   radio('Mustang: Little Friends are here! We have your high cover.');

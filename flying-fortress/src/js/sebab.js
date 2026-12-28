@@ -50,6 +50,7 @@ function czBase(lost){if(lost||NET.role||TRN.on)return;const W=CREW.filter(g=>!g
 function czMed(g,n,out){if(g.hurt!==1&&g.hurt!==2)return;const q=g.bq,s=v=>v===0?'flies the next mission':v===1?'misses 1 mission':`misses ${v} missions`;if(out<n)czHit('md'+g.name,true,`${g.name} was bandaged fast and well`,`He ${s(out)} instead of ${n}`,1);else if(out>n)czHit('md'+g.name,false,q===undefined?`Nobody bandaged ${g.name}`:`${g.name} lost a lot of blood before help came`,`He ${s(out)} instead of ${n}`,1);}
 function czEnd(lost){if(NET.role==='client'||TRN.on)return;const S=CZ.s;if(!S.bn)return;
   if(BS.res&&bombDropped&&mis){const p=bombPct,t=Math.round((camp.tg&&camp.tg[mis.t])||0);czHit('bs',p>=50,`You put ${p}% of the bombs on the target`,p>=50?`Target damage is now ${t}%. Its guns are weaker next time`:`Target damage is only ${t}%. Its guns are still there`,1);}
+  dudEnd();
   if(NY.sv>0)czHit('ch',true,'You counted the parachutes'.replace('You',OV.nOk?'You':'Somebody'),`The rescue boats knew how many men to look for. ${NY.sv} more came back`,1);
   if(stats.dv&&RB.C){const f=RB.C.F&&RB.C.F[RB.C.i];if(f)czHit('dv',RB.C.w==='open',f.kn?`We asked ${f.n} before we went there`:`Nobody asked ${f.n} about its weather`,RB.C.w==='open'?'The runway was dry and in sight':'We came down in rain, with poor brakes',1);}
   if(HB.on&&lost)czHit('hl',false,'The live bomb was still on board at home','The pilot could not land. We had to jump',1);

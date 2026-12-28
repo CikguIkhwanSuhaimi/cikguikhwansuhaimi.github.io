@@ -1,7 +1,8 @@
 /* ===== MUZIK: rakaman alat muzik sebenar (VSCO 2 CE, CC0), gubahan sendiri. Setiap pihak ada mood sendiri. Tiada muzik synth. =====
    menu: lagu tema -> senyap sekejap -> radio pangkalan -> senyap -> ulang. Selepas misi: ikut hasil, kemudian radio sayup. Dalam misi: tiada muzik (kecuali Willi menala radionya). */
 const MLD={raw:{},buf:{},ld:{},cur:null,ph:0,t:0,md:'',sad:0,sadT:0,g:null};
-const mldN=k=>(DE?'de_':'us_')+k;
+/* Borneo: sape', taboh dan gong; radio Morotai ialah radio tentera Amerika. Malaya/Jawa 1942: gong, suling, trompet jauh; radionya keroncong */
+const mldN=k=>(DE?'de_':LBR?(k==='radio'?'us_':'lb_'):JV?'my_':'us_')+k;
 function mldLoad(n){const L=MLD.ld;if(MLD.buf[n]||L[n]&&(L[n]===1||L[n]>performance.now()))return;L[n]=1;const bad=()=>{L[n]=performance.now()+20000;};
   const dec=b=>new Promise((ok,no)=>{AC.decodeAudioData(b.slice(0),ok,no);}).then(a=>{MLD.buf[n]=a;L[n]=0;});
   (MLD.raw[n]?dec(MLD.raw[n]):window.fetch('music/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{MLD.raw[n]=b;return dec(b);})).catch(bad);}
@@ -11,15 +12,15 @@ function mldStop(f){const c=MLD.cur;if(!c)return;MLD.cur=null;const t=AC.current
 function mldPlay(n,rad,v){const b=MLD.buf[n];if(!b){mldLoad(n);return false;}mldStop(.6);const s=AC.createBufferSource(),g=AC.createGain(),c={n,s,g,rad,done:0};s.buffer=b;g.gain.value=v;s.connect(g);g.connect(rad?rdBus():MLD.g||(MLD.g=(()=>{const x=AC.createGain();x.gain.value=1;x.connect(master);return x;})()));s.onended=()=>{c.done=1;};s.start(AC.currentTime+.05);MLD.cur=c;return true;}
 /* dipanggil setiap bingkai oleh musicTick */
 function mldTick(dt){if(!AC||!master||AC.state!=='running')return;
-  const on=SET.music!==false,sa=on&&saRadio(),md=!on?'':state==='menu'?'menu':state==='end'?'after':sa?'sa':'';
-  if(md!==MLD.md){const was=MLD.md;MLD.md=md;MLD.ph=0;MLD.t=md==='menu'?.4:md==='after'?1.2:0;if(!(was==='after'&&md==='menu'&&MLD.cur&&!MLD.cur.rad))mldStop(md?1.4:2.2);else{MLD.ph=1;MLD.t=8;}if(!md)mldFree([]);}
+  const on=SET.music!==false,sa=on&&saRadio(),rl=on&&LBR&&RM.on&&!!RM.sap,md=!on?'':rl?'rumah':state==='menu'?'menu':state==='end'?'after':sa?'sa':'';
+  if(md!==MLD.md){const was=MLD.md;MLD.md=md;MLD.ph=0;MLD.t=md==='rumah'?2.5:md==='menu'?.4:md==='after'?1.2:0;if(!(was==='after'&&md==='menu'&&MLD.cur&&!MLD.cur.rad))mldStop(md?1.4:2.2);else{MLD.ph=1;MLD.t=8;}if(!md)mldFree([]);}
   if(!md){rdTick(0);return;}
-  const c=MLD.cur,th=mldN(md==='after'?(MLD.sad?'sedih':'baik'):'menu'),ra=mldN('radio');
-  const seq=md==='sa'?[ra,3]:[th,md==='after'?5:3.5,ra,md==='after'?14:9];   /* lagu, senyap, radio, senyap */
+  const c=MLD.cur,th=mldN(md==='rumah'?'rumah':md==='after'?(MLD.sad?'sedih':'baik'):'menu'),ra=mldN('radio');
+  const seq=md==='sa'?[ra,3]:md==='rumah'?[th,7]:[th,md==='after'?5:3.5,ra,md==='after'?14:9];   /* lagu, senyap, radio, senyap */
   if(c&&c.done){MLD.cur=null;MLD.ph=(MLD.ph+1)%seq.length;MLD.t=typeof seq[MLD.ph]==='number'?seq[MLD.ph]:0;}
   /* garaj tiada radio: terus balik ke lagu tema */
   const noR=md==='menu'&&(garageOn||PB.md==='sad');if(noR&&seq[MLD.ph]===ra){mldStop(1);MLD.ph=0;MLD.t=1;}
   if(!MLD.cur){MLD.t-=dt;if(typeof seq[MLD.ph]==='number'){const nx=seq[(MLD.ph+1)%seq.length];if(!(noR&&nx===ra))mldLoad(nx);if(MLD.t<=0)MLD.ph=(MLD.ph+1)%seq.length;}
-    else if(MLD.t<=0){const n=seq[MLD.ph],r=n===ra;if(!mldPlay(n,r,r?1:md==='after'?.95:1.15))MLD.t=.25;else mldFree([th,ra]);}}
+    else if(MLD.t<=0){const n=seq[MLD.ph],r=n===ra;if(!mldPlay(n,r,r?1:md==='rumah'?.34:md==='after'?.95:1.15))MLD.t=.25;else mldFree([th,ra]);}}
   /* aras radio: ikut suasana pangkalan dan jarak kamera */
   const k=MLD.cur&&MLD.cur.rad?(md==='sa'?sa*.9:md==='after'?.30:garageOn?0:(PBM[PB.md]||PBM.norm).r*1.7*(PB.on&&PB.sh!==0?.62:1)):0;rdTick(k);}

@@ -10,7 +10,7 @@ function pilWork(id){if(id==='rg'){const J=RG.j;if(!J||RG.st===4)return null;con
   if(id==='md')return MD.H&&MD.H.w?[['stop the bleeding','wrap the bandage','tie it off'][MD.ph]||'almost done','he keeps bleeding']:['give him air','he stays out cold'];
   if(id==='ob')return OV.nw?['send the report','lead never knows']:null;
   if(id==='wt')return WTI.every(q=>WT.out[q[0]])?null:['throw it out','we sink faster'];
-  if(id==='ut')return UT.id==='ant'?['reel it in','lightning finds the wire']:UT.id==='hb'?[HB.ph==='pin'?'make the fuse safe':HB.ph==='free'?'free the hook':'let it go',HB.pin?'the bomb stays on board':'the bomb goes live']:['pick a field','someone else picks'];
+  if(id==='ut')return UT.id==='bcn'?['choose a signal','Willi chooses alone']:UT.id==='ant'?['reel it in','lightning finds the wire']:UT.id==='hb'?[HB.ph==='pin'?'make the fuse safe':HB.ph==='free'?'free the hook':'let it go',HB.pin?'the bomb stays on board':'the bomb goes live']:['pick a field','someone else picks'];
   if(id==='cd')return CDF.due?['fire the flares','our own flak may fire']:null;return null;}
 function pilFoe(){let b=null,bd=2600*2600;for(const f of fighters){if(f.state!=='fly'||f.kind==='escort')continue;const d=f.m.position.lengthSq();if(d<bd){bd=d;b=f;}}return b?{p:b.m.position,d:Math.sqrt(bd)}:null;}
 /* kru k kekal pada kerjanya walaupun musuh dekat */

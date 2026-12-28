@@ -5,6 +5,7 @@
 const PFT={
   a6m:{v:[121,4550,148],c:[15,9.5],ws:107,ar:6.4,cl:1.5,r:1.30,vr:82,rh:2.0,dv:182,hp:6.6,vc:.87},   /* A6M2: 535 km/j pada 4,550 m, sayap ringan, guling berat pada laju tinggi, tiada perisai */
   ki43:{v:[112,4000,137.5],c:[14,8.2],ws:92,ar:6.1,cl:1.48,r:1.35,vr:84,rh:1.9,dv:167,hp:6.2,vc:.88},   /* Ki-43-I: 495 km/j pada 4,000 m */
+  p38:{v:[154,7600,185],c:[19,15],ws:258,ar:8.3,cl:1.5,r:1.05,vr:140,rh:.8,dv:225,hp:18,dm:2.1,vc:.80},   /* P-38L: 666 km/j pada 7,600 m; dua enjin; flap manuver; terhad dalam junaman */
   spit:{v:[126,5700,158],c:[14,10.5],ws:124,ar:5.6,cl:1.36,r:1.35,vr:95,rh:1.5,dv:245,hp:8,vc:.86},
   hurri:{v:[117,5300,144],c:[13,8.5],ws:123,ar:6.2,cl:1.38,r:1.22,vr:95,rh:1.15,dv:228,hp:9.5,vc:.88},
   bfE:{v:[130,4800,156],c:[16,10.5],ws:160,ar:6.0,cl:1.5,r:1.35,vr:90,rh:1.7,dv:245,hp:13,dm:1.7,vc:.84},
