@@ -87,6 +87,7 @@ kesan
 turun
 ditch
 rimba_alam
+barang
 rimba
 ribut
 sangkut
