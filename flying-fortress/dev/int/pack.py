@@ -49,7 +49,7 @@ src=''.join(open(g).read() for g in glob.glob(K+'src/js/*.js'));U=set(re.findall
 for f in MESH:
     for m in (json.load(open(K+f+'.json')).get('mats') or {}).values() if f.endswith('geo') and not f.startswith('int') else []:
         if m.get('tex'):U.add(m['tex'])
-U|={'rk_barang.png','rk_bbatang.png','rk_bdaun.png','int_us.png','int_de.png','sun_us.png','sun_de.png'};L=[]
+U|={'hw_tedung.png','rk_barang.png','rk_bbatang.png','rk_bdaun.png','int_us.png','int_de.png','sun_us.png','sun_de.png'};L=[]
 for u in sorted(U):
     p=K+u
     if not os.path.exists(p):continue

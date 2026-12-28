@@ -13,7 +13,7 @@ const TRC=[
   {k:'storm',n:'BAD WEATHER',d:'Reel in the antenna before a storm, ride through it, find another field.'},
   {k:'hung',n:'STUCK BOMB',d:'Make the fuse safe, free the hook, let it go over empty ground.'},
   {k:'bomb',n:'BOMBSIGHT',d:'Find the target, teach the sight, let the bombs go. Then one run alone.'}];
-if(LBR)TRC.push({k:'rimba',n:'JUNGLE',d:'Get out of the trees, sneak past a patrol, draw them off with a stone, meet the people who can hide you.'});
+if(LBR)TRC.push({k:'rimba',n:'JUNGLE',d:'Get out of the trees, move through the forest without being seen, leave a cobra alone, meet the people who can hide you.'});
 /* ---- sasaran tunda: kain merah putih ditarik kapal terbang, seperti sekolah penembak sebenar ---- */
 function trSleeve(){if(TRN.sl)return TRN.sl;const g=new THREE.Group(),c=document.createElement('canvas');c.width=256;c.height=16;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#e9e2d0':'#d8481f';x.fillRect(i*32,0,32,16);}
   const m=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.25,13,14,1,true).rotateX(Math.PI/2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide,emissive:0x3a1c10}));m.material.map.center.set(.5,.5);m.material.map.rotation=Math.PI/2;g.add(m);
