@@ -89,10 +89,15 @@ kesan
 turun
 ditch
 rimba_alam
+langit_rimba
 barang
 rimba
 jelajah
 poskem
+suara
+khemah
+dunia
+ilang
 kem
 haiwan
 catatan
