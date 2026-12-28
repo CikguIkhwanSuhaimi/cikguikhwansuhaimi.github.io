@@ -81,6 +81,7 @@ kenderaan
 orang
 pangkalan
 semangat
+taboh
 lagu
 kesan
 turun

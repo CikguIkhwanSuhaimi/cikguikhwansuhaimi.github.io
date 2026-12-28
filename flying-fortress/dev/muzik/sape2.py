@@ -44,3 +44,11 @@ B=[(None,8),(54,1.5),(57,.5),(59,1),(57,1),(54,1.5),(52,.5),(50,2),(54,1.5),(57,
 mel(s,'s1',B,0,.9,0,.25,0,0,2900);x=s.B['s1'];s.B['s1']=x*.75+lp(hp(x,110),380,1)*1.1
 s.siap('sape_B',{'s1':(1.,.85,.3,3800)},(2.2,.025),tail=5,fade=3.5,kb=128,out='contoh')
 print({k:round(sum(q[1] for q in v),1) for k,v in dict(M1=M1,M2=M2,N1=N1,N2=N2).items()},sum(q[1] for q in B))
+# C: ada yang hilang. Seorang, sangat perlahan, not ke-6 rendah sebagai pusat; tali dengung jarang
+s=S(48,50,203,rit=8,rub=.035);E=47
+for i in range(12):
+    o=i*4
+    for u,m,w in((0,E if i%4 in(0,1,3) else 55,1),(1.5,59 if i%4!=2 else 62,.45),(3,E if i%4!=2 else 55,.5)):pt(s,'s1',o+u,m,3.6,.46*w,0,1500)
+C=[(None,4),(59,2),(57,.5),(54,1.5),(57,2),(54,1),(52,1),(54,3),(None,1),(59,1.5),(62,.5),(61,1),(59,1),(57,2),(54,.5),(57,1.5),(54,2),(52,1),(50,1),(47,3),(None,1),(54,1.5),(52,.5),(50,2),(52,1),(50,1),(47,8)]
+mel(s,'s1',C,0,.82,0,.2,0,0,2400);x=s.B['s1'];s.B['s1']=x*.75+lp(hp(x,110),380,1)*1.1
+s.siap('sape_C',{'s1':(1.,.8,.32,3400)},(2.6,.03),tail=5,fade=3.5,kb=112,lufs=-19,out='contoh');print('C',sum(q[1] for q in C))

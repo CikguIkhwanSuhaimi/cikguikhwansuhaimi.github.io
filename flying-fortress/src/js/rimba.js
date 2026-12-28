@@ -90,7 +90,7 @@ function rmCam(){if(!RM.on)return false;const L=innerWidth>innerHeight,c=RM.cm;i
 const rmFix=(a,l,o)=>{RM.cm=Object.assign({m:'tetap',a,l,t0:RM.t},o||{});userYaw=userPitch=0;},rmIkut=(A,o)=>{RM.cm=Object.assign({m:'ikut',A},o||{});userYaw=0;userPitch=-.06;};
 /* ================= CERITA ================= */
 const rmNm=k=>k===8?'Pilot':k===9?'Co-pilot':(CREW[k]&&CREW[k].name)||'Hank';
-function rmStart(){RM.id++;RM.on=true;RM.t=0;RM.res=null;RM.ui=null;RM.ans='';RM.hold='';RM.cap=RM.sub='';RM.say=null;RM.h0='';RM.fx=0;RMK.q=QL.lv<1?.6:1;stnShut();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();extOff();ckView=false;firing=false;radioEl.innerHTML='';document.body.classList.add('wd','rm','bail');rmVox();
+function rmStart(){RM.id++;RM.on=true;RM.pl=null;RM.tb=0;if(RM.jp)RM.jp.length=0;RM.t=0;RM.res=null;RM.ui=null;RM.ans='';RM.hold='';RM.cap=RM.sub='';RM.say=null;RM.h0='';RM.fx=0;RMK.q=QL.lv<1?.6:1;stnShut();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();extOff();ckView=false;firing=false;radioEl.innerHTML='';document.body.classList.add('wd','rm','bail');rmVox();
   const M=[];for(let k=0;k<10;k++){if(k===cur)continue;const c=k<8?CREW[k]:crw(k);if(!c||c.dead||c.hurt===3)continue;M.push(k);}
   RM.v={hp:100,w:62,e:78,sp:.12,day:1,kit:{},pool:M.sort(()=>Math.random()-.5),mates:[],ank:0,fev:0,tr:0,sh:0,hid:0,cap:0,met:0,k:Math.min(7,cur)};if(hurtY)RM.v.hp-=hurtY>1?35:15;{const F=$('fade');F.style.transition='none';F.style.opacity=1;void F.offsetHeight;F.style.transition='';}rmScene();RMK.on=true;RM.gen=rmPlay();RM.gen.next();rmUi();}
 function rmStop(){if(!RM.on)return;RM.on=false;RMK.on=false;RM.gen=null;RM.A.length=0;rmClear();rmAmb(false);document.body.classList.remove('wd','rm','bail');$('rmui').innerHTML='';RM.h0='';camera.up.set(0,1,0);camera.near=.3;camera.far=45000;if(camera.view&&camera.view.enabled)camera.clearViewOffset();camera.updateProjectionMatrix();userYaw=userPitch=0;}
@@ -182,7 +182,7 @@ function* rmMeet(){const v=RM.v,m=RM.me;m.path=[];const z=m.p.z,W=RMK.w,H=[];for
   yield*rmTalk('Hunter','Dia sakit. Angkat dia.','He is sick. Lift him.');v.met=1;yield*rmW(1.0);m.lift=0;return true;}
 /* ---- rumah panjang ---- */
 const RMHO={sd:15,h:(x,z)=>z>13?-Math.min(2.2,(z-13)*.55)+rmFb(x*.3,z*.3)*.2:rmFb(x*.12,z*.12)*.25+Math.max(0,-z-14)*.22+Math.max(0,Math.abs(x)-20)*.12,path:()=>0,pw:1.2,Z0:-34,Z1:34,X:42,cl:[[0,-1,17],[0,9,13],[-12,2,9],[12,2,9]],gr:1,tr:58,un:.7,wat:{y:-1.1,f:[.9,0]},no:(x,z)=>z>10&&Math.abs(x)<17};
-function rmVillage(li){rmPlace(RMHO,li||'terbuka');RM.sap=li?0:1;RMK.sc.fog.density=.013;const W=RMK.w,v=RM.v;rmHouse(W);RM.mt=rmMortar(W,5.2,RMHO.h(5.2,6.6),6.6);rmBoat(W,3.4,-1.02,17.4,1.35);rmBoat(W,8.8,-1.02,17.1,1.75);const m=RM.me=rmFig(W,'us','u'+v.k);
+function rmVillage(li){rmPlace(RMHO,li||'terbuka');RM.sap=li?0:1;RM.tb=li==='pagi'?2:0;RMK.sc.fog.density=.013;const W=RMK.w,v=RM.v;rmHouse(W);RM.mt=rmMortar(W,5.2,RMHO.h(5.2,6.6),6.6);rmBoat(W,3.4,-1.02,17.4,1.35);rmBoat(W,8.8,-1.02,17.1,1.75);const m=RM.me=rmFig(W,'us','u'+v.k);
   const e=RM.eld=rmFig(W,'e','e');rmDress(e);const w=RM.wo=rmFig(W,'w','w'),w2=RM.wo2=rmFig(W,'w','w2'),h1=RM.hu=rmFig(W,'m','m'),h2=RM.hu2=rmFig(W,'m2','m2');for(const h of[h1,h2]){rmDress(h);const g=rmPipe();W.add(g);h.tl={k:'pipe',m:g};}
   rmPut(e,.6,1.2,Math.PI,RMH.f);e.fy=1;rmPut(w,5.05,7.25,.1);rmPut(w2,-4.0,.9,Math.PI*.9,RMH.f);w2.fy=1;rmPut(h1,-1.9,6.2,2.4);rmPut(h2,-3.0,7.1,2.0);v.mates.forEach((k,i)=>{const A=rmFig(W,'us','u'+k);A.mk=k;rmPut(A,1.6+i*1.1,7.8+i*.4,.1);RM.fol.push(A);});return m;}
 /* duduk makan di serambi */

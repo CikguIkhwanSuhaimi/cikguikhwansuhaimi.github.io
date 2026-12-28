@@ -528,7 +528,7 @@ body.gp #rmui button{position:relative}body.gp #rmskip{position:fixed}
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=209,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=210,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -12003,10 +12003,21 @@ const PBY=new THREE.Vector3(0,1,0);
 function pbPray(a,dt,t){a.po='kneel';a.nod=.30+.02*Math.sin(t*.8);pbLk(a,a.p.x-Math.sin(a.ry)*.9,.25,a.p.z-Math.cos(a.ry)*.9);a.hR=orLoc(a,.012,.80,.235,a._a||(a._a=new THREE.Vector3()));a.hL=orLoc(a,-.012,.80,.240,a._b||(a._b=new THREE.Vector3()));}
 /* merenung kapal sendiri: lubang baru, enjin yang hampir tak balik */
 function pbStare(a,dt,t){const w=(t*.035+a.id*.1)%1,q=PB.sq||[0,2.6,-7];if(w<.62){pbLk(a,q[0],q[1]+(w<.3?0:.7),q[2]+(w<.3?0:3));}else pbLk(a,a.p.x-Math.sin(a.ry)*1.2,.05,a.p.z-Math.cos(a.ry)*1.2);if(w<.5)orHip(a);else orFold(a);}
+/* Salinan kit/taboh/taboh.js (repo). Ubah di sana dahulu. */
+/* TABOH hidup: empat lapisan yang sentiasa sepadan, ditambah atau dikurangkan ikut keadaan permainan. Tiada kebergantungan.
+   const T=Taboh(audioCtx,destination,'kit/taboh/keluar/'); await T.load(); T.start(); T.level(0..4); T.stop();
+   0 senyap | 1 gendang (tenang) | 2 + tawak (waspada) | 3 + bebendai (hampir) | 4 + engkerumong (bertempur / pesta). Pertukaran tepat pada awal bar. */
+function Taboh(ac,out,dir){const N=['gendang','tawak','bebendai','engkerumong'],B={},G={},S=[];let J=null,t0=0,lv=0;const bus=ac.createGain();bus.gain.value=.8;bus.connect(out||ac.destination);
+  for(const n of N){G[n]=ac.createGain();G[n].gain.value=0;G[n].connect(bus);}
+  const T={bus,get lv(){return lv;},
+    async load(){const g=async f=>{const r=await fetch(dir+f);if(!r.ok)throw new Error(f+' '+r.status);return r;};J=await(await g('taboh.json')).json();await Promise.all(N.map(async n=>{const b=await(await g(n+'.mp3')).arrayBuffer();B[n]=await new Promise((ok,no)=>ac.decodeAudioData(b,ok,no));}));return T;},
+    start(){if(S.length||!J)return T;t0=ac.currentTime+.08;for(const n of N){const s=ac.createBufferSource();s.buffer=B[n];s.loop=true;s.loopStart=J.mula;s.loopEnd=J.mula+J.panjang[n];s.connect(G[n]);s.start(t0,J.mula);S.push(s);}lv=-1;T.level(1);return T;},
+    level(k){k=Math.max(0,Math.min(4,Math.round(k)));if(k===lv||!S.length)return T;const up=k>lv,c=ac.currentTime,b=J.bar,w=c<t0+.02?t0:t0+Math.ceil((c-t0+.05)/b)*b;lv=k;N.forEach((n,i)=>{const g=G[n].gain,v=i<k?1:0;g.cancelScheduledValues(c);g.setValueAtTime(g.value,c);if(up){g.setValueAtTime(g.value,w-.01);g.linearRampToValueAtTime(v,w+.01);}else g.linearRampToValueAtTime(v,c+Math.min(b,2));});return T;},
+    stop(f=1.2){const c=ac.currentTime;for(const n of N){G[n].gain.cancelScheduledValues(c);G[n].gain.setValueAtTime(G[n].gain.value,c);G[n].gain.linearRampToValueAtTime(0,c+f);}S.splice(0).forEach(s=>s.stop(c+f+.05));lv=0;return T;}};return T;}
 /* ===== MUZIK: rakaman alat muzik sebenar (VSCO 2 CE, CC0), gubahan sendiri. Setiap pihak ada mood sendiri. Tiada muzik synth. =====
    menu: lagu tema -> senyap sekejap -> radio pangkalan -> senyap -> ulang. Selepas misi: ikut hasil, kemudian radio sayup. Dalam misi: tiada muzik (kecuali Willi menala radionya). */
 const MLD={raw:{},buf:{},ld:{},cur:null,ph:0,t:0,md:'',sad:0,sadT:0,g:null};
-/* Borneo: sape', taboh dan gong; radio Morotai ialah radio tentera Amerika. Malaya/Jawa 1942: gong, suling, trompet jauh; radionya keroncong */
+/* Borneo: sape' (menu, rumah panjang, ada yang hilang), taboh (semua selamat balik, dan berlapis dalam hutan); radio Morotai ialah radio tentera Amerika. Malaya/Jawa 1942: gong, suling, trompet jauh; radionya keroncong */
 const mldN=k=>(DE?'de_':LBR?(k==='radio'?'us_':'lb_'):JV?'my_':'us_')+k;
 function mldLoad(n){const L=MLD.ld;if(MLD.buf[n]||L[n]&&(L[n]===1||L[n]>performance.now()))return;L[n]=1;const bad=()=>{L[n]=performance.now()+20000;};
   const dec=b=>new Promise((ok,no)=>{AC.decodeAudioData(b.slice(0),ok,no);}).then(a=>{MLD.buf[n]=a;L[n]=0;});
@@ -12015,8 +12026,14 @@ function mldLoad(n){const L=MLD.ld;if(MLD.buf[n]||L[n]&&(L[n]===1||L[n]>performa
 function mldFree(keep){for(const n in MLD.buf)if(!keep.includes(n)&&!(MLD.cur&&MLD.cur.n===n))delete MLD.buf[n];}
 function mldStop(f){const c=MLD.cur;if(!c)return;MLD.cur=null;const t=AC.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+f);try{c.s.stop(t+f+.05);}catch(e){}setTimeout(()=>{try{c.g.disconnect();}catch(e){}},(f+.3)*1000);}
 function mldPlay(n,rad,v){const b=MLD.buf[n];if(!b){mldLoad(n);return false;}mldStop(.6);const s=AC.createBufferSource(),g=AC.createGain(),c={n,s,g,rad,done:0};s.buffer=b;g.gain.value=v;s.connect(g);g.connect(rad?rdBus():MLD.g||(MLD.g=(()=>{const x=AC.createGain();x.gain.value=1;x.connect(master);return x;})()));s.onended=()=>{c.done=1;};s.start(AC.currentTime+.05);MLD.cur=c;return true;}
+/* TABOH dalam hutan: gendang sahaja masa berjalan; tawak bila rondaan ada, bebendai bila dekat, engkerumong bila lari atau kapal penyelamat sampai */
+const TBH={t:null,ld:0,k:-1,h:0};
+function tbWant(){if(!LBR||!RM.on||SET.music===false||!RM.tb)return 0;if(RM.v&&RM.v.cap)return 1;if(RM.pl&&RM.pl.parent)return 4;if(RM.ui&&RM.ui.t==='RUN')return 4;let l=RM.tb;if(RM.jp.length&&RM.me){let m=99;for(const A of RM.jp)m=Math.min(m,Math.hypot(A.p.x-RM.me.p.x,A.p.z-RM.me.p.z));l=Math.max(l,m<11?3:2);}return l;}
+function tbStep(dt){const w=tbWant();if(!RM.on){if(TBH.t){const t=TBH.t;TBH.t=null;TBH.k=-1;t.stop(1.6);setTimeout(()=>{try{t.bus.disconnect();}catch(e){}},2200);}return;}
+  if(!w&&!TBH.t)return;if(!TBH.t){if(TBH.ld>performance.now())return;TBH.ld=performance.now()+20000;const t=Taboh(AC,master,'music/tb_');t.bus.gain.value=.30;t.load().then(()=>{TBH.ld=0;if(RM.on&&!TBH.t){TBH.t=t;TBH.k=0;}else t.bus.disconnect();}).catch(()=>{});return;}
+  if(w===TBH.k){TBH.h=0;return;}if(w<TBH.k&&w>0&&(TBH.h+=dt)<3.5)return;TBH.h=0;TBH.k=w;if(w)TBH.t.start().level(w);else TBH.t.stop(1.5);}
 /* dipanggil setiap bingkai oleh musicTick */
-function mldTick(dt){if(!AC||!master||AC.state!=='running')return;
+function mldTick(dt){if(!AC||!master||AC.state!=='running')return;tbStep(dt);
   const on=SET.music!==false,sa=on&&saRadio(),rl=on&&LBR&&RM.on&&!!RM.sap,md=!on?'':rl?'rumah':state==='menu'?'menu':state==='end'?'after':sa?'sa':'';
   if(md!==MLD.md){const was=MLD.md;MLD.md=md;MLD.ph=0;MLD.t=md==='rumah'?2.5:md==='menu'?.4:md==='after'?1.2:0;if(!(was==='after'&&md==='menu'&&MLD.cur&&!MLD.cur.rad))mldStop(md?1.4:2.2);else{MLD.ph=1;MLD.t=8;}if(!md)mldFree([]);}
   if(!md){rdTick(0);return;}
@@ -12442,7 +12459,7 @@ function rmSet(o){rmClear();const T=rmTex(),Pt=rmParts(),W=RMK.w=new THREE.Group
   {const n=lo?60:150,P=new Float32Array(n*3);for(let i=0;i<n;i++){P[i*3]=(R()-.5)*16;P[i*3+1]=.3+R()*4;P[i*3+2]=(R()-.5)*16;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));const m=new THREE.PointsMaterial({color:0xfff2c8,size:.022,transparent:true,opacity:.55,depthWrite:false});RMK.dust=new THREE.Points(g,m);RMK.dust.frustumCulled=false;RMK.dust.visible=!o.rain;W.add(RMK.dust);}
   RMK.rn=null;if(o.rain)rmRain();return W;}
 function rmRain(){const n=900,P=new Float32Array(n*6);for(let i=0;i<n;i++){const x=(Math.random()-.5)*16,y=Math.random()*9,z=(Math.random()-.5)*16;P.set([x,y,z,x-.02,y+.42,z],i*6);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));RMK.rn=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xcfd8d4,transparent:true,opacity:.30,depthWrite:false}));RMK.rn.frustumCulled=false;RMK.w.add(RMK.rn);}
-function rmClear(){RM.sap=0;const W=RMK.w;if(!W)return;const Pt=RMK.P||{},keep=new Set();for(const k in Pt)if(Pt[k]&&Pt[k].g)keep.add(Pt[k].g);(Pt.tr||[]).forEach(g=>keep.add(g));W.traverse(o=>{if(o.isInstancedMesh){o.dispose();if(!keep.has(o.geometry)&&!o.userData.k)o.geometry.dispose();}else if(o.isMesh&&!o.isSkinnedMesh&&!keep.has(o.geometry)&&!o.userData.k)o.geometry.dispose();});RMK.sc.remove(W);RMK.w=null;}
+function rmClear(){RM.sap=0;RM.tb=1;const W=RMK.w;if(!W)return;const Pt=RMK.P||{},keep=new Set();for(const k in Pt)if(Pt[k]&&Pt[k].g)keep.add(Pt[k].g);(Pt.tr||[]).forEach(g=>keep.add(g));W.traverse(o=>{if(o.isInstancedMesh){o.dispose();if(!keep.has(o.geometry)&&!o.userData.k)o.geometry.dispose();}else if(o.isMesh&&!o.isSkinnedMesh&&!keep.has(o.geometry)&&!o.userData.k)o.geometry.dispose();});RMK.sc.remove(W);RMK.w=null;}
 /* ---- pentas ---- */
 function rmScene(){if(RMK.sc)return;const S=RMK.sc=new THREE.Scene();S.background=new THREE.Color(0xa9b59a);S.fog=new THREE.FogExp2(0xa9b59a,.030);RMK.hm=new THREE.HemisphereLight(0xc6d6bd,0x3c3a24,.72);S.add(RMK.hm);const L=RMK.sun=new THREE.DirectionalLight(0xffeec4,.95);L.castShadow=true;L.shadow.mapSize.set(RMK.q<1?1024:2048,RMK.q<1?1024:2048);const c=L.shadow.camera;c.left=c.bottom=-15;c.right=c.top=15;c.near=1;c.far=60;L.shadow.bias=-.0012;L.shadow.normalBias=.03;S.add(L,L.target);RMK.dir=new THREE.Vector3(.36,.88,.30);}
 /* warna masa: siang, senja, malam, hujan */
@@ -12588,7 +12605,7 @@ function rmCam(){if(!RM.on)return false;const L=innerWidth>innerHeight,c=RM.cm;i
 const rmFix=(a,l,o)=>{RM.cm=Object.assign({m:'tetap',a,l,t0:RM.t},o||{});userYaw=userPitch=0;},rmIkut=(A,o)=>{RM.cm=Object.assign({m:'ikut',A},o||{});userYaw=0;userPitch=-.06;};
 /* ================= CERITA ================= */
 const rmNm=k=>k===8?'Pilot':k===9?'Co-pilot':(CREW[k]&&CREW[k].name)||'Hank';
-function rmStart(){RM.id++;RM.on=true;RM.t=0;RM.res=null;RM.ui=null;RM.ans='';RM.hold='';RM.cap=RM.sub='';RM.say=null;RM.h0='';RM.fx=0;RMK.q=QL.lv<1?.6:1;stnShut();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();extOff();ckView=false;firing=false;radioEl.innerHTML='';document.body.classList.add('wd','rm','bail');rmVox();
+function rmStart(){RM.id++;RM.on=true;RM.pl=null;RM.tb=0;if(RM.jp)RM.jp.length=0;RM.t=0;RM.res=null;RM.ui=null;RM.ans='';RM.hold='';RM.cap=RM.sub='';RM.say=null;RM.h0='';RM.fx=0;RMK.q=QL.lv<1?.6:1;stnShut();if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();extOff();ckView=false;firing=false;radioEl.innerHTML='';document.body.classList.add('wd','rm','bail');rmVox();
   const M=[];for(let k=0;k<10;k++){if(k===cur)continue;const c=k<8?CREW[k]:crw(k);if(!c||c.dead||c.hurt===3)continue;M.push(k);}
   RM.v={hp:100,w:62,e:78,sp:.12,day:1,kit:{},pool:M.sort(()=>Math.random()-.5),mates:[],ank:0,fev:0,tr:0,sh:0,hid:0,cap:0,met:0,k:Math.min(7,cur)};if(hurtY)RM.v.hp-=hurtY>1?35:15;{const F=$('fade');F.style.transition='none';F.style.opacity=1;void F.offsetHeight;F.style.transition='';}rmScene();RMK.on=true;RM.gen=rmPlay();RM.gen.next();rmUi();}
 function rmStop(){if(!RM.on)return;RM.on=false;RMK.on=false;RM.gen=null;RM.A.length=0;rmClear();rmAmb(false);document.body.classList.remove('wd','rm','bail');$('rmui').innerHTML='';RM.h0='';camera.up.set(0,1,0);camera.near=.3;camera.far=45000;if(camera.view&&camera.view.enabled)camera.clearViewOffset();camera.updateProjectionMatrix();userYaw=userPitch=0;}
@@ -12680,7 +12697,7 @@ function* rmMeet(){const v=RM.v,m=RM.me;m.path=[];const z=m.p.z,W=RMK.w,H=[];for
   yield*rmTalk('Hunter','Dia sakit. Angkat dia.','He is sick. Lift him.');v.met=1;yield*rmW(1.0);m.lift=0;return true;}
 /* ---- rumah panjang ---- */
 const RMHO={sd:15,h:(x,z)=>z>13?-Math.min(2.2,(z-13)*.55)+rmFb(x*.3,z*.3)*.2:rmFb(x*.12,z*.12)*.25+Math.max(0,-z-14)*.22+Math.max(0,Math.abs(x)-20)*.12,path:()=>0,pw:1.2,Z0:-34,Z1:34,X:42,cl:[[0,-1,17],[0,9,13],[-12,2,9],[12,2,9]],gr:1,tr:58,un:.7,wat:{y:-1.1,f:[.9,0]},no:(x,z)=>z>10&&Math.abs(x)<17};
-function rmVillage(li){rmPlace(RMHO,li||'terbuka');RM.sap=li?0:1;RMK.sc.fog.density=.013;const W=RMK.w,v=RM.v;rmHouse(W);RM.mt=rmMortar(W,5.2,RMHO.h(5.2,6.6),6.6);rmBoat(W,3.4,-1.02,17.4,1.35);rmBoat(W,8.8,-1.02,17.1,1.75);const m=RM.me=rmFig(W,'us','u'+v.k);
+function rmVillage(li){rmPlace(RMHO,li||'terbuka');RM.sap=li?0:1;RM.tb=li==='pagi'?2:0;RMK.sc.fog.density=.013;const W=RMK.w,v=RM.v;rmHouse(W);RM.mt=rmMortar(W,5.2,RMHO.h(5.2,6.6),6.6);rmBoat(W,3.4,-1.02,17.4,1.35);rmBoat(W,8.8,-1.02,17.1,1.75);const m=RM.me=rmFig(W,'us','u'+v.k);
   const e=RM.eld=rmFig(W,'e','e');rmDress(e);const w=RM.wo=rmFig(W,'w','w'),w2=RM.wo2=rmFig(W,'w','w2'),h1=RM.hu=rmFig(W,'m','m'),h2=RM.hu2=rmFig(W,'m2','m2');for(const h of[h1,h2]){rmDress(h);const g=rmPipe();W.add(g);h.tl={k:'pipe',m:g};}
   rmPut(e,.6,1.2,Math.PI,RMH.f);e.fy=1;rmPut(w,5.05,7.25,.1);rmPut(w2,-4.0,.9,Math.PI*.9,RMH.f);w2.fy=1;rmPut(h1,-1.9,6.2,2.4);rmPut(h2,-3.0,7.1,2.0);v.mates.forEach((k,i)=>{const A=rmFig(W,'us','u'+k);A.mk=k;rmPut(A,1.6+i*1.1,7.8+i*.4,.1);RM.fol.push(A);});return m;}
 /* duduk makan di serambi */
