@@ -80,6 +80,7 @@ liberator
 kenderaan
 darat
 orang
+gerak
 pangkalan
 semangat
 taboh
@@ -91,6 +92,8 @@ rimba_alam
 barang
 rimba
 jelajah
+poskem
+kem
 ribut
 tropika
 sangkut

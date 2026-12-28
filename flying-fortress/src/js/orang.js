@@ -22,13 +22,13 @@ function orLoc(A,x,y,f,o){const s=Math.sin(A.ry),c=Math.cos(A.ry),S=A.S;return(o
 const orFace=(A,x,z)=>Math.atan2(-(x-A.p.x),-(z-A.p.z));
 function orGo(A,pts,sp){A.path=pts.map(p=>[p[0],p[1]]);if(sp)A.sp=sp;}
 /* badan rebah ke depan (meniarap): pusing sekitar pinggul, ikut cerun */
-function orPit(A,t,dt){A.pit+=clamp((t.pi||0)-A.pit,-2.6*dt,2.6*dt);if(A.pit<.001)return;const k=Math.sin(A.pit)*.93*A.S;A.G.position.x+=Math.sin(A.ry)*k;A.G.position.z+=Math.cos(A.ry)*k;A.G.rotation.set(-A.pit+(A.sl||0)*Math.min(1,A.pit),A.ry,0,'YXZ');}
+function orPit(A,t,dt){A.pit+=clamp((t.pi||0)-A.pit,-2.6*dt,2.6*dt);if(Math.abs(A.pit)<.001)return;const k=Math.sin(A.pit)*.93*A.S;A.G.position.x+=Math.sin(A.ry)*k;A.G.position.z+=Math.cos(A.ry)*k;A.G.rotation.set(-A.pit+(A.sl||0)*Math.min(1,A.pit),A.ry,0,'YXZ');}
 function orStep(A,dt){const S=A.S,q=A.q;
   /* berjalan ikut titik */
   let vt=0;if(A.path.length){const g=A.path[0],dx=g[0]-A.p.x,dz=g[1]-A.p.z,L=Math.hypot(dx,dz);if(L<(A.path.length>1?.35:.06)){A.path.shift();}else{const d=angD(Math.atan2(-dx,-dz),A.ry);A.ry+=clamp(d*Math.min(1,dt*7),-4*dt,4*dt);vt=Math.abs(d)>1?0:A.sp*(A.path.length>1?1:Math.min(1,.18+L*1.4));const m=Math.min(L,A.v*dt);A.p.x+=dx/L*m;A.p.z+=dz/L*m;}}
   else if(A.tr!==undefined&&A.tr!==null){A.ry+=clamp(angD(A.tr,A.ry)*Math.min(1,dt*4),-2.6*dt,2.6*dt);}
   if(A.mv!==undefined)A.v=vt=A.mv;else A.v+=clamp(vt-A.v,-3.4*dt,3*dt);if(A.v<.02&&!vt)A.v=0;A.h+=A.v*dt/(.62+.16*Math.max(0,A.v-1.4))*Math.PI;
-  const t=ORP[A.po]||KRP[A.po]||ORP.stand,e=Math.min(1,dt*(A.pr||3.6));for(const k in q)q[k]+=((t[k]===undefined?0:t[k])-q[k])*e;
+  const t=ORP[A.po]||KRP[A.po]||ORP.stand,e=Math.min(1,dt*(A.pr||3.6));if(A.nat){/* pegas: mula perlahan, sampai lembut */const V=A.qv||(A.qv={}),w=(A.pr||3.6)*1.7,h=Math.min(dt,.034);for(const k in q){const g=t[k]===undefined?0:t[k];V[k]=(V[k]||0)+(w*w*(g-q[k])-1.8*w*(V[k]||0))*h;q[k]+=V[k]*h;}}else for(const k in q)q[k]+=((t[k]===undefined?0:t[k])-q[k])*e;
   const en=Math.min(1,A.v/.8)*(1-.74*Math.min(1,A.pit||0)),rn=clamp((A.v-2.2)/1.6,0,1),sw=(.40+.34*rn)*en*Math.sin(A.h),lf=Math.cos(A.h),br=Math.sin(ORG.T*1.4+A.id)*.012;
   const sl=q.sl-sw*(.75+.5*rn),sr=q.sr+sw*(.75+.5*rn),el=q.el+en*.16+rn*.95,er=q.er+en*.16+rn*.95,hl=q.hl+sw+rn*.12,hr=q.hr-sw+rn*.12,kl=q.kl-(.10*en+(.75+.75*rn)*en*Math.max(0,lf)),kr=q.kr-(.10*en+(.75+.75*rn)*en*Math.max(0,-lf)),ln=q.ln+.03*en+.17*rn+(A.le||0);
   const sway=A.po==='stand'&&A.v<.1?Math.sin(ORG.T*.31+A.id*2)*.020:0;
@@ -39,9 +39,10 @@ function orStep(A,dt){const S=A.S,q=A.q;
   hp+=A.nod||0;A.hy+=clamp((hy-A.hy)*Math.min(1,dt*5),-3*dt,3*dt);A.hp+=clamp((hp-A.hp)*Math.min(1,dt*5),-2.5*dt,2.5*dt);B[2].rotation.set(clamp(A.hp+ln+(A.pit||0)*.85,-.75,A.pit>.5?1.2:1.0),A.hy*(A.pit>.5?.55:1),A.tilt||0);
   B[3].rotation.set(sl+br*2,0,-q.sz);B[5].rotation.set(sr+br*2,0,q.sz);B[4].rotation.set(el,0,0);B[6].rotation.set(er,0,0);
   B[7].rotation.set(hl,0,0);B[9].rotation.set(hr,0,0);B[8].rotation.set(kl,0,0);B[10].rotation.set(kr,0,0);const an=(h,k)=>clamp(-(h+k),-.5,.6);B[11].rotation.x=an(hl,kl);B[12].rotation.x=an(hr,kr);if(A.pit>.05){const u=A.pit/1.46;for(const b of[11,12])B[b].rotation.x+=(-1.25-B[b].rotation.x)*u;}
+  if(A.nat)nkStep(A,dt);
   /* tangan */
   const wR=A.hR?1:0,wL=A.hL?1:0,f=Math.min(1,dt*(A.hs||9));if(A.hR)A.tR.lerp(A.hR,A.iR<.05?1:f);if(A.hL)A.tL.lerp(A.hL,A.iL<.05?1:f);A.iR+=clamp(wR-A.iR,-dt*2.6,dt*3.4);A.iL+=clamp(wL-A.iL,-dt*2.6,dt*3.4);const ss=x=>x*x*(3-2*x);
-  if(A.iR>.001||A.iL>.001){A.G.updateMatrixWorld(true);if(A.iR>.001)krArm(A,1,A.tR,ss(A.iR));if(A.iL>.001)krArm(A,0,A.tL,ss(A.iL));}
+  if(A.iR>.001||A.iL>.001){if(A.nat)A.B[1].updateWorldMatrix(true,false);else A.G.updateMatrixWorld(true);if(A.iR>.001)krArm(A,1,A.tR,ss(A.iR));if(A.iL>.001)krArm(A,0,A.tL,ss(A.iL));}
   if(A.sh){A.sh.position.set(A.p.x,A.p.y+.02,A.p.z);A.sh.visible=A.G.visible;}
   if(A.fh&&A.G.visible)fcLive(A,A.fh,A.k,dt,0,0,0);}
 /* ---- pose tangan yang biasa ---- */
