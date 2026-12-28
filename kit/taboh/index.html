@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kit Taboh</title>
+<style>body{margin:0;background:#15110d;color:#f1e6d2;font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{width:min(92vw,440px);padding:24px 0}h1{font-size:30px;margin:0 0 4px}p{margin:0 0 18px;color:#c9b99c}button{display:block;width:100%;min-height:56px;margin:9px 0;padding:0 18px;text-align:left;border:1px solid #5b4630;border-radius:12px;background:#241b13;color:inherit;font:600 17px system-ui,sans-serif}button small{display:block;font-weight:400;color:#c9b99c}button.on{background:#c8822e;color:#1a1108;border-color:#c8822e}button.on small{color:#3b2509}#s{min-height:26px;margin-top:14px}</style>
+<main><h1>Taboh</h1><p>Tekan satu tahap. Alat bertambah tepat pada awal bar.</p>
+<button data-l="1">Tenang<small>gendang</small></button><button data-l="2">Waspada<small>+ tawak</small></button><button data-l="3">Hampir<small>+ bebendai</small></button><button data-l="4">Kemuncak<small>+ engkerumong</small></button><button data-l="0">Berhenti</button><div id="s" role="status"></div></main>
+<script src="taboh.js"></script><script>
+let T=null,ac=null;const s=document.getElementById('s'),B=[...document.querySelectorAll('button')];
+B.forEach(b=>b.onclick=async()=>{const l=+b.dataset.l;try{if(!T){if(!l)return;ac=new(window.AudioContext||webkitAudioContext)();s.textContent='Memuat...';const t=Taboh(ac,ac.destination,'keluar/');await t.load();T=t;s.textContent='';}
+await ac.resume();if(l){T.start();T.level(l);}else T.stop();B.forEach(q=>q.classList.toggle('on',+q.dataset.l>0&&+q.dataset.l<=l));}catch(e){s.textContent='Bunyi tidak dapat dimuat. Semak sambungan dan cuba lagi.';}});
+</script></html>

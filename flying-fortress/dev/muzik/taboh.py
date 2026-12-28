@@ -2,15 +2,17 @@
 import sys
 if __name__=='__main__':sys.argv=['x','tiada']
 exec(open('lagu2.py').read())
-SK=[0,215,440,630,850,1060,1285,1490]   # penalaan TIDAK sama rata, dalam sen; setiap set gong memang berbeza
-def tombol(f,d,v,R,kind='kecil'):   # pukulan pada tombol: nada asas kuat, oktaf hampir tepat, mod atas cepat mati
-    n=int(d*SR);t=np.arange(n)/SR
-    P=((1,1,.42),(2.003,.17,.2),(2.71,.10,.11),(3.02,.13,.12),(4.17,.05,.06),(5.4,.03,.04)) if kind=='kecil' else ((1,1,1.),(1.985,.62,.75),(2.48,.20,.35),(3.0,.16,.3),(4.1,.07,.14),(5.3,.04,.08))
-    y=np.zeros(n)
-    for r,a,T in P:
-        for s in(-1,1):y+=a*.5*np.sin(2*np.pi*f*r*(1+s*(.0011 if kind=='kecil' else .0018))*t+R.uniform(0,.6))*np.exp(-t/T)*(v**(.4*(r-1)))   # dua mod rapat = beralun; pukulan kuat lebih terang
-    k=int(.012*SR);h=R.normal(0,1,k)*np.exp(-np.arange(k)/(.0025*SR));y[:k]+=lp(h,2600 if kind=='kecil' else 900,1)*(.30 if kind=='kecil' else .25)
-    a=int(.0016*SR);y[:a]*=np.linspace(0,1,a);z=int(.03*SR);y[-z:]*=np.linspace(1,0,z);return np.repeat(y[:,None],2,1)*v
+SK=[0,172,391,560,803,985,1236,1431]   # penalaan TIDAK sama rata, dalam sen; setiap set gong memang berbeza
+# gong kecil diukur (28 Dis): TIADA oktaf. Nada asas hampir seorang diri; 1.08 (-26 dB), 1.49 (-24), 3.87 dan 3.96 (-35); puncak ~35 ms selepas pukulan, turun ~13 dB dalam 250 ms.
+# versi pertama guna oktaf + dua nada rapat = bunyi piano (user). JANGAN ulang.
+def tombol(f,d,v,R,kind='kecil'):
+    n=int(d*SR);t=np.arange(n)/SR;kc=kind=='kecil';u=R.uniform
+    P=((1,1,.17),(1.082,.085*u(.7,1.3),.10),(1.49,.11*u(.7,1.3),.09),(2.36,.010,.05),(3.87,.06,.05),(3.96,.05,.045)) if kc else ((1,1,.62),(1.981,.42,.30),(1.32,.05,.4),(2.47,.09,.16),(3.05,.05,.12),(4.2,.025,.07))
+    y=sum(a*np.sin(2*np.pi*f*r*t+(0 if r==1 else u(0,6.28)))*np.exp(-t/T)*(v**(.8*(r-1))) for r,a,T in P)
+    if kc:y+=.10*np.sin(2*np.pi*f*t)*np.exp(-t/.5)   # ekor panjang yang perlahan
+    A=.030 if kc else .022;a=int(A*SR);y[:a]*=np.sin(np.linspace(.12,np.pi/2,a))**1.6   # tembaga mekar, bukan dipetik
+    k=int(.03*SR);h=R.normal(0,1,k);h=(lp(hp(h,f*.7),f*2.2,2)*np.exp(-np.arange(k)/(.006*SR)))   # kayu kena tombol: 'tuk' pendek
+    y[:k]+=h*(.30 if kc else .20)*v;z=int(.03*SR);y[-z:]*=np.linspace(1,0,z);return np.repeat(y[:,None],2,1)*v
 def pukul(s,bus,b,f,d,v,pan,kind,hum=.004):s.put(bus,s.t(b)+s.R.normal(0,hum),tombol(f,d,v,s.R,kind),pan,.30)
 # setiap alat satu corak pendek atas kitaran 16 langkah; tiada siapa main semuanya
 TW=[0,0,1,0,0,0,0,.85,0,0,1,0,.8,0,0,.9]            # tawak: gong besar, berat, isi ruang yang ditinggalkan gendang
@@ -22,8 +24,8 @@ def larik(s,start,cells,naik,g0=1,v=.8):   # engkerumong: motif sel dialih satu 
     for i,base in enumerate(naik):
         for j,q in enumerate(cells):
             if q is None:continue
-            k=max(0,min(7,g0+base+q));pukul(s,'ek',start+i*4+j*.25,F0*2**(SK[k]/1200),.62,v*(1. if j%4==0 else .78 if j%2==0 else .66)*s.R.uniform(.9,1.06),.30 if j%2==0 else .12,'kecil')
-F0=466.
+            k=max(0,min(7,g0+base+q));pukul(s,'ek',start+i*4+j*.25,F0*2**(SK[k]/1200),.55,v*(1. if j%4==0 else .78 if j%2==0 else .66)*s.R.uniform(.9,1.06),.30 if j%2==0 else .12,'kecil')
+F0=498.
 if __name__=='__main__':
     s=S(72,66,301,rit=0,rub=.004)
     C1=[0,2,1,None,1,0,2,None,0,1,None,2,1,None,0,1];C2=[1,0,1,2,None,1,0,None,2,1,1,None,0,2,1,None]
@@ -33,10 +35,11 @@ if __name__=='__main__':
             b=o+j*.25;R=s.R
             if GD[j] and bar<16:
                 r=1+int(R.integers(2));pk(s,'dr',CG%('Tumba_HitN_v4' if GD[j]>.8 else 'Conga_HitN_v2',r),b,GD[j]*.85*f,-4 if GD[j]>.8 else -1,.6,-.12,3800)
-            if bar>=2 and TW[j]:pukul(s,'tw',b,147.,.62,TW[j]*.95,-.05,'besar')
-            if bar>=2 and TW2[j]:pukul(s,'tw',b,98.5,.7,TW2[j]*.7,-.2,'besar')
-            if bar>=3 and BB[j]:pukul(s,'bb',b,233.,.17,BB[j]*.7,.42,'besar')
+            if bar>=2 and TW[j]:pukul(s,'tw',b,166.,.62,TW[j]*.95,-.05,'besar')
+            if bar>=2 and TW2[j]:pukul(s,'tw',b,136.,.7,TW2[j]*.7,-.2,'besar')
+            if bar>=3 and BB[j]:pukul(s,'bb',b,221.,.17,BB[j]*.7,.42,'besar')
     larik(s,16,C1,[0,0,1,1,2]);larik(s,36,C2,[3,3,4]);larik(s,48,C1,[3,2,1,0])
-    for m,f in((0,98.5),(0,147.)):pukul(s,'tw',68,f,3.5,.95,0,'besar')
+    for m,f in((0,136.),(0,166.)):pukul(s,'tw',68,f,3.5,.95,0,'besar')
     pukul(s,'ek',68,F0,1.4,.8,.2,'kecil')
-    s.siap('taboh',{'dr':(1.75,.95,.14,7500),'tw':(.52,.9,.2,2200),'bb':(.95,.85,.12,3000),'ek':(.8,.85,.2,7500)},(1.0,.016),tail=4,fade=2.5,kb=128,out='contoh')
+    s.B['dr']=hp(s.B['dr'],115,2)
+    s.siap('taboh',{'dr':(2.1,.95,.12,9000),'tw':(.52,.9,.2,2200),'bb':(.95,.85,.12,3000),'ek':(.8,.95,.13,6000)},(1.0,.016),tail=4,fade=2.5,kb=128,out='contoh')
