@@ -78,7 +78,7 @@ function pjBuild(){const g=INT.g,p=g.attributes.position.array;
   /* penutup roda ekor direndahkan supaya perut lepas */
   mv([-.075,.075,-.41,-.13,8.31,8.59],(x,y,z)=>[x,-.40+(y+.40)*.30,z]);mv([-.135,.135,-.51,-.255,8.04,8.86],(x,y,z)=>[x,-.50+(y+.50)*.72,z]);
   /* kerusi Dan: tapaknya berengsel di sandaran dan terlipat naik bila dia bangun */
-  {const f5=potong([[[-.20,.20,-.46,-.325,-9.66,-9.26],[0,0,0]],[[-.06,.06,-.76,-.42,-9.55,-9.38],[0,0,0]]],[-9.8,-9.2]);PJ.fn=f5.R.map(q=>q.userData.n);}
+  {const f5=potong([[[-.20,.20,-.46,-.325,-9.66,-9.26],[0,0,0]],[[-.06,.06,-.76,-.36,-9.55,-9.38],[0,0,0]]],[-9.8,-9.2]);PJ.fn=f5.R.map(q=>q.userData.n);}
   {const dc=potong([[LB4?[.16,.52,-.215,.235,-4.98,-4.62]:[-.30,.06,-.895,-.445,-1.40,-1.04],[0,0,0]]],LB4?[-5.02,-4.52]:[-1.5,-1.0]);PJ.dn=dc.R[0].userData.n;}
   const s=potong([[[-.14,.14,-.41,.07,9.68,9.92],[0,0,0]],[[-.23,.23,-.40,-.08,9.86,10.18],[0,0,0]]],[9.6,10.25]);PJ.sm=s.mt;PJ.nn=s.R.map(q=>q.userData.n);
   /* kusyen Frank dan juruterbang mampat di bawah berat badan; kerusi Dan: sandaran rendah dan tapak lebih kecil supaya dia boleh bangun tanpa menembusinya */
@@ -88,7 +88,7 @@ function pjBuild(){const g=INT.g,p=g.attributes.position.array;
   const Lm=(c,o)=>new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:10,specular:0x1c1c18},o)),M=(q,m,x,y,z,r)=>{const e=new THREE.Mesh(q,m);e.position.set(x,y,z);r.add(e);return e;},T=PJ.tl=new THREE.Group(),lt=Lm(0x3b3a30),ln=Lm(0x4a3a28),st=Lm(0x565c4c,{shininess:24}),sk=Lm(0x4a4b44,{shininess:20});
   const T0=T;
   /* bangku Frank: tiang di sisi kiri, tapak berengsel terlipat naik bila dia bangun ke kanan */
-  {const q=PJ.fc=new THREE.Group();q.position.set(-.185,-.480,-9.46);M(new THREE.BoxGeometry(.36,.020,.34),sk,.180,-.004,0,q);M(new THREE.BoxGeometry(.335,.028,.315),ln,.180,.020,0,q);M(new THREE.CylinderGeometry(.010,.010,.35,10).rotateX(Math.PI/2),sk,0,-.004,0,q);ACT[0].W.add(q);M(new THREE.CylinderGeometry(.018,.020,.245,12),sk,-.195,-.600,-9.46,T);M(new THREE.CylinderGeometry(.060,.068,.012,16),sk,-.195,-.715,-9.46,T);}
+  {const q=PJ.fc=new THREE.Group();q.position.set(-.185,-.434,-9.48);M(new THREE.BoxGeometry(.36,.020,.34),sk,.180,-.004,0,q);M(new THREE.BoxGeometry(.335,.028,.315),ln,.180,.020,0,q);M(new THREE.CylinderGeometry(.010,.010,.35,10).rotateX(Math.PI/2),sk,0,-.004,0,q);ACT[0].W.add(q);M(new THREE.CylinderGeometry(.018,.020,.291,12),sk,-.195,-.577,-9.48,T);M(new THREE.CylinderGeometry(.060,.068,.012,16),sk,-.195,-.715,-9.48,T);}
   {const W7=new THREE.Group(),T=new THREE.Group();T0.add(W7);W7.add(T);if(LB4){W7.position.set(.22,.68,-6.02);W7.rotation.y=Math.PI;}const q=PJ.dc=new THREE.Group();q.position.set(.070,-.482,-1.22);M(new THREE.BoxGeometry(.31,.022,.25),sk,-.155,-.011,0,q);M(new THREE.BoxGeometry(.285,.030,.225),ln,-.155,.010,0,q);M(new THREE.CylinderGeometry(.010,.010,.262,10).rotateX(Math.PI/2),sk,0,-.011,0,q);W7.add(q);M(new THREE.CylinderGeometry(.020,.022,.40,12),sk,.085,-.68,-1.22,T);M(new THREE.CylinderGeometry(.070,.078,.014,16),sk,.085,-.873,-1.22,T);M(new THREE.BoxGeometry(.018,.10,.12),sk,.092,-.475,-1.22,T);}
   {const T=LB4?new THREE.Group():T0;   /* B-24: ekor ada turret dengan kerusi sendiri (lb_tail.py) */
   for(const x of[-.115,.115]){M(new THREE.BoxGeometry(.135,.050,.20),ln,x,-.180,10.27,T);M(new THREE.BoxGeometry(.145,.014,.21),st,x,-.211,10.27,T);for(const z of[10.20,10.34])M(new THREE.CylinderGeometry(.010,.010,.17,8),st,x,-.295,z,T);}

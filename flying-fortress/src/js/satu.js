@@ -27,7 +27,7 @@ function tailSight(){if(DE||!KRON.v||!P.m.userData.gunPiv)return;const pv=P.m.us
   _tl1.set(0,.592+T4Y,10.60+T4Z);_tl2.set(0,-.076,0).applyEuler(tlS.g.rotation).add(tlS.g.position);const L=.215,d=Math.max(.01,Math.min(L*1.98,_tl1.distanceTo(_tl2))),h=Math.sqrt(Math.max(0,L*L-d*d/4));_tl3.subVectors(_tl2,_tl1).normalize();const kz=_tl3.z,ky=_tl3.y;_hD.set(-_tl3.x*kz,-ky*kz,1-kz*kz);if(_hD.lengthSq()<1e-4)_hD.set(0,-1,0);_hD.normalize();_tl3.addVectors(_tl1,_tl2).multiplyScalar(.5).addScaledVector(_hD,h);
   const lay=(q,A,B)=>{q.position.copy(A);_hP.subVectors(B,A);q.scale.set(1,_hP.length(),1);q.quaternion.setFromUnitVectors(_hU.set(0,1,0),_hP.normalize());};lay(tlS.a,_tl1,_tl3);lay(tlS.b,_tl3,_tl2);tlS.k.position.copy(_tl3);}
 /* dipanggil dalam applyView selepas kamera turret ditetapkan */
-function realStep(hv,dt){const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on!==REAL.on){REAL.on=on;camera.near=on?.04:.3;camera.updateProjectionMatrix();document.body.classList.toggle('real',on);if(!on)for(const pv of P.m.userData.gunPiv||[])if(pv.userData.gh)pv.userData.gh(0);}
+function realStep(hv,dt){chkStep(dt);const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on!==REAL.on){REAL.on=on;camera.near=on?.04:.3;camera.updateProjectionMatrix();document.body.classList.toggle('real',on);if(!on)for(const pv of P.m.userData.gunPiv||[])if(pv.userData.gh)pv.userData.gh(0);}
   {const p6=!DE&&P.m.userData.gunPiv&&P.m.userData.gunPiv[6];if(p6&&p6.position.x*RY.sd<0&&!(on&&cur===6)){p6.position.x*=-1;chkSwap(RY.sd);}}
   if(!on){REAL.rw=0;return false;}{const s=gnS(cur);if(s.p||s.q){camera.rotateX(s.p);camera.rotateY(s.q);}}const k=cur,pv=P.m.userData.gunPiv[k],u=pv.userData;if(!DE&&k===1)krBall(pv);
   if(k===6){const x=TURRETS[6].side*Math.abs(pv.position.x);if(pv.position.x!==x){pv.position.x=x;chkSwap(TURRETS[6].side);}}
@@ -42,8 +42,13 @@ function realStep(hv,dt){const on=hv&&!ckOn&&realOk(cur)&&!(kcT>0)&&!photo;if(on
   {const S=STN[k],Q=krAct(k),nr=Q&&Q.eyeOk&&Math.hypot(Q.eye.x-pv.position.x,Q.eye.y-pv.position.y,Q.eye.z-pv.position.z*BZ)<.66&&(!Q.st||Q.w>.95),to=S&&(S.rl>.35||S.jam>0)&&HH(k)&&nr?1:0;REAL.rw=clamp(REAL.rw+clamp(to-REAL.rw,-dt*3.2,dt*3.0),0,1);const A=krAct(k);if(REAL.rw>.002&&A&&A.eyeOk){const w=REAL.rw*REAL.rw*(3-2*REAL.rw);_rlA.copy(A.eye);_rlA.z/=BZ;_rlB.lerp(_rlA,w);camera.rotateX(-.34*w);}}
   camera.position.copy(P.m.localToWorld(_rlB));if(shake>.02)camera.position.y+=rnd(-1,1)*shake*.004;camera.position.y+=CU.y*.35;{const s=gnS(k);if(s.r)camera.position.addScaledVector(_rlA.set(0,0,1).applyQuaternion(camera.quaternion),s.r*.0035);}
   return true;}
-/* pipi kanan: senapang hidup beralih ke kanan, salinan statik di kiri */
-let chkL=null;function chkSwap(sd){const R=P.m.userData.gunR;if(R)R.visible=sd<0;const pv=P.m.userData.gunPiv[6];if(sd>0&&!chkL&&pv.children[0]){chkL=pv.children[0].clone();chkL.position.set(-Math.abs(pv.position.x),pv.position.y,pv.position.z);chkL.rotation.set(-.07,Math.PI/4,0,'YXZ');P.m.userData.gunGrp.add(chkL);}if(chkL)chkL.visible=sd>0;}
+/* dua senapang pipi: yang digunakan Ray (gunPiv[6]) dan yang ditinggalkan di tingkap sebelah lagi, model yang sama, terkulai perlahan ke kedudukan rehat */
+const CHO={g:null,q:new THREE.Quaternion(),k:0};
+function chkRest(sd,o){return o.setFromEuler(_rlE.set(-.10,-sd*.80,0));}
+function chkSwap(sd){const pv=P.m.userData.gunPiv[6];if(CHO.g){CHO.g.quaternion.copy(pv.quaternion);TL.key='';}}
+function chkStep(dt){if(DE)return;const pv=P.m&&P.m.userData.gunPiv&&P.m.userData.gunPiv[6];if(!pv||!pv.children[0])return;
+  if(!CHO.g||CHO.g.parent!==pv.parent||CHO.n!==pv.children.length){if(CHO.g&&CHO.g.parent)CHO.g.parent.remove(CHO.g);const g=CHO.g=new THREE.Group();CHO.n=pv.children.length;for(const c of pv.children)g.add(c.clone());g.scale.copy(pv.scale);g.quaternion.copy(chkRest(pv.position.x<0?1:-1,CHO.q));pv.parent.add(g);if(P.m.userData.chk0)P.m.userData.chk0.visible=false;TL.key='';}
+  const g=CHO.g,sd=pv.position.x<0?1:-1;g.position.set(-pv.position.x,pv.position.y,pv.position.z);g.visible=pv.visible&&!pv.userData.off;g.quaternion.slerp(chkRest(sd,CHO.q),1-Math.exp(-dt*2.2));}
 /* tembakan dari muncung sebenar, menumpu pada titik pandang */
 function realShoot(){{const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}const k=cur,pv=P.m.userData.gunPiv[k];gnFire(k);const tw=pv.userData.mx||0;_rlA.set(tw?(GN.n%2?-tw:tw):0,0,(pv.userData.mz||-1)-.1);pv.updateWorldMatrix(true,false);pv.localToWorld(_rlA);
   _rlB.set(0,0,-1).applyQuaternion(camera.quaternion);const s=.0032*(1+2*hurtY);_rlB.x+=rnd(-1,1)*s;_rlB.y+=rnd(-1,1)*s;_rlB.normalize();const pg=CREW[k];if(pg){pg.jl=.09;pg.aimV=pg.aimV||new V3();pg.aimV.copy(_rlB);pg.aimT=.5;}

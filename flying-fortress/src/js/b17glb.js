@@ -97,6 +97,7 @@ const glbMats=(src,scheme,own)=>src.map(s=>glbMat(s,scheme||'od',own));
 function glbApplyTo(g,i,own){
   if(i===undefined)i=g.userData.livI||0;if(own===undefined)own=g===bomber;
   const body=g.children[0],scheme=LB4?'orig':JV?'od':(LIVD[i]&&LIVD[i].gp)||'orig';
+  if(!DE&&!LB4&&!GLB.chkC){GLB.chkC=1;chkCut(GLB.hull.g);}
   body.geometry=GLB.hull.g;body.material=glbMats(GLB.hull.src,scheme,own);
   // buang decal lama (nombor kod, ekor, kesan ekzos) — model ada tanda sendiri; nose art diletak semula
   g.children.slice().forEach(c=>{if(c!==body&&c.isMesh&&c.material&&c.material.polygonOffset)g.remove(c);});
@@ -112,8 +113,16 @@ function glbApplyTo(g,i,own){
   if(NCH&&GLB.rib&&!g.userData.rib){const q=g.userData.rib=new THREE.Mesh(GLB.rib,jvRibM());g.add(q);}
   if(!g.userData.wup){const w=new THREE.Mesh(GLB.wup.g,glbMats(GLB.wup.src,scheme,own));g.add(w);g.userData.wup=w;}
   glbCrew(g);
+  if(!DE&&GLB.guns&&GLB.guns[6]&&!g.userData.chk0){const p=GPIV[6][0],m=g.userData.chk0=new THREE.Mesh(GLB.guns[6].g,glbMats(GLB.guns[6].src,'orig',false));m.position.set(-p[0],p[1],p[2]);m.rotation.set(-.10,-.80,0,'YXZ');m.scale.copy(g.userData.gunPiv[6].scale);g.userData.gunPiv[6].parent.add(m);}
   g.userData.liv=null;   /* tanda asal model dipakai; tiada decal kita */
 }
+/* model asal ada satu senapang pipi kanan yang bersatu dengan badan: buang bahagian yang bersambung itu, jadi tiada senapang berganda */
+function chkCut(g){const p=g.attributes.position,I=g.index,n=p.count,U=new Int32Array(n),M=new Map(),v=new THREE.Vector3();for(let i=0;i<n;i++)U[i]=i;const f=x=>{while(U[x]!==x)x=U[x]=U[U[x]];return x;};
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,i);const k=Math.round(v.x*2000)+'_'+Math.round(v.y*2000)+'_'+Math.round(v.z*2000),q=M.get(k);if(q===undefined)M.set(k,i);else U[f(i)]=f(q);}
+  const A=I.array;for(let i=0;i<A.length;i+=3){U[f(A[i])]=f(A[i+1]);U[f(A[i+1])]=f(A[i+2]);}
+  const B=new Map();for(let i=0;i<n;i++){v.fromBufferAttribute(p,i);const r=f(i);let b=B.get(r);if(!b)B.set(r,b=new THREE.Box3());b.expandByPoint(v);}
+  const X=new Set();B.forEach((b,r)=>{if(b.min.x>.80&&b.max.x<2.6&&b.min.y>-.34&&b.max.y<-.18&&b.min.z>-11.6&&b.max.z<-9.4)X.add(r);});
+  let c=0;for(let i=0;i<A.length;i+=3)if(X.has(f(A[i]))){A[i+1]=A[i+2]=A[i];c++;}I.needsUpdate=true;GLB.chkN=[X.size,c,[...X].map(r=>{const b=B.get(r);return [b.min,b.max].map(q=>q.toArray().map(e=>+e.toFixed(2)));})];}
 /* kru dan peralatan dalam (model asal tiada): satu mesh warna-bucu setiap kapal, kru turret atas ikut kubah */
 const CREWM=new THREE.MeshLambertMaterial({vertexColors:true});
 /* gunner yang berdiri memegang senapang tangan: mesh sendiri, badan berpusing ikut arah senapang (had ±55° dari arah tingkap) */

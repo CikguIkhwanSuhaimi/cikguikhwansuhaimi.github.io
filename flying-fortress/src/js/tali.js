@@ -6,7 +6,7 @@ function tlInit(){TL.ok=true;if(DE)return;const g=INT.g,I=g.index.array,U=g.attr
   /* pt: titik tetap (m); gk: senapang, f: lubang suapan (paksi senapang), d: arah masuk; ax: paksi peluru di kotak */
   for(const s of[-1,1]){const k=s<0?2:3,z=s<0?1.645:3.665,m=s<0?1:-1,y=s<0?-.4238:-.3441;TL.L.push({k,ax:V(s,0,0),pt:[V(s*.60,y-.05,z),V(s*.60,y+.10,z+m*.01),V(s*.64,y+.19,z+m*.13),V(s*.71,-.09,z+m*(s<0?.36:.80))],f:V(.052,.004,-.03),d:V(.13,-.055,.0)});}
   TL.L.push({k:6,ax:V(-1,0,0),pt:[V(-.68,-.36,-9.10),V(-.685,-.22,-9.11),V(-.77,-.17,-9.15)],f:V(-.040,-.012,-.02),d:V(-.050,-.055,.055)});
-  TL.L.push({k:-1,ax:V(1,0,0),pt:[V(.68,-.36,-9.10),V(.68,-.25,-9.10),V(.73,-.19,-9.12),V(.80,-.19,-9.16),V(.845,-.20,-9.20)],a1:V(.70,-.07,-.70)});
+  TL.L.push({k:-1,ax:V(1,0,0),pt:[V(.68,-.36,-9.10),V(.685,-.22,-9.11),V(.77,-.17,-9.15)],of:1,f:V(.040,-.012,-.02),d:V(.050,-.055,.055)});
   for(const s of[-1,1])TL.L.push({k:-1,ax:V(s,0,0),am:V(0,1,0),a1:V(0,0,1),pt:[V(s*.38,-.13,9.06),V(s*.38,.0,9.08),V(s*.39,.06,9.25),V(s*.385,.05,9.65),V(s*.35,.04,10.15),V(s*.27,.0,10.42),V(s*.20,-.03,10.50)]});
   for(const s of[-1,1])TL.L.push({k:-1,ax:V(0,0,-1),a1:V(0,0,-1),pt:[V(s*.44,.68,-6),V(s*.44,.745,-6),V(s*.50,.765,-6),V(s*.56,.745,-6),V(s*.56,.68,-6)]});
   const cg=new THREE.CylinderGeometry(.0085,.0095,.095,7).rotateZ(Math.PI/2),bg=new THREE.CylinderGeometry(.0018,.0066,.034,6).rotateZ(-Math.PI/2).translate(.064,0,0),lg=new THREE.CylinderGeometry(.0112,.0112,.026,7,1,true).rotateZ(Math.PI/2).translate(.012,0,0);
@@ -20,15 +20,15 @@ function tlInit(){TL.ok=true;if(DE)return;const g=INT.g,I=g.index.array,U=g.attr
 /* senapang pipi: tali yang bergerak ikut sisi tempat Ray berada, tali senapang yang ditinggalkan diam di sisi satu lagi */
 function tlFlip(sd){if((TL.sd||-1)===sd)return;TL.sd=sd;const a=TL.L.find(b=>b.k===6),i=TL.L.indexOf(a),b=TL.L[i+1];for(const q of[a,b]){for(const p of q.pt)p.x*=-1;for(const p of q.cv.points)p.x*=-1;q.ax.x*=-1;if(q.f){q.f.x*=-1;q.d.x*=-1;}if(q.a1)q.a1.x*=-1;}TL.key='';}
 /* titik pada pistol/senapang (tempatan) ke meter dalaman */
-function tlLoc(k,v,o){const p=P.m.userData.gunPiv[k];o.copy(v).applyQuaternion(p.quaternion);o.x+=p.position.x;o.y+=p.position.y;o.z=o.z+p.position.z*BZ;return o;}
+function tlLoc(k,v,o){const p=k===66?CHO.g:P.m.userData.gunPiv[k];o.copy(v).applyQuaternion(p.quaternion);o.x+=p.position.x;o.y+=p.position.y;o.z=o.z+p.position.z*BZ;return o;}
 function tlShot(k){for(const b of TL.L)if(b.k===k||b.k===-1&&k===4&&b.am)b.tg+=1;}
 function tlStep(dt){if(!INT.g||!KJ.ok||!KJ.root||!KRON.v)return;if(!TL.ok)tlInit();if(!TL.im)return;const gp=P.m.userData.gunPiv;if(!KJ.root.visible||!gp)return;
   tlFoto();if(!DE&&gp[6])tlFlip(gp[6].position.x<0?-1:1);
-  let key='';for(const b of TL.L){if(b.tg>b.ph){b.ph+=Math.min(b.tg-b.ph,Math.max(9,(b.tg-b.ph)*8)*dt);}if(b.k>=0){const q=gp[b.k].quaternion;key+=(q.x*400|0)+','+(q.y*400|0)+','+(q.z*400|0)+';';}key+=(b.ph*24|0)+'|';const S=b.k>=0?STN[b.k]:null;b.c0=0;b.c1=1;if(S&&state==='play'){if(S.rl>0){const u=gnU(S);b.c1=tlU(u);key+='r'+(u*300|0);}else if(b.len&&(S.bl||0)>0){b.c0=clamp(1-(TLB-S.bl)*TLP/b.len,0,1);if(b.c0>0)key+='h'+S.bl;}}}
+  if(!CHO.g)return;let key='';{const q=CHO.g.quaternion;key=(q.x*300|0)+','+(q.y*300|0)+','+(q.z*300|0)+';';}for(const b of TL.L){if(b.tg>b.ph){b.ph+=Math.min(b.tg-b.ph,Math.max(9,(b.tg-b.ph)*8)*dt);}if(b.k>=0){const q=gp[b.k].quaternion;key+=(q.x*400|0)+','+(q.y*400|0)+','+(q.z*400|0)+';';}key+=(b.ph*24|0)+'|';const S=b.k>=0?STN[b.k]:null;b.c0=0;b.c1=1;if(S&&state==='play'){if(S.rl>0){const u=gnU(S);b.c1=tlU(u);key+='r'+(u*300|0);}else if(b.len&&(S.bl||0)>0){b.c0=clamp(1-(TLB-S.bl)*TLP/b.len,0,1);if(b.c0>0)key+='h'+S.bl;}}}
   if(key===TL.key)return;TL.key=key;let n=0;
   for(const b of TL.L){const C=b.cv,P0=C.points,N=P0.length;
-    if(b.pl)b.pl.forEach((p,i)=>tlLoc(b.k,p,P0[i]));else if(b.f){tlLoc(b.k,b.f,P0[N-1]);_tlC.copy(b.f).add(b.d);tlLoc(b.k,_tlC,P0[N-2]);if(b.k<4){const p=P0[N-2];p.x=Math.sign(p.x)*Math.min(Math.abs(p.x),.86);}}   /* di sebelah dalam bingkai tingkap */
-    const a1=_tlC.set(0,0,-1);if(b.k>=0)a1.applyQuaternion(gp[b.k].quaternion);else a1.copy(b.a1);const M=56,D=b.D||(b.D=new Float32Array((M+1)*4));let L=0;
+    if(b.pl)b.pl.forEach((p,i)=>tlLoc(b.k,p,P0[i]));else if(b.f){const kk=b.of?66:b.k;tlLoc(kk,b.f,P0[N-1]);_tlC.copy(b.f).add(b.d);tlLoc(kk,_tlC,P0[N-2]);if(b.k>=0&&b.k<4){const p=P0[N-2];p.x=Math.sign(p.x)*Math.min(Math.abs(p.x),.86);}}   /* di sebelah dalam bingkai tingkap */
+    const a1=_tlC.set(0,0,-1);if(b.of)a1.applyQuaternion(CHO.g.quaternion);else if(b.k>=0)a1.applyQuaternion(gp[b.k].quaternion);else a1.copy(b.a1);const M=56,D=b.D||(b.D=new Float32Array((M+1)*4));let L=0;
     for(let i=0;i<=M;i++){C.getPoint(i/M,_tlA);if(i){L+=Math.hypot(_tlA.x-D[i*4-4],_tlA.y-D[i*4-3],_tlA.z-D[i*4-2]);}D[i*4]=_tlA.x;D[i*4+1]=_tlA.y;D[i*4+2]=_tlA.z;D[i*4+3]=L;}
     b.len=L;let j=0;for(let s=(b.ph%1)*TLP;s<L*b.c1&&n<420;s+=TLP){if(s<L*b.c0)continue;while(j<M-1&&D[j*4+7]<s)j++;const u=(s-D[j*4+3])/((D[j*4+7]-D[j*4+3])||1);_tlA.set(D[j*4]+(D[j*4+4]-D[j*4])*u,D[j*4+1]+(D[j*4+5]-D[j*4+1])*u,D[j*4+2]+(D[j*4+6]-D[j*4+2])*u);_tlY.set(D[j*4+4]-D[j*4],D[j*4+5]-D[j*4+1],D[j*4+6]-D[j*4+2]).normalize();
       const v=s/L;if(b.pl)_tlX.copy(a1);else if(b.am){const e=v<.3?kjS(.03,.24,v):1-kjS(.76,.97,v);_tlX.copy(v<.5?b.ax:a1).lerp(b.am,e);}else _tlX.copy(b.ax).lerp(a1,kjS(.35,.92,v));
