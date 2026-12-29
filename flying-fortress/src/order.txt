@@ -122,6 +122,7 @@ campur
 masa
 lakar_d
 lakar
+lakar2
 kalendar
 perang
 kisah

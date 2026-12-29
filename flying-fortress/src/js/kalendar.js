@@ -8,7 +8,7 @@ const klWait=()=>{const k=klS();return NET.role==='host'?false:camp.date<k.nx-KD
 const klDn=()=>Math.max(1,Math.round((klS().nx-camp.date)/KDY));
 function klRec(k,t){klS();camp.rec.push([camp.date,k,t]);if(camp.rec.length>140)camp.rec.splice(0,camp.rec.length-140);}
 /* lakaran dan teks setiap hari disimpan tiga minggu supaya boleh dibuka semula dari kalendar */
-function klDy(key,e){const k=klS();if(!k.dy)k.dy={};k.dy[key]=[e.i,e.L,e.s||''];for(const q in k.dy)if(+q<key-21)delete k.dy[q];}
+function klDy(key,e){const k=klS();if(!k.dy)k.dy={};if(!e.c||e.c.v===undefined)e.c=lkCtx(e.i,e.c);k.dy[key]=[e.i,e.L,e.s||'',e.c];for(const q in k.dy)if(+q<key-21)delete k.dy[q];}
 const klDays=n=>n===1?'1 day':n+' days';
 /* hari di hospital atau di hangar: ditetapkan sekali, dari bilangan misi */
 function klSet(){const g=klGap();for(const r of camp.crew)if(r&&r.out>0&&!(r.hd>0))r.hd=Math.max(2,Math.round(r.out*g*rnd(.7,1.05)));for(const r of camp.crew)if(r&&!(r.out>0))r.hd=0;
@@ -19,13 +19,13 @@ function klGo(kind){const k=klS();camp.date+=KDY;const r=Math.random();
   const n=kind==='recall'||kind==='abort'?1+(r*2|0):JV?1+(r*3|0):DE?(r<.25?1:2+(Math.random()*4|0)):r<.25?1+(Math.random()*3|0):7+(Math.random()*8|0);
   k.nx=TDW?Math.max(camp.date,TDDAY[Math.min(5,camp.m)]):camp.date+n*KDY;k.ev=null;k.sc=0;KLT.sel=0;klSet();}
 /* catatan misi: dipanggil di hujung endMission */
-function klEnd(le,lostP){const k=klS(),m=le.m,d0=camp.date;camp.date=d0-KDY;const T=TGT[le.t]?TGT[le.t].n:'target';
+function klEnd(le,lostP){const mc={k:wrKind(le.t),l:lostP?1:Math.min(3,le.l||0),n:le.wx==='night'&&DE?1:0,w:(TGT[le.t]||{}).low?1:0,rc:le.rc?1:0,b:le.b};const k=klS(),m=le.m,d0=camp.date;camp.date=d0-KDY;const T=TGT[le.t]?TGT[le.t].n:'target';
   klRec(lostP?'lost':'mis',le.rc?`Recalled on the way to ${T}.`:`Mission ${m}, ${T}. ${lostP?'We did not bring the ship home.':le.b<0?'The bombs stayed on board.':le.sec?`Second target, ${le.b}% of the bombs on it.`:`${le.b}% of the bombs on target.`}${le.k?` ${le.k} fighter${le.k>1?'s':''} down${le.yk?`, ${le.yk} of them mine`:''}.`:''}`);
   for(const f of camp.fallen||[])if(f.m===m)klRec('lost',`${f.nm} ${f.fate==='kia'?'was killed':f.fate==='pow'?'was taken prisoner':f.fate==='interned'?'is interned':'is missing'}. His bed is empty tonight.`);
   for(const x of camp.mem||[])if(x.m===m)klRec('lost',`${x.n}: ${x.why}.`);
   udRec(le,lostP);ksEnd(m);for(const r of camp.crew)if(r&&r.gr&&!r.lf&&r.gr.d===camp.date)r.lf=r.gr.n;
   camp.crew.forEach(r=>{if(r&&r.hd>0&&r.hw===m)klRec('hurt',`${r.full} is in hospital, about ${klDays(r.hd)}.`);});
-  {const q=Math.round((d0-KDY)/KDY),L=camp.rec.filter(r=>Math.round(r[0]/KDY)===q&&r[1]!=='news').map(r=>[r[1],r[2]]),dead=L.some(r=>r[0]==='lost');klDy(q,{i:'mis',L,s:''});const n=(camp.fallen||[]).some(f=>f.m===m);k.ev={d:d0,L:[],s:n?'Nobody says much at breakfast.':lostP?'A new ship stands where the old one was.':dead?'Everyone counts the empty places again.':le.rc?'Back in our own beds, and nothing to show for it.':'We slept until noon.',i:n?'empty':lostP?'newship':dead?'lost':'day'};klDy(Math.round(d0/KDY),k.ev);}
+  {const q=Math.round((d0-KDY)/KDY),L=camp.rec.filter(r=>Math.round(r[0]/KDY)===q&&r[1]!=='news').map(r=>[r[1],r[2]]),dead=L.some(r=>r[0]==='lost');klDy(q,{i:lostP?'tewas':'mis',L,s:'',c:mc});const n=(camp.fallen||[]).some(f=>f.m===m);k.ev={d:d0,L:[],s:n?'Nobody says much at breakfast.':lostP?'A new ship stands where the old one was.':dead?'Everyone counts the empty places again.':le.rc?'Back in our own beds, and nothing to show for it.':'',i:n?'empty':lostP?'newship':dead?'lost':lkDayId()};if(!k.ev.s)Object.assign(k.ev,lkPagi());klDy(Math.round(d0/KDY),k.ev);}
   camp.date=d0;k.mk[Math.round((d0-KDY)/KDY)]='m';for(const q in k.mk)if(+q<d0/KDY-20)delete k.mk[q];}
 /* ---- cuaca harian yang boleh membatalkan misi ---- */
 const klBad=()=>{const m=new Date(camp.date).getUTCMonth();return TDW?.03:JV?[.2,.18,.16,.12,.08,.06,.06,.06,.08,.12,.18,.2][m]:[.34,.32,.26,.2,.14,.12,.12,.12,.16,.24,.32,.34][m];};
@@ -73,7 +73,7 @@ const KLO={rest:['REST','Sleep, letters, a bath. The crew gets less tired.'],tra
 const klHos=()=>camp.crew.some((r,i)=>r&&!GOFF.has(i)&&r.out>0);
 /* satu hari berlalu; pulangkan benar kalau kalendar patut berhenti */
 function klDay(){const k=klS(),c=camp,g=1/klGap();if(k.o==='ward'&&!klHos())k.o='rest';if(k.o==='pass'&&c.cr<=0)k.o='rest';klSet();
-  c.date+=KDY;const key=Math.round(c.date/KDY),out=[];let stop=false;let sid='';const add=(t,kd,s,id)=>{out.push([kd,t]);klRec(kd,t);k.mk[key]=kd;if(id&&(!sid||s))sid=id;if(s)stop=true;};
+  c.date+=KDY;const key=Math.round(c.date/KDY),out=[];let stop=false;let sid='',sx=null;const add=(t,kd,s,id,cx)=>{if(cx&&!sid)sx=cx;out.push([kd,t]);klRec(kd,t);k.mk[key]=kd;if(id&&(!sid||s))sid=id;if(s)stop=true;};
   /* arahan */
   const o=k.o;klSt(-(o==='rest'?26:o==='pass'?48:o==='train'?2:o==='ward'?10:4)*g);if(o==='pass')c.cr=Math.max(0,c.cr-Math.max(1,Math.round(14*g)));
   if(o==='train'){k.tp+=g*1.3;if(k.tp>=1){k.tp-=1;klFit().forEach(r=>r.xp=(r.xp||0)+1);add(pick(['A week on the range. The gunners hit more than they miss now.','The gunnery sergeant says we are nearly good. From him that is a medal.']).replace('A week',TDW||JV?'Days':'A week'),'train',1,'train');}}
@@ -88,7 +88,7 @@ function klDay(){const k=klS(),c=camp,g=1/klGap();if(k.o==='ward'&&!klHos())k.o=
   const bad=Math.random()<klBad();ogDay(bad,add);if(!stop)ksDay(add);
   if(!stop&&c.date<k.nx-KDY/2&&Math.random()<(JV?.34:TDW?.36:.2)){let L=KLE.filter(e=>e[1]()&&!k.u.includes(e[0]));if(L.length<3){k.u=k.u.slice(-3);L=KLE.filter(e=>e[1]()&&!k.u.includes(e[0]));}const e=pick(L),r=e&&e[2]();if(r){k.u.push(e[0]);add(r[0],r[1],1,e[0]==='match'&&r[1]==='hurt'?'ankle':e[0]);}}
   if(c.date>=k.nx-KDY/2){if(bad&&(k.sc||0)<2&&!TDW){k.sc=(k.sc||0)+1;k.nx=c.date+KDY*(1+(Math.random()*2|0));klSt(4);add(pick(JV?['Engines warm, everybody strapped in. Then the rain comes and the mission is scrubbed.','Briefed at four. Scrubbed at six. Nobody can see the end of the strip.']:DE?['Everybody is in the aircraft. Then a green flare: too much cloud over the Channel. We climb out again.','Briefed at five, called off at seven. Fog.']:['Up at three, briefed, engines running. Then a red flare from the tower: fog. Mission scrubbed.','We sit in the ship for two hours. The tower says no. Scrubbed, and all that fear for nothing.']),'scrub',1,'scrub');}else stop=true;}
-  {const s=out.length?'':klSky(bad);k.ev={d:c.date,L:out,s,i:sid||(bad?/ind and/.test(s)?'wind':/og/.test(s)?'fog':TDW?'sand':'rain':'day')};klDy(key,k.ev);}KLT.sel=0;saveCamp();return stop;}
+  {const s=out.length?'':klSky(bad);k.ev={d:c.date,L:out,s,i:sid||(bad?/ind and/.test(s)?'wind':/[Ff]og|[Cc]loud/.test(s)?'fog':TDW?'sand':'rain':lkDayId()),c:Object.assign(sx||{},s?{g:/grey|cloud/.test(s)?1:2}:{})};klDy(key,k.ev);}KLT.sel=0;saveCamp();return stop;}
 function klRun(){if(KLT.n){klStop();showBase();return;}BSU.tab='ship';const t=()=>{const s=klDay();BSU.same=1;if(s||!document.querySelector('#card.basec')||BSU.tab!=='ship'){klStop();}showBase();};KLT.n=1;t();if(KLT.n)KLT.w=setInterval(t,620);}
 function klStop(){KLT.n=0;clearInterval(KLT.w);KLT.w=0;}
 /* CO beri satu dua hari lagi bila kapal atau kru belum sedia */
@@ -99,12 +99,12 @@ const KLC={mis:'#e9b44c',m:'#e9b44c',lost:'#e0553a',hurt:'#ff9a5a',raid:'#ff7a4a
 const klSd=d=>fmtDate(d).replace(/ \d{4}$/,'');
 function klTab(){const k=klS(),c=camp,wait=klWait(),d0=Math.round(c.date/KDY),nx=Math.round(k.nx/KDY),W='SMTWTFS';let s='';
   for(let i=-4;i<10;i++){const d=d0+i,D=new Date(d*KDY),m=k.mk[d],fut=i>=0&&d===nx;const has=i<=0&&k.dy&&k.dy[d];s+=`<div ${has?`data-kd="${d}" role="button" tabindex="0" aria-label="${fmtDate(d*KDY)}"`:''} class="${i===0?'now':i<0?'ps':''}${fut?' nx':''}${KLT.sel===d?' se':''}"><small>${W[D.getUTCDay()]}</small><b>${D.getUTCDate()}</b><i style="background:${m&&i<=0?KLC[m]:'transparent'}"></i></div>`;}
-  const sl=KLT.sel&&k.dy&&k.dy[KLT.sel],e=sl?{i:sl[0],L:sl[1],s:sl[2]}:k.ev&&k.ev.d===c.date?k.ev:null,L=e?e.L:[],id=e&&e.i||'day';KLT.id=[id,KLT.sel||d0];const os=['rest','train','repair','pass'].concat(klHos()?['ward']:[]);
+  const sl=KLT.sel&&k.dy&&k.dy[KLT.sel],e=sl?{i:sl[0],L:sl[1],s:sl[2],c:sl[3]}:k.ev&&k.ev.d===c.date?k.ev:null,L=e?e.L:[],id=e&&e.i||'day';KLT.id=[id,KLT.sel||d0,e&&e.c||{}];const os=['rest','train','repair','pass'].concat(klHos()?['ward']:[]);
   let h=`<div class="kls" role="img" aria-label="Calendar">${s}</div><div class="klc"><canvas class="klk" role="img" aria-label="Pencil sketch of the day"></canvas><div class="klt">${sl?`<small>${klSd(KLT.sel*KDY)}</small>`:''}${L.length?L.map(q=>`<p><i style="background:${KLC[q[0]]}"></i>${q[1]}</p>`).join(''):`<p class="q">${e&&e.s?e.s:wait?'No mission today.':'The field order is in.'}</p>`}<em>${sl?'Tap today to come back':wait?`Next mission expected ${klSd(k.nx)}, in ${klDays(klDn())}`:'Mission today'}</em></div></div>`;
   if(wait){const o=KLO[k.o]?k.o:'rest';h+=`<h3>Orders until then</h3><div class="klo">${os.map(q=>`<button data-ko="${q}" class="${q===o?'on':''}"${q==='pass'&&c.cr<=0?' disabled':''}>${KLO[q][0]}</button>`).join('')}</div><p class="kld">${KLO[o][1]}</p>`;}
   else if(klAsk())h+=`<button id="klask" class="kla">ASK FOR A FEW MORE DAYS<small>${klWorst()<65?'The ship is not fit to fly':'Too many men in hospital'}</small></button>`;
   return h;}
-function klWire(){{const v=document.querySelector('.klk');if(v)lkShow(v,KLT.id[0],KLT.id[1],0);}document.querySelectorAll('#card [data-kd]').forEach(b=>b.addEventListener('click',()=>{if(KLT.n)return;const d=+b.dataset.kd;KLT.sel=d===Math.round(camp.date/KDY)?0:d;BSU.same=1;showBase();}));document.querySelectorAll('#card [data-ko]').forEach(b=>b.addEventListener('click',()=>{klS().o=b.dataset.ko;saveCamp();BSU.same=1;showBase();}));if($('klask'))$('klask').addEventListener('click',klDelay);}
+function klWire(){{const v=document.querySelector('.klk');if(v)lkShow(v,KLT.id[0],KLT.id[1],0,KLT.id[2]);}document.querySelectorAll('#card [data-kd]').forEach(b=>b.addEventListener('click',()=>{if(KLT.n)return;const d=+b.dataset.kd;KLT.sel=d===Math.round(camp.date/KDY)?0:d;BSU.same=1;showBase();}));document.querySelectorAll('#card [data-ko]').forEach(b=>b.addEventListener('click',()=>{klS().o=b.dataset.ko;saveCamp();BSU.same=1;showBase();}));if($('klask'))$('klask').addEventListener('click',klDelay);}
 /* catatan kapten: garis masa seluruh kempen */
 function klLog(){klS();const R=camp.rec.slice().reverse();if(!R.length)return '<div class="bn">The first page is still empty.</div>';let mo='',h='';
   for(const[d,k,t]of R){const m=fmtDate(d).replace(/^\d+ /,'');if(m!==mo){mo=m;h+=`<div class="klm">${m}</div>`;}h+=`<div class="klr k_${k}"><b>${new Date(d).getUTCDate()}</b><i style="background:${KLC[k]||'#8f9285'}"></i><p>${t}</p></div>`;}return `<div class="klg">${h}</div>`;}
