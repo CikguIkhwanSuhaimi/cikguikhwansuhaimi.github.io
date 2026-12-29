@@ -1,0 +1,5 @@
+[["a","setTimeout(()=>{},0);camp=newCamp();applyTheatre(THID);camp.th=THID;ensureCamp();camp.date=TDW?TDDAY[0]:camp.date;genOffers();launch(camp.offers[0],1,1);beginForm(true);CREW[2].hurt=2;CREW[4].hurt=1;P.hull=30;P.e[0]=20;wingmen[0].ok=false;wingmen[0].state='gone';wingmen[0].endk='shot';stats.lost=1;bombDropped=true;bombPct=77;stats.kills=3;YOU.kills=1;endMission('land');return fmtDate(camp.date)+' nx '+fmtDate(camp.kd.nx)+JSON.stringify(camp.P)+JSON.stringify(camp.fort.map(f=>[f.out,f.hd,f.ls]))+JSON.stringify(camp.crew.map(r=>[r.out,r.hd]))"],
+["b","BSU.tab='ship';showBase();return $('card').innerText.slice(0,700)"],
+["c","klRun();klStop();showBase();return camp.date+' '+JSON.stringify(camp.kd.ev)"],
+["d","const L=[];for(let i=0;i<14&&klWait();i++){const s=klDay();L.push(fmtDate(camp.date)+(s?' STOP ':' ')+JSON.stringify(camp.kd.ev.L.map(x=>x[1]))+camp.kd.ev.s);}showBase();return L.join('\\n')"],
+["e","camp.kd.nx=camp.date+5*864e5;for(let j=0;j<60;j++){klDay();if(!klWait()){camp.m=Math.min(20,camp.m+1);klGo('');}}BSU.tab='rec';showBase();return JSON.stringify(camp.rec).slice(0,6000)"]]

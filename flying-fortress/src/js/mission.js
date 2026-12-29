@@ -327,7 +327,7 @@ function seasonNow(){
   let a=T[Math.floor(f)],b=T[Math.floor(f)+1],k=f-Math.floor(f);
   const L=(x,y)=>x+(y-x)*k;
   return{snow:L(a[1],b[1]),tint:[L(a[2][0],b[2][0]),L(a[2][1],b[2][1]),L(a[2][2],b[2][2])],sy:L(a[3],b[3])};}
-function applyWeather(k){
+var wxN=0;function applyWeather(k){wxN=(wxN||0)+1;
   const w=WX[k];
   scene.fog.density=w.fog;scene.fog.color.setHex(w.fogc);
   hemi.intensity=w.hemi;hemi.color.setHex(w.hc||0xdfeeff);hemi.groundColor.setHex(w.hg||0x6b7a62);
@@ -592,7 +592,7 @@ function updateRoute(dt){
   mt+=dt;if(rstate==='bomb'&&!bombDropped){bsA+=shake*dt;bsT+=dt;}
   const fl=fighters.some(f=>f.state==='fly'&&f.kind!=='escort');
   const quiet=!queue.length&&!fl&&flakRate<.35&&(rstate==='in'||rstate==='out');
-  ff+=((RD.on?1:quiet&&!WS.q.length&&WS.tst!==.5&&!thBusy()?dkFf():saF()>saC()-.02&&!fl&&P.sink<.4&&!wingmen.some(w=>w.ok&&w.hp<45)?Math.min(1,saSlow()):1)-ff)*Math.min(1,dt*.8);
+  tcStep(dt,fl,quiet);
   const pos0=routeAt(rs),gs=clamp(1+windV.x*pos0.hx+windV.y*pos0.hy,.6,1.4);
   if(rstate==='form')formStep(dt);
   if(rstate==='in'||rstate==='out'||rstate==='bomb'||rstate==='form'){
@@ -608,8 +608,8 @@ function updateRoute(dt){
     {const r0=rs;rs=Math.min(routeL,rs+nvMove(3.6*(SPEED/90)*ff*dt*gs*rdMap()));tlKm+=(rs-r0)*KMU;}
     if(!mis.recalled){if(!tlCi&&rs>=rcum[1]){tlCi=1;tlAdd(JV?'Past the turning point':`Crossed the ${tdCo(mis.vi)}`);}if(!tlCo&&rs>=rcum[3]&&rstate==='out'){tlCo=1;tlAdd(JV?'Half way home':`Out over the ${tdCo(mis.vo)}`);}}
     if(rstate==='in'&&mis.rcl&&!mis.recalled&&rs>=mis.rcl*sT&&NET.role!=='client')doRecall();
-    if(rstate==='in'&&rs>=sT-5){rs=sT;beginBomb();}
-    else if(rstate==='out'&&rs>=routeL-5){rstate='finish';wstate='finish';rTmr=0;if(rbAway()){show(RB.C.nm+' in sight.');radio('Navigator: That is the field they gave us. Lights ahead.');}else{show('Home field in sight.');radio('Navigator: Home field ahead. Almost there.');}
+    if(rstate==='in'&&rs>=sT-tcBom()){rs=sT;beginBomb();}
+    else if(rstate==='out'&&rs>=routeL-tcPad()){rstate='finish';wstate='finish';rTmr=0;if(rbAway()){show(RB.C.nm+' in sight.');radio('Navigator: That is the field they gave us. Lights ahead.');}else{show('Home field in sight.');radio('Navigator: Home field ahead. Almost there.');}
       fighters.forEach(f=>{if(f.state==='fly'&&f.kind!=='escort'){f.mode='egress';f.age=99;}});}
   }
   beats();
@@ -631,15 +631,16 @@ function updateRoute(dt){
     const capE=Math.max(2,Math.round((5+Math.min(4,(camp.m/5)|0))*Math.min(1,lwK()+.2)));
     for(const a of afs){
       const dx=a.x-pos.x,dy=a.y-pos.y,d=Math.hypot(dx,dy);
-      for(let i=a.ret.length-1;i>=0;i--)if(a.ret[i]<=mt){a.ret.splice(i,1);a.n++;}
+      for(let i=a.ret.length-1;i>=0;i--)if(a.ret[i]<=TC.q){a.ret.splice(i,1);a.n++;}
       if(d>a.rad){a.on=false;continue;}
       if(!a.on){a.on=true;a.t=Math.max(a.t,rnd(5,12));if(!a.said){a.said=true;const n=a.nm,sp=pick(TDW?['Navigator','Ray']:['Navigator','Ray','Dan','Pilot']);radio(`${sp}: `+pick([`Entering the ${n} zone. Enemy radar is active.`,`We are over the ${n} sector now. They know we are here.`,`${n} area ahead. Their fighter field is close.`,`Crossing into ${n}. Expect company.`,`Radar has us by now. ${n} fighters will be climbing.`,`${n} zone. That is a fighter base down there.`,`Coming up on ${n}. Keep your eyes open, they will scramble.`,`Over ${n}. Their controllers are counting us right now.`,`This is ${n} territory. Guns ready.`,`Passing ${n}. Last time they came up fast here.`,`${n} below us. Somebody down there is already on the phone.`,`Entering ${n} airspace. Watch high and low.`].filter(q=>!JV||!/[Rr]adar|controllers|on the phone/.test(q))));}}
-      a.t-=dt;
-      if(a.t<=0&&a.n>0&&RB.k<.25&&activeE()<Math.round(capE*sqMul()*bbK())&&flakRate<1.2){
-        const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0));a.n-=k;
-        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()/bbK()/cvK()*(DE&&weather==='night'?6:1);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
+      a.t-=dt*(tcOld()?1:ff);
+      if(a.t<=0&&a.n>0&&tcFoe()&&(tcOld()||TC.q>TC.nx||TC.q<TC.jn)&&RB.k<.25&&activeE()<Math.round(capE*sqMul()*bbK())&&flakRate<1.2){
+        const k=Math.min(a.n,1+(Math.random()<.5?1:0)+(Math.random()<.2?1:0)+(camp&&camp.m>8&&Math.random()<.12?1:0)+tcGrp(a,capE));a.n-=k;
+        a.t=rnd(14,28)*(.55+d/a.rad)/dif()*(.65+.45*boxF)/sqMul()/bbK()/cvK()*(DE&&weather==='night'?6:1)*(tcOld()?1:TCG);   // 1940: pemintasan malam RAF hampir mustahil tanpa radar udara
         const f=dx*pos.hx+dy*pos.hy,r=dx*pos.hy-dy*pos.hx,ang=Math.abs(Math.atan2(r,f))/D;
         let type=ang<65?'head':ang>115?'rear':'side';const sg=r>=0?1:-1;if(DE&&type==='head'&&Math.random()<.75)type=Math.random()<.65?'rear':'side';   /* RAF 1940: kebanyakan serangan dari belakang atau sukuan, head-on jarang */
+        if(TC.q>TC.nx){TC.nx=TC.q+rnd(13,30)/Math.sqrt(Math.max(.4,dif()));TC.jn=TC.q+.5;}
         const tac=pickTac(type,k),gid=++gidN,G={sk:a.sk!==undefined?clamp(a.sk+rnd(-.15,.15)+(camp?Math.min(.1,(camp.m||0)*.006):0)+(bbK()>1?.2:0),0,.95):rollSkill(),T:null,sun:Math.random()<.55};a.S=(a.S||0)+k;
         for(let j=0;j<k;j++){const dly=tac==='abreast'?1.5+j*rnd(.2,.5):(tac==='string'?1.5+j*rnd(3,6.5):1.5+j*rnd(2,4.5));queue.push({t:mt+dly,type,s:tac==='pincer'?(j%2?-1:1):(type==='side'?sg:0),af:a,tac,j,k,gid,G});}
         queue.sort((p,q)=>p.t-q.t);
@@ -651,7 +652,7 @@ function updateRoute(dt){
   const dB=Math.hypot(pos.x-BASE.x,pos.y-BASE.y),want=LBR?lbEscWant(pos):dB<escRange()&&rstate!=='finish'&&rstate!=='form'&&!(DE&&weather==='night');   /* serangan malam Blitz: tiada escort */
   if(want&&!escOn&&escPlan){const ph=rstate==='out'?escPlan.out:escPlan.in;
     if(ph.miss){if(!ph.said){ph.said=1;tlAdd('Escort missed the rendezvous');setTimeout(()=>radio(pick(['Pilot: Rendezvous point and no little friends. We are on our own.','Ray: Escort never showed. They must have lost us in the weather.'])),20000);}}
-    else{escWait+=dt;if(escWait>=ph.d){escOn=true;escWait=0;if(mt>5)tlAdd(ph.d>20?'Mustangs arrive late':'Mustangs join');const n=ESN-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
+    else{escWait+=dt*(tcOld()?1:Math.max(ff,.12));if(escWait>=ph.d){escOn=true;escWait=0;if(mt>5)tlAdd(ph.d>20?'Mustangs arrive late':'Mustangs join');const n=ESN-(stats.elost||0);if(n>0){spawnEscorts(n,mt<3&&ph.d<1);if(ph.d>20)radio(pick(['Mustang: Sorry we are late, big friends. We are here now.','Mustang: Little friends on station. Took the long way around.']));}}
       else if(escWait>25&&!ph.w&&ph.d>25){ph.w=1;radio(pick(['Pilot: Where are our little friends? They should be here by now.','Ray: Rendezvous time. No escort in sight.']));}}}
   else if(want&&!escOn&&!escPlan){escOn=true;const n=ESN-(stats.elost||0);if(n>0)spawnEscorts(n,mt<3);}
   if(!want&&!escOn)escWait=0;
@@ -670,10 +671,12 @@ function updateRoute(dt){
   hudT-=dt;
   if(hudT<=0){hudT=.4;
     const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
-    $('wave').innerHTML=`${NET.role?"CO-OP":TRN.on?"BOOT CAMP":"MISSION "+(camp.m+1)}<br><small>${w}${ff>1.5?' ›››':''}</small>`;
+    $('wave').innerHTML=`${NET.role?"CO-OP":TRN.on?"BOOT CAMP":"MISSION "+(camp.m+1)}<br><small>${w}</small>`;
     $('altl').textContent=`ALT ${DE?Math.max(0,Math.round(AL/50)*50).toLocaleString('en-US')+' m':Math.max(0,RD.on&&AL<400?Math.round((AL-rdH(0,RD.S))*3.2808/10)*10:Math.round(AL*3.2808/100)*100).toLocaleString('en-US')+' ft'} · ${oat()}°C`+(hyp>0?' · O2!':'');
   }
 }
+/* masa sebenar: pemburu datang sebagai kumpulan besar dengan jarak masa yang panjang, bukan satu demi satu tanpa henti */
+const TCG=4;function tcGrp(a,cap){if(tcOld())return 0;return Math.max(0,Math.min(Math.round(a.n*.5),Math.round(rnd(3,7)),cap+2-activeE()));}
 let rTmr=0,flakMsg=-99;
 function resetFleet(){
   if(PB.up&&TR.on)trStop();
@@ -694,7 +697,7 @@ function resetFleet(){
 }
 
 function launch(o,vi,vo){
-  applyTheatre(camp.th||'fic');ensureCamp();windX=rnd(-9,9);mis={t:o.t,wx:o.wx,vi,vo};weather=o.wx;buildRoute(o.t,vi,vo);planMission(o);dawnPlan();
+  applyTheatre(camp.th||'fic');ensureCamp();if(!endless&&!coopQ&&!TRN.on&&!SMP.go)smDel();SMP.o=o;windX=rnd(-9,9);mis={t:o.t,wx:o.wx,vi,vo};weather=o.wx;buildRoute(o.t,vi,vo);planMission(o);dawnPlan();tcPlan();
   const df=dif();
   const evk=o.ev?(((curTh==='bob'?BEVENTS:TDW?TDEV:JV?JVEV:EVENTS).find(e=>e.nm===o.ev)||{k:1}).k):1;
   afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)*(o.ty==='div'?1.25:1)*evk),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:Math.min(.85,I.sk+(o.ev?.08:0)),S:0,L:0};});
@@ -716,13 +719,13 @@ function startGame(){
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=CRZ();alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
   wingmen.forEach(w=>{w.jn=null;});climbV=0;tkPh='';
-  if(NET.role!=='client'){startTakeoff();return;}
+  if(SMP.go){beginForm(true);return;}if(NET.role!=='client'){startTakeoff();return;}
   radio('Fortress 1: Tight formation. All gunners, stand by!');
   CREW.forEach((g,i)=>setTimeout(()=>{if(state==='play'&&!g.off)radio(`${g.name}: ${TNE[i]}, ${pick(['clear.','eyes open.','ready.','nothing yet.','all quiet.'])}`);},1500+i*1000));
 }
 function loseP(cause){
   if(state!=='play')return;
-  state='down';downT=0;firing=false;P.ok=false;P.state='lost';dnCause=cause;downSign=Math.random()<.5?-1:1;SG.res={kind:'down',where:cause==='ditch'?'sea':sgWhere()};SG.wantJump=false;
+  state='down';downT=0;firing=false;P.ok=false;P.state='lost';dnCause=cause;if(!endless&&!coopQ&&!TRN.on)smDel();downSign=Math.random()<.5?-1:1;SG.res={kind:'down',where:cause==='ditch'?'sea':sgWhere()};SG.wantJump=false;
   tlAdd(cause==='ditch'?'Fortress 1 ditched':RD.on&&AL<400?'Fortress 1 came down in the fields, too low for parachutes':SG.low?'Fortress 1 abandoned, too low to go on':'Fortress 1 shot down');if(cause==='ditch'&&wdOk()){WD.pend=1;firing=false;$('fade').style.opacity=1;setTimeout(()=>{WD.pend=0;if(state!=='down')return;try{wdStart();}catch(e){console.warn('ditch',e);wdOff();endMission('down');}$('fade').style.opacity=0;},650);return;}
   if(cause==='sayap'||cause==='ekor')glbSplit(bomber,P.brk||(cause==='ekor'?'tail':'wl'));
   show('FORTRESS 1 IS DOWN!');
@@ -756,7 +759,7 @@ function endMission(kind){juHome();
   if(state==='end')return;
   if(NET.role==='client'&&NET.started)return;
   if(SG.res&&SG.res.kind==='neut')kind='neut';
-  recAdd(kind==='neut'?'down':kind||'land');
+  recAdd(kind==='neut'?'down':kind||'land');if(!endless&&!coopQ)smDel();
   kind=kind||'land';
   MLD.sad=kind==='down'||kind==='neut'||(stats.lost||0)>0||CREW.some(g=>g.hurt===3)?1:0;
   state='end';firing=false;landPh='';
@@ -776,14 +779,14 @@ function endMission(kind){juHome();
   const notes=[];czBase(lostP);
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];if(g.off)return;
-    if(g.sub){r.out=Math.max(0,r.out-1);if(r.out===0)r.bk=camp.m+1;if(lostP){const f=cFate(i);if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${fTx(f)}`);}return;}
+    if(g.sub){r.out=Math.max(1,r.out);if(lostP){const f=cFate(i);if(f!=='back'&&f!=='rescued')notes.push(`${g.full} ${fTx(f)}`);}return;}
     let fate='ok';
     if(g.hurt===3)fate='kia';else if(lostP){const f=cFate(i);fate=f==='back'||f==='rescued'?'ok':f;if(fate==='ok'&&f==='rescued')notes.push(`${r.full} ${FATE_TXT.rescued}`);}
     if(fate!=='ok'){notes.push(`${r.full} ${fTx(fate)||'missing'}`);camp.crew[i]=newRook();camp.fallen=(camp.fallen||[]);camp.fallen.push({nm:r.nm,m:camp.m+1,fate});}
     else{
       if(g.hurt)r.hw=camp.m+1;r.msn++;r.xp+=1+lvl('hosp');r.k=(r.k||0)+(g.kills||0);promote(r,notes);
-      if(g.hurt===2){r.out=mdOut(g,Math.max(1,3-lvl('hosp')));czMed(g,Math.max(1,3-lvl('hosp')),r.out);notes.push(`${r.full} badly wounded, hospital for ${r.out} missions`);}
-      else if(g.hurt===1){r.out=mdOut(g,lvl('hosp')>=1?0:1);czMed(g,lvl('hosp')>=1?0:1,r.out);notes.push(`${r.full} lightly wounded${r.out?', hospital for 1 mission':', recovered at once'}`);}
+      if(g.hurt===2){r.out=mdOut(g,Math.max(1,3-lvl('hosp')));czMed(g,Math.max(1,3-lvl('hosp')),r.out);notes.push(`${r.full} badly wounded, in hospital`);}
+      else if(g.hurt===1){r.out=mdOut(g,lvl('hosp')>=1?0:1);czMed(g,lvl('hosp')>=1?0:1,r.out);notes.push(`${r.full} lightly wounded${r.out?', a few days in hospital':', recovered at once'}`);}
     }
   });
   {const sc=netScore();if(sc.length>1)notes.push('Co-op scoreboard: '+sc.map(x=>x[0]+' '+x[1]).join(', '));}
@@ -793,7 +796,7 @@ function endMission(kind){juHome();
       else camp.over={f:yf,m:camp.m+1,d:camp.date,to:SG.res&&SG.res.to||'',k:(camp.kills||0)};}}
   if(hurtY)notes.push(hurtY>1?'You were badly hurt but recovered in hospital':'You were lightly hurt');
   const dmgNow={e:P.e.slice(),wl:P.wl,wr:P.wr,hull:P.hull,tail:P.tail};
-  const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
+  const rp=45+25*lvl('hang'),R=v=>Math.round(v);   /* pembaikan berlaku hari demi hari dalam kalendar */
   camp.P=lostP?{e:[100,100,100,100],wl:100,wr:100,hull:100,tail:100}:{e:dmgNow.e.map(R),wl:R(dmgNow.wl),wr:R(dmgNow.wr),hull:R(dmgNow.hull),tail:R(dmgNow.tail)};
   try{ripFix(lostP,rp);if(lostP)kitLost(notes);}catch(e){}
   if(lostP){camp.holes=[];camp.patches=[];}else if(camp.holes&&camp.holes.length){const rem=camp.holes.splice(0,Math.ceil(camp.holes.length*Math.min(1,(rp+10)/100)));camp.patches=camp.patches||[];rem.forEach(h=>{if(Math.random()<.5)camp.patches.push([h[0],h[1],h[2],Math.random()*6.28]);});if(camp.patches.length>40)camp.patches.splice(0,camp.patches.length-40);}
@@ -802,14 +805,14 @@ function endMission(kind){juHome();
   wingmen.forEach((w,i)=>{const f=camp.fort[i];
     if(w.abt){notes.push(`${w.name} aborted with engine trouble`);return;}
     if(!w.abs)f.msn=(f.msn||0)+1;
-    if(w.abs){f.out=Math.max(0,f.out-1);if(f.out===0){f.gen++;notes.push(`Replacement fortress arrived: ${fname(f)}`);}return;}
+    if(w.abs)return;
     if(w.ok){const nm=fname(f),dm={hull:w.hull,tail:w.tail,wl:w.wl,wr:w.wr},dead=w.e.filter(v=>v<=0).length,minV=Math.min(dm.hull,dm.tail,dm.wl,dm.wr);
-      if(minV<40||dead>=2){f.out=1;f.dm=null;notes.push(`${nm} is badly damaged, in the repair hangar for 1 mission`);}
+      if(minV<40||dead>=2){f.out=1;f.dm=null;notes.push(`${nm} is badly damaged, in the repair hangar`);}
       else if(minV<92||dead){f.dm={hull:Math.min(100,dm.hull+22),tail:Math.min(100,dm.tail+22),wl:Math.min(100,dm.wl+22),wr:Math.min(100,dm.wr+22)};if(f.dm.hull>=100&&f.dm.tail>=100&&f.dm.wl>=100&&f.dm.wr>=100)f.dm=null;else notes.push(`${nm} flies on with battle damage (patched up, not fully repaired)`);}
       else f.dm=null;}
     if(!w.ok&&w.state!=='form'){
       const nm=fname(f),k=w.endk||'shot';
-      if(k==='base'){f.out=1;notes.push(`${nm} made an emergency landing, repairs take 1 mission`);}
+      if(k==='base'){f.out=1;notes.push(`${nm} made an emergency landing and needs repairs`);}
       else if(k==='ditch'){f.out=2;const N=DE?5:10,sv=Math.round((w.sv||rnd(.4,.75))*N);if(w.ss==='exact'||w.ss==='off'||w.ss==='none')czHit('ss'+i,w.ss==='exact',w.ss==='exact'?`The right position of ${w.name} was sent`:w.ss==='off'?`The position sent for ${w.name} was wrong`:`Nobody sent the position of ${w.name}`,`${sv} of ${N} men were pulled out of the sea`,1);notes.push(`${nm} ditched at sea, ${sv}/${N} crew rescued${w.ss==='exact'?'. Your position was right':w.ss==='off'?'. The boat searched in the wrong place':w.ss==='none'?'. Nobody sent their position':''}`);if(w.ss==='exact'&&sv>=N*.4)camp.sea={m:camp.m+1,n:nm};camp.mem.push({n:nm,m:camp.m+1,why:`at sea, ${sv}/${N} rescued`});}
       else if(k==='neut'){f.out=3;notes.push(`${nm} landed in a neutral country, crew interned`);camp.mem.push({n:nm,m:camp.m+1,why:'interned in a neutral country'});}
       else if(k==='pow'){f.out=2;notes.push(`${nm} lost in enemy territory`);camp.mem.push({n:nm,m:camp.m+1,why:'lost in enemy territory'});}
@@ -817,7 +820,7 @@ function endMission(kind){juHome();
     }});
   if(camp.mem.length>20)camp.mem.splice(0,camp.mem.length-20);
   if(mis&&bombDropped&&!mis.sec){for(const k in camp.tg)camp.tg[k]=Math.max(0,camp.tg[k]-6);camp.tg[mis.t]=Math.min(100,(camp.tg[mis.t]||0)+Math.round(bombPct*.6));}
-  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length,dt:fmtDate(camp.date),ty:mis&&mis.ty||'std',rc:mis&&mis.recalled?1:0,ev:mis&&mis.ev||'',sec:mis&&mis.sec?1:0,tl:(stats.tl||[]).slice(0,16)};camp.date+=(mis&&mis.recalled?JV?1:2:JV?2+((Math.random()*3)|0):TDW?1:7+((Math.random()*7)|0))*864e5;if(mis&&mis.ev&&!mis.recalled){camp.evDone=camp.evDone||{};camp.evDone[mis.ev]=1;}try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
+  {const le={m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:bombDropped?bombPct:-1,k:stats.kills,l:stats.lost,ok:!lostP,yk:YOU.kills,h:holeS.length,dt:fmtDate(camp.date),ty:mis&&mis.ty||'std',rc:mis&&mis.recalled?1:0,ev:mis&&mis.ev||'',sec:mis&&mis.sec?1:0,tl:(stats.tl||[]).slice(0,16)};if(mis&&mis.ev&&!mis.recalled){camp.evDone=camp.evDone||{};camp.evDone[mis.ev]=1;}try{le.d=diaryText(le);le.by=CREW[(Math.random()*CREW.length)|0].name;}catch(e){}camp.log.push(le);}if(camp.log.length>25)camp.log.shift();
   const bp=bombDropped?bombPct*(mis&&mis.sec?.6:1):(mis&&mis.ty==='div'&&mis.divDone?55:0);
   const earn=Math.round((bp*.45+stats.kills*3+alive*3+(lostP?0:15))*(1-tg0/170)*(mis&&mis.recalled?.3:1))+25*(stats.aceK||0);
   if(mis&&mis.recalled)notes.push('Mission RECALLED: it does not count toward the tour');
@@ -853,7 +856,7 @@ function endMission(kind){juHome();
   MD.forEach(m=>camp.med.push(m));
   try{intelUpdate(notes);}catch(e){}
   try{stressUpdate(notes,lostP);}catch(e){}
-  const chH=chuteHTML();czEnd(lostP);camp.offers=null;saveCamp();saved=camp;vmSave();
+  const chH=chuteHTML();czEnd(lostP);klGo(mis&&mis.recalled?'recall':'');klEnd(camp.log[camp.log.length-1],lostP);camp.offers=null;saveCamp();saved=camp;vmSave();
   const T=TGT[(mis||{t:0}).t];
   const rows=CREW.filter(g=>!g.off).map(g=>`<tr><td style="white-space:nowrap">· ${g.full}</td><td style="text-align:center">${g.claims||0}</td><td>${g.kills}</td></tr>`).join('');
   $('card').className='card';
@@ -899,13 +902,14 @@ function menuBoot(){
 new MutationObserver(()=>{const c=$('card');c.classList.toggle('mm',!!c.querySelector('#facs'));}).observe($('card'),{childList:true});
 function showMenu(){
   menuBoot();setMenuLook(true,false);
-  const best=(()=>{try{return +localStorage.getItem(ENDK)||0;}catch(e){return 0;}})();
+  const SF=smGet();if(SF)applyTheatre(SF.camp.th||'fic');const best=(()=>{try{return +localStorage.getItem(ENDK)||0;}catch(e){return 0;}})();
   const sd=saved&&saved.date?new Date(saved.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
   $('card').innerHTML=`<div id="mtt">${DE?'<b>BATTLE OF BRITAIN</b><i>HE 111 GUNNER · 1940</i>':LBR?'<b>BORNEO</b><i>B-24 GUNNER · 1944-45</i>':TDW?'<b>TIDAL WAVE</b><i>B-24 GUNNER · 1943</i>':JV?'<b>MALAYA & BORNEO</b><i>B-17 GUNNER · 1942</i>':'<b>FLYING FORTRESS</b><i>B-17 GUNNER · 1943-44</i>'}</div>${facStrip()}${jvStrip()}
-  <div class="mr">${saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
-  <div class="mg">${saved?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl">ENDLESS${best?` · ${best}`:''}</button><button id="coop">CO-OP</button><button id="boot"${saved?'':' style="grid-column:1/-1"'}>${saved||trnRec().gun?'BOOT CAMP':'BOOT CAMP · START HERE'}</button></div>
+  <div class="mr">${SF?`<button id="fly" class="pri">CONTINUE MISSION<small>${smTx(SF)}</small></button>`:saved?`<button id="cont" class="pri">CONTINUE CAMPAIGN<small>Mission ${saved.m+1}${sd?' · '+sd:''}</small></button>`:`<button id="nw" class="pri">START CAMPAIGN</button>`}</div>
+  <div class="mg">${saved||SF?'<button id="nw">NEW CAMPAIGN</button>':''}<button id="endl">ENDLESS${best?` · ${best}`:''}</button><button id="coop">CO-OP</button><button id="boot"${saved||SF?'':' style="grid-column:1/-1"'}>${saved||trnRec().gun?'BOOT CAMP':'BOOT CAMP · START HERE'}</button></div>
   <div class="mg q"><button id="gar">GARAGE</button><button id="rec">RECORDS</button><button id="set">SETTINGS</button><button id="how">MANUAL</button></div><div id="ver" style="margin-top:8px;font:600 11px HUD,sans-serif;letter-spacing:.08em;opacity:.62;text-align:center">VERSION ${VER}</div>`;verChk();
   facWire();jvWire();
+  if($('fly'))$('fly').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');if(!smLoad())showBase();});
   if($('cont'))$('cont').addEventListener('click',()=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=saved;showBase();});
   $('nw').addEventListener('click',showTheatrePick);
   $('coop').addEventListener('click',()=>showCoop(''));$('boot').addEventListener('click',()=>showBoot());$('endl').addEventListener('click',startEndless);$('gar').addEventListener('click',showGarage);$('set').addEventListener('click',showSettings);$('how').addEventListener('click',showHow);$('rec').addEventListener('click',showRecords);
@@ -917,7 +921,7 @@ function showTheatrePick(){
   ${DE?mk('bob','BATTLE OF BRITAIN 1940','KG 53 from Lille-Vendeville, 10 July to 31 October 1940. Convoys, radar, RAF airfields, London. MG 15 drums, Spitfires and Hurricanes, Bf 109 escort at the edge of its range.',1)
   :TDW?mk('plo','OPERATION TIDAL WAVE 1943','98th Bomb Group from Benghazi, July and August 1943. Sicily, Naples, the first raid on Rome, low-level practice in the desert, and then the oil refineries of Ploesti at treetop height. No escort. 6-mission tour.',1)
   :LBR?mk('bor','BORNEO 1944-45','307th Bomb Group from Noemfoor and Morotai, October 1944 to July 1945. Balikpapan, Brunei Bay, Labuan, Miri, Tarakan. Long hours over water, flak at the oil towns, and jungle below. 25-mission tour.',1):JV?mk('mal','MALAYA & BORNEO 1942','19th Bomb Group from Java, 29 December 1941 to 1 March 1942. Miri, Kuching, Kuala Lumpur, Kuantan, Balikpapan. Few ships, no escort, Zeros and Ki-43s. 20-mission tour.',1):mk('eur','EUROPE 1943-44','Real map: Thurleigh to Wilhelmshaven, Schweinfurt, Regensburg, Berlin. Missions unlock as you progress.',1)+mk('e44','EUROPE 1944','Start March 1944: Big B, P-51s all the way, chaff, D-Day, K-13 sights later in the year. 30-mission tour.')+mk('fic','FICTIONAL THEATRE','Original fictional map, 5 targets.')}<button id="bk" class="ghost">BACK</button>`;
-  const go=(id,y)=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');applyTheatre(id);camp=newCamp();camp.th=id;if(y===1944){camp.date=Date.UTC(1944,2,1);camp.tour=30;}if(id==='bob'){camp.date=Date.UTC(1940,6,10);camp.tour=30;}if(id==='mal'){camp.date=Date.UTC(1941,11,29);camp.tour=20;}if(id==='bor'){camp.date=Date.UTC(1944,9,9);camp.tour=25;}if(id==='plo'){camp.date=TDDAY[0];camp.tour=6;}saveCamp();saved=camp;showMap();};
+  const go=(id,y)=>{document.body.classList.remove('menu');$('screen').classList.remove('menu');smDel();applyTheatre(id);camp=newCamp();camp.th=id;if(y===1944){camp.date=Date.UTC(1944,2,1);camp.tour=30;}if(id==='bob'){camp.date=Date.UTC(1940,6,10);camp.tour=30;}if(id==='mal'){camp.date=Date.UTC(1941,11,29);camp.tour=20;}if(id==='bor'){camp.date=Date.UTC(1944,9,9);camp.tour=25;}if(id==='plo'){camp.date=TDDAY[0];camp.tour=6;}saveCamp();saved=camp;showMap();};
   if(DE)$('th_bob').addEventListener('click',()=>go('bob'));
   else if(TDW)$('th_plo').addEventListener('click',()=>go('plo'));
   else if(LBR)$('th_bor').addEventListener('click',()=>go('bor'));else if(JV)$('th_mal').addEventListener('click',()=>go('mal'));
@@ -974,7 +978,7 @@ function showRecords(){
 function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cred')){const p=document.createElement('p');p.className='cred';p.style.cssText='font-size:10px;opacity:.6;margin-top:10px';p.textContent=GLB_CREDIT+(JV?' · A6M2 Zero: FlightGear A6M2 by Syd Adams and Tatsuhiro Nishioka, GPL v2 or later · Ki-43: "Nakajima Ki-43 Hayabusa" by 42manako (sketchfab.com/42manako), CC BY 4.0, yellow wing bands painted over · Nakajima B5N "Kate" and Aichi D3A "Val" by helijah (sketchfab.com/helijah), CC BY 4.0, simplified, Val tail repainted · "Japanese destroyer Kikuzuki in 1942" by DD KIKUZUKI ASSOC. (sketchfab.com/kikuzukikai), CC BY 4.0, simplified · "Pby" by manilov.ap (sketchfab.com/manilov.ap), CC BY 4.0, markings changed to early 1942':'')+(DE?' · Vehicles: "opel blitz" by mamont nikita (sketchfab.com/mamontnikita62) · "WW2 Ambulance Van (based on Opel) FREE" by Libau Media (sketchfab.com/robinmikart), CC BY 4.0, repainted and simplified':' · B-24D: "Consolidated B-24 Liberator" by helijah (sketchfab.com/helijah), CC BY 4.0, repainted · Vehicles: "Willys MB Jeep_Texture Update" by BedoyaCamilo (sketchfab.com/BedoyaCamilo) · "Ambulance - WW2" by Andy woodhead (sketchfab.com/Andywoodhead), CC BY 4.0, repainted and simplified')+(JV?' · P-38: "p38.zip" by helijah (sketchfab.com/helijah), CC BY 4.0, simplified and repainted · "soldier" and "japan soldier" by Chernov-Egor (sketchfab.com/Chernov-Egor) · "Broadleaf plants pack (gameready, LODs)" by LOLIPOP (sketchfab.com/lolipop_1707), "Mandau-dayak" by cristianelza127 (sketchfab.com/cristianelza127), "Tameng Dayak (shield)" by apasipepgapuak (sketchfab.com/apasipepgapuak), "Wicker Basket_10_MB" by Mehdi Shahsavan (sketchfab.com/ahmagh2e), "bamboo" by evolveduk (sketchfab.com/evolveduk), "Snake Cobra (Head Up) Animated" by Kim.David.Hauser (sketchfab.com/Kim.David.Hauser), CC BY 4.0, simplified and repainted · "SBD-3 Scene" (truck, bomb cart, ladder, crates) by United4192 (sketchfab.com/United4192) and "FREE WWII Army Truck Collection (based on Opel)" by Libau Media (sketchfab.com/robinmikart), CC BY 4.0, simplified · "Piper L-4H Grasshopper / Cub" by mgg8 (sketchfab.com/mgg8), CC0, repainted; it stands in for the Austers that really used the bamboo strip · Japanese voices: Open JTalk with "HTS Voice NIT ATR503 M001" by the HTS Working Group, Nagoya Institute of Technology, CC BY 3.0, pitch and tone changed · Music samples: VSCO 2 CE and VCSL by Versilian Studios, CC0 · "Liberty ship" by AlanTinka (sketchfab.com/AlanTinka) · "Simple House" by COSdelque (sketchfab.com/COSdelque) · "Banana Tree" by DJMiddi (sketchfab.com/DJMiddi) · "Jungle Tree" by kobaltsecond6c7d6150917a4267 (sketchfab.com/kobaltsecond6c7d6150917a4267), CC BY 4.0, simplified':'')+(GLB.on?'':' · (model not loaded yet)');c.appendChild(p);}},0);
   $('card').innerHTML=`<div class="mtitle" style="font-size:26px">HOW TO PLAY</div>
   <p style="font-size:12.5px;line-height:1.5">You are the gunner. Drag the screen to aim, press FIRE. Switch turrets with the buttons below. Guns heat up and can jam (CLEAR JAM). The other gunners shoot on their own. Your ship and the other fortresses can go down if they take enough damage. </p><p style="font-size:12.5px;line-height:1.5">Bomb run: tap BOMBSIGHT to take the bombardier's place. Drag to hold the cross on the target. Every correction teaches the sight how fast the ground moves, and the bombs drop by themselves when the two pointers meet. If you lead, the others drop on you.</p>
-  <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. ${LBR?'Hardly any fighter can reach Borneo. P-38s from Morotai came along to Balikpapan in October 1944, for a few minutes over the target. Every other trip is without escort.':TDW?'No fighter can escort you from Libya in 1943. Two of the six missions are flown at treetop height: there your guns can fight the flak on the ground.':JV?'There is no escort in Java in 1942: five ships at most, and Zeros that can reach far out to sea.':'Mustangs only fly as far as their fuel allows.'} The map icon shows a live map. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
+  <p style="font-size:12.5px;line-height:1.5">Campaign: pick a target on the map and a route. ${LBR?'Hardly any fighter can reach Borneo. P-38s from Morotai came along to Balikpapan in October 1944, for a few minutes over the target. Every other trip is without escort.':TDW?'No fighter can escort you from Libya in 1943. Two of the six missions are flown at treetop height: there your guns can fight the flak on the ground.':JV?'There is no escort in Java in 1942: five ships at most, and Zeros that can reach far out to sea.':'Mustangs only fly as far as their fuel allows.'} The map icon shows a live map. The clock at the top left shows the time of day. Tap it to pass quiet hours at 4, 16 or 64 times the real speed. Time drops back to 1 by itself when something happens. Leave a flight at any quiet moment and continue it another day. Between missions the days pass at the base, and your orders decide what the crew does with them. The tabs at the top switch between GUNNER, CREW, COCKPIT and EXTERIOR.</p>
   <p style="font-size:12.5px;line-height:1.5">Crew view: watch any crew member at work. TAKE GUN lets you fire his gun through his own eyes. AIM puts your eye to the sight for accurate fire, tap it again to go back. RELEASE GUN hands the gun back to him.</p>
   <p style="font-size:12.5px;line-height:1.5">Radio: go to CREW, pick ${RGN.toUpperCase()}, tap RADIO SET. Tune in, then copy or send Morse. A fighter warning puts the whole crew on their guns early,${JV?'':' a late escort can be called in,'} and a bearing home saves fuel. If you leave it, he tries it himself.</p>
   <p style="font-size:12.5px;line-height:1.5">Weather: before a storm the radio operator must reel in the long antenna, or lightning can burn out his set. If home is closed, the navigator picks another field: ask first, and watch the fuel. A bomb can also stay in the rack. Make the fuse safe, free the hook, and drop it where nobody lives, or the pilot will not land.</p>

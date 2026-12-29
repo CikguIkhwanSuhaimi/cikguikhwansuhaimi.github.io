@@ -31,7 +31,7 @@ function vgStep(dt){
     if(SG.on&&SG.sep){f.bz-=46*dt;if(f.bz<-6000){f.state='gone';f.ok=false;scene.remove(f.m);}}}
   if(!VG.k){
     if(!fly)return;
-    if(SG.on&&!SG.div&&SG.cloudT<=0){VG.t-=dt;if(VG.t<=0){VG.t=rnd(16,26);if(left>240&&Math.random()<.8*wx)vgGroup();}}
+    if(SG.on&&!SG.div&&SG.cloudT<=0){VG.t-=dt;if(VG.t<=0){VG.t=rnd(16,26)*tcW();if(left>240&&Math.random()<.8*wx)vgGroup();}}
     else if(!SG.on&&!so&&VG.solos<1){VG.sT-=dt;if(VG.sT<=0){VG.sT=rnd(30,45);if(left>240&&frmMem().length<6&&Math.random()<(stats.lost||SQ.lost?.22:.09)*wx)vgSolo();}}
     return;}
   /* formasi lain */
@@ -45,7 +45,7 @@ function vgStep(dt){
   else if(VG.in){VG.p+=(clamp(P.v/90+clamp(VG.z/500,-.08,.08),.74,1.08)-VG.p)*Math.min(1,dt*.6);
     if(P.v<65||VG.z<-420){VG.in=false;radio('Pilot: We are losing them. Too slow again.');tlAdd('Fell behind the other formation');}
     else if(!SG.on||SG.div)VG.in=false;}
-  else{VG.p+=(1.1-VG.p)*Math.min(1,dt*.3);if(VG.z<-4200){vgClear();VG.t=rnd(40,70);}}}
+  else{VG.p+=(1.1-VG.p)*Math.min(1,dt*.3);if(VG.z<-4200){vgClear();VG.t=rnd(40,70)*tcW();}}}
 /* ---- escort teman kapal tercicir: seorang turun mengelilingi kapal itu selagi minyak cukup ---- */
 const EG={cool:8,c:new V3(),gc:new V3(),far:false};
 const egLag=T=>T.isPlayer?(SG.on&&!SG.div&&!VG.in)||(T.fd||0)>160:T.ok&&T.state==='form'&&(T.fd||0)>160&&!(T.q>=2);
@@ -54,11 +54,11 @@ function egStep(dt){
   /* bila kita tercicir, escort lain kekal dengan formasi, bukan dengan kita */
   EG.far=false;if(SG.on&&!VG.in){let n=0;EG.gc.set(0,0,0);for(const w of wingmen)if(w.ok&&w.state==='form'&&!w.sep){EG.gc.add(w.m.position);n++;}if(n){EG.gc.multiplyScalar(1/n);EG.far=true;}}
   for(const e of escorts){if(!e.gd)continue;e.gT-=dt;const T=e.gd,d=T.m.position.length();
-    if(e.state!=='fly'||!T.ok||T.state!=='form'||!egLag(T)||d>2300||e.gT<=0){if(e.state==='fly'&&T.ok&&e.gT<=0)radio('Mustang: My fuel is low. He is on his own now.');e.gd=null;e.tgt=null;EG.cool=rnd(25,40);}}
+    if(e.state!=='fly'||!T.ok||T.state!=='form'||!egLag(T)||d>2300||e.gT<=0){if(e.state==='fly'&&T.ok&&e.gT<=0)radio('Mustang: My fuel is low. He is on his own now.');e.gd=null;e.tgt=null;EG.cool=rnd(25,40)*tcW();}}
   if(EG.cool>0||!escorts.length||!(rstate==='in'||rstate==='out')||escorts.some(e=>e.gd))return;
   const q=nvAt();if(Math.hypot(q.x-BASE.x,q.y-BASE.y)>escRange()*.94)return;
   const C=fleet.concat(sqShips).filter(T=>egLag(T)&&T.m.position.length()<1700);if(!C.length)return;
-  EG.cool=rnd(18,30);const foes=fighters.filter(f=>f.state==='fly'&&f.mode==='approach').length;if(Math.random()>.8-foes*.05)return;
+  EG.cool=rnd(18,30)*tcW();const foes=fighters.filter(f=>f.state==='fly'&&f.mode==='approach').length;if(Math.random()>.8-foes*.05)return;
   const T=C.find(x=>x.isPlayer)||C.sort((a,b)=>a.hp-b.hp)[0],L=escorts.filter(e=>e.state==='fly'&&!e.leak&&!e.tgt),e=L[L.length-1];if(!e)return;
   e.gd=T;e.gT=rnd(65,120);radio(T.isPlayer?'Mustang: Big friend, we see you. One of us is staying with you.':'Mustang: I have your cripple. Staying with him.');tlAdd(T.isPlayer?'An escort stays with us':'An escort covers a straggler');}
 /* pusat rondaan setiap escort */

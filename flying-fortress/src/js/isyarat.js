@@ -36,7 +36,7 @@ function cdStep(dt){const b=$('cdbtn'),v=cdCan()?'block':'none';if(b.style.displ
   ssStep(dt);if(NET.role==='client')return;
   if(!TRN.on&&rstate==='out'&&!CDF.done){if(!CDF.sC){CDF.sC=cdCoast();CDF.say=0;}
     if(!CDF.due&&!CDF.ok&&rs>=CDF.sC-Math.min(75,(CDF.sC-sT)*.9)){cdMake();CDF.due=true;CDF.t=0;const c=crw(RGK),sk=c&&c.sk?c.sk.lead:.6;CDF.ai=rnd(9,15)+9*(1-Math.min(1,sk+trS('radio')));CDF.ld=!nvLead()&&Math.random()<.86?rnd(6,13):0;if(c&&!c.dead)radio(RGN+': Our coast is ahead. I need the flares for this hour.');}
-    if(CDF.due){CDF.t+=dt;ff=Math.min(ff,1);const c=crw(RGK),R=hdBrain(RGK),bz=c.dead||c.ox>0||HELP&&HELP.k===RGK||R&&R.gun&&rutNear();
+    if(CDF.due){CDF.t+=dt;tcCap(1);const c=crw(RGK),R=hdBrain(RGK),bz=c.dead||c.ox>0||HELP&&HELP.k===RGK||R&&R.gun&&rutNear();
       if(CDF.ld&&CDF.t>CDF.ld){const w=wingmen.find(w=>w.sl===0&&w.ok)||wingmen.find(w=>w.ok);CDF.ld=0;if(w&&w.m){w.m.getWorldPosition(_cdV);_cdV.y+=2.4;cdShoot(_cdV,CDF.rows[CDF.at].c,2);CDF.due=false;CDF.ok=true;CDF.wk=0;if(CDF.on)cdOff();radio('Pilot: Lead has fired the flares. They know us.');}}
       /* dia sendiri buat bila pemain tidak buat: berjalan ke hatch, muat, tembak */
       if(CDF.due&&!CDF.on){if(!bz&&!(RUT.on&&RUT.k===RGK&&RG.on)){CDF.ai-=dt;if(CDF.ai<5&&!CDF.wk){CDF.wk=1;if(R&&!R.gun)rutNext(R);}if(CDF.ai<=0&&(cdHeld()||CDF.ai<-7)){const sk=c.sk?c.sk.lead:.6;let k=CDF.rows[CDF.at].c;if(Math.random()>.80+.18*sk)k=k[1]+k[0];if(!cdFire(k,1))CDF.ai=rnd(6,9);if(R)R.lt=1e4;}}else CDF.wk=0;}}
@@ -45,7 +45,7 @@ function cdStep(dt){const b=$('cdbtn'),v=cdCan()?'block':'none';if(b.style.displ
     if(CDF.fk){CDF.fT+=dt;if((CDF.nx-=dt)<=0){CDF.nx=rnd(.9,1.7);const e=Math.max(95,300-CDF.fT*8),z=-SPEED*.3;for(let i=0;i<2;i++)flakBurst(rnd(-e,e),rnd(-e*.5,e*.5),rnd(-e,e)+z,true);}if(CDF.fT>30){CDF.fk=0;CDF.due=false;CDF.done=true;CDF.wk=0;if(CDF.on)cdOff();radio('Control: Hold your fire! Hold your fire! They are ours!');}}
     if(CDF.ok)CDF.done=true;}
   if(!CDF.on)return;if(!cdView()&&!(RUT.on&&RUT.k===RGK&&PIL.on)||rutBomb()){cdOff();return;}
-  ff=Math.min(ff,.12);if(CDF.mt>0&&(CDF.mt-=dt)<=0){if(CDF.ok&&!CDF.due){cdOff();return;}CDF.msg='';}if((CDF.fr=(CDF.fr||0)+1)%6===0)cdUi();if(CDF.fr%15===1)cdSize();}
+  tcCap(.12);if(CDF.mt>0&&(CDF.mt-=dt)<=0){if(CDF.ok&&!CDF.due){cdOff();return;}CDF.msg='';}if((CDF.fr=(CDF.fr||0)+1)%6===0)cdUi();if(CDF.fr%15===1)cdSize();}
 /* ---- panel ---- */
 function cdOpen(){if(!cdCan())return;CDF.on=true;CDF.s=[];CDF.msg='';CDF.mt=0;CDF.wk=0;document.body.classList.add('rgo','cdo');rutTask(CDT,RUT);cdUi();cdSize();requestAnimationFrame(cdSize);sfxClunk(.3);}
 function cdOff(){if(!CDF.on)return;CDF.on=false;document.body.classList.remove('rgo','cdo');if(RUT.on)RUT.lt=1e4;}

@@ -36,7 +36,7 @@ function obStep(dt){const b=$('obbtn'),v=obCan()&&(RUT.k===OBK||OV.nw&&obBest(OV
     if(OV.nw&&!OV.on&&!TRN.on){const[w,k]=OV.nw,i=obKey(w,k),bk=obBest(w),c=crw(bk<0?OBK:bk),sk=Math.min(1,((c.sk&&c.sk.lead)||.5)+trS('obs'));if(OV.t[i]===undefined)OV.t[i]=rnd(6,12)+14*(1-sk)+(RUT.on&&RUT.k===bk?8:0);OV.t[i]-=dt*(krFoe&&krFoe()?.45:1);
       if(OV.t[i]<=0){if(!c.dead&&bk>=0&&Math.random()<.55+.35*sk){const r=k==='down'?NY.ch.slice().reverse().find(c=>c.n===w.name):null,n=r?clamp(r.ch+(Math.random()<.35*(1-sk)?(Math.random()<.5?-1:1):0),0,DE?5:10):0;obSend(w,k,n,true,bk);}else OV.rp.add(i);}}}
   if(!OV.on)return;if(!obView()||rutBomb()||rstate!=='in'&&rstate!=='out'){obOff();if(rutNear())show(crw(RUT.k).name.toUpperCase()+' IS ON HIS GUN');return;}
-  ff=Math.min(ff,.12);if(OV.mt>0&&(OV.mt-=dt)<=0)OV.msg='';if((OV.fr=(OV.fr||0)+1)%6===0)obUi();if(OV.fr%15===1)obSize();}
+  tcCap(.12);if(OV.mt>0&&(OV.mt-=dt)<=0)OV.msg='';if((OV.fr=(OV.fr||0)+1)%6===0)obUi();if(OV.fr%15===1)obSize();}
 function obUi(){const s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;};s('obn','FORMATION REPORT');s('obi',gpTx(OV.msg||'Drag to look around. Tap a ship, then what you see.'));
   const h=wingmen.map((w,i)=>`<button data-s="${i}" class="${OV.sel===i?'on':''}">${w.name}</button>`).join('');if(OV.h1!==h){OV.h1=h;$('obs').innerHTML=h;$('obs').style.gridTemplateColumns=`repeat(${wingmen.length},1fr)`;}
   const k=OBW.map(q=>`<button data-w="${q[0]}" class="${OV.wh===q[0]?'on':''}">${q[1]}</button>`).join('');if(OV.h2!==k){OV.h2=k;$('obw').innerHTML=k;}

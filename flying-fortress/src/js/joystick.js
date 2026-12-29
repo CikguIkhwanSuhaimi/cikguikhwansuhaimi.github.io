@@ -2,7 +2,7 @@
    Semua stesen dan semua menu boleh dikawal tanpa sentuh skrin. Butang menekan butang skrin yang sama, jadi tiada logik kedua untuk dijaga.
    Gegaran dicampur di sini: goncangan badan kapal sebenar (shake), tembakan, kena, nada Morse. */
 const GP={on:false,idx:-1,id:'',std:true,ps:false,blk:false,b:{},pv:{},rest:null,hat:-1,foc:null,rt:0,rp:0,L:[],rk:0,ev:[],cap:null,tg:0,sx:0,sy:0,lx:0,ly:0,bnd:{},scr:'',said:0,quiet:0,err:0};
-const GPK='kubuPad1',GPA=[['fire','FIRE','b7'],['aim','AIM / UN-AIM','b6'],['use','USE (the button marked on screen)','b0'],['back','BACK / STEP AWAY','b1'],['gun','CLEAR JAM / RELOAD / WIPE','b2'],['take','TAKE GUN / RELEASE GUN','b3'],['prev','PREVIOUS GUN OR CREWMAN','b4'],['next','NEXT GUN OR CREWMAN','b5'],['vgun','GUNNER VIEW','b14'],['vcrew','CREW VIEW','b15'],['vext','EXTERIOR VIEW','b12'],['vck','COCKPIT VIEW','b13'],['map','MAP','b8'],['pause','PAUSE','b9'],
+const GPK='kubuPad1',GPA=[['fire','FIRE','b7'],['aim','AIM / UN-AIM','b6'],['use','USE (the button marked on screen)','b0'],['back','BACK / STEP AWAY','b1'],['gun','CLEAR JAM / RELOAD / WIPE','b2'],['take','TAKE GUN / RELEASE GUN','b3'],['prev','PREVIOUS GUN OR CREWMAN','b4'],['next','NEXT GUN OR CREWMAN','b5'],['vgun','GUNNER VIEW','b14'],['vcrew','CREW VIEW','b15'],['vext','EXTERIOR VIEW','b12'],['vck','COCKPIT VIEW','b13'],['map','MAP','b8'],['time','TIME SPEED','b11'],['pause','PAUSE','b9'],
   ['lx','FINE AIM: RIGHT','a0+'],['ly','FINE AIM: DOWN','a1+'],['rx','LOOK: RIGHT','a2+'],['ry','LOOK: DOWN','a3+']];
 const GPDEF=()=>Object.fromEntries(GPA.map(a=>[a[0],a[2]]));
 function gpLoad(){let D={};try{D=JSON.parse(localStorage.getItem(GPK)||'{}');}catch(e){}GP.bnd=Object.assign(GPDEF(),D[GP.id]||{});}
@@ -102,7 +102,7 @@ function gpStep(dt){const p=gpFind();if(!p){gpRumble(dt);return;}const now={};fo
       if(hit('gun'))gpTap(ext?$('extz'):gpGunE());
       if(hit('use')){if(walk)endWalk();else if(ext)gpTap($('extbtn'));else{const e=gpUseE();if(e)gpTap(e);else if(gpCheek())gpTap(gpCheek());}}
       if(hit('back')){const b=gpBackE();if(b)gpTap(b);else if(ext||ckView)gpTap($('sgun'));else if(gpVis($('hfrel')))gpTap($('hfrel'));}
-      if(['vgun','vcrew','vck','vext','map'].some(k=>now[k]>T))GP.vt=performance.now();if(hit('vgun'))gpTap($('sgun'));if(hit('vcrew')&&gpVis($('crewbtn'))&&!RUT.on)gpTap($('crewbtn'));if(hit('vck')&&gpVis($('tlview')))gpTap($('tlview'));if(hit('vext')&&gpVis($('extbtn')))gpTap($('extbtn'));if(hit('map'))gpTap($('mapbtn'));
+      if(['vgun','vcrew','vck','vext','map'].some(k=>now[k]>T))GP.vt=performance.now();if(hit('vgun'))gpTap($('sgun'));if(hit('vcrew')&&gpVis($('crewbtn'))&&!RUT.on)gpTap($('crewbtn'));if(hit('vck')&&gpVis($('tlview')))gpTap($('tlview'));if(hit('vext')&&gpVis($('extbtn')))gpTap($('extbtn'));if(hit('map'))gpTap($('mapbtn'));if(hit('time')&&gpVis($('tcb')))gpTap($('tcb'));
       for(const[k,d]of[['prev',-1],['next',1]])if(hit(k)){if(ext){gpTap($('extbtn'));break;}GP.bt=performance.now();const rb=RUT.on&&!RUT.tk,B=[...(rb?$('rutbar'):$('turrets')).querySelectorAll('button')].filter(e=>rb||gpVis(e)),i=B.findIndex(e=>e.classList.contains('act'));if(B.length)gpTap(B[(i+d+B.length)%B.length]);}}}
   GP.pv=now;if((GP.tg-=dt)<=0){GP.tg=.2;gpMarks();}gpRumble(dt);}
 /* LB/RB duduk di dalam bar, di hujung kiri dan kanan; bar kru mengecil selepas 3 s; tanda paparan (D-pad, peta, jeda) pudar selepas 6 s */
@@ -113,7 +113,7 @@ function gpBar(off){const on=!off&&GP.on&&!gpLayer(),n=performance.now(),C=docum
 function gpMarks(off){const w=new Map();if(!off&&GP.on&&!gpLayer()){const g=k=>gpGl(GP.bnd[k]),p=(e,k)=>{if(e&&gpVis(e))w.set(e,g(k));};if(PIL.on){p($('fgG'),'take');p($('fgF'),'gun');}
     if(BS.on){p($('bsgo'),'use');p($('bsm'),'gun');p($('bsx'),'back');}else if(NV.on){p($('nvgo'),'use');p($('nvx'),'back');}else if(RG.on){p($('rgx'),'back');if(RG.st===3)p($('rgkey'),'use');if(GP.foc)w.set(GP.foc,g('use'));}
     else if(typeof gpExtraM==='function'&&gpExtraM(p)){}
-    else{p(fb,'fire');p($('hfaim'),'aim');if(gpVis($('hfrel')))p($('hfrel'),'take');else p($('hftake'),'take');p(gpGunE(),'gun');p(gpUseE(),'use');p(gpBackE(),'back');p($('pausebtn'),'pause');p($('mapbtn'),'map');p($('sgun'),'vgun');p($('crewbtn'),'vcrew');p($('tlview'),'vck');p($('extbtn'),'vext');if(ext){p($('extz'),'gun');p($('extn'),'use');}else if(!gpUseE()&&gpCheek())p(gpCheek(),'use');}}
+    else{p(fb,'fire');p($('hfaim'),'aim');if(gpVis($('hfrel')))p($('hfrel'),'take');else p($('hftake'),'take');p(gpGunE(),'gun');p(gpUseE(),'use');p(gpBackE(),'back');p($('pausebtn'),'pause');p($('mapbtn'),'map');if(gpVis($('tcb')))p($('tcb'),'time');p($('sgun'),'vgun');p($('crewbtn'),'vcrew');p($('tlview'),'vck');p($('extbtn'),'vext');if(ext){p($('extz'),'gun');p($('extn'),'use');}else if(!gpUseE()&&gpCheek())p(gpCheek(),'use');}}
   for(const e of GP.L)if(!w.has(e))e.removeAttribute('data-gp');for(const[e,t]of w)if(e.dataset.gp!==t)e.dataset.gp=t;GP.L=[...w.keys()];gpBar(off);}
 /* ================= GEGARAN ================= */
 const GPR={off:0,low:.45,med:.75,high:1};

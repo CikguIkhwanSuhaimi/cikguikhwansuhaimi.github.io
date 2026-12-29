@@ -29,7 +29,7 @@ const FLK_BOB=[['London Inner Artillery Zone',-0.10,51.51,92,24,13,Date.UTC(1940
 function flkRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function flkHash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h;}
 /* bina troop untuk misi: kawasan sebenar ikut teater + sasaran + lapangan musuh */
-function flakBuild(tgtI){
+function flakBuild(tgtI){FLK.cs=tcOld()?5:1;
   FLK.rU=0;FLK.rA=0;FLK.dS=new Set();FLK.tr=[];FLK.sh=[];FLK.L=0;FLK.hd=0;FLK.S=0;FLK.msgT=-99;FLK.tgH=0;
   const date=camp&&camp.date||0,u=KMU*1000/FLK.cs;   // meter tempatan setiap unit peta
   const area=(nm,x,y,h,l,rkm,isT)=>{if(isT)FLK.tgH+=h;const R=flkRng(flkHash(nm)),rr=rkm*1000/u;

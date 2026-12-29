@@ -119,7 +119,7 @@ function resolveClaims(f,killed,killer){
     if(Math.random()<pc){o.claims=(o.claims||0)+1;if(o.kind==='escort')stats.ecl=(stats.ecl||0)+1;}
   });
 }
-function removeFighter(f){if(f.state==='fly'){resolveClaims(f,false,null);if(f.af)f.af.ret.push(mt+rnd(80,140));}scene.remove(f.m);const i=fighters.indexOf(f);if(i>=0)fighters.splice(i,1);}
+function removeFighter(f){if(f.state==='fly'){resolveClaims(f,false,null);if(f.af)f.af.ret.push(TC.q+rnd(80,140));}scene.remove(f.m);const i=fighters.indexOf(f);if(i>=0)fighters.splice(i,1);}
 const FPT=new V3(),_q=new THREE.Quaternion();
 const RC={eng:[0,0,3.2],pilot:[0,.4,.7],fuel:[0,-.1,-1.6],wl:[-2.8,0,0],wr:[2.8,0,0],tail:[0,.3,-4],str:[0,0,-.5]};
 const RW={eng:.26,pilot:.1,fuel:.14,wl:.12,wr:.12,tail:.08,str:.18};

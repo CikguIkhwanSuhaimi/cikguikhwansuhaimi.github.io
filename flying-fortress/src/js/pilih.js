@@ -21,7 +21,7 @@ function pilCover(k,first){BT.cv[k]=mt+2.5;if(!first)return;radio(crw(k).name+':
 /* ---- keputusan pemain ---- */
 function pilFin(){if(!PIL.on||PIL.dec)return;PIL.dec='fin';PIL.h='';pilCover(RUT.k,true);sfxClunk(.2);pilUi();}
 function pilGo(){if(!PIL.on||PIL.dec==='go')return;const id=pilId(),dn=PIL.dec==='done';PIL.dec='go';
-  if(!dn){if(id==='rg'&&RG.j){const j=RG.j.k;RG.j=null;RG.nx=rnd(18,34);if(j==='sos')SOS.t=Math.max(SOS.t,45);else if(j!=='strike')tlAdd('Radio message lost');}
+  if(!dn){if(id==='rg'&&RG.j){const j=RG.j.k;RG.j=null;RG.nx=rnd(18,34)*tcW();if(j==='sos')SOS.t=Math.max(SOS.t,45);else if(j!=='strike')tlAdd('Radio message lost');}
     if(id==='md'&&HELP){const H=HELP;HELP=null;if(H.w)CREW[H.v].wt=-16;else CREW[H.v].ox=Math.min(CREW[H.v].ox,24);}}
   rgOff();nvOff();juOff();mdOff();obOff();cdOff();wtOff();utOff();pilEnd();if(hfCan())hfTake();else if(RUT.on){RUT.fc=true;RUT.gun=true;rutNext();}}
 function pilEnd(){PIL.on=false;PIL.h='';$('ftg').style.display='none';document.body.classList.remove('fg');}
@@ -30,10 +30,10 @@ function pilJob(k){if(k===RGK){if(RG.j&&!RG.on)return'rg';if(CDF.due&&!CDF.on&&C
 function pilBrain(dt,F){for(const k of new Set([RGK,NVK,EGK])){const a=PIL.a[k],pv=RUT.on&&RUT.k===k,c=crw(k);if(a){a.t-=dt;if(c.dead||pv||!F&&a.t>0&&a.t<90)a.t=Math.min(a.t,.01);if(a.t>0&&!a.no)pilCover(k,false);if(a.t<=0&&!a.end){a.end=1;if(!a.no&&!c.dead&&!pv)pilDone(k,a.id);}if(!F)a.cl=(a.cl||0)+dt;else a.cl=0;if(a.cl>10&&a.end)delete PIL.a[k];continue;}
     if(!F||pv||c.dead||c.ox>0||!thKn(k)||cur===k&&!RUT.on||TRN.on)continue;const id=pilJob(k);if(!id)continue;const s=c.sk||{lead:.6,nerve:.5},p=clamp(.18+.72*s.lead-.35*Math.min(1,(c.gugup||0)/2)*s.nerve+(id==='eg'?.15:0),.05,.92);
     if(Math.random()<p){PIL.a[k]={t:rnd(4,7)+5*(1-s.lead),id};pilCover(k,true);const R=hdBrain(k);if(R){R.gun=false;rutNext(R);}}
-    else{PIL.a[k]={t:0,no:1,end:1,id};radio(c.name+': No time for this. I am going to my gun.');if(id==='rg'&&RG.j&&RG.j.k!=='sos'&&RG.j.k!=='strike'&&Math.random()<.6){RG.j=null;RG.nx=rnd(18,34);tlAdd('Radio message lost');}}}}
+    else{PIL.a[k]={t:0,no:1,end:1,id};radio(c.name+': No time for this. I am going to my gun.');if(id==='rg'&&RG.j&&RG.j.k!=='sos'&&RG.j.k!=='strike'&&Math.random()<.6){RG.j=null;RG.nx=rnd(18,34)*tcW();tlAdd('Radio message lost');}}}}
 /* badannya kekal membuat kerja itu */
 function pilTask(k){const a=PIL.a[k];if(!a)return null;if(a.id==='cd')return CDT;const T=RUTA.find(q=>q.k===k).T;if(a.id==='rg')return T[0];if(a.id==='nv')return T.find(t=>t[2].some(v=>v[2]==='plot'||v[2]==='point'))||T[0];return juWork(k);}
-function pilDone(k,id){const c=crw(k),s=c.sk?c.sk.lead:.6;if(id==='rg'&&RG.j){const j=RG.j.k;RG.j=null;RG.nx=rnd(26,52);if(Math.random()<.55+.4*s)rgEffect(j,.5+.4*s);else if(j==='sos')ssLost();else if(j==='strike')mis.rgS=1;}
+function pilDone(k,id){const c=crw(k),s=c.sk?c.sk.lead:.6;if(id==='rg'&&RG.j){const j=RG.j.k;RG.j=null;RG.nx=rnd(26,52)*tcW();if(Math.random()<.55+.4*s)rgEffect(j,.5+.4*s);else if(j==='sos')ssLost();else if(j==='strike')mis.rgS=1;}
   else if(id==='nv'&&NV.due)nvAI(1.15);else if(id==='cd'&&CDF.due)CDF.ai=Math.min(CDF.ai,.1);else if(id==='eg'){const q=(JU.is||[]).find(q=>q[4]<6&&q[1]&&q[1]!=='fire');if(q)juDo(q[1],q[2]);}
   if(id!=='cd')radio(c.name+': Done! Going to my gun.');}
 /* ---- setiap bingkai (sebelum otak kru) ---- */

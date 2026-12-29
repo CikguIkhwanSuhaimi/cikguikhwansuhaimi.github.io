@@ -16,8 +16,8 @@ function rbStep(dt){rbFx(dt);if(state!=='play'){RB.k+=(0-RB.k)*Math.min(1,dt);RB
   let k=0;if(RB.S&&(rstate==='in'||rstate==='out')){const d=S.s-rs,al=!SG.jump;if(d<36+S.w&&!S.st&&al){S.st='near';RB.need=RB.an.u>0;RB.an.ai=rnd(6,11)+10*(1-rbSk(RGK));radio(NVN+': Big storm ahead. I can see the lightning from here.');show('STORM AHEAD');tlAdd('Storm ahead');RUTSAY(5,'Pilot: No way around it. Strap in and hold on. Radio, reel in that long antenna.');}
     if(S.st==='near'&&d<S.w){S.st='in';radio('Pilot: Here we go. Everybody hold on to something!');tlAdd('Inside the storm');}
     if(S.st==='in'&&d<-S.w){S.st='past';RB.need=false;tlAdd(RB.hits?`Out of the storm, struck by lightning${RB.hits>1?' '+RB.hits+' times':''}`:'Out of the storm');radio(RB.hits?'Pilot: We are through. Everybody sound off. Anything burned?':'Pilot: We are through. That was a rough one.');}
-    if(S.st==='near'){ff=Math.min(ff,.42);if((RB.nx-=dt)<=0){RB.nx=rnd(1.6,4.6);rbFar(900+Math.max(0,d-S.w)*170);}}
-    if(S.st==='in'){k=S.p*clamp((1-Math.abs(d)/S.w)*2.6,0,1);ff=Math.min(ff,.25);}
+    if(S.st==='near'){tcCap(.42);if((RB.nx-=dt)<=0){RB.nx=rnd(1.6,4.6);rbFar(900+Math.max(0,d-S.w)*170);}}
+    if(S.st==='in'){k=S.p*clamp((1-Math.abs(d)/S.w)*2.6,0,1);tcCap(.25);}
     if(S.st==='past'&&d<-S.w-30)RB.S=null;}
   RB.k+=(k-RB.k)*Math.min(1,dt*.9);rbTower(S);
   if(RB.k>.25){if((RB.nx-=dt)<=0){RB.nx=rnd(1.5,4.2)/(.6+RB.k*.6);rbFar(rnd(260,1300));}
@@ -92,7 +92,7 @@ function rbShut(why){RB.C={st:'pick',F:rbFields(),ak:null,ai:rnd(4,7),n:0,t:0,mx
 function rbHome(dt){if(TRN.on){if(RB.C)rbAskStep(dt);return;}if(rstate!=='out'||mis.recalled||SG.div||SG.jump)return;const left=(routeL-rs)*KMU,C=RB.C;
   if(!C){if(RB.cl&&left<(rbOk()?(DE?110:170):36)&&left>9)rbShut(rbOk());return;}
   rbAskStep(dt);const nv=crw(NVK),me=UT.on&&UT.id==='fld';
-  if(C.st==='pick'){ff=Math.min(ff,me?.12:.35);C.t+=dt;if(left<26){rs=Math.max(sT+.1,routeL-26/KMU);if(!C.cr){C.cr=1;radio('Pilot: I am circling here until somebody gives me a field.');}}   /* belum ada padang: berpusing, bahan api terus susut */
+  if(C.st==='pick'){tcCap(me?.12:.35);C.t+=dt;if(left<26){rs=Math.max(sT+.1,routeL-26/KMU);if(!C.cr){C.cr=1;radio('Pilot: I am circling here until somebody gives me a field.');}}   /* belum ada padang: berpusing, bahan api terus susut */
     if(me&&C.t<75)return;const G=hdBrain(NVK);if(G&&G.gun&&rutNear()&&C.t<45)return;
     C.ai-=dt;const sk=nv.dead?.25:rbSk(NVK);if(C.ai<=0){C.ai=rnd(3,5);if(C.t>C.mx){rbGo(rbBest(sk));return;}const u=C.F.findIndex(f=>!f.kn);if(rbOk()&&!C.ak&&u>=0&&Math.random()<.35+.6*sk)rbAsk(u);else if(C.F.some(f=>f.kn&&f.w==='open'&&rbFu(f.km)>4)&&sk>.45)rbGo(rbBest(sk));}return;}
   if(C.st==='go'){const f=C.F[C.i];if(f&&f.w==='shut'&&(left<40&&rbOk()||left<18)&&C.F.some(o=>o!==f&&(!o.kn||o.w!=='shut'))){f.kn=true;C.st='pick';C.t=0;C.mx=9;C.ai=3;C.F.forEach(o=>{o.km=rbU(o)*KMU;});C.F.sort((a,b)=>a.km-b.km);C.i=-1;radio('Pilot: This one is closed too! Find me another one, quickly!');tlAdd(f.n+' was closed as well');show(f.n.toUpperCase()+' IS CLOSED TOO');}}}

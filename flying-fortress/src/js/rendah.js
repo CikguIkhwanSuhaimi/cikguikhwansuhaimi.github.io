@@ -291,8 +291,8 @@ function rdBegin(D){const T=TGT[mis.t],pr=!!T.prac,tn=RD.trn;rdReset();RD.trn=tn
   const eA=(1.15-(CREW[5]&&CREW[5].sk?CREW[5].sk.lead:.4))*13;RD.aim={x:RD.trn?0:rnd(-1,1)*eA,s:D,L:[]};RD.D=D;
   if(!pr){RD.rv=T.hill?-1e6:D*.42;RD.hl=T.hill?[D-7600,D+1500]:null;RD.wire=[Math.round((D-3000)/RSG)+((Math.random()*5)|0)];if(!T.hill)RD.wire.push(Math.round((D+1900)/RSG));}else RD.pr0=RD.trn?300:1500;
   RD.seg=-6;while(RD.seg*RSG<600)rdSeg(RD.seg++);RD.ph='down';RD.run=1;if(CLG===0)CLG=1;}
-function rdMap(){if(!tdLow()||!(rstate==='in'||rstate==='out'))return 1;if(!RD.on)return 1;return rstate==='in'?0:TGT[mis.t].prac?.6:.32;}
-const rdWant=()=>{if(!tdLow()||state!=='play'||NET.role)return false;const pr=TGT[mis.t].prac;if(RD.trn)return true;if(rstate==='in')return pr?rs>6:(sT-rs)*KMU<310;if(rstate==='bomb')return RD.on;if(rstate==='out')return RD.on&&!mis.recalled&&(pr?routeL-rs>8:(rs-sT)*KMU<150);return false;};
+function rdMap(){if(!tdLow()||!(rstate==='in'||rstate==='out'))return 1;return RD.on&&rstate==='in'?0:1;}
+const rdWant=()=>{if(!tdLow()||state!=='play'||NET.role)return false;const pr=TGT[mis.t].prac;if(RD.trn)return true;if(rstate==='in')return (sT-rs)*KMU<(pr?11.5:13.2);if(rstate==='bomb')return RD.on;if(rstate==='out')return RD.on&&!mis.recalled&&(rs-sT)*KMU<(pr?4:6);return false;};
 /* ---- setiap bingkai ---- */
 function rdStep(dt){
   if(RD.G&&RD.on&&state!=='play'&&state!=='down'&&state!=='end'){rdReset();RD.gm.visible=false;return;}
@@ -305,7 +305,7 @@ function rdStep(dt){
     if(AL-rdH(0,RD.S)<7&&AL<200){rdCrash();}}
   ground.position.y=-AL;
   const k0=RD.k;RD.k=clamp(RD.k+(AL<1000?1:-1)*dt/3.2,0,1);const on=RD.k>.98;ground.visible=!on;RD.gm.material.transparent=!on;RD.gm.material.depthWrite=true;
-  if(rstate==='in'&&!RD.trn){const u=RD.S/(RD.D-1980);rs=Math.max(rs,Math.min(sT-5,RD.r0+(sT-5-RD.r0)*u));if(u>=1)rs=sT-5;}
+  if(rstate==='in'&&!RD.trn){const u=RD.S/(RD.D-1980);rs=Math.max(rs,Math.min(sT-tcBom(),RD.r0+(sT-tcBom()-RD.r0)*u));if(u>=1)rs=sT-tcBom();}
   if(!low&&!RD.ta&&!dn&&!RD.trn){RD.ta=1;rdTally();rdSay(pr?'upPr':'up',1);}
   if(!low&&RD.k<=0&&AL>1000){rdReset();RD.dn=1;return;}
   RD.S+=SPEED*dt;RD.G.position.set(0,-AL,RD.S-RD.S0);RD.gm.position.y=-AL;RD.G.visible=RD.k>.35;if(RD.mt){RD.mt.visible=RD.k>.6&&RD.bio!=='desert';RD.mt.position.y=-AL*.9-40;RD.mt.material.color.copy(RD.U.uFc.value).lerp(_mtC,.30);RD.mt.rotation.y=RD.bio==='hill'?-1.1:0;}WORLD.updateMatrixWorld(true);_ri.copy(WORLD.matrixWorld).invert();

@@ -20,7 +20,8 @@ function dawnSet(){const d=mis.dl,x=d.x;if(x<1)wxLerp(WX.pre,WX.dawn,x);else wxL
 function dawnStep(dt){const d=mis&&mis.dl;if(!d||d.done||state==='menu')return;const cl=NET.role==='client';
   if(!cl){let t=d.p;if(state==='takeoff')t=d.p?1:tkPh==='park'||tkPh==='taxi'?.12:.3;else if(state==='play'){const f=rs/Math.max(sT,1);t=rstate==='form'?(d.p?1:.62):rstate==='in'?(f<.10?Math.max(d.p,.7+f*3):1+clamp((f-.10)/.26,0,1)):2;}else if(state==='landing')t=2;
     if(d.st!==state){d.st=state;if(state==='play'&&formT<1)d.x=Math.max(d.x,t-.12);if(state==='landing')d.x=2;}
-    d.x=Math.max(d.x,Math.min(t,d.x+dt*.022*(rstate==='in'&&state==='play'?1.6:1)));}
+    if(!tcOld()&&TC.e!==undefined)t=state==='landing'?2:Math.max(d.p,tcX(TC.e));
+    d.x=Math.max(d.x,Math.min(t,d.x+dt*.022*(rstate==='in'&&state==='play'?1.6:1)*Math.max(1,TC.c/8)));}
   LP.qt-=dt;if(LP.qt>0&&d.x<2)return;LP.qt=.25;dawnSet();
   if(!d.said&&d.p===0&&d.x>.95&&state==='play'){d.said=1;if(!cl)radio(pick(['Pilot: Sun is coming up. Now we can see each other.','Hank: First light. I never get tired of that.']));}
   if(d.x>=2){d.done=1;stars.material.opacity=1;if(!cl){weather=d.end;if(mis.fr&&state==='play')mis.fr=mkFronts(weather).filter(f=>f.f*routeL>rs+routeL*.05);tlAdd('Full daylight');}}}

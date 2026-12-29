@@ -17,7 +17,7 @@ function mdStep(dt){const b=$('mdbtn'),can=mdCan(),v=can?'block':'none';if(b.sty
   /* darah: semua yang luka dan belum dibalut */
   if(state==='play'&&NET.role!=='client')for(const c of CREW){if(!c.hurt){c.bl=1;c.bq=undefined;continue;}if(!c.bd)c.bl=Math.max(.12,mdQ(c)-(c.hurt===2?.011:.005)*dt*(MD.on&&MD.H.w&&CREW[MD.H.v]===c?MD.f:1));}
   if(!MD.on)return;if(state!=='play'||HELP!==MD.H||!mdAt()&&!(HELP===MD.H&&RUT.on&&RUT.k===HELP.k)||rutBomb()){mdOff();return;}
-  ff=Math.min(ff,.12);MD.t+=dt;const H=MD.H,c=CREW[H.v];H.age=Math.min(H.age,40);
+  tcCap(.12);MD.t+=dt;const H=MD.H,c=CREW[H.v];H.age=Math.min(H.age,40);
   MD.sx=(MD.sx||0)*Math.exp(-dt*3)+rnd(-1,1)*shake*.12;MD.sy=(MD.sy||0)*Math.exp(-dt*3)+rnd(-1,1)*shake*.12;
   if(GP.on)mdPad(dt);
   if(H.w){

@@ -160,31 +160,31 @@ function showBase(){$('screen').classList.remove('brief');
   const cond=(n,v)=>{v=Math.max(0,Math.round(v));return `<div class="bc"><span>${n}</span><i><b style="width:${v}%;background:${col(v)}"></b></i><em style="color:${col(v)}">${v}%</em></div>`;};
   const sec=(t,h)=>`<h3>${t}</h3><div class="bp">${h}</div>`,none='<div class="bn">Nothing yet.</div>';
   const T={};if(q==='news')T.news=wrTab();
-  T.ship=(BSU.let?`<div class="blet"><b>LETTER FOR ${BSU.let.nm.toUpperCase()}</b>${BSU.let.t}</div>`:'')
+  klS();T.ship=klTab()+(BSU.let?`<div class="blet"><b>LETTER FOR ${BSU.let.nm.toUpperCase()}</b>${BSU.let.t}</div>`:'')
     +sec('Our aircraft',(DE?[['Left engine',p.e[0]],['Right engine',p.e[2]]]:p.e.map((v,i)=>['Engine '+(i+1),v])).concat([['Left wing',p.wl],['Right wing',p.wr],['Hull',p.hull],['Tail',p.tail]]).map(x=>cond(x[0],x[1])).join(''))
-    +sec(DE?'The Kette':'The squadron',c.fort.map(f=>`<div class="br"><span>${fname(f)}</span><em style="color:${f.out>0?'#ffb04a':'#8fd06a'}">${f.out>0?`back in ${f.out} mission${f.out>1?'s':''}`:'ready'}</em></div>`).join(''));
+    +sec(DE?'The Kette':'The squadron',c.fort.map(f=>`<div class="br"><span>${fname(f)}</span><em style="color:${f.out>0?'#ffb04a':'#8fd06a'}">${f.out>0?`${f.ls?'replaced':'back'} in ${klHd(f)}`:'ready'}</em></div>`).join(''));
   if((q==='crew'||q==='up')&&!stgOpen(q)){T.crew=T.up='<div class="bn">Loading the base...</div>';setTimeout(()=>{if(BSU.tab===q&&document.querySelector('#card.basec'))showBase();},900);}
   else if(q==='crew')T.crew=stgCrewH();else if(q==='up')T.up=stgUpH();else stgOff();
   const J=c.log.filter(l=>l.d),jl=J[J.length-1],log=c.log.slice().reverse();
   T.rec=`<div class="bst"><div><b>${c.m}</b>missions</div><div><b>${c.yk}</b>your kills</div><div><b>${c.med.length}</b>medals</div></div>`
-    +(jl?`<div class="bq">"${jl.d.split('. ')[0].replace(/\.$/,'')}."<small>${jl.by||''}, chapter ${jl.m}</small><button id="book">OPEN CREW JOURNAL</button></div>`:'')
+    +sec("Captain's log",klLog()).replace('class="bp"','class="bp klb"')+(jl?`<div class="bq">"${jl.d.split('. ')[0].replace(/\.$/,'')}."<small>${jl.by||''}, chapter ${jl.m}</small><button id="book">OPEN CREW JOURNAL</button></div>`:'')
     +sec('Mission log',log.map(l=>`<div class="bl"><b>${l.m}</b><div><span>${TGT[l.t]?TGT[l.t].n:'Target'}</span><p>${l.ok?(l.ab?'Aborted':`Bombs ${l.b<0?'not dropped':l.b+'%'}`):'Your ship was lost'} · kills ${l.k} · lost ${l.l}</p></div></div>`).join('')||none)
     +sec('Wall of honour',(c.fallen||[]).slice().reverse().map(x=>`<div class="br"><span>${x.nm}</span><em>mission ${x.m}, ${x.fate==='kia'?'killed':'missing'}</em></div>`).join('')||none)
     +sec('Lost ships',c.mem.slice().reverse().map(x=>`<div class="br"><span>${x.n}</span><em>mission ${x.m}, ${x.why}</em></div>`).join('')||none);
   const tired=c.crew.some((r,i)=>!GOFF.has(i)&&(r.st||0)>=55&&!(r.out>0)),buy=Object.keys(UPN).some(k=>lvl(k)<KMX[k]&&c.cr>=upCost(k));
   const sg=STG.on;$('card').className='card basec'+(sg?' sg':'');
   $('card').innerHTML=`<div class="bh"><div class="bht"><div><h1>BASE</h1><p class="sub">${fmtDate(c.date)} · Mission ${c.m+1} of ${tourN()}</p></div><div class="bcr"><b>${c.cr}</b>credit</div></div>
-  <div class="btb">${[['ship','SHIP',0],['crew','CREW',tired],['up','UPGRADES',buy],['news','NEWS',wrS().news.length&&!wrS().rd],['rec','RECORDS',0]].map(t=>`<button data-bt="${t[0]}" class="${q===t[0]?'on':''}">${t[1]}${t[2]?'<i></i>':''}</button>`).join('')}</div></div>
+  <div class="btb">${[['ship','TODAY',0],['crew','CREW',tired],['up','UPGRADES',buy],['news','NEWS',wrS().news.length&&!wrS().rd],['rec','RECORDS',0]].map(t=>`<button data-bt="${t[0]}" class="${q===t[0]?'on':''}">${t[1]}${t[2]?'<i></i>':''}</button>`).join('')}</div></div>
   ${sg?`<div id="stgv"></div>${q==='crew'?`<div id="stgn">${STR.filter(z=>!GOFF.has(z[0])).map(z=>`<b data-k="${z[0]}">${stgRec(z[0])?stgNm(z[0]).split(' ').pop():z[0]===8?'Pilot':'Co-pilot'}</b>`).join('')}</div>`:''}`:''}<div class="bb">${T[q]}</div>
-  <div class="bf"><button id="tomenu" class="ghost">MENU</button>${NET.role==='host'?'<button id="tolob" class="ghost">LOBBY</button>':''}<button id="tomap" class="pri">PICK MISSION</button></div>`;
+  <div class="bf"><button id="tomenu" class="ghost">MENU</button>${NET.role==='host'?'<button id="tolob" class="ghost">LOBBY</button>':''}<button id="tomap" class="pri">${KLT.n?'STOP':klWait()?'LET THE DAYS PASS':'PICK MISSION'}</button></div>`;
   $('screen').scrollTop=BSU.same?keep:0;BSU.same=0;const re=()=>{BSU.same=1;showBase();};
-  document.querySelectorAll('#card [data-bt]').forEach(b=>b.addEventListener('click',()=>{BSU.tab=b.dataset.bt;showBase();}));
+  document.querySelectorAll('#card [data-bt]').forEach(b=>b.addEventListener('click',()=>{klStop();BSU.tab=b.dataset.bt;showBase();}));
   if($('tolob'))$('tolob').addEventListener('click',()=>{for(const p in NET.rem)NET.rem[p].rd=0;menuBoot();setMenuLook(true,false);showCoop('');});
   if(sg)stgWire();
-  $('tomap').addEventListener('click',()=>{BSU.tab='ship';stgOff();showWake();});
-  $('tomenu').addEventListener('click',()=>{stgOff();saved=camp;showMenu();});
+  klWire();$('tomap').addEventListener('click',()=>{if(KLT.n||klWait()){stgOff();klRun();return;}BSU.tab='ship';stgOff();showWake();});
+  $('tomenu').addEventListener('click',()=>{klStop();stgOff();saved=camp;showMenu();});
   if($('book'))$('book').addEventListener('click',()=>showBook());
-  document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;saveCamp();re();}));
+  document.querySelectorAll('#card button[data-rest]').forEach(b=>b.addEventListener('click',()=>{const r=c.crew[+b.dataset.rest];r.out=1;r.st=15;r.hd=Math.max(2,Math.round(klGap()*.8));klRec('day',`${r.full} is sent away for ${klDays(r.hd)} of rest.`);saveCamp();re();}));
 }
 function drawLive(){
   const cv=$('lmap');if(!cv||cv.style.display==='none'||!mis)return;if(cv.height!==Math.round(640*MH/MW))cv.height=Math.round(640*MH/MW);
@@ -203,7 +203,7 @@ function setPause(on){if(state!=='play'&&state!=='landing'&&state!=='down'&&stat
   const solo=NET.role!=='host'&&NET.role!=='client';paused=on&&solo;
   $('pause').classList.toggle('on',on);firing=false;fb.classList.remove('on');
   $('pnote').textContent=solo?'':'Co-op: the battle keeps going while this menu is open.';
-  $('pquit').textContent=TRN.on?'END TRAINING':'QUIT TO MENU';$('pquit').dataset.k='';
+  $('pquit').textContent=TRN.on?'END TRAINING':solo&&!endless?'CALL OFF THE MISSION':'QUIT TO MENU';$('pquit').dataset.k='';if(on&&solo)smPause();
   try{if(AC){if(paused)AC.suspend();else AC.resume();}}catch(e){}
   if(!on){const q=pQ.splice(0);q.forEach((m,i)=>setTimeout(()=>radio(m),i*1400));}}
 $('pausebtn').addEventListener('click',()=>setPause(true));
@@ -217,11 +217,11 @@ $('presume').addEventListener('click',()=>setPause(false));
 $('pquit').addEventListener('click',()=>{const b=$('pquit');if(TRN.on){setPause(false);trnEnd(1);return;}if(!b.dataset.k){b.dataset.k='1';b.textContent=NET.role==='client'?gpTx('TAP AGAIN: BACK TO LOBBY'):coopQ?gpTx('TAP AGAIN: CALL OFF MISSION'):endless?gpTx('TAP AGAIN: END RUN'):gpTx('TAP AGAIN: ABANDON MISSION');$('pnote').textContent=NET.role==='client'?'The AI crew takes over your gun.':coopQ?'Everyone returns to the lobby.':endless?'This run will not be scored.':'Abort: the mission does not count toward your tour, no credit or crew XP, and the damage and bullet holes stay on the ship.';return;}
   if(NET.role==='client'){setPause(false);NET.out=true;netLeaveMission('You left the flight. Join again any time.');return;}
   if(NET.role==='host'&&coopQ){setPause(false);try{recAdd();}catch(e){}firing=false;lobEnd('abort');return;}
-  try{recAdd();}catch(e){}
-  try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.min(100,Math.round(v+rp));
+  try{recAdd();}catch(e){}if(!endless)smDel();
+  try{if(!endless&&camp&&NET.role!=='client'&&state==='play'){const rp=45+25*lvl('hang'),R=v=>Math.round(v);
     camp.P={e:P.e.map(R),wl:R(P.wl),wr:R(P.wr),hull:R(P.hull),tail:R(P.tail)};camp.aborts=(camp.aborts||0)+1;ripFix(false,rp);
     camp.log=camp.log||[];camp.log.push({m:camp.m+1,t:mis?mis.t:0,wx:mis?mis.wx:'clear',b:-1,k:stats.kills,l:stats.lost,ok:true,ab:1,yk:YOU.kills,h:holeS.length});if(camp.log.length>25)camp.log.shift();
-    camp.offers=null;saveCamp();}}catch(e){}
+    klRec('scrub',`We turned back from ${mis&&TGT[mis.t]?TGT[mis.t].n:'the mission'}. It does not count.`);klGo('abort');camp.offers=null;saveCamp();}}catch(e){}
   location.reload();});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')setPause(!$('pause').classList.contains('on'));});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!$('pause').classList.contains('on'))setPause(true);});
@@ -247,8 +247,8 @@ function mkFronts(wx){const fr=[];let w=wx;const n=(Math.random()<(JV?.7:.45)?1:
 let windV={x:0,y:0},fuel=1,fuelSaid=100,fuelOutT=0,escPlan=null,escWait=0,wxTr=null,boxF=1,boxSaid=5,fuelShort=false;
 let tlKm=0,tlMin=0,tlCi=0,tlCo=0,tlFirst=0;
 function tlFront(w){tlAdd('Weather front: '+(WXW[w]||w));}
-function tlClock(){const m=(mis&&DE&&mis.wx==='night'?1245:mis&&mis.dl?(mis.dl.p?400:355):450)+tlMin+tlKm/290*60;return String(Math.floor(m/60)%24).padStart(2,'0')+String(Math.round(m%60)%60).padStart(2,'0');}
-function tlAdd(t){t=escW(t);if(!stats.tl)stats.tl=[];if(stats.tl.length<24)stats.tl.push([tlClock(),t]);}
+function tlClock(){if(!tcOld()&&NET.role!=='client')return tcHM(TC.h).replace(':','');const m=(mis&&DE&&mis.wx==='night'?1245:mis&&mis.dl?(mis.dl.p?400:355):450)+tlMin+tlKm/290*60;return String(Math.floor(m/60)%24).padStart(2,'0')+String(Math.round(m%60)%60).padStart(2,'0');}
+function tlAdd(t){t=escW(t);if(!stats.tl)stats.tl=[];/* perkara yang sama tidak diulang dalam masa sejam */const k=t.replace(/[\d,].*$/,'').trim(),h=TC.h;if(!tcOld()){const K=stats.tk||(stats.tk={});if(K[k]!==undefined&&h-K[k]<1&&k.length>6)return;K[k]=h;}if(stats.tl.length<40)stats.tl.push([tlClock(),t]);}
 /* posisi ditetapkan pegawai operasi: skuadron bergilir lead/high/low; dalam skuadron, kru baru di hujung (tail-end) */
 const ROT=['lead','high','low'];
 function pickSlot(){if(JV&&!LBR)return'lead';if(!camp||endless)return ROT[(Math.random()*3)|0];if(camp.sqo===undefined)camp.sqo=(Math.random()*3)|0;return ROT[(camp.m+camp.sqo)%3];}

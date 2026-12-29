@@ -15,7 +15,7 @@ function trArrive(){if(!JV||TRN.on||endless||NET.role||rbAway()||!TRP.ld||weathe
 const trBase=()=>!JV||TRN.on?0:state==='landing'?TRP.ld:state==='takeoff'&&weather==='over'?.42+.25*Math.sin(TRP.wt*.05):0;
 function tpStep(dt){TRP.wt+=dt;const fly=state==='play'&&(rstate==='in'||rstate==='out'||rstate==='bomb');if(JV&&(state==='play'||state==='takeoff')&&!endless&&(TRP.ht=(TRP.ht||0)-dt)<=0){TRP.ht=2;TRP.h=trHour();}
   TRP.g=JV?clamp((TRP.h-7.5)/4.5,.12,1):0;TPG=TRP.g;let k=0,nx=null;
-  if(fly&&JV&&!NET.role&&!SG.jump)for(const c of TRP.C){const d=c.s-rs;if(d<-c.w-14)continue;if(d<34+c.w&&(!nx||Math.abs(d)<Math.abs(nx.s-rs)))nx=c;if(Math.abs(d)<c.w){k=Math.max(k,c.p*clamp((1-Math.abs(d)/c.w)*2.2,0,1));if(!c.st){c.st=1;tlAdd('Flying through a rain shower');}if(rstate!=='bomb')ff=Math.min(ff,.40);}else if(c.st===1&&d<0){c.st=2;TRP.kb=14;}}
+  if(fly&&JV&&!NET.role&&!SG.jump)for(const c of TRP.C){const d=c.s-rs;if(d<-c.w-14)continue;if(d<34+c.w&&(!nx||Math.abs(d)<Math.abs(nx.s-rs)))nx=c;if(Math.abs(d)<c.w){k=Math.max(k,c.p*clamp((1-Math.abs(d)/c.w)*2.2,0,1));if(!c.st){c.st=1;tlAdd('Flying through a rain shower');}if(rstate!=='bomb')tcCap(.40);}else if(c.st===1&&d<0){c.st=2;TRP.kb=14;}}
   TRP.k+=(k-TRP.k)*Math.min(1,dt*1.1);TRP.kb=Math.max(0,TRP.kb-dt);
   if(TRP.k>.55)for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode!=='egress'&&Math.random()<dt*.10){f.mode='egress';f.age=99;}   /* hilang nampak sasaran dalam hujan */
   trTowers(dt,fly,nx);trWisp(dt);trBow();}

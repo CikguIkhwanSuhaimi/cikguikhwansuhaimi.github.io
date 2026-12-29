@@ -25,7 +25,7 @@ function sgStep(dt){
   SG.lone=!F.length;
   const behind=F.length&&(gz<-420||gy>220);
   SG.t=behind?SG.t+dt:Math.max(0,SG.t-dt*2);
-  if(!SG.on&&SG.t>3){SG.on=true;SG.decT=rnd(18,28);tlAdd('Fell out of formation');
+  if(!SG.on&&SG.t>3){SG.on=true;SG.decT=rnd(18,28)*tcW();tlAdd('Fell out of formation');
     const eng=P.e.filter(v=>v>0).length;
     radio(eng<=2?pick(['Pilot: We cannot hold formation on two engines. We are falling behind.','Pilot: I am losing them. Two engines will not keep us up with the group.'])
       :pick(['Pilot: We are dropping back. I cannot keep up with the box.','Pilot: The group is pulling away from us. We are a straggler now.']));
@@ -39,7 +39,7 @@ function sgStep(dt){
     if(SG.div.T<=0){SG.res={kind:'neut',to:SG.div.to,fld:SG.div.fld,where:'neutral'};tlAdd(`Landed in ${SG.div.to}, crew interned`);startLanding();}
     return;}
   if(VG.in&&!(P.hull<15||P.wl<12||P.wr<12||P.tail<12||P.spread.some(Boolean)))return;   /* sudah ada formasi lain: pilot kekal bersama mereka */
-  SG.decT-=dt;if(SG.decT>0)return;SG.decT=rnd(30,45);
+  SG.decT-=dt;if(SG.decT>0)return;SG.decT=rnd(30,45)*tcW();
   // keputusan pilot ikut keadaan sebenar
   const eng=P.e.filter(v=>v>0).length,hk=sgHomeKm(),nt=sgNeutral(),where=sgWhere();
   const fuelKm=fuel*2900*.86,cloudy=weather==='over'||weather==='fog'||weather==='haze';

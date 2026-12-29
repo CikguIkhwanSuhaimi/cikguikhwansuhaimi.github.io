@@ -37,7 +37,7 @@ function utSize(){document.documentElement.style.setProperty('--rgh',$('utui').o
 function utDn(a){const d=UTD[UT.id];if(!UT.on||!d)return;UT.dn=a;if(d.dn)d.dn(a);if(UT.on)utUi();}
 function utUp(){const a=UT.dn;UT.dn='';if(!UT.on||!a)return;const d=UTD[UT.id];if(d.up)d.up(a);}
 function utStep(dt){const b=$('utbtn'),id=UT.on?'':utFind(),v=id?'block':'none';if(b.style.display!==v)b.style.display=v;if(id){utS('utbtn',UTD[id].b);b.classList.toggle('sig',UTD[id].due());}
-  if(!UT.on)return;const d=UTD[UT.id];if(state!=='play'||!d.ok()||!utSee(d.k())&&!(RUT.on&&RUT.k===d.k()&&PIL.on)){utOff();return;}ff=Math.min(ff,d.ff);if(d.step)d.step(dt);if(!UT.on)return;if((UT.fr=(UT.fr+1)%60)%2===0)utUi();if(UT.fr%15===1)utSize();}
+  if(!UT.on)return;const d=UTD[UT.id];if(state!=='play'||!d.ok()||!utSee(d.k())&&!(RUT.on&&RUT.k===d.k()&&PIL.on)){utOff();return;}tcCap(d.ff);if(d.step)d.step(dt);if(!UT.on)return;if((UT.fr=(UT.fr+1)%60)%2===0)utUi();if(UT.fr%15===1)utSize();}
 /* controller: A tekan dan lepas pada butang terpilih */
 function utPad(hit,rep,dt,down){const R=$('utui');if(GP.foc&&(!GP.foc.isConnected||!R.contains(GP.foc)))GP.foc=null;if(!GP.foc){const L=gpItems(R).filter(e=>e.id!=='utx');if(L[0])gpFocus(L[0],false);}
   if(rep('vext')||rep('ly-'))gpMove(R,0,-1);else if(rep('vck')||rep('ly+'))gpMove(R,0,1);else if(rep('vgun')||rep('lx-'))gpMove(R,-1,0);else if(rep('vcrew')||rep('lx+'))gpMove(R,1,0);

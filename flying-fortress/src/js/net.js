@@ -77,7 +77,7 @@ function hostSnap(){
     return [fl,r1(p.x),r1(p.y),r1(p.z),q2(q.x),q2(q.y),q2(q.z),q2(q.w),(w.hull/4)|0,(w.tail/4)|0,(w.wl/4)|0,(w.wr/4)|0];});
   const ga=[];CREW.forEach((c,k)=>{let d=null;if(k===cur&&firing&&state==='play'){d=camera.getWorldDirection(nDir2);}else if(NET.occ.has(k)){for(const pp in NET.rem){const r=NET.rem[pp];if(r.k===k&&r.f&&r.dir)d=r.dir;}}else if(c.burst>0&&c.aimV&&c.aimT>0){d=c.aimV;}if(d)ga.push([k,q2(d.x),q2(d.y),q2(d.z)]);});
   if(state==='play'&&!RUT.on)NET.seat=cur;
-  return {fc:FCID,mm:mis?[camp.th,mis.t,mis.vi,mis.vo]:0,q:++NET.seq,rt:rstate,ga,st:state,w:weather,dl:mis&&mis.dl&&!mis.dl.done?[+mis.dl.x.toFixed(2),mis.dl.end]:0,v:r1(SPEED),al:Math.round(AL),fu:+fuel.toFixed(3),fd:wxTr?+scene.fog.density.toFixed(5):0,rs:Math.round(rs),k:stats.kills,hc:cur,
+  return {fc:FCID,mm:mis?[camp.th,mis.t,mis.vi,mis.vo]:0,q:++NET.seq,rt:rstate,ga,st:state,w:weather,dl:mis&&mis.dl&&!mis.dl.done?[+mis.dl.x.toFixed(2),mis.dl.end]:0,v:r1(SPEED),al:Math.round(AL),fu:+fuel.toFixed(3),fd:wxTr?+scene.fog.density.toFixed(5):0,rs:+rs.toFixed(3),tc:[+TC.h.toFixed(4),+TC.c.toFixed(1),TC.cap,TC.why,tcU()],k:stats.kills,hc:cur,
     p:[Math.round(P.hp),Math.round(P.wl),Math.round(P.wr),Math.round(P.hull),Math.round(P.tail),P.e.map(Math.round),P.fire.map(x=>x?1:0),P.leak.map(x=>x?1:0)],
     f,e,g,a:NET.asg,kn:CREW.map(c=>c.kills|0),sq:sqPack(),s2:sqPack2(),rd:NET.rdq,fx:NET.fxq,wf:NET.wf.splice(0),b:BUILD,sb:state==='end'?netScore():undefined};
 }
@@ -151,7 +151,7 @@ function netIngest(h){
   for(const r of h.rd||[]){if(r[0]>NET.seenRd){NET.seenRd=r[0];radio(r[1]);}}
   for(const x of h.fx||[]){if(x[0]>NET.seenFx){NET.seenFx=x[0];netFxPlay(x);}}
   P.hp=h.p[0];P.wl=h.p[1];P.wr=h.p[2];P.hull=h.p[3];P.tail=h.p[4];P.e=h.p[5].slice();P.fire=h.p[6].map(x=>!!x);P.leak=h.p[7].map(x=>!!x);
-  AL=h.al;rs=h.rs;rstate=h.rt||rstate;stats.kills=h.k;if(h.kn){YOU.kills=h.kn[cur]|0;}
+  AL=h.al;rs=h.rs;if(h.tc){TC.h=h.tc[0];TC.c=h.tc[1];TC.cap=h.tc[2];TC.why=h.tc[3];TC.hu=h.tc[4];}rstate=h.rt||rstate;stats.kills=h.k;if(h.kn){YOU.kills=h.kn[cur]|0;}
   SPEED=h.v;P.v=h.v;if(h.mm){const w=rstate==='in'||rstate==='form'?`TO TARGET ${Math.max(0,Math.round((sT-rs)*KMU))} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.max(0,Math.round((routeL-rs)*KMU))} km`:'BASE',t='CO-OP<br><small>'+w+'</small>';if(NET.wv!==t){NET.wv=t;$('wave').innerHTML=t;}}
   if(h.dl&&mis){if(!mis.dl||mis.dl.done)mis.dl={p:1};mis.dl.x=h.dl[0];mis.dl.end=h.dl[1];weather=h.w;}
   else if(h.w!==weather||mis&&mis.dl&&!mis.dl.done){if(mis&&mis.dl)mis.dl.done=1;weather=h.w;stars.material.opacity=1;applyWeather(weather);}

@@ -55,7 +55,7 @@ function nvStep(dt){nvWho();const b=$('nvbtn'),v=nvCan()?'block':'none';if(b.sty
   if(NET.role!=='client'&&!TRN.on&&(rstate==='in'||rstate==='out')){const end=rstate==='in'?sT:routeL;if(!NV.due&&rs>=NV.nf&&end-rs>30){NV.due=true;NV.dt=0;}
     if(NV.due&&!NV.on){const G=hdBrain(NVK);if(!(G&&G.gun&&rutNear())&&!pilAI(NVK)&&!(RUT.tk&&RUT.k===NVK))NV.dt+=dt;const c=crw(NVK);if(NV.dt>16||end-rs<24){if(c&&!c.dead||!nvLead())nvAI();else{NV.due=false;NV.nf=rs+40;}}}}
   NV.gt=NV.on&&RUT.gun?(NV.gt||0)+dt:0;if(!NV.on)return;if(!nvView()||rutBomb()||rstate!=='in'&&rstate!=='out'){nvOff();if(RUT.gun)show(NVN.toUpperCase()+' IS ON HIS GUN');return;}
-  ff=Math.min(ff,.12);if(NV.st<3){const s=NV.st===1?NV.A:NV.B;NV.tn=Math.pow(Math.abs(Math.sin(NV.a[NV.st-1]-s.b-NV.ns)),.55);}nvSound();nvDraw();if((NV.fr=(NV.fr||0)+1)%15===1)nvSize();}
+  tcCap(.12);if(NV.st<3){const s=NV.st===1?NV.A:NV.B;NV.tn=Math.pow(Math.abs(Math.sin(NV.a[NV.st-1]-s.b-NV.ns)),.55);}nvSound();nvDraw();if((NV.fr=(NV.fr||0)+1)%15===1)nvSize();}
 /* tangan navigator: tombol gelung radio semasa mencari, pensel semasa melukis */
 function nvTask(){const T=RUTA.find(a=>a.k===NVK).T,f=w=>{for(const t of T)for(const v of t[2])if(v[2]===w)return[t,v];return null;},k=NVK===0?f('knob'):DE?null:NV.st<3?f('knob')||f('plot')||f('point')||f('hold'):f('plot')||f('point')||f('knob')||f('hold');
   if(!k){const t=T.find(t=>/map|chart|course/i.test(t[1]))||T[0];return[t[0],'Working on the map',[[t[2][0][0],600,...t[2][0].slice(2)]],''];}return[k[0][0],NV.st<3?'Turning the radio compass':'Working on the chart',[[k[1][0],600,...k[1].slice(2)]],''];}
@@ -98,5 +98,5 @@ function jbStep(dt){const e=$('jobc');if(JB.go>0){JB.go-=dt;if(JB.o==='cd'&&cdCa
   let f=null;if(state==='play'&&NET.role!=='client'&&!TRN.on&&!ext&&!RUT.tk&&!RG.on&&!NV.on&&!JU.on&&!MD.on&&!OV.on&&!CDF.on&&!BS.on&&!BS.wait&&!BC.on&&!rutBomb()&&!rutNear()&&!paused&&!firing&&!(mt<4)){f=jbFind();if(f&&(RUT.on&&RUT.k===f[1]||RUTA.findIndex(a=>a.k===f[1])<0||crw(f[1]).dead))f=null;}
   if(f&&f[0]!==JB.i){if((JB.n[f[0]]||0)>=(f[0]==='rg'||f[0]==='nv'||f[0]==='rgs'?9:2))f=null;else{JB.i=f[0];JB.k=f[1];JB.t=0;JB.n[f[0]]=(JB.n[f[0]]||0)+1;e.innerHTML=`<b>${crw(f[1]).name.toUpperCase()}</b><span>${f[2]}</span>`;}}
   if(!f){JB.i='';}else{JB.t+=dt;if(JB.t>18)f=null;}const v=f?'block':'none';if(e.style.display!==v)e.style.display=v;
-  if(f&&!bsLs()){let y=0;for(const i of['rgbtn','nvbtn','egbtn','mdbtn','obbtn','cdbtn','lobtn']){const q=$(i);if(q.style.display==='block')y=Math.max(y,q.offsetTop+q.offsetHeight+8);}const t=y&&RUT.on?y+'px':'';if(e.style.top!==t)e.style.top=t;}else if(e.style.top)e.style.top='';}
+  if(f&&!bsLs()){let y=0;if(TC.v){const q=$('hctx');y=q.offsetTop+q.offsetHeight+8;}for(const i of['rgbtn','nvbtn','egbtn','mdbtn','obbtn','cdbtn','lobtn']){const q=$(i);if(q.style.display==='block')y=Math.max(y,q.offsetTop+q.offsetHeight+8);}const t=y&&(RUT.on||TC.v)?y+'px':'';if(e.style.top!==t)e.style.top=t;}else if(e.style.top)e.style.top='';}
 $('jobc').addEventListener('click',()=>{const i=RUTA.findIndex(a=>a.k===JB.k);if(i<0||!rutOk())return;JB.o=JB.i;JB.go=3;sfxClunk(.3);if(RUT.on&&RUT.k===JB.k)return;rutStart(i);});

@@ -90,7 +90,7 @@ function juPress(a,i){if(!JU.on||JU.q)return;JU.q={a,i,t:0};const n=a==='xf'?'au
 function juStep(dt){const b=$('egbtn'),v=juCan()?'block':'none';if(b.style.display!==v)b.style.display=v;if(state!=='play'){if(JU.on)juOff();return;}
   if(NET.role!=='client'){juPhys(dt);if((JU.cd-=dt)<=0){JU.cd=.25;juBrain(.25);juTalk();b.classList.toggle('sig',(JU.is||[]).some(q=>q[4]<10));}}
   JU.gt=JU.on&&RUT.gun?(JU.gt||0)+dt:0;if(!JU.on)return;if(!juView()||rutBomb()){juOff();if(RUT.gun)show(EGN.toUpperCase()+' IS ON HIS GUN');return;}
-  ff=Math.min(ff,.12);if(JU.mt>0&&(JU.mt-=dt)<=0)JU.msg='';
+  tcCap(.12);if(JU.mt>0&&(JU.mt-=dt)<=0)JU.msg='';
   if(JU.q&&juAt()){JU.q.t+=dt;if(JU.q.t>(JU.q.a==='xf'?1.5:.75)){const q=JU.q;JU.q=null;juDo(q.a,q.i);}}
   if((JU.fr=(JU.fr||0)+1)%3===0)juUi();if(JU.fr%15===1)juSize();}
 /* ---- rupa panel ---- */

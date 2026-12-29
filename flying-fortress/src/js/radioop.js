@@ -33,15 +33,15 @@ function rgStep(dt){const b=$('rgbtn'),v=rgCan()?'block':'none';if(b.style.displ
   if(state!=='play'){if(RG.on)rgOff();if(state==='takeoff'||state==='menu'){RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;}return;}
   RG.wn=Math.max(0,RG.wn-dt);
   if(NET.role!=='client'&&!TRN.on){const c=crw(RGK),ok=c&&!c.dead&&c.hurt!==2&&!(c.ox>0)&&!(NY.mute>0)&&!RB.rd&&!RB.need&&!HB.on&&!MC.on&&!(RB.C&&RB.C.st==='pick');
-    if(!RG.j){if(!rutBomb()&&(RG.nx-=dt*(RG.on?2:1))<=0){const k=ok&&rgPick();RG.nx=k?rnd(26,52):5;if(k)rgNew(k);}}
+    if(!RG.j){if(!rutBomb()&&(RG.nx-=dt*(RG.on?2:1))<=0){const k=ok&&rgPick();RG.nx=k?rnd(26,52)*tcW():5;if(k)rgNew(k);}}
     else if(!RG.on){RG.j.t+=dt;if(RG.j.t>RG.j.ai&&!rutNear()){const J=RG.j,sk=Math.min(1,(c&&c.sk?c.sk.lead:.6)+trS('radio'));RG.j=null;if(ok&&Math.random()<.35+.5*sk)rgEffect(J.k,.5+.4*sk);else if(J.k==='warn')czRadio('warn',0,0);else if(J.k==='strike')mis.rgS=1;else if(J.k==='sos')ssLost();}}}
   RG.gt=RG.on&&RUT.gun?(RG.gt||0)+dt:0;if(!RG.on)return;if(!rgView()||rutBomb()||paused&&0||ext){rgOff();if(RUT.gun)show(RGN.toUpperCase()+' IS ON HIS GUN');return;}
-  ff=Math.min(ff,.4);RG.t+=dt;rgPlay(dt);rgSound();
+  tcCap(.4);RG.t+=dt;rgPlay(dt);rgSound();
   const J=RG.j;if(!J){if(RG.st!==0)rgStage(0);rgDraw();return;}if(RG.st===0)rgStage(1);
   const d=Math.abs(RG.f-J.f);RG.sig=Math.exp(-d*d/420)*(.9+.1*Math.sin(RG.t*2.3));
   if(RG.st===1){RG.lk=d<9&&!RG.dg?RG.lk+dt:d<9?Math.min(.5,RG.lk+dt*.4):Math.max(0,RG.lk-dt*2);if(RG.lk>.9){RG.f=J.f;sfxClunk(.3);rgStage(J.s?3:2);}}
   else if(RG.st===3)rgKeyStep(dt);
-  else if(RG.st===4){RG.md-=dt;if(RG.md<=0){const q=1-RG.bad/(J.w.length*2),K=J.k;RG.last={k:K,q,bad:RG.bad};RG.j=null;RG.nx=rnd(26,52);if(q>=.34)rgEffect(K,q);else rgFail(K);RG.dn=(RG.dn||0)+1;rgStage(0);}}
+  else if(RG.st===4){RG.md-=dt;if(RG.md<=0){const q=1-RG.bad/(J.w.length*2),K=J.k;RG.last={k:K,q,bad:RG.bad};RG.j=null;RG.nx=rnd(26,52)*tcW();if(q>=.34)rgEffect(K,q);else rgFail(K);RG.dn=(RG.dn||0)+1;rgStage(0);}}
   rgDraw();}
 /* ---- peringkat: 0 dengar, 1 tala, 2 salin, 3 hantar, 4 siap ---- */
 function rgStage(s){RG.st=s;RG.pos=0;RG.seq='';RG.ex=null;for(const[i,n]of[['rgT',s<=1],['rgC',s===2],['rgS',s===3],['rgD',s===4]])$(i).style.display=n?'':'none';

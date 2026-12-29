@@ -10,8 +10,8 @@ function sunPatch(sh){Object.assign(sh.uniforms,{uSun:SUNU.uSun,uSunC:SUNU.uSunC
 const _sxY=new THREE.Vector3(0,1,0),_sxV=new THREE.Vector3(),_sxQ=new THREE.Quaternion(),_sxC=new THREE.Color();
 function sunHome(on){if(state!=='play'){SX.home=0;return;}if(SX.home===0&&rstate==='out'){SX.home=1;SX.ht=rnd(9,16);SX.a0=SX.az;SX.hs=Math.random()<.5?1:-1;}
   if(SX.home===1&&on){if((SX.ht-=1/60)<0)SX.home=2;}
-  if(SX.home===2){const left=Math.PI-Math.abs(SX.az-SX.a0);if(left<.10){SX.home=3;return;}EV.dir=SX.hs;EV.amp=Math.min(.30,.08+left*.5);EV.t=0;EV.dur=2;}}   /* selepas sasaran: formasi memusing pulang */
-function sunTurn(dt){if(state==='play'){if(!ASM.on)SX.az+=Math.tan(EV.b)*9.8/95*dt;}else if(SX.az){SX.az=0;SX.t=0;}
+  if(SX.home===2){const left=tcOld()?Math.PI-Math.abs(SX.az-SX.a0):Math.abs(SX.dT||0);if(!tcOld()&&left>.3)SX.hs=Math.sign(SX.dT);if(left<.10){SX.home=3;return;}EV.dir=SX.hs;EV.amp=Math.min(.30,.08+left*.5);EV.t=0;EV.dur=2;}}   /* selepas sasaran: formasi memusing pulang */
+function sunTurn(dt){if(state==='play'){if(!ASM.on)SX.az+=Math.tan(EV.b)*9.8/95*dt;}else if(SX.az){SX.az=0;SX.t=0;}if(tcSunStep(dt))return;
   if((SX.t-=dt)>0)return;SX.t=.1;const p=state==='play'?clamp(mt/1000,0,1):0,d=sunDir.copy(SX.b);
   if(SX.day||SX.dawn){const h=Math.hypot(d.x,d.z)||1,e=Math.atan2(d.y,h),e2=SX.dawn?e+(.75-e)*p*.8:e*(1-.52*p)+(state==='landing'?-.0:0),c=Math.cos(e2);d.set(d.x/h*c,Math.sin(e2),d.z/h*c);}
   d.applyAxisAngle(_sxY,-SX.az).normalize();sunL.position.copy(d);sun.position.copy(d).multiplyScalar(5000);
