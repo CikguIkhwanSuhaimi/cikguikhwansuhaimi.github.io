@@ -4,7 +4,10 @@
    Matahari: kedudukan sebenar ikut tarikh, latitud, jam dan haluan kapal. */
 const TCS=[1,4,16,64],TC={c:1,h:7.5,q:0,cap:99,cw:'',why:'',calm:9,rq:99,rw:'',T0:7.5,nx:0,jn:0};
 const tcOld=()=>TRN.on||endless;
-const tcU=()=>TCS.includes(SET.tc)?SET.tc:16;
+/* mis.pc = masa pendek (tetapan SHORT): masa berjalan sendiri seperti dahulu, peta terus bergerak semasa bertempur, tiada butang kelajuan */
+const tcPc=()=>!!(mis&&mis.pc)&&!tcOld();
+function tcPcCap(c,w){if(c>=99)return SRB.a?18:99;if(rstate==='bomb'||rstate==='form'||rstate==='finish'||RD.on||PLN.tn)return c;if(w==='TASK'||w==='DECISION')return c<=1?3:12;return c<=1?(w==='CONTACT'?9:12):Math.max(c,24);}
+const tcU=()=>tcPc()?64:TCS.includes(SET.tc)?SET.tc:16;
 /* kejadian rawak yang dikira ikut saat pemain: jarangkan bila misi jauh lebih panjang */
 const tcW=()=>tcOld()?1:3.5;
 const tcF=c=>c*.025/KMU;
@@ -22,7 +25,7 @@ function tcHold(fl,quiet){
   if(WS.q.length||WS.tst===.5)return[1,'ALERT'];if(flakRate>=.35)return[4,'FLAK'];if(thBusy())return[4,'GETTING READY'];return[99,''];}
 function tcStep(dt,fl,quiet){
   if(tcOld()){ff+=((quiet?dkFf():1)-ff)*Math.min(1,dt*.8);TC.c=ff/tcF(1);TC.q+=dt*ff;TC.h+=dt*ff/3600*40*KMU;TC.why='';return;}
-  let[c,w]=tcHold(fl,quiet);if(TC.rq<c){c=TC.rq;w=TC.rw;}TC.rq=99;
+  let[c,w]=tcHold(fl,quiet);if(TC.rq<c){c=TC.rq;w=TC.rw;}TC.rq=99;if(tcPc())c=tcPcCap(c,w);
   if(c<99){TC.calm=0;TC.hc=c;TC.why=w;}else if((TC.calm+=dt)<5&&TC.hc){c=TC.hc;}else{TC.why='';TC.hc=0;}
   const t=Math.min(c,tcU());TC.cap=c;
   if(t<TC.c)TC.c=Math.max(t,TC.c*Math.exp(-dt*9)-dt*.5);else TC.c=Math.min(t,TC.c*Math.exp(dt*1.5)+dt*.4);
@@ -53,11 +56,12 @@ function tcSunStep(dt){if(SX.night||!mis||!camp||tcOld()||!(state==='play'||stat
   if(!dl&&!nt)sunL.color.copy(SX.c).lerp(_tcC.setHex(0xffb870),clamp(1-(e-.06)/.34,0,1)*.55);return true;}
 /* ---- kawalan di skrin: jam dan kelajuan masa ---- */
 const tcHM=h=>String(Math.floor(h)%24).padStart(2,'0')+':'+String(Math.floor((h%1)*60)).padStart(2,'0');
-function tcNext(d){if(state!=='play'||NET.role==='client'||tcOld())return;const i=TCS.indexOf(tcU());SET.tc=TCS[d?clamp(i+d,0,3):(i+1)%4];saveSet();TC.calm=9;TC.tx='';vib(8);tcUi();}
+function tcNext(d){if(tcPc()){show('SHORT MISSION: THE CLOCK RUNS BY ITSELF');return;}if(state!=='play'||NET.role==='client'||tcOld())return;const i=TCS.indexOf(tcU());SET.tc=TCS[d?clamp(i+d,0,3):(i+1)%4];saveSet();TC.calm=9;TC.tx='';vib(8);tcUi();}
 {const b=document.createElement('button');b.id='tcb';b.setAttribute('aria-label','Time speed');b.innerHTML='<i></i><b></b><em></em>';$('hctx').insertBefore(b,$('hctx').firstChild);b.addEventListener('click',()=>tcNext());
   const s=document.createElement('style');s.textContent=`#tcb{display:none!important;align-items:center;gap:8px;pointer-events:auto;font-variant-numeric:tabular-nums;white-space:nowrap}body.tcv #tcb{display:inline-flex!important}#tcb i{font-style:normal;color:var(--ink);letter-spacing:.3px}#tcb b{color:var(--amber);min-width:27px;text-align:right}#tcb em{font-style:normal;font-size:12px;color:var(--dim);letter-spacing:.4px}#tcb em:empty{display:none}#tcb.ho b{color:#ff9a6a}
 body.photo #tcb,body.trn #tcb,body.rgo #tcb,body.bs #tcb,body.bc #tcb{display:none!important}`;document.head.appendChild(s);}
 addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!paused)tcNext();});
 function tcUi(){const v=(state==='play'||state==='takeoff'||state==='landing')&&!tcOld()&&!!mis;if(TC.v!==v){TC.v=v;document.body.classList.toggle('tcv',v);}if(!v)return;
   if(state==='play'&&rstate!=='form'&&!SET.tch&&NET.role!=='client'&&TC.c>3){SET.tch=1;saveSet();show('TAP THE CLOCK TO CHANGE TIME SPEED');}
+  if(tcPc()){const t=tcHM(TC.h);if(t!==TC.tx){TC.tx=t;const b=$('tcb');b.children[0].textContent=t;b.children[1].textContent='';b.children[2].textContent='';}return;}
   const u=NET.role==='client'&&TC.hu||tcU(),ho=TC.cap<u||state!=='play',sh=state!=='play'?1:Math.min(u,TC.cap),t=tcHM(TC.h)+'|'+sh+'|'+(ho&&state==='play'?TC.why:'');if(t===TC.tx)return;TC.tx=t;const b=$('tcb');b.children[0].textContent=tcHM(TC.h);b.children[1].textContent=sh+'×';b.children[2].textContent=ho&&state==='play'?TC.why:'';b.classList.toggle('ho',ho&&state==='play');}

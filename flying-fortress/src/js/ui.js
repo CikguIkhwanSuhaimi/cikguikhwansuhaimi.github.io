@@ -425,6 +425,7 @@ function drawRadar(){
   const hf=2*Math.atan(Math.tan(26*D)*camera.aspect);camera.getWorldDirection(_rdD);const cb=Math.atan2(_rdD.x,-_rdD.z);
   rctx.fillStyle='rgba(255,194,74,.22)';rctx.beginPath();rctx.moveTo(c,c);rctx.arc(c,c,R,cb-hf/2-Math.PI/2,cb+hf/2-Math.PI/2);rctx.closePath();rctx.fill();
   rctx.fillStyle='#ffc24a';rctx.beginPath();rctx.moveTo(c,c-9);rctx.lineTo(c+6,c+7);rctx.lineTo(c-6,c+7);rctx.closePath();rctx.fill();
+  srbRad(rctx,c,R);
   for(const w of wingmen)if(w.ok)dot(c,R,RANGE,w.m.position,'#9ccf6a',4);
   for(const e of escorts)dot(c,R,RANGE,e.m.position,'#6ab6ff',3.5);
   for(const f of fighters)dot(c,R,RANGE,f.m.position,f.state==='dead'?'#888':'#ff5a3c',f.state==='dead'?3:5);
@@ -470,7 +471,7 @@ function updGname(){
 function updateHud(){updGname();
   if(stats.kills!==lastK||YOU.kills!==lastY){lastK=stats.kills;lastY=YOU.kills;$('kills').textContent=stats.kills;$('mine').textContent=YOU.kills?`(you ${YOU.kills})`:'';}
   const h=Math.round(P.hp);if(h!==lastHp){lastHp=h;const b=$('hpbar');b.style.width=h+'%';b.style.background=h>60?'#8a9660':h>30?'#d9a23a':'#d9482e';}
-  const fl=SG.sep&&(state==='landing'||!VG.in&&state==='play')?(state==='play'?-1:-2):fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=fl<0?(fl===-1?'FLYING ALONE':'CAME HOME ALONE'):`${DE?'HEINKELS':LB4?'LIBERATOR':'FORTRESS'} ${fl}/5`;}
+  srbUi();hcTop();const fl=SG.sep&&(state==='landing'||!VG.in&&state==='play')?(state==='play'?-1:-2):fleet.filter(x=>x.ok).length;if(fl!==lastF){lastF=fl;$('fort').textContent=fl<0?(fl===-1?'FLYING ALONE':'CAME HOME ALONE'):`${DE?'HEINKELS':LB4?'LIBERATOR':'FORTRESS'} ${fl}/5`;}
   const hb=document.querySelector('#heat i');hb.style.width=(heat*100)+'%';hb.style.background=over?'#ff5a3c':heat>0.7?'#ff9a3a':'#ffc24a';
   const S=STN[cur],hl=$('heatl');{const f=$('fire').style;f.setProperty('--ht',heat.toFixed(2));f.setProperty('--hc',over?'#ff5a3c':heat>.7?'#ff9a3a':'#ffc24a');}hl.textContent=over?'OVERHEAT!':S.jam?'JAMMED!':S.rl>0?'RELOADING':DE?S.ammo+' / '+DRUM:'';hl.classList.toggle('warn',over||S.jam>0);
   $('clr').style.display=(state==='play'&&S.jam>0&&(!RUT.on||RUT.tk)&&!ckOn)?'block':'none';

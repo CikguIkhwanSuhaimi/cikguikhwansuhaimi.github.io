@@ -40,7 +40,7 @@ function czStep(dt){if(TRN.on||NET.role==='client'){return;}const S=CZ.s;if(!S.b
   if(HB.res&&!S.hb){S.hb=1;const b=HB.res==='TOWN'||HB.res==='VILLAGE';czHit('hb',!b,`The stuck bomb fell on ${HB.res==='OPEN SEA'?'the open sea':HB.res==='FIELDS'?'empty fields':HB.res==='TOWN'?'a town':'a village'}`,b?`${RGN} cannot forget it. He flies the next mission shaken`:'Nobody was hurt, and the pilot could land');}
   czCard();}
 /* laras macet: hanya jika panas benar-benar puncanya */
-function czJam(h){if(h>.62)czHit('jam',false,'You fired too long','The gun got hot and jammed');else if(jamMul(cur)>1.15)czHit('jam',false,'The gun was too cold','Thick oil jammed it. Gun heaters stop that');}
+function czJam(h){if(TRN.on)return;if(h>.62)czHit('jam',false,'You fired too long','The gun got hot and jammed');else if(jamMul(cur)>1.15)czHit('jam',false,'The gun was too cold','Thick oil jammed it. Gun heaters stop that');}
 /* ---- radio: siapa yang membuat kerja itu ---- */
 function czRadio(k,q,ok){const S=CZ.s;if(TRN.on)return;const me=RG.on;if(k==='warn'){if(ok){S.wt=mt;S.wm=me;S.mw=-999;}else if(RG.wn<=0)S.mw=mt;}
   if(k==='esc'&&ok){S.es=1;S.em=me;}if(k==='strike')stats.rgM=me&&ok?1:stats.rgM||0;}

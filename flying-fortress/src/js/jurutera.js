@@ -5,7 +5,7 @@ const juSkill=()=>{const c=crw(EGK);return clamp(trS('eng')+.35+.55*((c.sk&&c.sk
 const juLbl=i=>DE?(i<2?'LEFT':'RIGHT'):String(i+1),juNm=i=>DE?(i<2?'left engine':'right engine'):'number '+(i+1),juS=i=>i<2?0:1;
 function juReset(){for(const k of['h'])JU[k].fill(.3);JU.ol.fill(1);for(const k of['lk','fl','ft','sv','wm','bn','dry'])JU[k].fill(0);JU.pw.fill(1);JU.tk=[1,1];JU.cap=1;JU.xf=JU.xa=0;JU.ts=[0,0];JU.r={};JU.q=null;JU.sy={};JU.n={};JU.wk=null;JU.fc=undefined;if(JU.on)juOff();}
 /* kuasa sebenar kapal: enjin hidup, kuasa diturunkan, penyejuk terbuka, kipas mati yang masih berpusing */
-function juPow(T){if(!T.isPlayer)return T.e.filter(v=>v>0).length;let p=0;for(let i=0;i<4;i++){const j=DE?i&2:i;p+=T.e[i]>0?JU.pw[j]-JU.fl[j]*.03:-(JU.wm[j]?.16:.02);}return Math.max(0,p*(EB.slow?.58:1));}
+function juPow(T){if(!T.isPlayer)return T.e.filter(v=>v>0).length;let p=0;for(let i=0;i<4;i++){const j=DE?i&2:i;p+=T.e[i]>0?JU.pw[j]-JU.fl[j]*.03-rwPow(j):-(JU.wm[j]?.16:.02);}return Math.max(0,p*(EB.slow?.58:1));}
 const juSay=(m,g)=>{if(state!=='play'||crw(EGK).dead||mt-JU.say<(g||7))return;JU.say=mt;radio(EGR+': '+m);};
 /* peluru kena enjin: paip minyak boleh putus */
 function juHit(i,amt){if(P.e[i]<=0||NET.role==='client'||TRN.on)return;if(Math.random()<.11*Math.min(2.2,amt/3)){const q=Math.random()<.4?rnd(.0012,.0025):rnd(.0035,.0085);if(!JU.lk[i]){JU.sy['o'+i]=mt+rnd(4,9);}JU.lk[i]=Math.min(.014,JU.lk[i]+q);}}
@@ -25,7 +25,7 @@ function juDo(a,i){
   if(a==='ft'){if(ebGone(P,i)){JU.msg='That propeller is gone.';JU.mt=4;return;}if(ebRun(i)&&JU.ft[i]){sfxClunk(.5);ebTry(i);return;}if(JU.ft[i]){if(JU.bn[i]){JU.msg='That engine is burned out. Leave it off.';JU.mt=4;return;}if(JU.sv[i]<=0||JU.ol[i]<.12){JU.msg='It will not start again.';JU.mt=4;return;}if(JU.tk[juS(i)]<=0&&!JU.xa){JU.msg='No fuel on that side.';JU.mt=4;return;}
       juPair(P.e,i,JU.sv[i]);JU.ft[i]=JU.wm[i]=0;JU.sv[i]=0;JU.pw[i]=1;recomputeHp(P);sfxClunk(.5);tlAdd(`${ENGU(i)} started again`);juSay('She is running again.',0);plnRun(i);return;}
     let ct=0,wy=0;if(P.e[i]>0){wy=JU.h[i]>.72||P.fire[i]||P.e[i]<50;JU.sv[i]=P.e[i];juKill(i);ct=1;tlAdd(`${ENGU(i)} shut down`);}JU.ft[i]=1;if(ct)plnCut(i,wy);sfxClunk(.5);
-    if(JU.ol[i]<.10){JU.wm[i]=1;JU.msg='No oil left. The propeller keeps turning and drags us.';JU.mt=6;juSay('No oil left. The propeller will not feather.',0);}else{JU.wm[i]=0;juSay(DE?'Shutting down the '+juNm(i)+'.':'Shutting down number '+(i+1)+'.',4);}return;}
+    if(rwFea()&&JU.ol[i]>=.10){JU.wm[i]=1;JU.wf=1;JU.msg='The oil in the propeller is frozen stiff. It will not stop.';JU.mt=6;juSay('It will not feather. The oil in the propeller is too cold.',0);czHit('prx',false,'Nobody worked the propellers in the cold','The dead propeller would not stop and drags us back');return;}JU.wf=0;if(JU.ol[i]<.10){JU.wm[i]=1;JU.msg='No oil left. The propeller keeps turning and drags us.';JU.mt=6;juSay('No oil left. The propeller will not feather.',0);}else{JU.wm[i]=0;juSay(DE?'Shutting down the '+juNm(i)+'.':'Shutting down number '+(i+1)+'.',4);}return;}
   if(a==='bt'){if(!P.fire[i])return;juBottle(i,true);return;}
   if(a==='xf'){JU.xa=JU.xf=i;sfxClunk(.4);if(i)juSay(i<0?'Moving fuel to the left side.':'Moving fuel to the right side.',5);return;}}
 /* pemadam: enjin yang dimatikan dahulu (tiada minyak api mengalir) jauh lebih senang dipadamkan */

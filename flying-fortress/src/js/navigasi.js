@@ -21,7 +21,7 @@ function nvMove(d){if(TRN.on)return d;const i=nvLeg(rs);if(i!==NV.lg){const a=ro
   if(left<9&&Math.abs(NV.off)>2){NV.off-=Math.sign(NV.off)*Math.min(Math.abs(NV.off),d*.7);return 0;}   /* tersasar: kena berpusing cari sasaran dahulu, masa dan minyak habis */
   return d*k;}
 /* pembetulan daripada satu kedudukan: hanyutan dikira daripada beza dua kedudukan */
-function nvFix(o,rel){const ds=rs-NV.sf;if(ds>6)NV.de=clamp((o-NV.oe)/ds-NV.c,-.2,.2);else if(NV.n===0&&rs>8)NV.de=clamp(o/rs,-.2,.2);NV.oe=o;NV.sf=rs;NV.n++;const left=Math.max(14,Math.min(rcum[nvLeg(rs)]-rs,34));NV.c=clamp(rel===undefined?clamp(-o/left,-.35,.35)-NV.de:rel-NV.de,-.6,.6);NV.nf=rs+rnd(34,50);NV.due=false;NV.dt=0;}
+function nvFix(o,rel){const ds=rs-NV.sf;if(ds>6)NV.de=clamp((o-NV.oe)/ds-NV.c,-.2,.2);else if(NV.n===0&&rs>8)NV.de=clamp(o/rs,-.2,.2);const c0=NV.c;NV.oe=o;NV.sf=rs;NV.n++;const left=Math.max(14,Math.min(rcum[nvLeg(rs)]-rs,34));NV.c=clamp(rel===undefined?clamp(-o/left,-.35,.35)-NV.de:rel-NV.de,-.6,.6);NV.nf=rs+rnd(34,50);NV.due=false;NV.dt=0;srbTurn(NV.c-c0);}
 function nvAI(q){const c=crw(NVK),sk=nvLead()?Math.min(1,(c&&c.sk?c.sk.lead:.6)*(c&&c.hurt?.7:1)+trS('nav')):.72,bad=weather==='fog'||weather==='over'||weather==='night'?1.5:1,sd=(.8+3.4*(1-sk))*bad*(q||1)*(nvLead()&&NVK!==NVK0?1.8:1);nvFix(NV.off+(Math.random()+Math.random()+Math.random()-1.5)*1.7*sd);}
 /* ---- pilih dua stesen yang garisnya bersilang elok ---- */
 function nvPair(P){const L=(curTh==='fic'?AFS.map(a=>[a.nm.toUpperCase(),a.x,a.y]):NVS.map(s=>[s[0],GLX(s[1]),GLY(s[2])])).map(s=>({n:s[0],x:s[1],y:s[2],b:Math.atan2(s[1]-P.x,s[2]-P.y),d:Math.hypot(s[1]-P.x,s[2]-P.y)})).filter(s=>s.d>12);let b=null,bs=-9;
@@ -45,7 +45,7 @@ function nvGo(){if(!NV.on)return;NV.bad='';const S=NV.st;
     nvStage(S+1);return;}
   if(S===3){const q=routeAt(NV.rs0),F=NV.F,o=(F.x-q.x)*q.hy-(F.y-q.y)*q.hx,rel=angD(NV.h,Math.atan2(q.hx,q.hy)),want=Math.atan2(NV.wp.x-F.x,NV.wp.y-F.y);NV.er=Math.hypot(F.x-NV.P.x,F.y-NV.P.y);NV.eh=Math.abs(angD(NV.h,want));if(NV.strict&&NV.eh>.12){NV.bad='Not quite. Point the arrow at the ring.';nvTxt();sfxClunk(.2);return;}
     const tr=(NV.P.x-q.x)*q.hy-(NV.P.y-q.y)*q.hx,sd=Math.abs(tr)*KMU<3?'We were on course.':'We were '+nvKm(tr)+(tr>0?' right':' left')+' of course.';NV.msg=(NV.er*KMU<3?'Perfect fix. ':'Your fix was '+nvKm(NV.er)+' out. ')+sd;NV.P1=NV.P;NV.dn++;NV.fx.push(NV.er*KMU);
-    if(!TRN.on){if(nvLead()){nvFix(o+(NV.off-tr),clamp(Math.tan(clamp(rel,-1,1)),-.6,.6));radio(NVN+': New heading for you, skipper.');tlAdd('New heading from the navigator');}
+    if(!TRN.on){if(nvLead()){nvFix(o+(NV.off-tr),clamp(Math.tan(clamp(rel,-1,1)),-.6,.6));radio(NVN+': New heading for you, skipper.');{const c1=NV.c0||0;setTimeout(()=>{if(state==='play')radio(EV.t<EV.dur&&EV.amp>.05?(EV.dir>0?'Pilot: Coming left to the new heading.':'Pilot: Coming right to the new heading.'):'Pilot: That is the heading we have. Good to know.');},2600);}tlAdd('New heading from the navigator');}
       else{const big=Math.abs(tr)*KMU>7&&Math.abs(o-tr)*KMU<9;nvAI(big?.35:1);radio(big?'Pilot: Lead checked it. He says you are right. We are turning back on course.':'Pilot: Lead says we are close enough. Good work anyway.');if(big)tlAdd('Navigator corrected the lead');}}
     nvStage(4);return;}
   nvOff();}

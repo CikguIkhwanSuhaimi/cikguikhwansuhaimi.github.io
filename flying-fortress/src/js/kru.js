@@ -134,8 +134,8 @@ function krStep(dt){krInit();if(!KRON.v)return;dt=Math.min(dt,.05);KRON.t+=dt;co
     const gun=R.k<8&&((near&&thKn(R.k)&&!rutBz(R.k)&&!kbFire(R.k)&&!pilAI(R.k))||wsHold(R.k)&&!pilAI(R.k)&&!cdWork(R.k)&&!rbAW(R.k)&&!hbWork(R.k)||(cur===R.k&&!RUT.on&&state==='play'));R.hw=gun&&!near;if(gun!==R.gun){R.gun=gun;rutNext(R);}else if(rutBomb()!==R.bb){R.bb=rutBomb();rutNext(R);}else{const z=state+(state==='landing'&&landPh==='fadeout')+rutBrace()+(ckOn&&DE&&R.k===5);if(z!==R.sst){R.sst=z;rutNext(R);}}
     if(LK.v===R.k){R.G.visible=false;R.to=R.s;R.v=0;R.gun=false;R.dn=1;continue;}
     if(crw(R.k).dead){R.to=R.s;R.v=0;R.mv=false;R.gun=false;R.dn=Math.min(1,(R.dn||0)+dt/1.4);krPose(R,dt);R.B[2].getWorldPosition(R.eye);R.W.worldToLocal(R.eye);continue;}R.dn=0;
-    krStat(R,dt);rutThink(R,dt);krPose(R,dt);if(LK.v===R.k||(R.k>7&&ckOn))R.G.visible=false;
-    if(REAL.on&&R.k===cur){const v=REAL.rw>.25;R.G.visible=v;if(v)krHd(R,true);}else if(walk||RUT.on||REAL.on){_krV.copy(R.p);_krV.z/=BZ;P.m.localToWorld(_krV);if(walk?_krV.distanceToSquared(camera.position)<.62*.62:krInHd(R))R.G.visible=false;
+    krStat(R,dt);rutThink(R,dt);krPose(R,dt);if(LK.v===R.k||(R.k>7&&ckOn&&!ckR()))R.G.visible=false;
+    if(REAL.on&&R.k===cur){const v=REAL.rw>.25;R.G.visible=v;if(v)krHd(R,true);}else if(walk||RUT.on||REAL.on||ckOn&&ckR()){if(ckOn&&!RUT.on&&!walk&&R.k<8&&Math.hypot(R.p.x,R.p.z+6.46)<.62){R.G.visible=false;continue;}_krV.copy(R.p);_krV.z/=BZ;P.m.localToWorld(_krV);if(walk?_krV.distanceToSquared(camera.position)<.62*.62:krInHd(R))R.G.visible=false;
       else if(!photo){const d=_krV.distanceTo(camera.position);if(d>1.5){camera.getWorldDirection(_krW);const c=_krV.sub(camera.position).dot(_krW)/d,h=Math.tan(camera.fov*Math.PI/360),an=Math.atan(h*Math.hypot(1,camera.aspect))+Math.asin(Math.min(1,1.25/d))+.12;if(c<Math.cos(Math.min(an,3.1)))R.G.visible=false;}}}}   /* luar kon pandangan: jangan lukis (jimat ~5.7k segi tiga seorang) */
   if(walk)for(const h of CGHD){h.G.getWorldPosition(_krV);_krW.copy(camera.position).sub(_krV).applyQuaternion(P.m.getWorldQuaternion(_hq).invert());if(Math.hypot(_krW.x,_krW.z)<.50&&Math.abs(_krW.y)<1.5)h.G.visible=false;}}   /* lalu di celah orang: badan yang terlalu dekat tidak memenuhi skrin */
 
@@ -169,13 +169,13 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   const kj=ac&&KJH[ac]?kjHands(R,ac,q,dt):0;const both=ac==='sight'||ac==='two'||ac==='grip'||ac==='yoke',md=ac==='yoke'?R.a.p[0][0]:0;let wR=ac&&(!L||both)?1:0,wL=ac&&(L||both)?1:0;
   if(kj){const e=Math.min(1,dt*14),a=L?R.tL:R.tR,b=L?R.tR:R.tL;a.lerp(_kjM,(L?R.iL:R.iR)<.05?1:e);if(kj===true){wR=wL=1;b.lerp(_kjO,(L?R.iR:R.iL)<.05?1:e);}}
   else if(H){const g=R.lt||0;_hP.set(H[0],H[1],H[2]);
-    if(ac==='key'){_hP.y+=.012+.010*Math.sign(Math.sin(t*17)*Math.sin(t*5.3+1)+.15);}
+    if(ac==='key')knGrip(R,ac,H,_hP,t,L);
     else if(ac==='pen'){krPen(R,H,g,t,L);}
     else if(ac==='yoke'||ac==='thr'){ykHand(R,ac,_hP,L);}
     else if(ac==='plot'){kjPlot(R,g,_hP,t);(R.nt=R.nt||new THREE.Vector3()).copy(_hP);penHold(R,false,_hP);}
     else if(ac==='val'){const c=t*2.1;_hP.x+=Math.cos(c)*.045;_hP.z+=Math.sin(c)*.045;_hP.y+=.02;R.val=c;R.vi=q[5]===1?1:0;}
     else if(ac==='sight'){_hP.y+=Math.cos(t*2.6)*.005;_hP.z+=Math.sin(t*2.6)*.005;}
-    else if(ac==='knob'){_hP.x+=Math.sin(t*2.3)*.008;_hP.y+=Math.cos(t*2.3)*.008;}
+    else if(ac==='knob')knGrip(R,ac,H,_hP,t,L);
     else if(ac==='sw'){_hP.y+=g>.7&&g<1.0?-.03:.015;}
     else if(ac==='pat'){_hP.y+=Math.abs(Math.sin(g*2.6))*.05;}
     else if(ac==='help'){_hP.y+=Math.sin(t*3)*.012;}
@@ -201,7 +201,7 @@ function krHands(R,dt,S){const T=R.cur,q=T&&T[2][Math.min(R.lk,T[2].length-1)],n
   {const up=ac==='hold'&&H[1]>R.eye.y+.02&&R.eyeOk,fet=krFet(R),sh=(ac||gg)&&!fet&&!(kj&&R.kl)&&!up&&!(R.ga==='belt'&&!DE)?Math.max(R.iR>.6&&wR?R.far[1]:0,R.iL>.6&&wL?R.far[0]:0):0;const ex=Math.max(wR?R.far[1]:-1,wL?R.far[0]:-1),lv=fet?-Math.min(.9,(R.lean||0)*5):sh>.004?Math.min(.9,(sh-.004)*9):(ac||gg)&&!(kj&&R.kl)&&!up?(ex<-.012&&R.iR+R.iL>.9?-Math.min(.7,(-.012-ex)*9):R.gun&&gg?-(R.lean||0)*.8:0):-Math.min(.9,(R.lean||0)*5);R.lnv=(R.lnv||0)+((hc?-.7:lv)-(R.lnv||0))*Math.min(1,dt*6);R.lean=clamp((R.lean||0)+R.lnv*dt,0,R.gun&&gg?Math.max(!DE&&R.k===4?.08:.20,(R.lean||0)-dt):LB4&&R.k===7&&R.G.position.z<-.5&&R.G.position.z>-4.2?.26:.86);}
   /* jauh sedikit: badan beralih ke arah benda */
   const tg=wR?R.tR:R.tL,ov=hc?Math.max(0,R.off.length()-.05):ac&&!DKH[ac]&&!(R.st&&R.st.dk)?clamp((far-.60)*S+R.off.length(),0,ac==='hold'&&q[5]?q[5]:R.w>.5?(R.st&&R.st.po[0]==='l'?.12:.14):.34):0;_hP.set(0,0,0);if(ov>.001){_hP.set(tg.x-R.p.x,0,tg.z-R.p.z);const l=_hP.length()||1;_hP.multiplyScalar(Math.min(ov,l*.6)/l);}R.off.lerp(_hP,Math.min(1,dt*3));
-  R.pc.visible=R.pl2.visible=false;navPen(R,ac==='plot'&&R.iR>.5);krPenShow(R,ac==='pen',L?R.iL:R.iR,L?0:1);if(kj)kjAfter(R,ac,q);
+  R.pc.visible=R.pl2.visible=false;R.kn=(ac==='knob'||ac==='key')&&!R.gun&&(L?R.iL:R.iR)>.5;R.kd=L?0:1;navPen(R,ac==='plot'&&R.iR>.5);if(R.k!==(DE?0:7)&&(R.k!==6||DE))whShow(R,R.kn,R.kT,R.kd);krPenShow(R,ac==='pen',L?R.iL:R.iR,L?0:1);if(kj)kjAfter(R,ac,q);
   R.B[2].getWorldPosition(R.eye);R.W.worldToLocal((R.pvt=R.pvt||new THREE.Vector3()).copy(R.eye));_hP.set(0,.13,-.09).applyQuaternion(R.B[2].getWorldQuaternion(_hq)).multiplyScalar(S);R.eye.add(_hP);R.W.worldToLocal(R.eye);R.eyeOk=true;
   if(DE?R.k<6:HH(R.k)){const v=R.ev||(R.ev=new THREE.Vector3()),pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[R.st&&R.st.gk!==undefined?R.st.gk:R.k];
     if(R.gun&&gg&&pv){_hD.set(0,0,-1).applyQuaternion(pv.quaternion);_hS.set(R.eye.x-pv.position.x,R.eye.y-pv.position.y,R.eye.z-pv.position.z*BZ);_hS.addScaledVector(_hD,-_hS.dot(_hD));_hE.set(0,DE?(R.k===0?.107:.155):.13,0).applyQuaternion(pv.quaternion).sub(_hS);v.addScaledVector(_hE,Math.min(1,dt*8));{const q=DE?(R.k===1?.10:R.k===0?.13:.32):R.k===7?.26:.16;v.x=clamp(v.x,-q,q);{const z=!DE&&R.k===7?.20:Math.min(q,.26);v.z=clamp(v.z,-z,z);}if(!DE&&R.k===6)v.z=Math.min(v.z,.02);if(!DE&&R.k!==7)v.x=R.k===3||R.k===6&&RY.sd>0?Math.min(v.x,.0):Math.max(v.x,.0);}v.y=clamp(v.y,DE&&R.k===0?-.34:-.15,DE&&R.k===5?.36:DE&&R.k===1?.08:.22);if(DE&&R.k===5)v.z=clamp(v.z,-.05,.10);}else v.multiplyScalar(Math.exp(-3*dt));}}

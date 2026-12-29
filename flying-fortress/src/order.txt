@@ -128,6 +128,8 @@ perang
 kisah
 undi
 balik
+serbu
+rawat
 tamat
 simpan
 jaga

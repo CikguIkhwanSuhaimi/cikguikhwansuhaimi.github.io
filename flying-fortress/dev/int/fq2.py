@@ -1,0 +1,5 @@
+import json,sys
+exec(open('/tmp/ls.py').read().split('\nC=[')[0])
+def run(n,sp,pace='real'): return "LOGX.length=0;SET.pace='%s';"%pace+B.replace("camp.offers[0]","camp.offers[%d%%camp.offers.length]"%n).replace("SET.tc=16","SET.tc=%d"%sp).replace("mis.rcl=0;","mis.rcl=0;wmA&&0;").replace("wmA&&0;","")+"""let W=[],on=false,ct=0,rd=0;const h0=TC.h,s0=SIMTT;for(let q=0;q<4200&&state==='play'&&rstate!=='finish';q++){const r0=SRB.n,rdv=SRB.rd;STPX(1);if(SRB.n>r0&&rdv)rd++;const f=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort'&&f.m.position.length()<2500).length;if(f)ct++;if(f&&!on){on=true;W.push(Math.round((SIMTT-s0)/6)/10+rstate[0]+f);}if(!f&&on&&!queue.length)on=false;}return [TGT[mis.t].n,camp.m,state,'min',((SIMTT-s0)/60).toFixed(0),'jamgame',(TC.h-h0).toFixed(1),'datang',stats.spawned,'tempur%',(ct/(SIMTT-s0)*100).toFixed(0),'kill',stats.kills,'lost',stats.lost,'serangan',SRB.n,'dibaca',rd,W.join(' ')].join(' ')+'\\n'+LOGX.filter(l=>/climb|guns|turned back|gave up|ready\\.$|Guns are|surpris|napping/.test(l)).slice(6,30).join('\\n')"""
+A=sys.argv
+json.dump([["s",S]]+[["m%d"%i,run(i,16,A[1])] for i in map(int,A[2].split(','))],open('/tmp/fq2.json','w'))

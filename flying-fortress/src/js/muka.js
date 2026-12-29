@@ -172,7 +172,7 @@ function whShow(R,on,tip,sd){on=on&&(RUT.on||!!walk||photo);whSwap(R,on,sd);let 
   F(0,.034,-.028,-.004,-.012,.004,-.0115,-.004,.004,.0105);F(1,.074,-.020,.006,.002,.016,.001,.0115,0,.0098);F(2,.078,.000,.003,.008,.010,.0115,-.003,-.009,.0098);
   const Q=(k,rt,r)=>{at(_whA,.074,rt,.000);at(_whB,.098,rt-.001,-.004);at(_whC,.090,rt-.004,-.024);whFing(H.f[k],_whA,_whB,_whC,r);};Q(3,.017,.0095);Q(4,.031,.0085);}
 const PENW=DE?['QSO Kp','Peilung 3','QTH ok','Wetter','EKI an','QRX 10','Funkst.']:['QSO base','brg 084','WX rpt','all OK','IFF on','QRX 10','msg rcvd'];
-function krPenShow(R,on,w,sd){if(R.k!==(DE?0:7)||!PEN.g)return;const v=on&&w>.4;PEN.g.visible=v&&R.G.visible;whShow(R,v,PEN.tip,sd);if(!v)return;const dt=1/60;
+function krPenShow(R,on,w,sd){if(R.k!==(DE?0:7))return;if(!PEN.g){whShow(R,R.kn,R.kT,R.kd);return;}const v=on&&w>.4;PEN.g.visible=v&&R.G.visible;whShow(R,v||R.kn,v?PEN.tip:R.kT,v?sd:R.kd);if(!v)return;const dt=1/60;
   if(w>.85){if(PEN.lift>0){PEN.lift-=dt;}else{const u0=PEN.u;PEN.u+=dt*.16;const c=PEN.cv,g=c.getContext('2d'),X=14+(c.width-28)*(PEN.u),Y=PEN.row*PEN.lh-6;
       if(!PEN.txt){PEN.txt=(String(Math.floor(9+mt/3600)).padStart(2,'0')+String(Math.floor(mt/60)%60).padStart(2,'0'))+' '+PENW[Math.random()*PENW.length|0]+' '+PENW[Math.random()*PENW.length|0];}
       g.save();g.beginPath();g.rect(14+(c.width-28)*u0-1,Y-PEN.lh,(c.width-28)*(PEN.u-u0)+2,PEN.lh*1.4);g.clip();g.fillStyle='#26262c';g.font='italic 25px "Segoe Script","Bradley Hand","Comic Sans MS",cursive';g.textAlign='left';g.fillText(PEN.txt,18,Y,c.width-34);g.restore();

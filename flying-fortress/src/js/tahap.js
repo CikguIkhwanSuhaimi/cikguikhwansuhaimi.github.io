@@ -14,7 +14,7 @@ function thStep(dt){if(!KRON.v||!ACT.length)return;if(state!=='play'){if(TH.ps==
   TH.near=!!krFoe();TH.wr=RG.wn>0&&rstate!=='finish';if(!TH.near)for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<2700*2700){TH.wr=true;break;}
   const deaf=NY.mute>0;let knew=0,n=0,sum=0;for(const A of ACT)if(thKn(A.k))knew++;
   for(const A of ACT){const k=A.k,s=thS(k),c=crw(k)||{},ld=c.sk?c.sk.lead:.8,nv=c.sk?c.sk.nerve||0:.2;if(c.dead)continue;
-    if(TH.near){if(s.kn<=0){const v=thSees(k)&&Math.random()<dt*(.8+1.8*ld)*[.4,.8,2,3][s.L];if(v){s.kn=5;knew++;}
+    if(TH.near){if(s.kn<=0){const v=thSees(k)&&Math.random()<dt*srbSee()*(.8+1.8*ld)*[.4,.8,2,3][s.L];if(v){s.kn=5;knew++;}
         else if(knew&&!deaf){if(s.ht<0)s.ht=rnd(.2,.7)*[2.4,1.5,.7,.4][s.L]*(1.4-.5*ld);else if((s.ht-=dt)<=0)s.kn=5;}
         else if(knew&&deaf&&(k===2||k===3)&&thKn(5-k)){if(s.ht<0)s.ht=rnd(1.8,3.2);else if((s.ht-=dt)<=0){s.kn=5;const B=krAct(5-k);if(B&&!B.ge&&!(RUT.tk&&RUT.k===B.k))B.ge={k:'tepuk',t:0,T:1.3};}}}   /* interkom mati: kawan di sebelah menepuk bahu */
       else{s.kn=5;s.ht=-1;}}
@@ -42,7 +42,7 @@ function thCheck(){const L=Object.keys(THQ).map(Number).filter(k=>{const c=crw(k
 /* ---- barang: helmet dan vest tergantung pada dinding sebenar, tali pengikat senapang, surat ---- */
 /* k: [stesen, titik asal sinar, arah] dalam meter */
 const THH=DE?{2:['box',[-.40,.34,-1.20],[-1,0,0]],3:['box',[.40,.34,-1.20],[1,0,0]],5:['seat',[.05,-.05,-7.10],[1,0,0]]}
- :{2:['box',[-.35,.30,1.90],[-1,0,0]],3:['box',[.35,.34,3.40],[1,0,0]],4:['gun',[0,.22,10.05],[-1,0,0]],5:['seat',[0,.47,-9.62],[1,0,0]],7:['desk',d7v(-.20,.36,-1.46),[-D7Y,0,0]]};
+ :{2:['box',[-.35,.30,1.90],[-1,0,0]],3:['box',[.35,.34,3.40],[1,0,0]],4:['gun',[0,.22,10.05],[-1,0,0]],5:['seat',[0,.47,-9.62],[1,0,0]],7:['desk',d7v(-.30,.52,-1.76),[-D7Y,0,0]]};
 function thHelm(){const de=DE,c=de?0x4b5049:0x4c5233,g=new THREE.Group(),m=new THREE.MeshPhongMaterial({color:c,shininess:14,specular:0x2a2a24,side:THREE.DoubleSide}),d=new THREE.SphereGeometry(1,26,14,0,Math.PI*2,0,Math.PI*.56);
   const P0=d.attributes.position;for(let i=0;i<P0.count;i++){let x=P0.getX(i),y=P0.getY(i),z=P0.getZ(i);const low=clamp((.35-y)/.5,0,1),bk=clamp(z*1.2+.2,0,1),sd=Math.abs(x);
     let X=x*.132,Y=.128+y*.128,Z=-.040+z*.152;Y-=low*(.052*sd+.046*bk);if(de){X*=1+low*(.10+.10*sd);Z+=low*(z<0?-.020:.026*bk);}else{X*=1+low*.03;Z+=low*(z<0?-.008:0);}P0.setXYZ(i,X,Y,Z);}d.computeVertexNormals();g.add(new THREE.Mesh(d,m));
