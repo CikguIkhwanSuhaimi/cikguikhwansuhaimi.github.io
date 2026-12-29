@@ -1,0 +1,26 @@
+/* ================= PERANG BERJALAN TANPA KITA (OGP) =================
+   Kumpulan lain terbang hampir setiap hari. Serangan mereka merosakkan sasaran yang sama (wrAdd), jadi kekuatan musuh berubah walaupun kita di darat.
+   Hari kita terbang, satu kumpulan lain pergi ke sasaran lain: sebahagian pemburu benar-benar mengejar mereka, dan formasi mereka kelihatan sebelum berpisah. */
+const OGN=DE?['KG 1','KG 2','KG 3','KG 76','LG 1']:LBR?['5th','22nd','380th']:JV?['7th','19th']:TDW?['44th','93rd','376th','389th']:['91st','303rd','305th','306th','351st','379th','381st'];
+const ogNm=g=>DE?g:'the '+g,OGP={m:null,t:0,q:0};
+const OGL={see:['Ray: Another group over there. They are going somewhere else today.','Walt: Friends behind us. Different road, same day.'],split:['Dan: The fighters are on the other group now. I can hear it.','Ray: Some of their fighters went after the others. That helps us.'],good:['Dan: The others are over their target. Good hits, they say.'],bad:['Dan: The others are calling for help. They have lost ships.','Hank: That could have been us.']};
+function ogPool(not){const d=camp.date;return TGT.map((t,i)=>i).filter(i=>i!==not&&!TGT[i].low&&!TGT[i].prac&&(!TGT[i].from||d>=TGT[i].from));}
+const ogShort=t=>TGT[t].n.replace(/ \(.*\)/,'');
+/* keputusan satu serangan kumpulan lain */
+function ogHit(t,g,n){const T=TGT[t],b=Math.round(clamp(rnd(12,90)*(1.15-.12*(T.d||1)),6,92)),l=Math.min(n-1,Math.round(n*Math.pow(Math.random(),2.1)*.17*wrGen()*(T.d||1)*(JV?.7:1))),k=wrKind(t);wrAdd(k,(WRP[k]||20)*.30*b/100,k==='air'?wrBase(T.n):null);
+  const o={d:camp.date,t,g,n,b,l};camp.ow=camp.ow||[];camp.ow.push(o);if(camp.ow.length>14)camp.ow.shift();return o;}
+const ogTx=o=>`${DE?o.g:'The '+o.g} went to ${ogShort(o.t)}, ${o.n} aircraft. ${o.l===0?'All of them came back.':o.l===1?'One did not come back.':o.l+' did not come back.'}`;
+function ogDay(bad,add){if(bad||camp.th!==THID||Math.random()>(DE?.6:TDW?.35:LBR?.5:JV?.25:.5))return;const P=ogPool(-1);if(!P.length)return;const o=ogHit(pick(P),pick(OGN),JV&&!LBR?pick([3,5,6]):pick([18,21,24,36,54]));
+  const k=klS();if(camp.date-(k.og||0)<(DE?4:7)*864e5)return;if(o.l>=(JV&&!LBR?2:5)&&o.l/o.n>.14){k.og=camp.date;add(ogTx(o)+pick([' We knew some of them.',' The trucks came back from the field half empty.','']),'lost',0,'empty');}else if(o.b>=80&&o.l<2){k.og=camp.date;add(ogTx(o)+pick([' They say there is nothing left to bomb.',' Their crews are very pleased with themselves.',' The smoke could be seen from the coast.']),'day',0,'mis');}}
+function ogH(){const L=(camp.ow||[]).slice(-6).reverse();if(!L.length)return '';return `<div class="ogl"><h3>The other groups</h3><div class="bp">${L.map(o=>`<div class="ogr"><b>${klSd(o.d)}</b><p>${ogTx(o)}</p><em style="color:${o.b>=60?'#93b05e':o.b>=30?'#e0a63c':'#e0553a'}">${o.b}%</em></div>`).join('')}</div></div>`;}
+/* ---- hari kita terbang ---- */
+function ogPlan(){OGP.t=0;OGP.q=0;if(OGP.m)OGP.m.visible=false;if(!wrOn()||!mis||tdLow()||weather==='fog'||mis.ev||Math.random()<.22)return;const P=ogPool(mis.t);if(!P.length)return;const t=pick(P),T=TGT[t],sh=rnd(.12,.30);mis.og={t,g:pick(OGN),n:JV&&!LBR?5:pick([18,21,36]),u:0,s:Math.random()<.5?-1:1,sh};
+  const vx=T.x-BASE.x,vy=T.y-BASE.y,L2=vx*vx+vy*vy||1;for(const a of afs){const u=clamp(((a.x-BASE.x)*vx+(a.y-BASE.y)*vy)/L2,0,1),d=Math.hypot(a.x-BASE.x-vx*u,a.y-BASE.y-vy*u);if(d<a.rad&&a.n>1){const c=Math.round(a.n*sh);a.n-=c;mis.og.k=(mis.og.k||0)+c;}}}
+function ogMesh(){if(OGP.m)return OGP.m;const F=fars.find(f=>f.far);if(!F)return null;const g=F.m.geometry,per=g.index.count/63,m=OGP.m=new THREE.Group(),G=new THREE.BufferGeometry();G.setAttribute('position',g.attributes.position);G.setAttribute('normal',g.attributes.normal);G.setIndex(g.index);const o=36;G.setDrawRange(o*per,12*per);const q=new THREE.Mesh(G,F.m.material.clone());q.material.transparent=true;q.frustumCulled=false;q.position.set(2300,-130,600-130);m.add(q);m.q=q;m.visible=false;scene.add(m);return m;}
+const ogSay=a=>{const L=a.filter(lineOk);if(L.length)radio(pick(L));};
+function ogStep(dt){const O=mis&&mis.og,m=OGP.m;if(state!=='play'||!O||!wrOn()||rstate!=='in'){if(m&&m.visible)m.visible=false;return;}
+  const f=rs/Math.max(sT,1),quiet=!queue.length&&!fighters.some(q=>q.state==='fly'&&q.kind!=='escort')&&flakRate<.35;
+  if(O.u===0&&f>.10&&quiet&&mt>14){O.u=1;OGP.t=.01;ogMesh();setTimeout(()=>{if(state==='play'&&mis&&mis.og===O)ogSay(OGL.see);},4500);tlAdd(`${ogNm(O.g).replace(/^t/,'T')} on the way to ${ogShort(O.t)}`);}
+  if(OGP.t>0){OGP.t+=dt;const u=OGP.t/95,q=ogMesh();if(!q||u>1){OGP.t=0;if(q)q.visible=false;}else{const e=u*u;q.visible=true;q.position.set(O.s*(1050+2600*e),210+90*u,500-1500*u-2300*e);q.rotation.y=-O.s*(.06+.62*u);q.q.material.opacity=clamp(Math.min(u*14,(1-u)*4),0,1);q.q.material.color.copy(fars[fars.length-1].m.material.color);}}
+  if(O.u===1&&f>.45&&quiet){O.u=2;if(O.k>1)ogSay(OGL.split);}
+  if(O.u===2&&f>.80&&quiet){O.u=3;const o=ogHit(O.t,O.g,O.n);O.b=o.b;O.l=o.l;tlAdd(`${ogNm(O.g).replace(/^t/,'T')} over ${ogShort(O.t)}, ${o.b}% on target${o.l?`, ${o.l} lost`:''}`);if(o.l>=3||o.l>=O.n*.12){ogSay([OGL.bad[0]]);setTimeout(()=>{if(state==='play')ogSay([OGL.bad[1]]);},5200);}else if(o.b>=45)ogSay(OGL.good);}}

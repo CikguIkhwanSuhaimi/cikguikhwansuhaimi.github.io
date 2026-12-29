@@ -20,6 +20,7 @@ const SHB=TDW?['Suda Bay, Crete','Gambut, Libya','Benghazi, Libya']:LBR?['Puerto
 /* tour tamat kerana nasib kau (tetapan Realistic) */
 function showOver(){const c=camp,o=c.over;const T={pow:['PRISONER OF WAR',TDW?'You spent a year in a camp near Bucharest. In August 1944 Romania changed sides, and B-17s flew you out to Italy.':JV?'You were held in a Japanese prison camp until 1945. Your tour ended there.':'You spent the rest of the war in Stalag Luft IV. Your tour ended there.'],interned:['INTERNED','You sat out the war in a neutral country. The crew wrote to you once.'],
   evade:['EVADER',TDW?'Shepherds in the hills hid you and passed you from village to village. A small boat took you off the coast at night.':JV?'Villagers in the interior hid you, fed you and passed you from longhouse to longhouse. By the time you reached the coast, '+(LBR?'the Australians had landed.':'Java had fallen.'):'The Resistance hid you for weeks and walked you over the Pyrenees. Evaders were sent home and not allowed to fly over Europe again.'],lost:['MISSING AT SEA',(LBR?'A Catalina':JV?'A Dutch flying boat':'Air-Sea Rescue')+' searched for two days. Your name went on the Wall of the Missing.'],kia:['KILLED IN ACTION','Your name is on the memorial at the base.']}[o.f]||['TOUR OVER',''];
+  return tmShow(T[0],`${fmtDate(o.d)} · mission ${o.m} of ${tourN()}`,T[1]);
   $('screen').classList.remove('brief');$('card').className='card';
   $('card').innerHTML=`<h1>${T[0]}</h1><p class="sub">${fmtDate(o.d)} · mission ${o.m} of ${tourN()}</p><p style="font-size:12.5px;text-align:left;line-height:1.5">${T[1]}</p>
   <table><tr><td>Missions flown</td><td><b>${o.m}</b></td></tr><tr><td>Crew kills</td><td><b>${c.kills||0}</b></td></tr><tr><td>Medals</td><td><b>${(c.med||[]).length}</b></td></tr></table>
@@ -230,7 +231,7 @@ $('lmap').addEventListener('click',()=>{$('lmap').style.display='none';});
 $('extbtn').addEventListener('click',()=>{if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();const L=extList();if(!ext){ext=true;extI=0;}else{extI++;if(extI>=L.length){ext=false;extI=0;}}
   document.body.classList.toggle('ext',ext);$('extn').textContent=ext?L[extI].n+'  ›':'';$('extz').style.display=ext?'inline-block':'none';});
 $('extz').addEventListener('click',()=>{extZ=extZ>1.5?.4:extZ*1.6;});
-function showTour(){
+function showTour(){{const n=(camp.fallen||[]).length;return tmShow('TOUR COMPLETE',`${fmtDate(camp.date)} · ${tourN()} missions flown`,n?'You came home. Not all of them did.':'You came home, and you brought everybody with you.');}
   const c=camp;$('card').className='card';
   $('card').innerHTML=`<h1>TOUR COMPLETE</h1><p class="sub">${tourN()} missions flown</p>
   <table><tr><td>Enemies downed (formation)</td><td>${c.kills}</td></tr><tr><td>You</td><td>${c.yk}</td></tr><tr><td>${DE?'Heinkels':'Fortresses'} lost</td><td>${c.lost}</td></tr><tr><td>Medals</td><td>${c.med.length}</td></tr></table>

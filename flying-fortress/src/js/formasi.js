@@ -44,9 +44,9 @@ function frmDecide(dt){   /* ketua: perlahankan kumpulan untuk kapal rosak, atau
   if(!C.length){FRM.pt=1;FRM.s=0;FRM.said.slow=0;return;}
   if(ld&&frmCap(ld)<FRM.pt)FRM.pt=frmCap(ld);   /* ketua sendiri rosak: kumpulan ikut lajunya */
   if(!lag.length&&FRM.pt===1)return;
-  if(!FRM.dec){FRM.dec=rnd(4,8);return;}FRM.dec-=dt;if(FRM.dec>0)return;FRM.dec=rnd(28,42);if(!ld||!lag.length)return;
+  if(!FRM.dec){FRM.dec=rnd(4,8);return;}FRM.dec-=dt;if(FRM.dec>0)return;if(udHold(lag[0])){FRM.dec=1.2;return;}FRM.dec=rnd(28,42);if(!ld||!lag.length)return;
   const w=lag[0],cap=Math.min(...lag.map(frmCap)),foes=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length,home=routeL-rs<140,esc=escorts.length>0;
-  let p=rstate==='out'?.72:.22;p-=Math.min(.4,foes*.07);if(esc)p+=.15;if(home)p+=.2;if(cap<.75)p-=.35;if(fuel<.25)p-=.2;if(lag.length>1)p+=.12;if(w.fd>330)p-=.15;if(FRM.pt<1)p+=.25;if(!w.isPlayer)p+=obLead(w);
+  let p=rstate==='out'?.72:.22;p-=Math.min(.4,foes*.07);if(esc)p+=.15;if(home)p+=.2;if(cap<.75)p-=.35;if(fuel<.25)p-=.2;if(lag.length>1)p+=.12;if(w.fd>330)p-=.15;if(FRM.pt<1)p+=.25;if(!w.isPlayer)p+=obLead(w)+udLag();
   const L=ld.isPlayer?'Pilot':ld.name;
   if(Math.random()<clamp(p,.03,.95)){const nw=Math.max(cap-.012,.79);if(FRM.pt>nw){FRM.pt=nw;if(rstate==='out'&&AL>4300)FRM.s=w.sink>0?Math.min(2.5,w.sink):0;
       if(!FRM.said.slow){FRM.said.slow=1;tlAdd(`Group slows down for ${w.isPlayer?'us':w.name}`);

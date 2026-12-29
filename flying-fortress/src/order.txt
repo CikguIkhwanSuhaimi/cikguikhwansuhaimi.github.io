@@ -120,7 +120,13 @@ photo
 lobi
 campur
 masa
+lakar_d
+lakar
 kalendar
+perang
+kisah
+undi
+tamat
 simpan
 joystick
 net

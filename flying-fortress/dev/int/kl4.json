@@ -1,0 +1,4 @@
+[["a","document.body.classList.remove('menu');$('screen').classList.remove('menu');camp=newCamp();applyTheatre(THID);camp.th=THID;ensureCamp();camp.date=TDW?TDDAY[0]:DE?Date.UTC(1940,6,10):LBR?Date.UTC(1944,8,30):JV?Date.UTC(1942,0,20):Date.UTC(1943,8,29);saved=camp;camp.log.push({m:1,t:1,b:70,k:2,yk:1,l:0,ok:true});camp.m=1;camp.P.hull=60;klGo('');camp.kd.nx=camp.date+8*864e5;klEnd(camp.log[0],false);BSU.tab='ship';showBase();LKT.id=camp.kd.ev.i+KLT.id[1];klWire();return JSON.stringify(camp.kd.dy)"],
+["b","for(let i=0;i<4;i++){if(klDay())break;}LKT.id=camp.kd.ev.i+Math.round(camp.date/KDY);showBase();return JSON.stringify(camp.kd.ev)"],
+["c","for(let i=0;i<4;i++){if(klDay())break;}LKT.id=camp.kd.ev.i+Math.round(camp.date/KDY);showBase();return JSON.stringify(camp.kd.ev)"],
+["d","const b=document.querySelector('#card [data-kd]');b.click();LKT.id=KLT.id.join('');klWire();return b.className+KLT.id"]]

@@ -73,7 +73,7 @@ function gpMenu(R,hit,rep,dt){if(photo&&R.id==='phui'){if(R.classList.contains('
   if(photo){PH.jx=GP.lx;PH.jy=GP.ly;gpLook(dt);}else if(garageOn)gpLook(dt);}
 const gpKey=e=>e.id||[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+a.value).join()+'|'+(e.dataset.k||e.dataset.uk||e.dataset.ck?'':e.textContent.trim().slice(0,24));
 /* ---- panel stesen ---- */
-function gpPanel(hit,rep,dt,down){if(RM.on)return rmPad(hit,rep,dt,down);if(WD.on)return wdPad(hit,rep,dt,down);const X=GP.sx+GP.lx*.35;if(PIL.on){if(hit('take')){pilGo();return true;}if(hit('gun'))pilFin();}
+function gpPanel(hit,rep,dt,down){if(RM.on)return rmPad(hit,rep,dt,down);if(WD.on)return wdPad(hit,rep,dt,down);if(UDN.on&&!UDN.v){if(hit('use')){udVote(1);return true;}if(hit('back')){udVote(2);return true;}}const X=GP.sx+GP.lx*.35;if(PIL.on){if(hit('take')){pilGo();return true;}if(hit('gun'))pilFin();}
   if(RG.on){if(RG.st<=1){const v=X*620*dt;if(v){RG.dg=true;RG.f=clamp(RG.f+v,3000,6200);GP.rg=1;}else if(GP.rg){GP.rg=0;RG.dg=false;}}
     else if(RG.st===2){const L=[...$('rgo').querySelectorAll('button')].filter(b=>!b.disabled);if(L.length){if(!L.includes(GP.foc))gpFocus(L[0],false);const i=L.indexOf(GP.foc);if(rep('vgun')||rep('lx-'))gpFocus(L[(i+L.length-1)%L.length],false);else if(rep('vcrew')||rep('lx+'))gpFocus(L[(i+1)%L.length],false);if(hit('use'))gpTap(GP.foc);}}
     else if(RG.st===3){const k=down('use')||down('fire');if(k!==!!GP.kd){GP.kd=k;rgKey(k);}}
@@ -110,7 +110,7 @@ function gpBar(off){const on=!off&&GP.on&&!gpLayer(),n=performance.now(),C=docum
   const v=state+(RUT.on?'c':'')+(ext?'e':'')+(ckView?'k':'');if(v!==GP.vw){if(!GP.vw||v.replace('c','')!==GP.vw.replace('c','')||!RUT.on)GP.vt=n;if(RUT.on&&(GP.vw||'').indexOf('c')<0)GP.bt=n;GP.vw=v;}
   C.toggle('gpq',on&&n-(GP.vt||0)>6000);C.toggle('rbm',on&&!TRN.on&&RUT.on&&!RUT.tk&&n-(GP.bt||0)>3000);}
 /* tanda butang pada UI */
-function gpMarks(off){const w=new Map();if(!off&&GP.on&&!gpLayer()){const g=k=>gpGl(GP.bnd[k]),p=(e,k)=>{if(e&&gpVis(e))w.set(e,g(k));};if(PIL.on){p($('fgG'),'take');p($('fgF'),'gun');}
+function gpMarks(off){const w=new Map();if(!off&&GP.on&&!gpLayer()){const g=k=>gpGl(GP.bnd[k]),p=(e,k)=>{if(e&&gpVis(e))w.set(e,g(k));};if(PIL.on){p($('fgG'),'take');p($('fgF'),'gun');}if(UDN.on&&!UDN.v){p($('ud1'),'use');p($('ud2'),'back');}
     if(BS.on){p($('bsgo'),'use');p($('bsm'),'gun');p($('bsx'),'back');}else if(NV.on){p($('nvgo'),'use');p($('nvx'),'back');}else if(RG.on){p($('rgx'),'back');if(RG.st===3)p($('rgkey'),'use');if(GP.foc)w.set(GP.foc,g('use'));}
     else if(typeof gpExtraM==='function'&&gpExtraM(p)){}
     else{p(fb,'fire');p($('hfaim'),'aim');if(gpVis($('hfrel')))p($('hfrel'),'take');else p($('hftake'),'take');p(gpGunE(),'gun');p(gpUseE(),'use');p(gpBackE(),'back');p($('pausebtn'),'pause');p($('mapbtn'),'map');if(gpVis($('tcb')))p($('tcb'),'time');p($('sgun'),'vgun');p($('crewbtn'),'vcrew');p($('tlview'),'vck');p($('extbtn'),'vext');if(ext){p($('extz'),'gun');p($('extn'),'use');}else if(!gpUseE()&&gpCheek())p(gpCheek(),'use');}}

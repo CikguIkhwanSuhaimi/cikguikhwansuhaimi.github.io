@@ -445,7 +445,7 @@ function stressUpdate(notes,lostP){
 function applyRoster(){
   CREW.forEach((g,i)=>{
     const r=camp.crew[i];const e=r.out>0?newRook():r;
-    g.full=r.out>0?e.full+' (replacement)':e.full;g.name=e.nm;g.sk=skOf(e);g.sub=r.out>0;
+    g.full=r.out>0?e.full+' (replacement)':e.full;g.name=e.nm;g.sk=skOf(e);g.sub=r.out>0;ksInit();ksSk(g,r);
     g.kills=0;g.claims=0;g.hurt=0;g.dead=false;g.burst=0;g.gugup=0;g.fired=0;g.hit=0;g.sh=0;g.stn=STN[i];g.off=GOFF.has(i);
   });
 }
@@ -578,6 +578,7 @@ function beginBomb(){
   if(mis&&mis.ty==='div'&&!mis.divDone){mis.divDone=1;rstate='out';wstate='fight';tlAdd('Diversion turn point');
     radio(pick(['Pilot: Turn point. Diversion complete, the main force should be on the real target now. Heading home.','Pilot: That is far enough. We pulled them away. Turning for home.']));return;}
   if(RD.on){bsA=0;bsT=0;rstate='bomb';wstate='bomb';bombT=0;bombDropped=false;show(RD.prac?'PRACTICE RUN':'BOMB RUN! Straight at it!');radio('Bombardier: Target in sight! Bomb bay doors open!');RUTSAY(6.5,'Dan: Doors are open. I have eyes on the racks.');return;}
+  if(mis&&mis.udc==='sec'&&!mis.sec)mis.sec=1;else if(mis&&mis.udc==='home'){mis.home=1;mis.udc='';rstate='out';wstate='fight';tlAdd('Target covered, bombs brought home');return;}
   if(mis&&!mis.obs){mis.obs=1;const ob=weather==='fog'?.85:weather==='over'?.6:weather==='haze'?.2:0;
     if(Math.random()<ob){const pf=camp&&camp.m>=8?.7:.25;
       if(!JV&&Math.random()<pf){mis.radar=1;tlAdd('Target covered, radar bombing');radio('Frank: Target is socked in. Pathfinder has it on radar. We bomb on their smoke markers.');}
@@ -702,6 +703,7 @@ function launch(o,vi,vo){
   const evk=o.ev?(((curTh==='bob'?BEVENTS:TDW?TDEV:JV?JVEV:EVENTS).find(e=>e.nm===o.ev)||{k:1}).k):1;
   afs=AFS.map(a=>{const I=afInfo(a.nm);return{nm:a.nm,x:a.x,y:a.y,s:a.s,n:Math.round(a.s*3.4*df*afStrength(a)*(o.ty==='div'?1.25:1)*evk),t:rnd(4,10),on:false,said:false,ret:[],rad:AR(a.s),sk:Math.min(.85,I.sk+(o.ev?.08:0)),S:0,L:0};});
   if(JV)jvCover(o);
+  if(!SMP.go)ogPlan();
   flz=[...COAST.map((c,i)=>({x:c.x,y:c.y,r:COR,k:.8*(1+.1*Math.min(4,(camp.ru.in[i]||0)+(camp.ru.out[i]||0)))})),...AFS.map(a=>({x:a.x,y:a.y,r:30,k:.6})),{x:TGT[o.t].x,y:TGT[o.t].y,r:65,k:TGT[o.t].flak*.55*(1-(camp.tg[o.t]||0)*.004)}];
   flakBuild(o.t);
   startGame();
@@ -714,7 +716,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;libShow(false);dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();nyReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();ebReset(1);wtReset();hbReset();anReset();rbPlan();trPlan();czStart();JB.n={};JB.i='';
+  stats.elost=0;dfReset();nyReset();ksReset();UDN.on=false;UDN.cd=12;RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();ebReset(1);wtReset();hbReset();anReset();rbPlan();trPlan();czStart();JB.n={};JB.i='';
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=CRZ();alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
