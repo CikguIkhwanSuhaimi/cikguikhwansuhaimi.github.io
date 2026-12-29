@@ -37,7 +37,7 @@ const RUTA=DE?[
  {k:0,nm:'HANK',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.2,-.2,-.2,-.2,-.2,-.2],p:[[0,.76,-6.80],[.12,.74,-6.50],[.18,.70,-6.10],[.09,.76,-5.40],[-.11,.90,-4.76],[.02,.46,-4.32]],by:{ck:0},s:{ck:0,aux:4,bay:5},
   T:[['ck','Reading the engine gauges',[[[0,.32,-7.75],2.8,'grip',[.24,.40,-6.86]],[[-4,.5,-9.2],2.2,'grip',[.24,.40,-6.86]],[[4,.5,-9.2],2.2,'grip',[.24,.40,-6.86]],[[.03,.27,-7.42],2.4,'knob',[.025,.290,-7.42]]],'Hank: Engines are running warm but steady.'],
      ['ck','Calling out speed with the pilots',[[[-.19,.27,-7.93],2.0],[[-.3,.80,-9],2.6],[[.19,.27,-7.93],1.6]],'Hank: Oxygen is good up front. Everybody stay on your masks.'],
-     ['aux','Moving the fuel transfer valves',[[[-.47,.20,-4.62],4.2,'val',[-.47,.215,-4.62],0,0],[[-.50,.05,-4.97],2.2,'val',[-.47,.215,-4.62],0,0],[[-.47,.20,-4.82],3.4,'val',[-.47,.215,-4.82],0,1]],'Hank: Fuel looks even on all four. Moving the transfer valves.'],
+     ['aux','Checking the fuel valves',[[[-.47,.20,-4.62],4.2,'val',[-.47,.215,-4.62],0,0],[[-.50,.05,-4.97],2.2,'val',[-.47,.215,-4.62],0,0],[[-.47,.20,-4.82],3.4,'val',[-.47,.215,-4.82],0,1]],'Hank: Fuel looks even on both sides. The valves stay shut.'],
      ['bay','Checking the bomb bay',[[[.40,.05,-3.2],4.0,'torch',[-.275,.30,-4.20]],[[-.40,-.05,-3.2],4.0,'torch',[-.275,.30,-4.20]]],'Dan: Racks look good. All bombs secure.']]},
  {k:5,nm:'FRANK',job:'BOMBARDIER',full:'BOMBARDIER',f:[-.72,-.72,-.72,-.72],p:[[0,.08,-9.74],[.08,.17,-9.50],[.31,.22,-9.40],[.24,.24,-9.08]],by:{map:1.15},s:{sight:0,seat:1,map:3},
   T:[['seat','Studying the ground',[[[0,-.5,-12],2.6],[[-2,-1.4,-12],2.2],[[2,-1.4,-12],2.2]],'Frank: Visibility is good. I can follow the river.'],

@@ -85,7 +85,7 @@ function kjHands(R,ac,q,dt){if(!KJ.ok)return false;if(DKH[ac])return dkHands(R,a
   if(ac==='count'){const L=q[6],n=L.length,e=q[1]/n,i=Math.min(n-1,Math.floor(g/e)),u=(g-i*e)/e,a=L[Math.max(0,i-1)],b=L[i],m=i?kjS(0,.42,u):1;_kjM.set(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m);_kjM.x-=Math.sign(_kjM.x)*.05*Math.sin(Math.PI*kjS(0,.45,u));R.nt.set(b[0],b[1],b[2]);if(R.ci!==i){R.ci=i;if(pov)noiseBurst(.03,'bandpass',1500,900,.05);}return 1;}
   if(ac==='torch'){const s=Math.sin(g*1.5),f=q[0],e=R.eye;R.nt.set(f[0],f[1]+.16*Math.cos(g*1.1),f[2]+.30*s);_kjM.set(H[0],H[1],H[2]);_kjC.copy(R.nt).sub(e).normalize();_kjA.set(_kjC.z,0,-_kjC.x).normalize();_kjO.copy(e).addScaledVector(_kjC,.30).addScaledVector(_kjA,.15);_kjO.y-=.20;R.tch=KRON.t;return true;}
   if(ac==='belt'){const b=KJ.B[k];if(!b)return false;b.t=KRON.t;const mx=(b.hx+b.fx)/2,zm=(b.z[0]+b.z[1])/2,zO=k===2?b.z[1]-.03:b.z[0]+.03,zM=k===2?b.z[0]+.07:b.z[1]-.07,w=b.fx-b.hx,sg=Math.sign(w);
-    if(g<.15){b.bad=Math.random()<.4?1:0;b.bi=-1;b.off=b.bad?.020:0;}
+    if(g<.15){b.bad=UT.on&&UT.id==='lnk'?+RWT.ls.some(Boolean):smBad(k,.4);b.bi=-1;b.off=b.bad?.020:0;}
     b.aT=kjS(1.0,2.0,g)*(1-kjS(9.0,9.8,g))*1.72;b.a=b.aT;
     const lx=b.hx+w*Math.cos(b.a),ly=b.y+Math.abs(w)*Math.sin(b.a);
     /* tangan kedua: tepi tutup -> bibir peti -> peluru senget -> tepi tutup */
@@ -99,17 +99,17 @@ function kjHands(R,ac,q,dt){if(!KJ.ok)return false;if(DKH[ac])return dkHands(R,a
     b.on=g>2.35&&g<7.85;if(g>5.2&&g<6.2)b.off=(b.bad?.020:0)*(1-kjS(5.55,5.75,g));
     R.nt.copy(g<2?_kjA.set(lx,ly,zm):g<7.9?(g>3.1&&g<7?_kjA.set(b.P.x-rx,b.P.y-.02,b.P.z-rz):_kjM):g<9.2?_kjA.set(mx,b.y,zm):_kjA.set(lx,ly,zm));
     snd(1,1.15,()=>noiseBurst(.35,'bandpass',500,260,.09));snd(2,2.6,()=>kjRat(5));snd(4,3.3,()=>kjRat(4));snd(8,5.6,()=>{sfxClunk(b.bad?.16:.07);});snd(16,7.2,()=>kjRat(6));snd(32,9.75,()=>sfxClunk(.35));snd(128,10.15,()=>sfxClunk(.12));
-    if(g>6.2&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(state==='play')rutSay(kjSay(k,b.bad),pov?6:120);}return true;}
+    if(g>6.2&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(!(UT.on&&UT.id==='lnk')&&!RWT.lb[k]||!pov||R.cur!==RWT.tl?.[1])smLk0(k);if(state==='play')rutSay(kjSay(k,b.bad),pov?6:120);}return true;}
   if(ac==='susur'){const u=.10+.44*kjS(.3,2.6,g);if(!tlAt(k,u,_kjM))return false;_kjM.y+=.012;R.nt.copy(_kjM);snd(1,.6,()=>kjRat(3));snd(2,1.5,()=>kjRat(4));return 1;}
   if(ac==='drum'){const d=KJ.D[k];if(!d)return false;d.t=KRON.t;const I=kjIns(R,d.c.x,0,d.c.z,.37,.19);I.x=clamp(I.x,-.56,.56);const o=_kjP.copy(d.c);o.x-=d.s*.17;const p=d.q=d.q||new THREE.Vector3();
-    if(g<.15)d.bad=Math.random()<.35;
+    if(g<.15)d.bad=UT.on&&UT.id==='lnk'?+RWT.ls.some(Boolean):smBad(k,.35);
     if(g<1.1)p.copy(d.c);else if(g<1.7)kjL(p,d.c,o,kjS(1.1,1.7,g));else if(g<6.9)kjL(p,o,I,kjS(1.7,2.6,g));else if(g<7.9)kjL(p,I,o,kjS(6.9,7.9,g));else kjL(p,o,d.c,kjS(7.9,8.5,g));
     const sk=kjS(4.2,4.4,g)*(1-kjS(5.2,5.4,g));p.y+=.018*sk*Math.sin(g*21);
     d.r=kjS(1.7,2.6,g)*(1-kjS(6.9,7.9,g));d.w=d.r*Math.PI/2;d.o=d.r*.8*Math.sin((g-2.7)*2.1)*kjS(2.7,3.0,g)*(1-kjS(3.9,4.2,g));
     const f=g>1.0&&g<8.6;_kjM.copy(p);_kjM.y+=.070;_kjM.x-=d.s*.012;_kjO.copy(p);_kjO.x-=d.s*.086;_kjO.y-=.012;{const h=q[4]===1?-1:1;_kjC.copy(p);_kjC.z-=.112;_kjC.y-=.018;_kjM.lerp(_kjC,d.r*(h*d.s<0?1:1));_kjC.z+=.224;_kjO.lerp(_kjC,d.r);}
     const ta=kjS(5.4,5.7,g)*(1-kjS(6.4,6.8,g));if(ta>0){_kjC.copy(p);_kjC.x-=d.s*.030;_kjC.y+=.075+.035*Math.abs(Math.cos((g-5.7)*7));_kjO.lerp(_kjC,ta);}
     d.on=f;R.nt.copy(p);snd(1,1.1,()=>sfxClunk(.12));snd(2,4.35,()=>kjRat(7));snd(4,5.75,()=>sfxClunk(.10));snd(8,6.2,()=>sfxClunk(.10));snd(16,8.45,()=>sfxClunk(.28));
-    if(g>6.4&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(state==='play')rutSay(kjSay(k,d.bad),pov?6:120);}return true;}
+    if(g>6.4&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(!(UT.on&&UT.id==='lnk')&&!RWT.lb[k]||!pov||R.cur!==RWT.tl?.[1])smLk0(k);if(state==='play')rutSay(kjSay(k,d.bad),pov?6:120);}return true;}
   return false;}
 function kjRat(n){for(let i=0;i<n;i++)setTimeout(()=>noiseBurst(.025,'bandpass',3400+Math.random()*1500,2200,.05),i*55+Math.random()*30);}
 /* tangan sudah diselesaikan: letak barang pada tapak tangan sebenar */

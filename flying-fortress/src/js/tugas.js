@@ -28,10 +28,10 @@ const utS=(i,v)=>{const e=$(i);if(e&&e.textContent!==v)e.textContent=v;},utW=(i,
 /* navigator bekerja pada carta */
 function nvTaskF(){const o=NV.st;NV.st=3;const t=nvTask();NV.st=o;return[t[0],'Looking for another field',t[2],''];}
 /* pemain di panel: badan kekal pada kerja itu */
-const utTask=k=>!UT.on||RUT.k!==k||PIL.on&&PIL.dec==='go'?null:/^(ice|prp|pin|blt)$/.test(UT.id)?rwBody(UT.id):UT.id==='hb'?hbTask():UT.id==='bcn'?RUTA.find(q=>q.k===RGK).T[0]:UT.id==='ant'?rbATask():nvTaskF();
+const utTask=k=>!UT.on||RUT.k!==k||PIL.on&&PIL.dec==='go'?null:/^(ice|prp|pin|blt|lnk|lvl|oxc)$/.test(UT.id)?rwBody(UT.id):UT.id==='hb'?hbTask():UT.id==='bcn'?RUTA.find(q=>q.k===RGK).T[0]:UT.id==='ant'?rbATask():nvTaskF();
 const utCan=id=>{const d=UTD[id];return d.ok()&&utFree(d.k());},utFind=()=>Object.keys(UTD).find(utCan)||'';
 function utOpen(){const id=utFind();if(!id||UT.on)return;UT.on=true;UT.id=id;UT.h='';UT.dn='';document.body.classList.add('rgo','uto');UTD[id].open();utUi();utSize();requestAnimationFrame(utSize);sfxClunk(.3);}
-function utOff(){if(!UT.on)return;UT.on=false;UT.dn='';rwShut();HB.h=false;document.body.classList.remove('rgo','uto');if(RUT.on)RUT.lt=1e4;}
+function utOff(){if(!UT.on)return;UT.on=false;UT.dn='';rwShut();HB.h=false;document.body.classList.remove('rgo','uto');if(RUT.on&&!RWT.kp)RUT.lt=1e4;}
 function utUi(){const d=UTD[UT.id];if(!d||!d.ok())return;utS('utn',d.n);utS('uti',gpTx(d.i()));const k=UT.id+(d.key?d.key():'');if(UT.h!==k){UT.h=k;$('utp').innerHTML=d.h();$('utp').className=UT.id;requestAnimationFrame(utSize);}if(d.u)d.u();}
 function utSize(){document.documentElement.style.setProperty('--rgh',$('utui').offsetHeight+'px');}
 function utDn(a){const d=UTD[UT.id];if(!UT.on||!d)return;UT.dn=a;if(d.dn)d.dn(a);if(UT.on)utUi();}

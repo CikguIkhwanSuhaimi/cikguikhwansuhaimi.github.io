@@ -130,6 +130,7 @@ undi
 balik
 serbu
 rawat
+semak
 tamat
 simpan
 jaga

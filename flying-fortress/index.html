@@ -558,7 +558,7 @@ body.rdl #frost{opacity:0!important}
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
 (()=>{
-const VER=229,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
+const VER=230,TLB=265;   /* TLB: peluru dalam satu kotak .50 */
 let verT=-1e9;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2422,7 +2422,7 @@ var VOX={st:0,idx:null,buf:{},busy:0};
 const VXR=12000;
 function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/',O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let cx=AC;try{if(O)cx=new O(1,1,VXR);}catch(e){}
   fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx={};const Q=Object.keys(j).filter(k=>TDW||!/_t$/.test(k)).sort((a,b)=>/_/.test(a)-/_/.test(b)),one=()=>{const k=Q.shift();if(!k)return Promise.resolve();return fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>cx.decodeAudioData(b,ok,no))).then(buf=>{const f=buf.getChannelData(0),d=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=f[i];d[i]=v>1?32767:v<-1?-32767:v*32767;}
-      const b=k.replace(/_(x|c|n|t|w|k|b|r)$/,''),P=VOX.buf[b]||(VOX.buf[b]=[]),I=VOX.idx[b]||(VOX.idx[b]={}),n=P.push({d,r:buf.sampleRate})-1;for(const t in j[k])if(!I[t]||b!==k)I[t]=[j[k][t][0],j[k][t][1],n];}).catch(()=>{}).then(one);};return Promise.all([one(),one(),one()]);}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
+      const b=k.replace(/_(x|c|n|t|w|k|b|r|m)$/,''),P=VOX.buf[b]||(VOX.buf[b]=[]),I=VOX.idx[b]||(VOX.idx[b]={}),n=P.push({d,r:buf.sampleRate})-1;for(const t in j[k])if(!I[t]||b!==k)I[t]=[j[k][t][0],j[k][t][1],n];}).catch(()=>{}).then(one);};return Promise.all([one(),one(),one()]);}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
 /* satu ayat = satu penimbal kecil; pulangkan [penimbal, [[mula, lama]..]] */
 function voxClip(sp,L){const P=VOX.buf[sp],r=P[0].r,S=[];let n=0;for(const[o,d,q]of L){const p=P[q||0],a=Math.max(0,Math.floor(o*p.r)),b=Math.min(p.d.length,Math.ceil((o+d)*p.r));S.push([p.d,a,b,n]);n+=b-a+60;}const B=AC.createBuffer(1,Math.max(1,n),r),D=B.getChannelData(0);for(const[d,a,b,m]of S)for(let i=a;i<b;i++)D[m+i-a]=d[i]/32767;return[B,S.map(q=>[q[3]/r,(q[2]-q[1])/r])];}
 const VALIAS=DE?{'Anton':'Pilot','Air-Sea Rescue':'Messerschmitt','Observer':'Karl','Bombardier':'Karl','Navigator':'Karl','Intercom':'Willi','Escort':'Messerschmitt'}:{'Fortress 1':'Pilot','Liberator 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
@@ -3409,7 +3409,7 @@ function ambient(dt){
 const CHAT=['Hank: Anyone else smell burnt coffee, or is that the engines?','Zeke: My feet went numb an hour ago. I am pretty sure they are still attached.','Jack: Down here the world looks like a map somebody forgot to finish.','Walt: Tail is quiet. Too quiet for my liking.','Eddie: Do the veterans ever stop being afraid?','Frank: Plenty of time to think up here. Too much, if you ask me.','Ray: Wind has shifted a little. We are drifting south of the line.','Dan: Intercom check. Everybody still with me?','Pilot: Keep it tight, boys. A loose formation is a dead formation.','Hank: Keep your guns clean and your eyes cleaner.','Zeke: I swear the clouds down there look like mashed potatoes.','Jack: Ball turret is a cold little egg. I am the chick.','Walt: Never thought I would miss rain. Warm rain, on the ground.','Eddie: I wrote my mother a letter last night. Did not send it yet.','Frank: Hold on to something. The air is a little bumpy ahead.','Ray: Landmark below, river bend. We are exactly on course.','Dan: Nothing on the radio but static and prayers.','Hank: We have flown worse. Not much worse, but worse.','Zeke: If I get home, I am eating three breakfasts.','Jack: My toes are going to freeze solid and fall off in my boots.','Walt: Somebody sing something. Anything.','Eddie: The oxygen tastes like rubber today.','Pilot: Engines are singing nicely. Let us keep her that way.','Frank: Beautiful day to ruin somebody else’s afternoon.','Ray: Tailwind is helping us a little. Small mercies.','Hank: Check your oxygen masks. Do not wait until you feel dizzy.','Dan: Heard someone on the radio humming a tune. Sounded like home.','Zeke: Up here the sky is so wide you forget how small we are.','Jack: I saw a flock of birds a minute ago. Birds, at this height?','Walt: A quiet minute is worth a month of ordinary peace.','Pilot: Eyes up, gunners. The quiet ones are the dangerous ones.','Hank: Stay warm, stay sharp, stay alive. In that order.','Frank: The nose gets all the best views. And all the cold.','Ray: Compass is steady. If it is wrong, we are all wrong together.','Dan: My headset is cold against my ears. Feels like ice cubes.','Jack: Funny how quiet it gets when you stop shooting.','Walt: Keep checking your six. Then check it again.','Eddie: I counted the rivets on my window. Twice.','Hank: It is freezing up here. I cannot feel my fingers.','Zeke: Who brought the coffee? Useless now that it is cold.','Eddie: I see something moving at three o’clock... oh, a cloud.','Jack: Ball is quiet. Empty sky below.','Walt: Tail is quiet. Too quiet.','Frank: Checking the map. We are on course.','Eagle: Fortress 1, we are tight in formation. Hold it.','Swallow: Number 3 sounds different. I am watching it.','Falcon: Anyone see Hawk?','Pilot: All stations, stay awake.','Hank: My mother told me not to be a gunner. Should have listened.','Zeke: How long until the target?','Ray: Navigator to crew. Forty minutes to the coast, right on the nose.','Dan: Radio room. Nothing on the net but static and a bit of dance music.','Dan: Base says the weather is closing in behind us. Fine by me.','Zeke: I would give a month of pay for a hot sandwich.','Eddie: Is it always this loud? Or is it just me?','Hank: Easy, kid. Breathe. Scan your sector. That is all it is.','Jack: It is tight down here. My knees have not moved in an hour.','Walt: Count your oxygen. Check your hose. Do it now.','Frank: Bombardier to pilot. Nothing to do but wait for the initial point.','Pilot: Oxygen check. Everybody sound off.','Eddie: Anyone else hear that rattle in the waist?','Zeke: That is just the left gun. It rattles. It always rattles.','Hank: Twenty-five missions. I have lost count of how many I have left.','Ray: Wind is pushing us a little south. I will tell the pilot.','Jack: Sun is on the glass. I can barely see the ground.','Walt: Keep it short. Save the net for contact reports.','Swallow: Fortress 1, you are drifting high. Ease down a bit.','Hawk: Formation is looking good today.','Eagle: Smooth air. Enjoy it while it lasts.','Zeke: Someone owes me a cigarette from last week.','Dan: Fortress to fortress, radio check. Loud and clear.','Pilot: Altitude holding. Keep scanning.','Frank: Visibility is excellent. Good for bombing, good for fighters too.','Eddie: I wrote home before takeoff. Hope the letter gets there.'];
 
 let exBusy=0,exLast=null,bt={},ksT=[],ksOn=0;
-const lineOk=l=>{const m=l.match(/^([A-Za-z]+):/);if(!m)return true;const g=CREW.find(x=>x.name===(DE?deNm(m[1]):m[1]));if(['Pilot','Control','Mustang','Navigator','Bombardier','Intercom'].includes(m[1]))return true;if(WNAMES.includes(m[1]))return true;return !!g&&!g.dead;};
+const lineOk=l=>{const m=l.match(/^([A-Za-z]+):/);if(!m)return true;const g=CREW.find(x=>x.name===(DE?deNm(m[1]):m[1]));if(['Pilot','Control','Mustang','Navigator','Bombardier','Intercom'].includes(m[1]))return true;if(WNAMES.includes(m[1]))return true;return !!g&&!g.dead&&!smOut(CREW.indexOf(g));};
 function exch(arr,gap){if(state!=='play')return;exBusy=performance.now()+arr.reduce((a,l)=>a+(1800+l.length*72),0)+1500;let d=0;const xk=PLN.ex;arr.forEach(l=>{setTimeout(()=>{if(state==='play'&&xk===PLN.ex)radio(l);},d);d+=1800+l.length*72;});}
 const EXCH=[
 ['Eddie: Hank, were you scared the first time?','Hank: Terrified. Anyone who says otherwise is lying.','Eddie: Then what did you do?','Hank: Same as you. Kept my hands busy and my mouth shut.'],
@@ -3620,7 +3620,7 @@ let o2T=60,hyp=0,o2Busy=0,suitOff=0;
 function oat(){return Math.round((JV?28:15)-6.5*Math.max(0,AL)/1000+(weather==='night'?-5:weather==='dawn'?-3:0));}
 function o2Step(dt){
   if(state!=='play'||NET.role==='client'){hyp=0;return;}
-  if(AL>3050){o2T-=dt;if(o2T<=0&&!o2Busy){o2T=rnd(95,150);o2Check();}}
+  if(AL>3050){o2T-=dt;if(o2T<=0&&!o2Busy&&!smCall(dt)){o2T=rnd(95,150);o2Check();}}
   const cold=clamp((-oat()-20)/25,0,1);
   if(hyp>0){hyp=Math.min(1,hyp+dt*.028);if(hyp>=1){hyp=0;$('o2btn').style.display='none';$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},2600);radio('Walt: Gunner is out cold! His hose is iced up. Plugging him into a walk-around bottle!');setTimeout(()=>radio('You: ...I am okay. I am okay. Thanks, Walt.'),3200);}}
   else if(AL>4200&&!TRN.on&&Math.random()<dt*.0011*(.4+cold)){hyp=.05;$('o2btn').style.display='block';radio(pick(['You: Mask feels... funny. Can not get my breath.','You: Something is wrong with my oxygen...']));}
@@ -3628,10 +3628,10 @@ function o2Step(dt){
   if(suitOff>0){suitOff-=dt;if(suitOff<=0){suitOff=0;radio(pick(['Dan: Found the bad plug on your suit. Try it now.','Dan: Swapped your suit lead. You should feel it warming up.']));}}
   {const v=$('view');const f=hyp>0?`brightness(${(1-hyp*.55).toFixed(2)}) saturate(${(1-hyp*.7).toFixed(2)}) blur(${(hyp*1.6).toFixed(1)}px)`:'';if(v.style.filter!==f)v.style.filter=f;}
 }
-function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;let miss=Math.random()<.08?((Math.random()*CREW.length)|0):-1;if(miss>=0&&Math.random()<.75){const L=hdList();if(L.length)miss=pick(L);}if(miss===cur&&!RUT.on)miss=-1;
+function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;const miss=RWT.ov;
   CREW.forEach((g,i)=>{if(i===cur||g.sub&&Math.random()<.2){}const ok=i!==miss;setTimeout(()=>{if(state!=='play'||g.off)return;if(i===cur){radio(`You: ${TNE[i]}, oxygen okay.`);return;}
     if(ok)radio(`${g.name}: ${TNE[i]}, ${pick(['oxygen okay.','okay.','oxygen fine.','check.'])}`);
-    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;if(hdStart(i))return;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
+    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);if(RWT.ov===i){smFound(false);return;}g.ox=14;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
   setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
   if(RUT.on&&RUT.tk&&!ext){hfShoot();return;}
@@ -4608,7 +4608,7 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Coming home: ${RGN.toUpperCase()} must fire the two colors that belong to the hour before you cross your own coast, or your own flak opens up. In formation the lead ship usually does it.</p>
   <p style="font-size:12.5px;line-height:1.5">Holes and equipment: a big splinter can tear a real hole in the skin. Go to a man near it and tap LOOK OUT. At the base, UPGRADES shows each item where it sits on the ship, and it only stops splinters that pass through it. If the ship is lost, her equipment goes with her and the depot pays back half.</p>
   <p style="font-size:12.5px;line-height:1.5">Engines: a hit can cut an oil line. Pick ${EGN.toUpperCase()}, tap ENGINES. Open the cooling flaps, ease the power, and shut an engine down while it still has oil, or its propeller keeps turning and drags the ship. Move fuel away from a leaking tank. If you leave it, he handles it himself.</p>
-  <p style="font-size:12.5px;line-height:1.5">Routine work: a long cold flight needs looking after. ${EGN.toUpperCase()} works the propellers${DE?'':' and clears ice from the carburetors'}${DE?'':', '+RGN.toUpperCase()+' pulls the pins from the bombs before the target'}, and a gunner frees his bolt before the oil freezes. The amber button appears in crew view when it is time. If you leave it, the man does it himself when he has a quiet moment. If nobody does, you will feel it later.</p>
+  <p style="font-size:12.5px;line-height:1.5">Routine work: a long cold flight needs looking after. ${EGN.toUpperCase()} works the propellers${DE?'':' and clears ice from the carburetors'}${DE?'':', '+RGN.toUpperCase()+' pulls the pins from the bombs before the target'} and a gunner frees his bolt before the oil freezes. The engines never drink the same amount, so the fuel has to be evened out between the wings (ENGINES, TO LEFT or TO RIGHT). ${CREW[5].name.toUpperCase()} levels the bombsight on the way in and calls everybody for the oxygen check: a frozen mask gives no warning. Gunners look for crooked rounds in their ammunition. The amber button appears in crew view when it is time. If you leave it, the man does it himself when he has a quiet moment. If nobody does, you will feel it later.</p>
   <p style="font-size:12.5px;line-height:1.5">Fighter warnings: every attack is planned before it comes. When the radio operator reads the warning, the crew mans the guns, the barrels turn to that side and the clock shows how many minutes are left. When he misses it, they come without a word.</p>
   <p style="font-size:12.5px;line-height:1.5">First aid: when a man is hit, go to the man who runs to him and tap HELP HIM. A quick, tight bandage sends him home from hospital sooner.</p>
   <p style="font-size:12.5px;line-height:1.5">Formation: from ${OBL.toUpperCase()}, tap REPORT when a ship near you is in trouble. The lead slows down more often for a ship he knows about. Wrong reports cost you his trust.</p>
@@ -8213,7 +8213,7 @@ const RUTA=DE?[
  {k:0,nm:'HANK',job:'ENGINEER',full:'FLIGHT ENGINEER',f:[-.2,-.2,-.2,-.2,-.2,-.2],p:[[0,.76,-6.80],[.12,.74,-6.50],[.18,.70,-6.10],[.09,.76,-5.40],[-.11,.90,-4.76],[.02,.46,-4.32]],by:{ck:0},s:{ck:0,aux:4,bay:5},
   T:[['ck','Reading the engine gauges',[[[0,.32,-7.75],2.8,'grip',[.24,.40,-6.86]],[[-4,.5,-9.2],2.2,'grip',[.24,.40,-6.86]],[[4,.5,-9.2],2.2,'grip',[.24,.40,-6.86]],[[.03,.27,-7.42],2.4,'knob',[.025,.290,-7.42]]],'Hank: Engines are running warm but steady.'],
      ['ck','Calling out speed with the pilots',[[[-.19,.27,-7.93],2.0],[[-.3,.80,-9],2.6],[[.19,.27,-7.93],1.6]],'Hank: Oxygen is good up front. Everybody stay on your masks.'],
-     ['aux','Moving the fuel transfer valves',[[[-.47,.20,-4.62],4.2,'val',[-.47,.215,-4.62],0,0],[[-.50,.05,-4.97],2.2,'val',[-.47,.215,-4.62],0,0],[[-.47,.20,-4.82],3.4,'val',[-.47,.215,-4.82],0,1]],'Hank: Fuel looks even on all four. Moving the transfer valves.'],
+     ['aux','Checking the fuel valves',[[[-.47,.20,-4.62],4.2,'val',[-.47,.215,-4.62],0,0],[[-.50,.05,-4.97],2.2,'val',[-.47,.215,-4.62],0,0],[[-.47,.20,-4.82],3.4,'val',[-.47,.215,-4.82],0,1]],'Hank: Fuel looks even on both sides. The valves stay shut.'],
      ['bay','Checking the bomb bay',[[[.40,.05,-3.2],4.0,'torch',[-.275,.30,-4.20]],[[-.40,-.05,-3.2],4.0,'torch',[-.275,.30,-4.20]]],'Dan: Racks look good. All bombs secure.']]},
  {k:5,nm:'FRANK',job:'BOMBARDIER',full:'BOMBARDIER',f:[-.72,-.72,-.72,-.72],p:[[0,.08,-9.74],[.08,.17,-9.50],[.31,.22,-9.40],[.24,.24,-9.08]],by:{map:1.15},s:{sight:0,seat:1,map:3},
   T:[['seat','Studying the ground',[[[0,-.5,-12],2.6],[[-2,-1.4,-12],2.2],[[2,-1.4,-12],2.2]],'Frank: Visibility is good. I can follow the river.'],
@@ -9270,7 +9270,7 @@ function kjHands(R,ac,q,dt){if(!KJ.ok)return false;if(DKH[ac])return dkHands(R,a
   if(ac==='count'){const L=q[6],n=L.length,e=q[1]/n,i=Math.min(n-1,Math.floor(g/e)),u=(g-i*e)/e,a=L[Math.max(0,i-1)],b=L[i],m=i?kjS(0,.42,u):1;_kjM.set(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m);_kjM.x-=Math.sign(_kjM.x)*.05*Math.sin(Math.PI*kjS(0,.45,u));R.nt.set(b[0],b[1],b[2]);if(R.ci!==i){R.ci=i;if(pov)noiseBurst(.03,'bandpass',1500,900,.05);}return 1;}
   if(ac==='torch'){const s=Math.sin(g*1.5),f=q[0],e=R.eye;R.nt.set(f[0],f[1]+.16*Math.cos(g*1.1),f[2]+.30*s);_kjM.set(H[0],H[1],H[2]);_kjC.copy(R.nt).sub(e).normalize();_kjA.set(_kjC.z,0,-_kjC.x).normalize();_kjO.copy(e).addScaledVector(_kjC,.30).addScaledVector(_kjA,.15);_kjO.y-=.20;R.tch=KRON.t;return true;}
   if(ac==='belt'){const b=KJ.B[k];if(!b)return false;b.t=KRON.t;const mx=(b.hx+b.fx)/2,zm=(b.z[0]+b.z[1])/2,zO=k===2?b.z[1]-.03:b.z[0]+.03,zM=k===2?b.z[0]+.07:b.z[1]-.07,w=b.fx-b.hx,sg=Math.sign(w);
-    if(g<.15){b.bad=Math.random()<.4?1:0;b.bi=-1;b.off=b.bad?.020:0;}
+    if(g<.15){b.bad=UT.on&&UT.id==='lnk'?+RWT.ls.some(Boolean):smBad(k,.4);b.bi=-1;b.off=b.bad?.020:0;}
     b.aT=kjS(1.0,2.0,g)*(1-kjS(9.0,9.8,g))*1.72;b.a=b.aT;
     const lx=b.hx+w*Math.cos(b.a),ly=b.y+Math.abs(w)*Math.sin(b.a);
     /* tangan kedua: tepi tutup -> bibir peti -> peluru senget -> tepi tutup */
@@ -9284,17 +9284,17 @@ function kjHands(R,ac,q,dt){if(!KJ.ok)return false;if(DKH[ac])return dkHands(R,a
     b.on=g>2.35&&g<7.85;if(g>5.2&&g<6.2)b.off=(b.bad?.020:0)*(1-kjS(5.55,5.75,g));
     R.nt.copy(g<2?_kjA.set(lx,ly,zm):g<7.9?(g>3.1&&g<7?_kjA.set(b.P.x-rx,b.P.y-.02,b.P.z-rz):_kjM):g<9.2?_kjA.set(mx,b.y,zm):_kjA.set(lx,ly,zm));
     snd(1,1.15,()=>noiseBurst(.35,'bandpass',500,260,.09));snd(2,2.6,()=>kjRat(5));snd(4,3.3,()=>kjRat(4));snd(8,5.6,()=>{sfxClunk(b.bad?.16:.07);});snd(16,7.2,()=>kjRat(6));snd(32,9.75,()=>sfxClunk(.35));snd(128,10.15,()=>sfxClunk(.12));
-    if(g>6.2&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(state==='play')rutSay(kjSay(k,b.bad),pov?6:120);}return true;}
+    if(g>6.2&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(!(UT.on&&UT.id==='lnk')&&!RWT.lb[k]||!pov||R.cur!==RWT.tl?.[1])smLk0(k);if(state==='play')rutSay(kjSay(k,b.bad),pov?6:120);}return true;}
   if(ac==='susur'){const u=.10+.44*kjS(.3,2.6,g);if(!tlAt(k,u,_kjM))return false;_kjM.y+=.012;R.nt.copy(_kjM);snd(1,.6,()=>kjRat(3));snd(2,1.5,()=>kjRat(4));return 1;}
   if(ac==='drum'){const d=KJ.D[k];if(!d)return false;d.t=KRON.t;const I=kjIns(R,d.c.x,0,d.c.z,.37,.19);I.x=clamp(I.x,-.56,.56);const o=_kjP.copy(d.c);o.x-=d.s*.17;const p=d.q=d.q||new THREE.Vector3();
-    if(g<.15)d.bad=Math.random()<.35;
+    if(g<.15)d.bad=UT.on&&UT.id==='lnk'?+RWT.ls.some(Boolean):smBad(k,.35);
     if(g<1.1)p.copy(d.c);else if(g<1.7)kjL(p,d.c,o,kjS(1.1,1.7,g));else if(g<6.9)kjL(p,o,I,kjS(1.7,2.6,g));else if(g<7.9)kjL(p,I,o,kjS(6.9,7.9,g));else kjL(p,o,d.c,kjS(7.9,8.5,g));
     const sk=kjS(4.2,4.4,g)*(1-kjS(5.2,5.4,g));p.y+=.018*sk*Math.sin(g*21);
     d.r=kjS(1.7,2.6,g)*(1-kjS(6.9,7.9,g));d.w=d.r*Math.PI/2;d.o=d.r*.8*Math.sin((g-2.7)*2.1)*kjS(2.7,3.0,g)*(1-kjS(3.9,4.2,g));
     const f=g>1.0&&g<8.6;_kjM.copy(p);_kjM.y+=.070;_kjM.x-=d.s*.012;_kjO.copy(p);_kjO.x-=d.s*.086;_kjO.y-=.012;{const h=q[4]===1?-1:1;_kjC.copy(p);_kjC.z-=.112;_kjC.y-=.018;_kjM.lerp(_kjC,d.r*(h*d.s<0?1:1));_kjC.z+=.224;_kjO.lerp(_kjC,d.r);}
     const ta=kjS(5.4,5.7,g)*(1-kjS(6.4,6.8,g));if(ta>0){_kjC.copy(p);_kjC.x-=d.s*.030;_kjC.y+=.075+.035*Math.abs(Math.cos((g-5.7)*7));_kjO.lerp(_kjC,ta);}
     d.on=f;R.nt.copy(p);snd(1,1.1,()=>sfxClunk(.12));snd(2,4.35,()=>kjRat(7));snd(4,5.75,()=>sfxClunk(.10));snd(8,6.2,()=>sfxClunk(.10));snd(16,8.45,()=>sfxClunk(.28));
-    if(g>6.4&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(state==='play')rutSay(kjSay(k,d.bad),pov?6:120);}return true;}
+    if(g>6.4&&!(R.ks&64)){R.ks|=64;const s=STN[k];if(s)s.ck=mt;if(!(UT.on&&UT.id==='lnk')&&!RWT.lb[k]||!pov||R.cur!==RWT.tl?.[1])smLk0(k);if(state==='play')rutSay(kjSay(k,d.bad),pov?6:120);}return true;}
   return false;}
 function kjRat(n){for(let i=0;i<n;i++)setTimeout(()=>noiseBurst(.025,'bandpass',3400+Math.random()*1500,2200,.05),i*55+Math.random()*30);}
 /* tangan sudah diselesaikan: letak barang pada tapak tangan sebenar */
@@ -11157,7 +11157,7 @@ const bsCan=()=>state==='play'&&rstate==='bomb'&&!bombDropped&&!BS.on&&!BS.wait&
 /* balistik yang sama dengan updateBombs: masa jatuh dan berapa jauh bom ketinggalan di belakang kapal */
 function bsFall(){const key=Math.round(ground.position.y/20);if(BS.fk===key)return BS.f;let y=-.4,z=0,vy=0,vz=0,t=0;const h=1/30,g=ground.position.y+120;while(y>g&&t<60){t+=h;vy-=(9.8+18.2*clamp((t-1.2)/1.6,0,1))*h;if(t>.6)vz+=2.5*h;y+=vy*h;z+=vz*h;}BS.fk=key;return BS.f={t,z:z+(DE?-4.4:-3.2)};}
 /* mula bomb run: sasaran jarang tepat di hadapan; ketua kumpulan (AI atau pemain) membelokkan formasi ke arahnya */
-function bsBegin(){BS.seen=false;Object.assign(BS,{on:false,wait:false,use:false,done:false,oth:false,rt:BOMB_DROP,res:null,pend:null,said:false,hit:[],fk:null,miss:0});BS.x=rnd(110,300)*(Math.random()<.5?-1:1);BS.wd=windX*.55;BS.vx=BS.wd;BS.lx=rnd(-1,1)*18;BS.G=bsAI();}
+function bsBegin(){BS.seen=false;Object.assign(BS,{on:false,wait:false,use:false,done:false,oth:false,rt:BOMB_DROP,res:null,pend:null,said:false,hit:[],fk:null,miss:0});BS.x=rnd(110,300)*(Math.random()<.5?-1:1);const sml=smBomb();BS.wd=windX*.55+(sml?rnd(5,8)*(Math.random()<.5?-1:1):0);BS.vx=BS.wd;BS.lx=rnd(-1,1)*18;BS.G=bsAI();if(sml)BS.G=Math.max(20,BS.G-13);if(!TRN.on&&smHv())BS.G=Math.max(20,BS.G-5);}
 /* ketepatan bombardier AI: kerosakan, kehilangan, goncangan, angin, dan kemahirannya sendiri (Lt. asal = 0) */
 function bsAI(){const bs=bsT?bsA/bsT:0,c=CREW[BSK],sk=c&&c.sk?((bsMan()?c.sk.lead:.15)-.5)*16:0;let p=Math.round(clamp(92-(100-P.hp)*.45-stats.lost*6-bs*26-Math.abs(windX)*.6+sk+rnd(-4,4),30,98));
   if(mis&&mis.slot==='lead'&&mis.pos==='lead')p=Math.min(98,p+5);if(mis&&mis.radar)p=Math.round(p*.45);if(tgtG&&tgtG.userData.smk)p=Math.round(p*.82);return p;}
@@ -11435,7 +11435,7 @@ $('jobc').addEventListener('click',()=>{const i=RUTA.findIndex(a=>a.k===JB.k);if
    Tiada skrip: juruterbang komputer ikut kemahiran dan masa tindak balas orangnya; pemain di panel membuat kerja yang sama dengan tangan yang sama. */
 const juSkill=()=>{const c=crw(EGK);return clamp(trS('eng')+.35+.55*((c.sk&&c.sk.lead)||.5)+.1*(1-((c.sk&&c.sk.nerve)||.5)),0,1)*(c.hurt?.7:1);};
 const juLbl=i=>DE?(i<2?'LEFT':'RIGHT'):String(i+1),juNm=i=>DE?(i<2?'left engine':'right engine'):'number '+(i+1),juS=i=>i<2?0:1;
-function juReset(){for(const k of['h'])JU[k].fill(.3);JU.ol.fill(1);for(const k of['lk','fl','ft','sv','wm','bn','dry'])JU[k].fill(0);JU.pw.fill(1);JU.tk=[1,1];JU.cap=1;JU.xf=JU.xa=0;JU.ts=[0,0];JU.r={};JU.q=null;JU.sy={};JU.n={};JU.wk=null;JU.fc=undefined;if(JU.on)juOff();}
+function juReset(){for(const k of['h'])JU[k].fill(.3);JU.ol.fill(1);for(const k of['lk','fl','ft','sv','wm','bn','dry'])JU[k].fill(0);JU.pw.fill(1);JU.tk=[1,1];JU.cap=1;JU.ub=rnd(.09,.16)*(Math.random()<.5?-1:1);JU.uf=0;JU.xf=JU.xa=0;JU.ts=[0,0];JU.r={};JU.q=null;JU.sy={};JU.n={};JU.wk=null;JU.fc=undefined;if(JU.on)juOff();}
 /* kuasa sebenar kapal: enjin hidup, kuasa diturunkan, penyejuk terbuka, kipas mati yang masih berpusing */
 function juPow(T){if(!T.isPlayer)return T.e.filter(v=>v>0).length;let p=0;for(let i=0;i<4;i++){const j=DE?i&2:i;p+=T.e[i]>0?JU.pw[j]-JU.fl[j]*.03-rwPow(j):-(JU.wm[j]?.16:.02);}return Math.max(0,p*(EB.slow?.58:1));}
 const juSay=(m,g)=>{if(state!=='play'||crw(EGK).dead||mt-JU.say<(g||7))return;JU.say=mt;radio(EGR+': '+m);};
@@ -11443,9 +11443,9 @@ const juSay=(m,g)=>{if(state!=='play'||crw(EGK).dead||mt-JU.say<(g||7))return;JU
 function juHit(i,amt){if(P.e[i]<=0||NET.role==='client'||TRN.on)return;if(Math.random()<.11*Math.min(2.2,amt/3)){const q=Math.random()<.4?rnd(.0012,.0025):rnd(.0035,.0085);if(!JU.lk[i]){JU.sy['o'+i]=mt+rnd(4,9);}JU.lk[i]=Math.min(.014,JU.lk[i]+q);}}
 /* ---- bahan api: setiap sayap ada tangkinya sendiri; fuel = purata kedua-duanya ---- */
 function juFuel(burn,dtf){const L=(P.e[0]>0)+(P.e[1]>0),R=(P.e[2]>0)+(P.e[3]>0),n=Math.max(1,L+R),k=JU.tk;if(JU.fc===undefined||Math.abs(JU.fc-fuel)>1e-5){const c=JU.fc===undefined||k[0]+k[1]<=0?1:0;if(c)k[0]=k[1]=fuel;else{const s=fuel*2/(k[0]+k[1]);k[0]*=s;k[1]*=s;}JU.cap=Math.max(1,k[0],k[1]);}
-  let b=[2*burn*L/n,2*burn*R/n];for(let s=0;s<2;s++){if(k[s]<b[s]&&JU.xa){b[1-s]+=b[s]-k[s];b[s]=k[s];}}   /* injap silang terbuka: enjin boleh minum dari tangki sebelah */
+  const ub=TRN.on||NET.role?0:JU.ub||0,hv=smHv()?1.05:1;let b=[2*burn*L/n*(1+ub)*hv,2*burn*R/n*(1-ub)*hv];for(let s=0;s<2;s++){if(k[s]<b[s]&&JU.xa){b[1-s]+=b[s]-k[s];b[s]=k[s];}}   /* injap silang terbuka: enjin boleh minum dari tangki sebelah */
   for(let s=0;s<2;s++){k[s]=Math.max(0,k[s]-b[s]);if(P.leak[s])k[s]=Math.max(0,k[s]-.0018*dtf);}
-  if(JU.xa){const f=JU.xa<0?1:0,t=1-f,m=Math.min(.0065*dtf,k[f],JU.cap-k[t]);if(m>0){k[f]-=m;k[t]+=m;}}
+  if(JU.xa){const f=JU.xa<0?1:0,t=1-f,m=Math.min((P.leak[0]||P.leak[1]||TRN.on?.0065:.078)*dtf,k[f],JU.cap-k[t],P.leak[0]||P.leak[1]?9:Math.max(0,(k[f]-k[t])/2));if(m>0){k[f]-=m;k[t]+=m;}}
   fuel=(k[0]+k[1])/2;JU.fc=fuel;}
 /* ---- tindakan sebenar (dipanggil selepas tangannya sampai) ---- */
 const juPair=(a,i,v)=>{a[i]=v;if(DE)a[i+1]=v;};
@@ -11459,7 +11459,7 @@ function juDo(a,i){
     let ct=0,wy=0;if(P.e[i]>0){wy=JU.h[i]>.72||P.fire[i]||P.e[i]<50;JU.sv[i]=P.e[i];juKill(i);ct=1;tlAdd(`${ENGU(i)} shut down`);}JU.ft[i]=1;if(ct)plnCut(i,wy);sfxClunk(.5);
     if(rwFea()&&JU.ol[i]>=.10){JU.wm[i]=1;JU.wf=1;JU.msg='The oil in the propeller is frozen stiff. It will not stop.';JU.mt=6;juSay('It will not feather. The oil in the propeller is too cold.',0);czHit('prx',false,'Nobody worked the propellers in the cold','The dead propeller would not stop and drags us back');return;}JU.wf=0;if(JU.ol[i]<.10){JU.wm[i]=1;JU.msg='No oil left. The propeller keeps turning and drags us.';JU.mt=6;juSay('No oil left. The propeller will not feather.',0);}else{JU.wm[i]=0;juSay(DE?'Shutting down the '+juNm(i)+'.':'Shutting down number '+(i+1)+'.',4);}return;}
   if(a==='bt'){if(!P.fire[i])return;juBottle(i,true);return;}
-  if(a==='xf'){JU.xa=JU.xf=i;sfxClunk(.4);if(i)juSay(i<0?'Moving fuel to the left side.':'Moving fuel to the right side.',5);return;}}
+  if(a==='xf'){const me=JU.on&&!TRN.on,d=Math.abs(smDif());if(i&&d>.05&&!P.leak[0]&&!P.leak[1])JU.uf=me?1:0;if(!i&&JU.uf&&d<.02){JU.uf=0;czHit('bal',true,'You kept the fuel even','Both wings weigh the same and she is easy to hold');}JU.xa=JU.xf=i;sfxClunk(.4);if(i)juSay(i<0?'Moving fuel to the left side.':'Moving fuel to the right side.',5);return;}}
 /* pemadam: enjin yang dimatikan dahulu (tiada minyak api mengalir) jauh lebih senang dipadamkan */
 function juBottle(i,me){const off=P.e[i]<=0,p=me?(off?.90:.48):(crw(EGK).dead?.45:.44+.34*juSkill());P.fireT[i]=99;
   if(me&&JU.bc[i]>=1+(P.xb||0)){JU.msg='No bottles left for that engine.';JU.mt=5;P.fireT[i]=Math.min(P.fireT[i],3);return;}
@@ -11492,12 +11492,13 @@ function juIssues(){const O=[],live=EGI.filter(i=>P.e[i]>0).length;
     if(JU.ft[i]&&JU.dry[i]&&(JU.tk[juS(i)]>.01||JU.xa))O.push(['r'+i,'ft',i,'',10]);}
   for(let s=0;s<2;s++){const w=s?1:-1;if(P.leak[s]&&JU.tk[s]>.015&&JU.xa!==-w&&JU.tk[1-s]<JU.cap-.02)O.push(['l'+s,'xf',-w,'FUEL TANK LEAKING',1]);
     if(JU.tk[s]<.02&&JU.tk[1-s]>.04&&JU.xa!==w)O.push(['e'+s,'xf',w,(s?'RIGHT':'LEFT')+' TANK IS DRY',1]);}
-  if(JU.xa&&!P.leak[0]&&!P.leak[1]&&Math.abs(JU.tk[0]-JU.tk[1])<.01)O.push(['z','xf',0,'',12]);
+  if(JU.xa&&!P.leak[0]&&!P.leak[1]&&Math.abs(JU.tk[0]-JU.tk[1])<.01)O.push(['z','xf',0,'FUEL IS EVEN',9.5]);
+  if(!JU.xa&&!P.leak[0]&&!P.leak[1]&&Math.min(...JU.tk)>=.02&&Math.abs(smDif())>.05)O.push(['u','xf',smDif()>0?1:-1,'FUEL UNEVEN',8]);
   return O.sort((a,b)=>a[4]-b[4]);}
 /* kru komputer: sedar, bertindak balas, pergi ke tempatnya, baru buat. Kalau dia di senapang, juruterbang buat dengan lebih lambat */
 function juBrain(dt){const L=juIssues(),ids=new Set(L.map(q=>q[0]));for(const k in JU.r)if(!ids.has(k))delete JU.r[k];JU.is=L;if(JU.on||TRN.on){JU.wk=null;return;}
   const c=crw(EGK),sk=juSkill(),R=hdBrain(EGK),bz=c.dead?2.6:R&&R.gun||HELP&&HELP.k===EGK?1.9:1;
-  for(const q of L){if(!q[1]||q[1]==='fire')continue;let t=JU.r[q[0]];if(t===undefined){t=JU.r[q[0]]=(q[4]>9?rnd(9,16):rnd(5,9)+9*(1-sk))*bz;}
+  for(const q of L){if(!q[1]||q[1]==='fire')continue;let t=JU.r[q[0]];if(t===undefined){t=JU.r[q[0]]=(q[0]==='z'?rnd(2,5):q[0]==='u'?(RUT.on&&RUT.k===EGK?rnd(45,70):rnd(20,60)*(1.6-sk)):q[4]>9?rnd(9,16):rnd(5,9)+9*(1-sk))*bz;}
     JU.r[q[0]]=t-dt;if(t<3.4&&t>0&&bz===1&&!JU.wk){JU.wk={a:q[1],id:q[0],t:0};if(R&&!R.gun)rutNext(R);}
     if(t-dt<=0){delete JU.r[q[0]];if(q[1]==='fl'&&!JU.fl[q[2]])juSay(ENGN(q[2])+' is running hot. Opening her up.',12);juDo(q[1],q[2]);JU.wk=null;if(R&&!R.gun)R.lt=1e4;break;}}
   if(JU.wk&&!ids.has(JU.wk.id))JU.wk=null;}
@@ -11526,9 +11527,9 @@ function juStep(dt){const b=$('egbtn'),v=juCan()?'block':'none';if(b.style.displ
   if(JU.q&&juAt()){JU.q.t+=dt;if(JU.q.t>(JU.q.a==='xf'?1.5:.75)){const q=JU.q;JU.q=null;juDo(q.a,q.i);}}
   if((JU.fr=(JU.fr||0)+1)%3===0)juUi();if(JU.fr%15===1)juSize();}
 /* ---- rupa panel ---- */
-function juHint(){if(JU.msg)return JU.msg;if(JU.q&&!juAt())return JU.q.a==='xf'?'Walking to the fuel valves...':'Walking back to the engine controls...';const q=(JU.is||[]).find(q=>q[4]<11);if(!q)return'All engines are running well.';const i=q[2],E=DE?(i<2?'The left engine':'The right engine'):'Engine '+(i+1);
+function juHint(){if(JU.msg)return JU.msg;if(JU.q&&!juAt())return JU.q.a==='xf'?'Walking to the fuel valves...':'Walking back to the engine controls...';const q=(JU.is||[]).find(q=>q[4]<11);if(!q)return JU.xa&&!P.leak[0]&&!P.leak[1]?'Fuel is going across. Watch the two tanks.':'All engines are running well.';const i=q[2],E=DE?(i<2?'The left engine':'The right engine'):'Engine '+(i+1);
   if(q[1]==='fire')return P.e[i]>0?E+' is on fire. Shut it down, then use the bottle.':E+' is on fire. Use the bottle now.';if(q[1]==='ft')return ebRun(i)?'The propeller is slower now. Keep trying to stop it.':P.e[i]>0?E+' is almost out of oil. Shut it down while the propeller can still be stopped.':JU.dry[i]?E+' has fuel again. Start it.':E+' is dead. Shut it down to stop the propeller.';if(q[0][0]==='o')return E+' is losing oil. Less power makes it last longer.';
-  if(q[1]==='sl')return E+' has a runaway propeller. Slow the ship down, then stop it.';if(q[1]==='fl')return E+' is hot. Open its cooling flaps.';if(q[1]==='pw')return E+' is still hot. Take some power off.';if(q[0][0]==='l')return(q[2]>0?'The left':'The right')+' tank is leaking. Move the fuel to the other side.';if(q[0][0]==='e')return(q[2]<0?'The left':'The right')+' tank is dry. Send it some fuel.';return'';}
+  if(q[1]==='sl')return E+' has a runaway propeller. Slow the ship down, then stop it.';if(q[1]==='fl')return E+' is hot. Open its cooling flaps.';if(q[1]==='pw')return E+' is still hot. Take some power off.';if(q[0][0]==='l')return(q[2]>0?'The left':'The right')+' tank is leaking. Move the fuel to the other side.';if(q[0]==='u')return(q[2]>0?'The left':'The right')+' side is heavier. Send fuel across until both are even.';if(q[0]==='z')return'Both sides are even. Shut the valves.';if(q[0][0]==='e')return(q[2]<0?'The left':'The right')+' tank is dry. Send it some fuel.';return'';}
 function juUi(){const s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;},i=JU.sel,on=P.e[i]>0,bz=!!JU.q;s('egn',DE?(i<2?'LEFT ENGINE':'RIGHT ENGINE'):'ENGINE '+(i+1));s('egi',juHint());
   const B=(id,t,sub,dis,cl)=>{const e=$(id),h=`<b>${t}</b><i>${sub}</i>`;if(e._h!==h){e._h=h;e.innerHTML=h;}if(e.disabled!==!!dis)e.disabled=!!dis;if(e.className!==(cl||''))e.className=cl||'';};
   B('egf','COOLING',JU.fl[i]>.5?'Open':'Closed',!on&&!JU.ft[i],JU.fl[i]>.5?'on':'');const rw=ebRun(i),gn=ebGone(P,i);if(rw)B('egp',EB.slow?'SPEED UP':'SLOW DOWN',EB.slow?'Ship is slow':'Whole ship',false,EB.slow?'on':'hot');else B('egp','POWER',JU.pw[i]<1?'Eased':'Full',!on,JU.pw[i]<1?'on':'');B('egs',on?'SHUT DOWN':rw?'STOP PROP':JU.ft[i]?'START':'SHUT DOWN',on?'Running':gn?'Propeller gone':rw?'Running away':JU.wm[i]?'Propeller loose':'Stopped',gn,!on&&JU.ft[i]&&!JU.wm[i]?'on':'');B('ege','FIRE BOTTLE',P.fire[i]?'ON FIRE':'Ready',!P.fire[i],P.fire[i]?'hot':'');
@@ -11880,10 +11881,10 @@ function pilUi(F,w){F=F||pilFoe();w=w||pilWork(PIL.id);const e=$('ftg'),k=RUT.k,
 const TRW=DE?{g:'Willi',c:'Hans',b:'Karl',w:2,wn:'HANS',wt:'BEAM L',al:3}:{g:'Hank',c:'Zeke',b:'Frank',w:2,wn:'ZEKE',wt:'WST L',al:1};
 const TRC=[
   {k:'gun',n:'GUNNERY',d:'Aim, fire in bursts, lead a moving target, clear a jam. Ends with live fighters.'},
-  {k:'crew',n:'CREW AND GUNS',d:'Move between the crew, take over a gun, use the sight, hand it back, free a frozen gun.'},
+  {k:'crew',n:'CREW AND GUNS',d:'Move between the crew, take over a gun, use the sight, hand it back, free a frozen gun, check ammunition, oxygen and the bombsight.'},
   {k:'radio',n:'RADIO OPERATOR',d:'Tune in a station, copy Morse, send your own'+(DE?'':', pull the bomb pins')+'. Then one signal alone.'},
   {k:'nav',n:'NAVIGATOR',d:'Find yourself with two radio stations, draw a new heading. Then once alone.'},
-  {k:'eng',n:'ENGINEER',d:'Cool a hot engine, save fuel from a leak, stop an engine, fight a fire, keep the propellers and carburetors free. Then two at once.'},
+  {k:'eng',n:'ENGINEER',d:'Cool a hot engine, save fuel from a leak, keep both wings even, stop an engine, fight a fire, keep the propellers and carburetors free. Then two at once.'},
   {k:'med',n:'FIRST AID',d:'Stop the bleeding, bandage, tie it off, get him breathing. Then one man alone.'},
   {k:'obs',n:'FORMATION OBSERVER',d:'Watch the ships around us, report who is in trouble, count chutes. Then once alone.'},
   {k:'ditch',n:'WATER LANDING',d:'Lighten the ship, brace, get everybody out, find the rescue '+(JV?'plane':'boat')+'.'},
@@ -11942,6 +11943,9 @@ function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
     {t:'HIT THE SLEEVE',x:'Through the sight: put 5 rounds into the striped target.',v:C+'Steady. Let it come to you.',s(){T.h=0;T.f0=stats.shots;trPlace(Math.PI/2,.05,170);},u(){return T.h/5;}},
     {t:'GIVE IT BACK',x:'Tap RELEASE GUN. He takes over and shoots for himself.',hi:()=>$('hfrel'),v:C+'Thanks. I have her from here.',s(){},u(){return RUT.on&&!RUT.tk?1:0;}},
     {t:'STIFF GUN',x:'The oil in the gun freezes when nobody fires it. Tap WORK THE BOLT, pull the handle all the way back, three times.',hi:()=>UT.on?$('utp').querySelector('.utg'):$('utbtn'),v:C+'It is so cold that the oil gets hard. Work the bolt, or she jams on the first shot.',s(){if(UT.on)utOff();rwtReset();TRN.rw='blt';if(RUT.k!==2||!RUT.on)rutStart(RUTA.findIndex(q=>q.k===2));T.n=RWT.ok||0;},u(){return(RWT.ok||0)>T.n?1:.1+.85*RWT.gn/3;}},
+    {t:'CROOKED ROUND',x:'Tap '+UTD.lnk.b+'. Two rounds sit crooked. Tap them, then CLOSE IT UP.',hi:()=>UT.on?RWT.ls.some(Boolean)?null:$('utp').querySelector('.utg'):$('utbtn'),v:C+'One crooked round stops the whole gun. Find it before the fighters come.',s(){if(UT.on)utOff();TRN.rw='lnk';if(RUT.k!==2||!RUT.on)rutStart(RUTA.findIndex(q=>q.k===2));T.n=RWT.ok||0;},u(){return(RWT.ok||0)>T.n?1:UT.on?.3+.3*(2-RWT.ls.filter(Boolean).length):.05;}},
+    {t:'OXYGEN CHECK',x:'You are '+TRW.b+' now, up in the nose. Tap OXYGEN CHECK and call every man. One of them will not answer.',hi:()=>UT.on?$('utp').querySelector('.bad'):$('utbtn'),v:'Frank: Cold air freezes the masks, and a man does not feel it. So you have to ask him.',s(){if(UT.on)utOff();TRN.rw='oxc';rutStart(RUTA.findIndex(q=>q.k===5));RWT.ov=3;RWT.ot=9;T.n=RWT.ok||0;},u(){return(RWT.ok||0)>T.n?1:.05+.9*RWT.on.filter(v=>v===2).length/Math.max(1,smNm().length);}},
+    {t:'LEVEL THE SIGHT',x:'Tap LEVEL THE SIGHT. Hold the arrows until both bubbles stay in the middle.',hi:()=>UT.on?null:$('utbtn'),v:'Frank: The sight has two bubbles. Get both in the middle, or the bombs fall beside the target.',s(){if(UT.on)utOff();TRN.rw='lvl';if(RUT.k!==5||!RUT.on)rutStart(RUTA.findIndex(q=>q.k===5));RWT.ov=-1;RWT.lv=0;RWT.lx=.6;RWT.ly=-.6;T.n=RWT.ok||0;},u(){return(RWT.ok||0)>T.n?1:.05+.4*(1-Math.max(Math.abs(RWT.lx),Math.abs(RWT.ly)))+.2*RWT.ld;}},
     {t:'LOOK OUTSIDE',x:'Tap COCKPIT, then EXTERIOR.',hi:()=>T.n&1?$('extbtn'):$('tlview'),v:C+'Have a look around. We will keep watch.',s(){TRN.rw='';if(UT.on)utOff();T.n=0;},u(){if(!RUT.on&&ckView)T.n|=1;if(ext&&T.n&1)T.n|=2;return T.n===3?1:T.n?.5:0;}},
     {t:'BACK TO THE GUN',x:'Tap GUNNER. That is where you fight.',hi:()=>$('sgun'),v:C+'That is all. You know the ship now.',ex:1,s(){T.sc=3;},u(){return !RUT.on&&!ext&&!ckView&&!walk?1:0;}}];
   if(c==='nav'){const N=NVN+': ',bk=()=>{if(!NV.on)trnGo(0);},put=()=>{NV.off=(Math.random()<.5?-1:1)*rnd(6,11);NV.oe=0;NV.sf=Math.max(0,rs-60);};return[
@@ -11954,6 +11958,7 @@ function trnSteps(c){const G=TRW.g+': ',C=TRW.c+': ',B=TRW.b+': ',T=TRN;
     {t:'THE ENGINES',x:'You are '+EGN+' now. Tap ENGINES.',hi:()=>$('egbtn'),v:E+'These engines get us home. Come and look after them.',s(){if(!T.back)ok();T.back=0;if(RUT.k!==EGK||!RUT.on)rutStart(RUTA.findIndex(q=>q.k===EGK));},u(){return JU.on?1:0;}},
     {t:'TOO HOT',x:'The needle of '+nA+' is going into the red. Tap that gauge, then COOLING.',hi:()=>JU.sel===a?$('egf'):$('egd').lastChild,v:E+'She is running hot. Give her some air.',s(){ok();JU.h[a]=.86;P.e[a]=48;JU.ol[a]=.8;},u(){bk();return JU.fl[a]&&JU.h[a]<.70?1:JU.fl[a]?.5+.4*clamp((.86-JU.h[a])/.16,0,1):JU.sel===a?.2:0;}},
     {t:'LEAKING TANK',x:'The left tank is leaking. Tap TO RIGHT to move the fuel. '+EGN+' has to walk to the valves.',hi:()=>JU.xa>0?null:$('egr'),v:E+'We are losing fuel on the left. Get it over to the other side.',s(){ok();JU.tk=[.25,.6];fuel=JU.fc=.425;P.leak[0]=true;T.w=0;},u(dt){bk();if(JU.xa>0){T.w+=dt;const m=Math.min(.02*dt,JU.tk[0]);JU.tk[0]-=m;JU.tk[1]+=m;T.no='Good. The fuel is going across.';}return JU.xa>0?Math.min(1,.4+T.w/5):0;}},
+    {t:'UNEVEN FUEL',x:'No leak this time, but the left side is heavier. Tap TO RIGHT. When both are even, tap VALVES SHUT.',hi:()=>Math.abs(JU.tk[0]-JU.tk[1])<.02?$('eg0'):JU.xa>0?null:$('egr'),v:E+'The engines never drink the same. Keep both sides even, or one wing gets heavy.',s(){ok();P.leak.fill(0);JU.xa=JU.xf=0;JU.tk=[.64,.46];fuel=JU.fc=.55;},u(dt){bk();const d=JU.tk[0]-JU.tk[1];if(JU.xa){const m=Math.min(.02*dt,Math.abs(d)/2)*Math.sign(d);if(JU.xa*d>0){JU.tk[0]-=m;JU.tk[1]+=m;}else T.no='That is the wrong way. Try TO RIGHT.';}return Math.abs(d)<.02?JU.xa?.9:1:.1+.7*(1-Math.min(1,Math.abs(d)/.18));}},
     {t:'NO OIL',x:cap1(nB)+' is almost out of oil. SHUT IT DOWN before the oil is gone, or the propeller will never stop.',hi:()=>JU.sel===b?$('egs'):$('egd').firstChild,v:E+'She is losing her oil. Stop her while we still can.',s(){ok();JU.ol[b]=.34;JU.lk[b]=.011;JU.h[b]=.6;P.e[b]=70;},u(){bk();if(JU.ft[b]&&JU.wm[b]){T.no='Too late, the propeller is loose. Once more.';if((T.zz=(T.zz||0)+1)>80){T.zz=0;T.no='';JU.ft[b]=JU.wm[b]=0;P.e[b]=70;JU.ol[b]=.34;}return .2;}return JU.ft[b]?1:0;}},
     {t:'FIRE',x:cap1(nA)+' is on fire. SHUT IT DOWN first to cut the fuel, then FIRE BOTTLE.',hi:()=>JU.sel!==a?$('egd').lastChild:P.e[a]>0?$('egs'):$('ege'),v:E+'Fire! Cut her fuel first, then the bottle.',s(){ok();P.fire[a]=true;P.fireT[a]=99;JU.bc[a]=0;},u(){bk();P.fireT[a]=99;P.spread[a]=false;if(JU.bc[a]>0&&P.fire[a]){JU.bc[a]=0;T.no='It did not hold. Use it again.';}return !P.fire[a]?1:P.e[a]<=0?.5:0;}},
     {t:'RUNAWAY PROPELLER',x:cap1(nB)+' has no oil and its propeller is running away. SLOW DOWN first, then STOP PROP until it holds.',hi:()=>JU.sel!==b?$('egd').firstChild:EB.slow?$('egs'):$('egp'),v:E+'She is running away! Slow the ship, then stop that propeller.',s(){ok();ebReset();P.e[b]=0;if(DE)P.e[b+1]=0;JU.ol[b]=.02;JU.wm[b]=1;JU.ft[b]=1;EB.rp[b]=.98;EB.ht[b]=.30;EB.wn[b]=1;recomputeHp(P);},u(){bk();if(EB.ht[b]>.9)EB.ht[b]=.9;return!ebRun(b)?1:EB.slow?.5:0;}},
@@ -14747,10 +14752,10 @@ const utS=(i,v)=>{const e=$(i);if(e&&e.textContent!==v)e.textContent=v;},utW=(i,
 /* navigator bekerja pada carta */
 function nvTaskF(){const o=NV.st;NV.st=3;const t=nvTask();NV.st=o;return[t[0],'Looking for another field',t[2],''];}
 /* pemain di panel: badan kekal pada kerja itu */
-const utTask=k=>!UT.on||RUT.k!==k||PIL.on&&PIL.dec==='go'?null:/^(ice|prp|pin|blt)$/.test(UT.id)?rwBody(UT.id):UT.id==='hb'?hbTask():UT.id==='bcn'?RUTA.find(q=>q.k===RGK).T[0]:UT.id==='ant'?rbATask():nvTaskF();
+const utTask=k=>!UT.on||RUT.k!==k||PIL.on&&PIL.dec==='go'?null:/^(ice|prp|pin|blt|lnk|lvl|oxc)$/.test(UT.id)?rwBody(UT.id):UT.id==='hb'?hbTask():UT.id==='bcn'?RUTA.find(q=>q.k===RGK).T[0]:UT.id==='ant'?rbATask():nvTaskF();
 const utCan=id=>{const d=UTD[id];return d.ok()&&utFree(d.k());},utFind=()=>Object.keys(UTD).find(utCan)||'';
 function utOpen(){const id=utFind();if(!id||UT.on)return;UT.on=true;UT.id=id;UT.h='';UT.dn='';document.body.classList.add('rgo','uto');UTD[id].open();utUi();utSize();requestAnimationFrame(utSize);sfxClunk(.3);}
-function utOff(){if(!UT.on)return;UT.on=false;UT.dn='';rwShut();HB.h=false;document.body.classList.remove('rgo','uto');if(RUT.on)RUT.lt=1e4;}
+function utOff(){if(!UT.on)return;UT.on=false;UT.dn='';rwShut();HB.h=false;document.body.classList.remove('rgo','uto');if(RUT.on&&!RWT.kp)RUT.lt=1e4;}
 function utUi(){const d=UTD[UT.id];if(!d||!d.ok())return;utS('utn',d.n);utS('uti',gpTx(d.i()));const k=UT.id+(d.key?d.key():'');if(UT.h!==k){UT.h=k;$('utp').innerHTML=d.h();$('utp').className=UT.id;requestAnimationFrame(utSize);}if(d.u)d.u();}
 function utSize(){document.documentElement.style.setProperty('--rgh',$('utui').offsetHeight+'px');}
 function utDn(a){const d=UTD[UT.id];if(!UT.on||!d)return;UT.dn=a;if(d.dn)d.dn(a);if(UT.on)utUi();}
@@ -16054,7 +16059,7 @@ const plnNote=()=>{if(!mis||!mis.abortAlone)return'';const n=wingmen.filter(w=>w
 /* ================= PENAPIS KEBENARAN =================
    Ayat yang mendakwa sesuatu tentang keadaan sekarang hanya disebut bila ia benar. [corak, syarat] */
 const plnMnt=s=>(s-rs)*KMU/5.4,plnQt=()=>flakRate<.35&&!queue.length&&!fighters.some(f=>f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<9e6);
-const PLT=[[/Engines are singing|Listen to those engines/,()=>EGI.every(i=>P.e[i]>80)],[/[Nn]umber (three|3) sounds/,()=>P.e[2]<80],[/left Jumo sounds/,()=>P.e[0]<80],
+const PLT=[[/Fuel looks even/,()=>Math.abs(smDif())<.04&&!JU.xa&&!P.leak[0]&&!P.leak[1]],[/Sight is level/,()=>!!RWT.lv],[/Engines are singing|Listen to those engines/,()=>EGI.every(i=>P.e[i]>80)],[/[Nn]umber (three|3) sounds/,()=>P.e[2]<80],[/left Jumo sounds/,()=>P.e[0]<80],
  [/Tail is quiet|Ball is quiet|Empty sky below|quiet is the worst|quiet minute|Quiet sky|Quiet again/,()=>plnQt()],[/when you stop shooting|ears are still ringing/,()=>plnQt()&&stats.shots>20],
  [/river bend|follow the river|a river\./,()=>landF>.5&&weather!=='fog'&&weather!=='over'],[/Forty minutes to the coast/,()=>rstate==='in'&&!tlCi&&plnMnt(rcum[1])>28&&plnMnt(rcum[1])<52],
  [/Everything steady up here|Gauges look good|running warm but steady/,()=>!plnBad()&&P.hp>70],[/white cliffs|England looks like a garden/,()=>plnDeep()||plnCo(60,.6)],[/(fighters|little friends|escort).*(should be here|in sight|never showed)|no little friends/i,()=>!SG.sep&&!mis.recalled&&!escOn],[/Take five|Just checking on you|I needed that|squeeze over|heat from up front|still owe me|better get you home|when it is over|wake you myself/,()=>!plnEm()],[/Sight is level/,()=>rs>sT*.5],[/Stay in formation/,()=>!SG.sep&&wingmen.some(w=>w.ok&&!w.sep)],[/How long until the target|wait for the initial point|Sight is level|Waiting for the target|waiting for us at the target|hit it right|ruin somebody|Bomb run is the longest|bomb run is the longest/,()=>rstate==='in'&&!mis.recalled&&!bombDropped],
@@ -16158,9 +16163,11 @@ let hcO=-1;function hcTop(){const e=$('hctx'),p=innerHeight>innerWidth,h=p&&e&&e
    Kalau pemain tidak buat, orangnya buat sendiri ikut kemahiran dan masa lapang. */
 const RWT={m:0,cp:0,pd:0,pi:0,L:0,h:0,sel:0,ic:[0,0,0,0],icd:0,ia:0,ii:-1,wa:-1,pins:0,pn:0,pa:0,pq:0,gf:[0,0,0,0,0,0,0,0],ga:0,gn:0,gk:-1,msg:'',mt:0,s:{},me:0};
 const rwN=()=>EGI.length,rwPN=()=>BAY.tot||(LB4?12:DE?8:6),rwCold=()=>oat()<-10;
-function rwtReset(){Object.assign(RWT,{m:0,cp:rnd(0,.12),pd:0,pi:0,L:0,h:0,sel:0,ic:[0,0,0,0],icd:rnd(14,40),ia:0,ii:-1,wa:-1,pins:0,pn:0,pa:0,pq:0,gf:[0,0,0,0,0,0,0,0].map(()=>rnd(0,.15)),ga:0,gn:0,gk:-1,msg:'',mt:0,s:{},me:0});}
+function rwtReset(){Object.assign(RWT,{m:0,cp:rnd(0,.12),pd:0,pi:0,L:0,h:0,sel:0,ic:[0,0,0,0],icd:rnd(14,40),ia:0,ii:-1,wa:-1,pins:0,pn:0,pa:0,pq:0,gf:[0,0,0,0,0,0,0,0].map(()=>rnd(0,.15)),ga:0,gn:0,gk:-1,msg:'',mt:0,s:{},me:0,pd2:0,tp:null,sv:0,L:0});smReset();}
 const rwOk=()=>state==='play'&&!NET.role&&(TRN.on||!!mis&&!RD.on&&!(mis.ty==='low'));
 const rwBusy=()=>rutNear()||queue.length>0||rutBomb()||flakRate>.9||plnEm()||SRB.rd>0&&srbMin()<4;
+/* orang komputer hanya berhenti bekerja bila betul-betul diserang, bukan setiap kali ada berita */
+const rwHot=()=>rutNear()||rutBomb()||flakRate>.9||plnEm();
 const rwPrp=()=>rwOk()&&(TRN.on?TRN.rw==='prp':RWT.cp>.55&&!P.fire.some(Boolean)),rwIce=()=>rwOk()&&RWT.ii>=0&&P.e[RWT.ii]>0;
 const rwPin=()=>rwOk()&&!DE&&(TRN.on?TRN.rw==='pin':rstate==='in'&&!bombDropped&&!PLN.jet&&!mis.recalled&&RWT.pins<rwPN()&&RWT.pd);
 const rwGk=()=>RUT.on&&RUT.k<8&&!GOFF.has(RUT.k)&&(HH(RUT.k)||!DE&&RUT.k===4)?RUT.k:-1,rwBlt=()=>rwOk()&&(TRN.on?TRN.rw==='blt':rwGk()>=0&&RWT.gf[rwGk()]>.55&&!(STN[rwGk()].rl>0));
@@ -16168,33 +16175,34 @@ const rwSay=(k,m)=>{if(RWT.s[k]&&mt-RWT.s[k]<240||TRN.on)return;RWT.s[k]=mt||1;i
 const rwMs=(m,t)=>{RWT.msg=m;RWT.mt=t||2;};
 /* badan: orang yang sama, tempat yang sama */
 const rwBay=()=>{const T=RUTA.find(a=>a.k===RGK).T.find(t=>t[0]==='bay')||RUTA.find(a=>a.k===RGK).T[0];return[T[0],'Pulling the bomb pins',[[T[2][0][0],600,...T[2][0].slice(2)]],''];};
-const rwBody=id=>id==='pin'?(RWT.tb=RWT.tb||rwBay()):id==='blt'?krGt(RUT.k):EGT.ck;
+const rwBody=id=>/^(lnk|lvl|oxc)$/.test(id)?smBody(id):id==='pin'?(RWT.tb=RWT.tb||rwBay()):id==='blt'?krGt(RUT.k):EGT.ck;
 /* ---- selesai ---- */
 function rwDone(id,me,k){if(id==='prp'){RWT.cp=0;RWT.pi=0;RWT.pd=0;if(!TRN.on){tlAdd('Propellers exercised');if(me)czHit('prp',true,'You kept the oil in the propellers warm','They will stop when an engine dies');}}
   else if(id==='ice'){const i=RWT.ii;RWT.ic[i]=0;RWT.ii=-1;RWT.wa=-1;RWT.icd=rnd(35,70);if(!TRN.on){tlAdd(`Ice cleared from ${ENGU(i).toLowerCase()}`);radio(EGR+': The ice is gone. She is pulling again.');if(me)czHit('ice',true,'You gave the engine warm air in time','No power lost, we kept our place in the group');}}
   else if(id==='pin'){if(!TRN.on){tlAdd('Bomb pins pulled');radio(RGN+': All pins are out. The bombs are live.');if(me)czHit('pin',true,'You pulled every pin','Every bomb that hits will explode');}}
   else if(id==='blt'){RWT.gf[k]=0;STN[k].jam=0;STN[k].jamT=0;if(!TRN.on&&me){czHit('blt'+k,true,'You worked the bolt loose','That gun will fire when they come');}}}
 /* ---- setiap bingkai ---- */
-function rwtStep(dt){if(RWT.mt>0&&(RWT.mt-=dt)<=0)RWT.msg='';if(!rwOk())return;if(TRN.on){return;}const gm=tcOld()?dt*ff*40*KMU/60:dt*TC.c/60;RWT.m+=gm;const cold=rwCold(),pc=mis.pc?2:1;
-  RWT.cp=clamp(RWT.cp+(cold?gm/52*pc:-gm/20),0,1.4);const c=crw(EGK),bz=rwBusy(),wet=weather==='over'||weather==='fog'||CU.in>.5||RB.k>.1||JV&&weather!=='clear';
+function rwtStep(dt){if(RWT.mt>0&&(RWT.mt-=dt)<=0)RWT.msg='';if(!rwOk())return;if(TRN.on){return;}const gm=tcOld()?dt*ff*40*KMU/60:dt*TC.c/60;RWT.m+=gm;const cold=rwCold(),pc=mis.pc?1.4:1;
+  RWT.cp=clamp(RWT.cp+(cold?gm/52*pc:-gm/20),0,1.4);const c=crw(EGK),bz=rwBusy(),ht=rwHot(),wet=weather==='over'||weather==='fog'||CU.in>.5||RB.k>.1||JV&&weather!=='clear';
+  smStep(dt,gm,bz,pc,ht);
   /* kipas */
-  if(RWT.cp>.55&&!(UT.on&&UT.id==='prp')){if(!RWT.pd){RWT.pd=rnd(22,40);if(!bz)rwSay('p',EGR+': Time to work the propellers. The oil is getting thick.');}else if(!bz&&!(RUT.on&&RUT.k===EGK)&&!c.dead&&(RWT.pd-=dt)<=0){if(Math.random()<.55+.4*juSkill())rwDone('prp');else RWT.pd=rnd(30,60);}}
+  if(RWT.cp>.55&&!(UT.on&&UT.id==='prp')){if(!RWT.pd){RWT.pd=rnd(22,40);if(!bz)rwSay('p',EGR+': Time to work the propellers. The oil is getting thick.');}else if(!ht&&!(RUT.on&&RUT.k===EGK)&&!c.dead&&(RWT.pd-=dt)<=0){if(Math.random()<.55+.4*juSkill())rwDone('prp');else RWT.pd=rnd(30,60);}}
   if(RWT.cp>1&&!RWT.s.pw){RWT.s.pw=1;radio('Pilot: The propellers are hunting up and down. What is wrong with them?');tlAdd('Cold oil in the propellers');}
   /* ais karburetor */
   if(!DE&&RWT.ii<0&&wet&&AL>1200){if((RWT.icd-=gm)<=0){const L=EGI.filter(i=>P.e[i]>40&&JU.pw[i]===1&&!P.fire[i]);if(L.length&&!bz){RWT.ii=pick(L);RWT.ic.fill(0);RWT.ia=rnd(16,30);}else RWT.icd=4;}}
   if(RWT.ii>=0){const i=RWT.ii;if(P.e[i]<=0){RWT.ii=-1;RWT.icd=30;}else{const on=UT.on&&UT.id==='ice';if(RWT.wa!==i)RWT.ic[i]=Math.min(1,RWT.ic[i]+dt/75*(on?.6:1));if(RWT.ic[i]>.22)rwSay('i',EGR+': One engine is losing power. I think it is ice.');
-      if(RWT.ic[i]>.3&&!on&&!(RUT.on&&RUT.k===EGK)&&!c.dead&&!bz&&(RWT.ia-=dt)<=0){if(Math.random()<.4+.55*juSkill())rwDone('ice');else RWT.ia=rnd(14,26);}
+      if(RWT.ic[i]>.3&&!on&&!(RUT.on&&RUT.k===EGK)&&!c.dead&&!ht&&(RWT.ia-=dt)<=0){if(Math.random()<.4+.55*juSkill())rwDone('ice');else RWT.ia=rnd(14,26);}
       if(RWT.ic[i]>=1){JU.sv[i]=P.e[i];juKill(i);JU.ft[i]=1;JU.wm[i]=0;JU.dry[i]=0;RWT.ic[i]=0;RWT.ii=-1;RWT.icd=60;RWT.sv=1;radio(`Pilot: ${ENGN(i)} just quit. She is full of ice.`);show(`${ENGU(i)}: iced up`);tlAdd(`${ENGU(i)} quit, ice in the carburetor`);czHit('icx',false,'Nobody cleared the ice',`${czEng(i)} quit. It can be started again when the ice melts`);if(UT.on&&UT.id==='ice')utOff();
         PLN.c[i]={t:9,s:2,f:0,d:0,ic:1};}}}
   /* pin bom */
   if(!DE&&rstate==='in'&&!RWT.pd2&&rs>sT*.30&&!bombDropped){RWT.pd2=1;RWT.pd=RWT.pd||1;RWT.pq=1;RWT.pa=rnd(40,70);rwSay('b',RGN+': Going into the bomb bay to pull the pins.');}
-  if(RWT.pq&&rstate==='in'&&RWT.pins<rwPN()&&!bombDropped){const g=crw(RGK),R=hdBrain(RGK),on=RUT.on&&RUT.k===RGK;if(!on&&!g.dead&&!(g.ox>0)&&!bz&&!RG.j&&!HB.on&&(RWT.pa-=dt)<=0){RWT.pa=3.2;if(R&&!R.gun&&!R.mv&&R.cur!==rwBody('pin'))rutTask(rwBody('pin'),R);RWT.pins++;if(RWT.pins>=rwPN())rwDone('pin');}}
+  if(RWT.pq&&rstate==='in'&&RWT.pins<rwPN()&&!bombDropped){const g=crw(RGK),R=hdBrain(RGK),on=RUT.on&&RUT.k===RGK,out=g.dead||g.ox>0||g.hurt===2,last=rs>sT*.72;if(!on&&(last||!ht&&!RG.j)&&!HB.on&&(RWT.pa-=dt)<=0){RWT.pa=out?7:3.2;if(!out&&!ht&&R&&!R.gun&&!R.mv&&R.cur!==rwBody('pin'))rutTask(rwBody('pin'),R);RWT.pins++;if(RWT.pins>=rwPN())rwDone('pin');}}
   /* senapang */
   for(let k=0;k<8;k++){if(GOFF.has(k)||!CREW[k])continue;const S=STN[k];if(!cold||S.jam>0&&!(UT.on&&UT.id==='blt')){RWT.gf[k]=Math.max(0,RWT.gf[k]-gm/30);continue;}if(k===cur&&firing)continue;if(CREW[k].burst>0){if(rwFire(k)){S.jam=1;S.jamT=rnd(5,9);CREW[k].burst=0;radio(CREW[k].name+': Gun jammed! Clearing it!');}RWT.gf[k]=0;continue;}RWT.gf[k]=Math.min(1.2,RWT.gf[k]+gm/(kitHot(k)?130:64)*pc);
-    const pov=RUT.on&&RUT.k===k||k===cur&&!RUT.on;if(RWT.gf[k]>.6&&!pov&&!bz&&!CREW[k].dead&&Math.random()<dt*(.010+.03*CREW[k].sk.lead)){RWT.gf[k]=0;}
+    const pov=RUT.on&&RUT.k===k||k===cur&&!RUT.on;if(RWT.gf[k]>.6&&!pov&&!ht&&!CREW[k].dead&&Math.random()<dt*(.03+.09*CREW[k].sk.lead)){RWT.gf[k]=0;}
     if(RWT.gf[k]>.6&&pov&&!bz)rwSay('g'+k,CREW[k].name+': My gun is stiff. The oil is freezing.');}}
 /* tembakan pertama pada senapang beku */
-function rwFire(k){if(TRN.on||NET.role||!(RWT.gf[k]>.75))return false;const f=RWT.gf[k];RWT.gf[k]=0;if(Math.random()>f)return false;czHit('frz'+k,false,'Nobody worked the bolt','The oil froze and the gun jammed on the first shot');return true;}
+function rwFire(k){if(TRN.on||NET.role||!(RWT.gf[k]>.75||RWT.lb[k]))return false;if(RWT.lb[k]){smLk0(k);czHit('crk'+k,false,'Nobody looked through the ammunition','A crooked round jammed the gun');return true;}const f=RWT.gf[k];RWT.gf[k]=0;if(Math.random()>f)return false;czHit('frz'+k,false,'Nobody worked the bolt','The oil froze and the gun jammed on the first shot');return true;}
 /* kuasa enjin: ais mengurangkan, minyak kipas pekat menggoyangkan */
 const rwPow=i=>(RWT.ii===i?.5*RWT.ic[i]:0)+(RWT.cp>1?.05*(1+Math.sin(mt*1.3+i)):0);
 /* kipas dengan minyak beku tidak boleh dikunci */
@@ -16227,12 +16235,89 @@ Object.assign(UTD,{
   step(dt){const k=RWT.gk;if(k<0||RUT.k!==k){utOff();return;}STN[k].jamT=99;const sp=[.55,.85,1.3][Math.min(2,RWT.gn)];if(RWT.h)RWT.L=Math.min(1,RWT.L+dt*sp);if(RWT.gn>=3){rwDone('blt',true,k);RWT.ok=(RWT.ok||0)+1;RWT.gk=-1;utOff();}}}});
 const rwAt=()=>RUT.on&&RUT.k===RGK&&Math.abs(RUT.to-RUT.s)<.08&&!RUT.mv;
 /* panel ditutup separuh jalan: senapang tidak kekal tersekat */
-function rwShut(){if(RWT.gk>=0){STN[RWT.gk].jam=0;STN[RWT.gk].jamT=0;RWT.gk=-1;}RWT.h=0;RWT.wa=-1;RWT.L=0;}
+function rwShut(){if(RWT.gk>=0){STN[RWT.gk].jam=0;STN[RWT.gk].jamT=0;RWT.gk=-1;}RWT.h=0;RWT.wa=-1;RWT.L=0;RWT.lh='';RWT.oq=-1;if(!TRN.on)RWT.oc=0;}
 /* bunyi kipas diperlahankan */
 let rwHt=0;function rwHum(v){if(!AC||muted||AC.currentTime<rwHt)return;rwHt=AC.currentTime+.10;tone(74*v,72*v,.13,.07,'sawtooth');}
 {const s=document.createElement('style');s.textContent=`.rwe{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.rwe button{min-height:76px;border-radius:12px;border:1.5px solid rgba(242,236,220,.34);background:rgba(255,255,255,.05);color:var(--ink);font:700 18px "HUD",sans-serif;padding:8px 9px;touch-action:none}.rwe button.ho,.rwe button:active{border-color:var(--amber);background:rgba(255,194,74,.16)}.rwe .utb{display:block;height:20px;margin-top:9px}
 .rwb{display:grid;grid-template-columns:repeat(${LB4?6:DE?4:3},1fr);gap:8px;margin-top:10px}.rwb button{position:relative;height:58px;border-radius:12px;border:1.5px solid rgba(242,236,220,.30);background:rgba(255,255,255,.04);padding:0;touch-action:none}.rwb i{position:absolute;left:18%;right:18%;top:50%;height:16px;margin-top:-8px;border-radius:9px 4px 4px 9px;background:#5b6340}.rwb u{position:absolute;left:44%;top:6px;width:9px;height:24px;background:#e2492c;border-radius:2px}.rwb .ok u{display:none}.rwb .ok{border-color:rgba(127,191,106,.7)}.rwb .ok i{background:#7fbf6a}
 .utb.zone2 u{position:absolute;left:90%;right:0;top:0;bottom:0;background:rgba(127,191,106,.6)}@media (orientation:landscape) and (max-height:560px){.rwe button{min-height:62px}.rwb{grid-template-columns:repeat(6,1fr);gap:6px}.rwb button{height:46px}}`;document.head.appendChild(s);}
+/* ================= KERJA RUTIN YANG BETUL-BETUL ADA KESAN (sm*) =================
+   Dulu semua ini hanya gerak tangan dan dialog. Sekarang:
+   minyak  = enjin tidak minum sama banyak; satu sayap jadi berat (JU.ub, panel ENGINES yang sama). Dibiarkan: kapal sukar dipegang, minyak lebih cepat habis, bom kurang tepat.
+   oxc = orang di hidung memanggil semua orang seorang demi seorang. Seorang yang topengnya beku tidak sedar; kalau tiada yang bertanya dia pengsan dan senapangnya senyap.
+   lnk = tali peluru atau dram diperiksa. Peluru senget yang tidak dijumpai menyekat senapang pada tembakan pertama.
+   lvl = dua buih pada teropong bom mesti di tengah sebelum bomb run. Dibiarkan: teropong hanyut dan bom tersasar.
+   Kalau pemain tidak buat, orangnya buat sendiri ikut kemahiran dan masa lapang. */
+const SMF=5,smW=()=>DE?[2,3]:[2,3,4],smF=()=>RUT.on&&RUT.k===SMF&&!RUT.tk;
+function smReset(){Object.assign(RWT,{lk:[0,0,0,0,0,0,0,0].map(()=>rnd(0,.25)),lb:[0,0,0,0,0,0,0,0],ls:[],lp:0,kp:0,lv:0,lx:rnd(.45,.8)*(Math.random()<.5?-1:1),ly:rnd(.45,.8)*(Math.random()<.5?-1:1),lh:0,la:rnd(30,60),ld:0,ov:-1,ot:0,oc:0,on:[],oq:-1,ow:0,hv:0});}
+smReset();
+/* ---- minyak ---- */
+const smDif=()=>JU.tk[0]-JU.tk[1],smHv=()=>!TRN.on&&Math.abs(smDif())>.11&&JU.xa===0;
+function smFuel(dt){const d=smDif();if(TRN.on||!smHv()||P.leak[0]||P.leak[1]||P.e.some(v=>v<=0)){if(RWT.hv&&Math.abs(d)<.03){RWT.hv=0;radio('Pilot: That is better. She flies straight again.');}return;}
+  if(!RWT.hv){RWT.hv=1;radio(`Pilot: She is heavy on the ${d>0?'left':'right'}. Somebody even out that fuel.`);tlAdd('One wing heavy with fuel');czHit('balx',false,'Nobody evened out the fuel','One wing hung low, she burned more and was hard to hold steady');}}
+/* ---- oksigen ---- */
+const smOut=k=>RWT.ov===k&&RWT.ot>70;
+const smOxOk=()=>rwOk()&&(TRN.on?TRN.rw==='oxc':RWT.oc>0||UT.on&&UT.id==='oxc');
+/* dipanggil dahulu sebelum juruterbang memanggil sendiri: kalau pemain orang hidung, itu kerjanya */
+function smCall(dt){if(!smF()||NET.role||TRN.on||rwBusy())return RWT.oc=0,false;if(UT.on&&UT.id==='oxc')return true;if(RWT.oc===0){RWT.oc=50;return true;}RWT.oc-=dt;if(RWT.oc>0)return true;RWT.oc=0;return false;}
+function smPick(){const f=k=>k!==SMF&&CREW[k]&&!GOFF.has(k)&&!CREW[k].dead&&!CREW[k].hurt&&!(CREW[k].ox>0)&&!(k===cur&&!RUT.on)&&!(RUT.on&&RUT.k===k),L=hdList().filter(f);return L.length?pick(L):-1;}
+/* dijumpai: seorang pergi kepadanya. me = pemain yang bertanya */
+function smFound(me){const v=RWT.ov;if(v<0)return;const g=CREW[v],late=RWT.ot>70;RWT.ov=-1;RWT.ot=0;g.ox=0;if(late){g.gugup=Math.max(g.gugup||0,8);if(!TRN.on)czHit('oxl',false,`${g.name} was out before anybody asked`,'His gun was silent, and he is still dizzy');}
+  else if(me)czHit('oxc',true,`You noticed that ${g.name} did not answer`,'Somebody reached him in time');
+  if(hdStart(v))return;g.ox=14;setTimeout(()=>{if(state==='play'&&!g.dead){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}
+/* ---- peluru ---- */
+const smBad=(k,p)=>state==='play'&&!TRN.on&&mis?(RWT.lb[k]?1:0):Math.random()<p?1:0;
+function smLk0(k){RWT.lk[k]=0;RWT.lb[k]=0;}
+const smGk=()=>RUT.on&&smW().includes(RUT.k)&&!GOFF.has(RUT.k)&&KJ.ok&&!RUT.gun?RUT.k:-1;
+const smLnk=()=>rwOk()&&(TRN.on?TRN.rw==='lnk':smGk()>=0&&(RWT.lk[smGk()]>.55||UT.on&&UT.id==='lnk'));
+const smBox=k=>{const T=RUTA.find(a=>a.k===k).T.find(t=>t[0]==='box'),q=T[2][0].slice();q[1]=600;return[T[0],T[1],[q],''];};
+/* ---- aras teropong ---- */
+const smLvO=()=>rwOk()&&(TRN.on?TRN.rw==='lvl':!RWT.lv&&rstate==='in'&&!bombDropped&&!mis.recalled&&!PLN.jet&&rs>sT*.35);
+const smLvG=()=>RWT.lv||TRN.on||NET.role||RD.on||!mis;
+/* mula bomb run dengan teropong senget */
+function smBomb(){if(smLvG())return 0;czHit('lvx',false,'Nobody levelled the bombsight','It drifted on the bomb run and the bombs fell wide');return 1;}
+/* tugas badan */
+const smBody=id=>id==='lnk'?(RWT.tl&&RWT.tl[0]===RUT.k?RWT.tl[1]:(RWT.tl=[RUT.k,smBox(RUT.k)])[1]):id==='lvl'?(RWT.ts=RWT.ts||(()=>{const T=RUTA.find(a=>a.k===SMF).T.find(t=>t[0]==='sight'),q=T[2][0].slice();q[1]=600;if(DE){q[0]=[-.21,-.25,-7.49];q[2]='knob';q[3]=[-.215,-.30,-7.42];q[4]=0;}return['sight','Levelling the sight',[q],''];})()):(RWT.to=RWT.to||['seat','Calling the crew',[[DE?[.1,-.6,-9]:[0,-.5,-12],600]],'']);
+/* ---- setiap bingkai (dipanggil rwtStep, bukan dalam boot camp) ---- */
+function smStep(dt,gm,bz,pc,ht){
+  smFuel(dt);
+  /* topeng beku: dia sendiri tidak sedar */
+  if(RWT.ov<0){if(AL>4200&&oat()<-12&&!HELP&&!bz&&Math.random()<dt*.0016){const v=smPick();if(v>=0){RWT.ov=v;RWT.ot=0;}}}
+  else{const v=RWT.ov,g=CREW[v];RWT.ot+=dt;if(g.dead||g.hurt||AL<3050||RUT.on&&RUT.k===v||v===cur&&!RUT.on){if(RWT.ot>70)g.ox=0;RWT.ov=-1;}else if(RWT.ot>70){g.ox=Math.max(g.ox,9);if(RWT.ot>260)smFound(false);}}
+  /* peluru senget dalam tali: getaran kapal */
+  for(const k of smW()){const g=CREW[k];if(!g||GOFF.has(k)||g.dead)continue;const o=RWT.lk[k];RWT.lk[k]=Math.min(1.2,o+gm/75*pc);if(o<=.55&&RWT.lk[k]>.55)RWT.lb[k]=Math.random()<.35?1:0;
+    const pov=RUT.on&&RUT.k===k||k===cur&&!RUT.on;if(RWT.lk[k]>.6){if(pov){if(!bz)rwSay('l'+k,g.name+': Time to look through my ammunition.');}else if(!ht&&Math.random()<dt*(.025+.08*g.sk.lead))smLk0(k);}}
+  /* aras teropong */
+  if(smLvO()&&!(UT.on&&UT.id==='lvl')){const g=crw(SMF),me=smF();if(me)rwSay('v','Frank: The sight is not level. Give me a minute with it.');if(!me&&(rs>sT*.8||!ht)&&!g.dead&&!(g.ox>0)&&(RWT.la-=dt*(rs>sT*.7?4:DE?2:1))<=0){if(Math.random()<.45+.5*g.sk.lead)RWT.lv=1;else RWT.la=rnd(25,50);}}}
+/* ================= PANEL ================= */
+const smNm=()=>CREW.map((c,k)=>k).filter(k=>k!==SMF&&!GOFF.has(k)&&!CREW[k].dead);
+Object.assign(UTD,{
+ lvl:{k:()=>SMF,b:'LEVEL THE SIGHT',n:'LEVEL THE SIGHT',due:smLvO,ok:smLvO,ff:.20,open(){rutTask(smBody('lvl'),RUT);RWT.lh='';RWT.ld=0;},
+  i:()=>RWT.msg||'Hold the arrows until both bubbles sit in the middle, and keep them there.',
+  h:()=>`<div class="sml"><span>SIDE TO SIDE</span><div class="smt"><u></u><i id="smX"></i></div><span>NOSE TO TAIL</span><div class="smt"><u></u><i id="smY"></i></div></div><div class="utb ok"><i id="smD"></i></div><div class="smb"><button data-a="x-" aria-label="Left">◀</button><button data-a="x+" aria-label="Right">▶</button><button data-a="y-" aria-label="Nose">▼</button><button data-a="y+" aria-label="Tail">▲</button></div>`,
+  u(){for(const[i,v]of[['smX',RWT.lx],['smY',RWT.ly]]){const e=$(i);if(!e)continue;e.style.left=(50+v*44).toFixed(1)+'%';e.classList.toggle('ok',Math.abs(v)<.15);}utW('smD',RWT.ld/2);},
+  dn(a){RWT.lh=a;sfxClunk(.12);},up(){RWT.lh='';},
+  step(dt){const t=performance.now()/1000,h=RWT.lh;RWT.lx=clamp(RWT.lx+dt*((h==='x+'?.42:h==='x-'?-.42:0)+.035*Math.sin(t*.9)+shake*.4*Math.sin(t*9)),-1,1);RWT.ly=clamp(RWT.ly+dt*((h==='y+'?.42:h==='y-'?-.42:0)+.035*Math.sin(t*.7+2)+shake*.4*Math.sin(t*8+1)),-1,1);
+    RWT.ld=!h&&Math.abs(RWT.lx)<.15&&Math.abs(RWT.ly)<.15?RWT.ld+dt:Math.max(0,RWT.ld-dt*2);if(RWT.ld>=2){RWT.lv=1;RWT.ok=(RWT.ok||0)+1;sfxClunk(.5);vib(25);if(!TRN.on){radio('Frank: Bubbles are in the middle. The sight is level.');tlAdd('Bombsight levelled');czHit('lvl',true,'You levelled the bombsight','It holds the target without drifting');}utOff();}}},
+ oxc:{k:()=>SMF,b:'OXYGEN CHECK',n:'OXYGEN CHECK',due:smOxOk,ok:smOxOk,ff:.20,open(){rutTask(smBody('oxc'),RUT);RWT.on=smNm().map(()=>0);RWT.oq=-1;RWT.ow=0;RWT.of=0;if(!TRN.on)radio('Frank: Oxygen check. Answer when I say your name.');},
+  i:()=>RWT.msg||(RWT.on.includes(3)?'He does not answer. Send somebody to him.':RWT.oq>=0?'Listening...':'Tap a man and wait for his answer. A frozen mask gives no warning.'),
+  key:()=>RWT.on.join('')+RWT.oq,
+  h:()=>`<div class="smo">${smNm().map((k,i)=>{const s=RWT.on[i]||0;return `<button data-a="c${i}" class="${s===2?'ok':s===3?'bad':''}" ${s===2||RWT.oq>=0||s!==3&&RWT.on.includes(3)?'disabled':''}><b>${CREW[k].name.toUpperCase()}</b><i>${s===2?'OKAY':s===3?'SEND HELP':RWT.oq===i?'...':'CALL'}</i></button>`;}).join('')}</div>`,
+  dn(a){const i=+a.slice(1),k=smNm()[i];if(RWT.oq>=0||k===undefined)return;if(RWT.on[i]===3){RWT.on[i]=2;RWT.of=1;smFound(true);radio('Frank: No answer from him. Somebody go and look.');UT.h='';return;}if(RWT.on[i])return;RWT.oq=i;RWT.ow=RWT.ov===k?2.8:1;sfxClunk(.15);UT.h='';},
+  step(dt){const L=smNm();if(RWT.oq>=0){if((RWT.ow-=dt)<=0){const i=RWT.oq,k=L[i],g=CREW[k];RWT.oq=-1;UT.h='';if(RWT.ov===k||g.ox>0&&!HELP){if(RWT.ov!==k){RWT.ov=k;RWT.ot=99;}RWT.on[i]=3;vib(40);}else{RWT.on[i]=2;if(!(HELP&&HELP.v===k))radio(`${g.name}: ${TNE[k]}, ${pick(['oxygen okay.','okay.','oxygen fine.','check.'])}`);}}}
+    else if(RWT.on.length&&RWT.on.every(v=>v===2)){if(!TRN.on){if(!RWT.of)radio('Frank: Everybody answered. The masks are good.');RWT.oc=0;o2T=rnd(95,150);}RWT.ok=(RWT.ok||0)+1;TRN.rw==='oxc'&&(TRN.rw='');utOff();}}},
+ lnk:{k:()=>smGk()<0?2:smGk(),b:DE?'CHECK THE DRUMS':'CHECK THE BELT',n:DE?'SPARE DRUM':'AMMUNITION BELT',due:smLnk,ok:smLnk,ff:.30,open(){const k=RUT.k;RWT.lp=0;const n=9,b=TRN.on?2:RWT.lb[k]?1+(Math.random()<.4):0;RWT.ls=Array(n).fill(0);for(let i=0;i<b;){const j=1+Math.random()*(n-2)|0;if(!RWT.ls[j]){RWT.ls[j]=Math.random()<.5?1:-1;i++;}}RWT.lf=b?1:0;RWT.tl=null;rutTask(smBody('lnk'),RUT);},
+  i:()=>RWT.msg||(RUT.lt<3.4||RUT.mv?'Getting it out...':'Look along the rounds. Tap any that sits crooked, then close it up.'),
+  key:()=>RWT.ls.join()+(RUT.lt<3.4||RUT.mv),
+  h:()=>{const w=RUT.lt<3.4||RUT.mv;return `<div class="smr">${RWT.ls.map((v,i)=>`<button data-a="r${i}" class="${v>0?'up':v<0?'dn':''}" ${w?'disabled':''} aria-label="Round ${i+1}"><i></i></button>`).join('')}</div><button class="utg" data-a="cl" ${w?'disabled':''}>CLOSE IT UP</button>`;},
+  dn(a){if(a==='cl'){const k=RUT.k,L=RWT.ls.some(Boolean);if(!TRN.on){RWT.lk[k]=0;RWT.lb[k]=L?1:0;if(!L)czHit('lnk'+k,true,'You looked through the ammunition','That gun will not jam on a crooked round');}else if(L){rwMs('One is still crooked. Look again.',2);return;}RWT.ok=(RWT.ok||0)+1;RWT.kp=1;if(RUT.cur)RUT.cur[2][0][1]=DE?9.4:10.6;utOff();RWT.kp=0;return;}
+    const i=+a.slice(1);if(RWT.ls[i]){RWT.ls[i]=0;sfxClunk(.25);vib(22);rwMs('Straight again.',1.2);UT.h='';}else rwMs('That one is fine.',1);},
+  step(){const m=DE?4.1:4.6,o=(DE?KJ.D:KJ.B)[RUT.k];if(o){o.bad=RWT.lf;if(!DE)o.off=RWT.lf?.020:0;}if(RUT.cur===smBody('lnk')&&RUT.lt>m)RUT.lt=m;}}});
+{const s=document.createElement('style');s.textContent=`.sml{display:grid;gap:5px;margin-top:8px}.sml span{font-size:12px;letter-spacing:.08em;opacity:.75}.smt{position:relative;height:30px;border-radius:15px;background:linear-gradient(#8fae4e,#5f7a2f);border:1.5px solid rgba(242,236,220,.4);overflow:hidden}.smt u{position:absolute;left:42%;right:42%;top:0;bottom:0;border-left:2px solid #14180e;border-right:2px solid #14180e}.smt i{position:absolute;top:4px;width:40px;height:19px;margin-left:-20px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#fffff0,#dfeeb0 60%,#a9c46a);box-shadow:0 1px 2px rgba(0,0,0,.4)}.smt i.ok{box-shadow:0 0 0 2px #fffbe0}
+.smb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.smb button{height:56px;border-radius:12px;border:1.5px solid rgba(242,236,220,.34);background:rgba(255,255,255,.06);color:var(--ink);font-size:20px;touch-action:none}.smb button.ho{border-color:var(--amber);background:rgba(255,194,74,.18)}
+.smo{display:grid;grid-template-columns:repeat(${DE?3:4},1fr);gap:8px;margin-top:10px}.smo button{min-height:56px;border-radius:12px;border:1.5px solid rgba(242,236,220,.34);background:rgba(255,255,255,.05);color:var(--ink);font-family:"HUD",sans-serif;padding:6px 2px;touch-action:none}.smo b{display:block;font-size:15px}.smo i{display:block;font-style:normal;font-size:12px;opacity:.75;margin-top:2px}.smo .ok{border-color:rgba(127,191,106,.8)}.smo .ok i{color:#9fd487;opacity:1}.smo .bad{border-color:#ff7a4a;background:rgba(255,90,60,.2)}.smo .bad i{color:#ffb08a;opacity:1}.smo button:disabled:not(.ok){opacity:.5}
+.smr{display:grid;grid-template-columns:repeat(9,1fr);gap:0;margin:14px 0 12px;background:linear-gradient(transparent 42%,#4b4d45 42%,#4b4d45 58%,transparent 58%)}.smr button{position:relative;height:84px;background:none;border:0;padding:0;touch-action:none}.smr i{position:absolute;left:50%;top:6px;width:15px;height:70px;margin-left:-7.5px;border-radius:8px 8px 2px 2px/22px 22px 2px 2px;background:linear-gradient(#8a4b2c 0 26%,#d8a043 26% 92%,#8f6a28 92%);box-shadow:inset -4px 0 5px rgba(0,0,0,.35)}.smr .up i{transform:translateY(-9px) rotate(5deg)}.smr .dn i{transform:translateY(8px) rotate(-5deg)}
+@media (orientation:landscape) and (max-height:560px){.smo{grid-template-columns:repeat(3,1fr);gap:6px}.smo button{min-height:48px}.smb button{height:48px}.smr button{height:78px}}`;document.head.appendChild(s);}
 /* ================= SELEPAS PERANG (TMT) =================
    Penutup kempen: apa jadi pada setiap orang, disusun daripada rekod sebenar (misi, pemburu, kawan yang hilang, ketakutan). */
 const TMV=DE?{Willi:'opened a small radio repair shop in Bremen.',Otto:'worked on the engines of fishing boats and never flew again.',Hans:'came back from the east in 1949. He weighed forty-eight kilos.',Heinz:'took over his father\'s farm. He kept one field that he would not plough.',Ernst:'drove a tram in Essen for thirty years.',Karl:'became a teacher of geography. He never told his pupils how he knew the coast of England so well.',Fritz:'was posted to the east. His last letter is dated November 1942.',Paul:'built houses. He said there was enough to build.'}
@@ -16268,7 +16353,7 @@ const smIn=(o,s)=>{if(s)for(const k in s)o[k]=s[k];};
 const SMC='hull tail wl wr hp e fire fireT spread leak sink st'.split(' '),SMW='ok state abs abt name soft endk cause sv ss sep dtch cst'.split(' '),SMQ='ok state gone fd fy said'.split(' '),SMG='hurt dead kills claims off sub fired hit bd wt cold tr'.split(' ');
 const smPk=(o,K)=>{const r={};for(const k of K){const v=o[k];if(v===undefined)continue;r[k]=Array.isArray(v)?v.slice():v;if(!smPl(r[k])&&!Array.isArray(r[k]))delete r[k];}return r;};
 /* modul yang ingat apa yang sudah berlaku dalam misi */
-const SMM=()=>({NV:[NV,' on A B a P F fx P1 wp msg dt due '],WS:[WS,' k q wq '],RG:[RG,' on j ans opt ex trn seq '],JU:[JU,' on ev q wk r hs is msg '],EB:[EB,''],PLN:[PLN,' tn d q ex '],RWT:[RWT,' tb msg h gk '],SRB:[SRB,' a last tq rd tx mk es '],NY:[NY,' ch elY elP '],SG:[SG,' jump res '],FRM:[FRM,' led me '],CZ:[CZ,''],SQ:[SQ,' dead nm ship '],
+const SMM=()=>({NV:[NV,' on A B a P F fx P1 wp msg dt due '],WS:[WS,' k q wq '],RG:[RG,' on j ans opt ex trn seq '],JU:[JU,' on ev q wk r hs is msg '],EB:[EB,''],PLN:[PLN,' tn d q ex '],RWT:[RWT,' tb msg h gk tl ts to lh on oq ls kp '],SRB:[SRB,' a last tq rd tx mk es '],NY:[NY,' ch elY elP '],SG:[SG,' jump res '],FRM:[FRM,' led me '],CZ:[CZ,''],SQ:[SQ,' dead nm ship '],
   SA:[SA,' hz '],SU:[SU,' q st fr lid '],CDF:[CDF,' on s rows fl pst '],SPR:[SPR,' f '],MC:[MC,' on L '],DUD:[DUD,''],WRL:[WRL,' nq '],JB:[JB,' i go '],DF:[DF,' sT '],flk:[flk,''],RB:[RB,' an rd bl el T R sv sv0 ls need fl f2 k g '],FLK:[FLK,' tr sh bl cone cs ']});
 const smOk=()=>state==='play'&&!PLN.tn&&(rstate==='in'||rstate==='out')&&!NET.role&&!TRN.on&&!endless&&!coopQ&&!RD.on&&!HB.on&&!WT.on&&!PGY.on&&!wxTr&&!SG.div&&!SG.res&&!!mis&&!!camp&&!!SMP.o&&P.ok;
 function smSave(){if(!smOk())return false;try{

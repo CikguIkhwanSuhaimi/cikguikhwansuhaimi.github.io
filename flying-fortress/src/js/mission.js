@@ -6,7 +6,7 @@ let o2T=60,hyp=0,o2Busy=0,suitOff=0;
 function oat(){return Math.round((JV?28:15)-6.5*Math.max(0,AL)/1000+(weather==='night'?-5:weather==='dawn'?-3:0));}
 function o2Step(dt){
   if(state!=='play'||NET.role==='client'){hyp=0;return;}
-  if(AL>3050){o2T-=dt;if(o2T<=0&&!o2Busy){o2T=rnd(95,150);o2Check();}}
+  if(AL>3050){o2T-=dt;if(o2T<=0&&!o2Busy&&!smCall(dt)){o2T=rnd(95,150);o2Check();}}
   const cold=clamp((-oat()-20)/25,0,1);
   if(hyp>0){hyp=Math.min(1,hyp+dt*.028);if(hyp>=1){hyp=0;$('o2btn').style.display='none';$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;},2600);radio('Walt: Gunner is out cold! His hose is iced up. Plugging him into a walk-around bottle!');setTimeout(()=>radio('You: ...I am okay. I am okay. Thanks, Walt.'),3200);}}
   else if(AL>4200&&!TRN.on&&Math.random()<dt*.0011*(.4+cold)){hyp=.05;$('o2btn').style.display='block';radio(pick(['You: Mask feels... funny. Can not get my breath.','You: Something is wrong with my oxygen...']));}
@@ -14,10 +14,10 @@ function o2Step(dt){
   if(suitOff>0){suitOff-=dt;if(suitOff<=0){suitOff=0;radio(pick(['Dan: Found the bad plug on your suit. Try it now.','Dan: Swapped your suit lead. You should feel it warming up.']));}}
   {const v=$('view');const f=hyp>0?`brightness(${(1-hyp*.55).toFixed(2)}) saturate(${(1-hyp*.7).toFixed(2)}) blur(${(hyp*1.6).toFixed(1)}px)`:'';if(v.style.filter!==f)v.style.filter=f;}
 }
-function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;let miss=Math.random()<.08?((Math.random()*CREW.length)|0):-1;if(miss>=0&&Math.random()<.75){const L=hdList();if(L.length)miss=pick(L);}if(miss===cur&&!RUT.on)miss=-1;
+function o2Check(){o2Busy=1;radio('Pilot: Oxygen check. Call in.');let t=1300;const miss=RWT.ov;
   CREW.forEach((g,i)=>{if(i===cur||g.sub&&Math.random()<.2){}const ok=i!==miss;setTimeout(()=>{if(state!=='play'||g.off)return;if(i===cur){radio(`You: ${TNE[i]}, oxygen okay.`);return;}
     if(ok)radio(`${g.name}: ${TNE[i]}, ${pick(['oxygen okay.','okay.','oxygen fine.','check.'])}`);
-    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);g.ox=14;if(hdStart(i))return;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
+    else{radio(`Pilot: ${g.name}, check in! ${g.name}!`);if(RWT.ov===i){smFound(false);return;}g.ox=14;setTimeout(()=>{if(state==='play')radio(`Walt: ${g.name} passed out, his mask is frozen solid. Breaking the ice off now.`);},2600);setTimeout(()=>{if(state==='play'){g.ox=0;radio(`${g.name}: ...what happened? I am back. I am back.`);}},12000);}},t);t+=900;});
   setTimeout(()=>{o2Busy=0;},t+500);}
 function playerShoot(){
   if(RUT.on&&RUT.tk&&!ext){hfShoot();return;}
@@ -994,7 +994,7 @@ function showHow(){setTimeout(()=>{const c=$('card');if(c&&!c.querySelector('.cr
   <p style="font-size:12.5px;line-height:1.5">Coming home: ${RGN.toUpperCase()} must fire the two colors that belong to the hour before you cross your own coast, or your own flak opens up. In formation the lead ship usually does it.</p>
   <p style="font-size:12.5px;line-height:1.5">Holes and equipment: a big splinter can tear a real hole in the skin. Go to a man near it and tap LOOK OUT. At the base, UPGRADES shows each item where it sits on the ship, and it only stops splinters that pass through it. If the ship is lost, her equipment goes with her and the depot pays back half.</p>
   <p style="font-size:12.5px;line-height:1.5">Engines: a hit can cut an oil line. Pick ${EGN.toUpperCase()}, tap ENGINES. Open the cooling flaps, ease the power, and shut an engine down while it still has oil, or its propeller keeps turning and drags the ship. Move fuel away from a leaking tank. If you leave it, he handles it himself.</p>
-  <p style="font-size:12.5px;line-height:1.5">Routine work: a long cold flight needs looking after. ${EGN.toUpperCase()} works the propellers${DE?'':' and clears ice from the carburetors'}${DE?'':', '+RGN.toUpperCase()+' pulls the pins from the bombs before the target'}, and a gunner frees his bolt before the oil freezes. The amber button appears in crew view when it is time. If you leave it, the man does it himself when he has a quiet moment. If nobody does, you will feel it later.</p>
+  <p style="font-size:12.5px;line-height:1.5">Routine work: a long cold flight needs looking after. ${EGN.toUpperCase()} works the propellers${DE?'':' and clears ice from the carburetors'}${DE?'':', '+RGN.toUpperCase()+' pulls the pins from the bombs before the target'} and a gunner frees his bolt before the oil freezes. The engines never drink the same amount, so the fuel has to be evened out between the wings (ENGINES, TO LEFT or TO RIGHT). ${CREW[5].name.toUpperCase()} levels the bombsight on the way in and calls everybody for the oxygen check: a frozen mask gives no warning. Gunners look for crooked rounds in their ammunition. The amber button appears in crew view when it is time. If you leave it, the man does it himself when he has a quiet moment. If nobody does, you will feel it later.</p>
   <p style="font-size:12.5px;line-height:1.5">Fighter warnings: every attack is planned before it comes. When the radio operator reads the warning, the crew mans the guns, the barrels turn to that side and the clock shows how many minutes are left. When he misses it, they come without a word.</p>
   <p style="font-size:12.5px;line-height:1.5">First aid: when a man is hit, go to the man who runs to him and tap HELP HIM. A quick, tight bandage sends him home from hospital sooner.</p>
   <p style="font-size:12.5px;line-height:1.5">Formation: from ${OBL.toUpperCase()}, tap REPORT when a ship near you is in trouble. The lead slows down more often for a ship he knows about. Wrong reports cost you his trust.</p>

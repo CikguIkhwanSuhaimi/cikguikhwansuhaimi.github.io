@@ -13,7 +13,7 @@ const bsCan=()=>state==='play'&&rstate==='bomb'&&!bombDropped&&!BS.on&&!BS.wait&
 /* balistik yang sama dengan updateBombs: masa jatuh dan berapa jauh bom ketinggalan di belakang kapal */
 function bsFall(){const key=Math.round(ground.position.y/20);if(BS.fk===key)return BS.f;let y=-.4,z=0,vy=0,vz=0,t=0;const h=1/30,g=ground.position.y+120;while(y>g&&t<60){t+=h;vy-=(9.8+18.2*clamp((t-1.2)/1.6,0,1))*h;if(t>.6)vz+=2.5*h;y+=vy*h;z+=vz*h;}BS.fk=key;return BS.f={t,z:z+(DE?-4.4:-3.2)};}
 /* mula bomb run: sasaran jarang tepat di hadapan; ketua kumpulan (AI atau pemain) membelokkan formasi ke arahnya */
-function bsBegin(){BS.seen=false;Object.assign(BS,{on:false,wait:false,use:false,done:false,oth:false,rt:BOMB_DROP,res:null,pend:null,said:false,hit:[],fk:null,miss:0});BS.x=rnd(110,300)*(Math.random()<.5?-1:1);BS.wd=windX*.55;BS.vx=BS.wd;BS.lx=rnd(-1,1)*18;BS.G=bsAI();}
+function bsBegin(){BS.seen=false;Object.assign(BS,{on:false,wait:false,use:false,done:false,oth:false,rt:BOMB_DROP,res:null,pend:null,said:false,hit:[],fk:null,miss:0});BS.x=rnd(110,300)*(Math.random()<.5?-1:1);const sml=smBomb();BS.wd=windX*.55+(sml?rnd(5,8)*(Math.random()<.5?-1:1):0);BS.vx=BS.wd;BS.lx=rnd(-1,1)*18;BS.G=bsAI();if(sml)BS.G=Math.max(20,BS.G-13);if(!TRN.on&&smHv())BS.G=Math.max(20,BS.G-5);}
 /* ketepatan bombardier AI: kerosakan, kehilangan, goncangan, angin, dan kemahirannya sendiri (Lt. asal = 0) */
 function bsAI(){const bs=bsT?bsA/bsT:0,c=CREW[BSK],sk=c&&c.sk?((bsMan()?c.sk.lead:.15)-.5)*16:0;let p=Math.round(clamp(92-(100-P.hp)*.45-stats.lost*6-bs*26-Math.abs(windX)*.6+sk+rnd(-4,4),30,98));
   if(mis&&mis.slot==='lead'&&mis.pos==='lead')p=Math.min(98,p+5);if(mis&&mis.radar)p=Math.round(p*.45);if(tgtG&&tgtG.userData.smk)p=Math.round(p*.82);return p;}

@@ -3,7 +3,7 @@
    Tiada skrip: juruterbang komputer ikut kemahiran dan masa tindak balas orangnya; pemain di panel membuat kerja yang sama dengan tangan yang sama. */
 const juSkill=()=>{const c=crw(EGK);return clamp(trS('eng')+.35+.55*((c.sk&&c.sk.lead)||.5)+.1*(1-((c.sk&&c.sk.nerve)||.5)),0,1)*(c.hurt?.7:1);};
 const juLbl=i=>DE?(i<2?'LEFT':'RIGHT'):String(i+1),juNm=i=>DE?(i<2?'left engine':'right engine'):'number '+(i+1),juS=i=>i<2?0:1;
-function juReset(){for(const k of['h'])JU[k].fill(.3);JU.ol.fill(1);for(const k of['lk','fl','ft','sv','wm','bn','dry'])JU[k].fill(0);JU.pw.fill(1);JU.tk=[1,1];JU.cap=1;JU.xf=JU.xa=0;JU.ts=[0,0];JU.r={};JU.q=null;JU.sy={};JU.n={};JU.wk=null;JU.fc=undefined;if(JU.on)juOff();}
+function juReset(){for(const k of['h'])JU[k].fill(.3);JU.ol.fill(1);for(const k of['lk','fl','ft','sv','wm','bn','dry'])JU[k].fill(0);JU.pw.fill(1);JU.tk=[1,1];JU.cap=1;JU.ub=rnd(.09,.16)*(Math.random()<.5?-1:1);JU.uf=0;JU.xf=JU.xa=0;JU.ts=[0,0];JU.r={};JU.q=null;JU.sy={};JU.n={};JU.wk=null;JU.fc=undefined;if(JU.on)juOff();}
 /* kuasa sebenar kapal: enjin hidup, kuasa diturunkan, penyejuk terbuka, kipas mati yang masih berpusing */
 function juPow(T){if(!T.isPlayer)return T.e.filter(v=>v>0).length;let p=0;for(let i=0;i<4;i++){const j=DE?i&2:i;p+=T.e[i]>0?JU.pw[j]-JU.fl[j]*.03-rwPow(j):-(JU.wm[j]?.16:.02);}return Math.max(0,p*(EB.slow?.58:1));}
 const juSay=(m,g)=>{if(state!=='play'||crw(EGK).dead||mt-JU.say<(g||7))return;JU.say=mt;radio(EGR+': '+m);};
@@ -11,9 +11,9 @@ const juSay=(m,g)=>{if(state!=='play'||crw(EGK).dead||mt-JU.say<(g||7))return;JU
 function juHit(i,amt){if(P.e[i]<=0||NET.role==='client'||TRN.on)return;if(Math.random()<.11*Math.min(2.2,amt/3)){const q=Math.random()<.4?rnd(.0012,.0025):rnd(.0035,.0085);if(!JU.lk[i]){JU.sy['o'+i]=mt+rnd(4,9);}JU.lk[i]=Math.min(.014,JU.lk[i]+q);}}
 /* ---- bahan api: setiap sayap ada tangkinya sendiri; fuel = purata kedua-duanya ---- */
 function juFuel(burn,dtf){const L=(P.e[0]>0)+(P.e[1]>0),R=(P.e[2]>0)+(P.e[3]>0),n=Math.max(1,L+R),k=JU.tk;if(JU.fc===undefined||Math.abs(JU.fc-fuel)>1e-5){const c=JU.fc===undefined||k[0]+k[1]<=0?1:0;if(c)k[0]=k[1]=fuel;else{const s=fuel*2/(k[0]+k[1]);k[0]*=s;k[1]*=s;}JU.cap=Math.max(1,k[0],k[1]);}
-  let b=[2*burn*L/n,2*burn*R/n];for(let s=0;s<2;s++){if(k[s]<b[s]&&JU.xa){b[1-s]+=b[s]-k[s];b[s]=k[s];}}   /* injap silang terbuka: enjin boleh minum dari tangki sebelah */
+  const ub=TRN.on||NET.role?0:JU.ub||0,hv=smHv()?1.05:1;let b=[2*burn*L/n*(1+ub)*hv,2*burn*R/n*(1-ub)*hv];for(let s=0;s<2;s++){if(k[s]<b[s]&&JU.xa){b[1-s]+=b[s]-k[s];b[s]=k[s];}}   /* injap silang terbuka: enjin boleh minum dari tangki sebelah */
   for(let s=0;s<2;s++){k[s]=Math.max(0,k[s]-b[s]);if(P.leak[s])k[s]=Math.max(0,k[s]-.0018*dtf);}
-  if(JU.xa){const f=JU.xa<0?1:0,t=1-f,m=Math.min(.0065*dtf,k[f],JU.cap-k[t]);if(m>0){k[f]-=m;k[t]+=m;}}
+  if(JU.xa){const f=JU.xa<0?1:0,t=1-f,m=Math.min((P.leak[0]||P.leak[1]||TRN.on?.0065:.078)*dtf,k[f],JU.cap-k[t],P.leak[0]||P.leak[1]?9:Math.max(0,(k[f]-k[t])/2));if(m>0){k[f]-=m;k[t]+=m;}}
   fuel=(k[0]+k[1])/2;JU.fc=fuel;}
 /* ---- tindakan sebenar (dipanggil selepas tangannya sampai) ---- */
 const juPair=(a,i,v)=>{a[i]=v;if(DE)a[i+1]=v;};
@@ -27,7 +27,7 @@ function juDo(a,i){
     let ct=0,wy=0;if(P.e[i]>0){wy=JU.h[i]>.72||P.fire[i]||P.e[i]<50;JU.sv[i]=P.e[i];juKill(i);ct=1;tlAdd(`${ENGU(i)} shut down`);}JU.ft[i]=1;if(ct)plnCut(i,wy);sfxClunk(.5);
     if(rwFea()&&JU.ol[i]>=.10){JU.wm[i]=1;JU.wf=1;JU.msg='The oil in the propeller is frozen stiff. It will not stop.';JU.mt=6;juSay('It will not feather. The oil in the propeller is too cold.',0);czHit('prx',false,'Nobody worked the propellers in the cold','The dead propeller would not stop and drags us back');return;}JU.wf=0;if(JU.ol[i]<.10){JU.wm[i]=1;JU.msg='No oil left. The propeller keeps turning and drags us.';JU.mt=6;juSay('No oil left. The propeller will not feather.',0);}else{JU.wm[i]=0;juSay(DE?'Shutting down the '+juNm(i)+'.':'Shutting down number '+(i+1)+'.',4);}return;}
   if(a==='bt'){if(!P.fire[i])return;juBottle(i,true);return;}
-  if(a==='xf'){JU.xa=JU.xf=i;sfxClunk(.4);if(i)juSay(i<0?'Moving fuel to the left side.':'Moving fuel to the right side.',5);return;}}
+  if(a==='xf'){const me=JU.on&&!TRN.on,d=Math.abs(smDif());if(i&&d>.05&&!P.leak[0]&&!P.leak[1])JU.uf=me?1:0;if(!i&&JU.uf&&d<.02){JU.uf=0;czHit('bal',true,'You kept the fuel even','Both wings weigh the same and she is easy to hold');}JU.xa=JU.xf=i;sfxClunk(.4);if(i)juSay(i<0?'Moving fuel to the left side.':'Moving fuel to the right side.',5);return;}}
 /* pemadam: enjin yang dimatikan dahulu (tiada minyak api mengalir) jauh lebih senang dipadamkan */
 function juBottle(i,me){const off=P.e[i]<=0,p=me?(off?.90:.48):(crw(EGK).dead?.45:.44+.34*juSkill());P.fireT[i]=99;
   if(me&&JU.bc[i]>=1+(P.xb||0)){JU.msg='No bottles left for that engine.';JU.mt=5;P.fireT[i]=Math.min(P.fireT[i],3);return;}
@@ -60,12 +60,13 @@ function juIssues(){const O=[],live=EGI.filter(i=>P.e[i]>0).length;
     if(JU.ft[i]&&JU.dry[i]&&(JU.tk[juS(i)]>.01||JU.xa))O.push(['r'+i,'ft',i,'',10]);}
   for(let s=0;s<2;s++){const w=s?1:-1;if(P.leak[s]&&JU.tk[s]>.015&&JU.xa!==-w&&JU.tk[1-s]<JU.cap-.02)O.push(['l'+s,'xf',-w,'FUEL TANK LEAKING',1]);
     if(JU.tk[s]<.02&&JU.tk[1-s]>.04&&JU.xa!==w)O.push(['e'+s,'xf',w,(s?'RIGHT':'LEFT')+' TANK IS DRY',1]);}
-  if(JU.xa&&!P.leak[0]&&!P.leak[1]&&Math.abs(JU.tk[0]-JU.tk[1])<.01)O.push(['z','xf',0,'',12]);
+  if(JU.xa&&!P.leak[0]&&!P.leak[1]&&Math.abs(JU.tk[0]-JU.tk[1])<.01)O.push(['z','xf',0,'FUEL IS EVEN',9.5]);
+  if(!JU.xa&&!P.leak[0]&&!P.leak[1]&&Math.min(...JU.tk)>=.02&&Math.abs(smDif())>.05)O.push(['u','xf',smDif()>0?1:-1,'FUEL UNEVEN',8]);
   return O.sort((a,b)=>a[4]-b[4]);}
 /* kru komputer: sedar, bertindak balas, pergi ke tempatnya, baru buat. Kalau dia di senapang, juruterbang buat dengan lebih lambat */
 function juBrain(dt){const L=juIssues(),ids=new Set(L.map(q=>q[0]));for(const k in JU.r)if(!ids.has(k))delete JU.r[k];JU.is=L;if(JU.on||TRN.on){JU.wk=null;return;}
   const c=crw(EGK),sk=juSkill(),R=hdBrain(EGK),bz=c.dead?2.6:R&&R.gun||HELP&&HELP.k===EGK?1.9:1;
-  for(const q of L){if(!q[1]||q[1]==='fire')continue;let t=JU.r[q[0]];if(t===undefined){t=JU.r[q[0]]=(q[4]>9?rnd(9,16):rnd(5,9)+9*(1-sk))*bz;}
+  for(const q of L){if(!q[1]||q[1]==='fire')continue;let t=JU.r[q[0]];if(t===undefined){t=JU.r[q[0]]=(q[0]==='z'?rnd(2,5):q[0]==='u'?(RUT.on&&RUT.k===EGK?rnd(45,70):rnd(20,60)*(1.6-sk)):q[4]>9?rnd(9,16):rnd(5,9)+9*(1-sk))*bz;}
     JU.r[q[0]]=t-dt;if(t<3.4&&t>0&&bz===1&&!JU.wk){JU.wk={a:q[1],id:q[0],t:0};if(R&&!R.gun)rutNext(R);}
     if(t-dt<=0){delete JU.r[q[0]];if(q[1]==='fl'&&!JU.fl[q[2]])juSay(ENGN(q[2])+' is running hot. Opening her up.',12);juDo(q[1],q[2]);JU.wk=null;if(R&&!R.gun)R.lt=1e4;break;}}
   if(JU.wk&&!ids.has(JU.wk.id))JU.wk=null;}
@@ -94,9 +95,9 @@ function juStep(dt){const b=$('egbtn'),v=juCan()?'block':'none';if(b.style.displ
   if(JU.q&&juAt()){JU.q.t+=dt;if(JU.q.t>(JU.q.a==='xf'?1.5:.75)){const q=JU.q;JU.q=null;juDo(q.a,q.i);}}
   if((JU.fr=(JU.fr||0)+1)%3===0)juUi();if(JU.fr%15===1)juSize();}
 /* ---- rupa panel ---- */
-function juHint(){if(JU.msg)return JU.msg;if(JU.q&&!juAt())return JU.q.a==='xf'?'Walking to the fuel valves...':'Walking back to the engine controls...';const q=(JU.is||[]).find(q=>q[4]<11);if(!q)return'All engines are running well.';const i=q[2],E=DE?(i<2?'The left engine':'The right engine'):'Engine '+(i+1);
+function juHint(){if(JU.msg)return JU.msg;if(JU.q&&!juAt())return JU.q.a==='xf'?'Walking to the fuel valves...':'Walking back to the engine controls...';const q=(JU.is||[]).find(q=>q[4]<11);if(!q)return JU.xa&&!P.leak[0]&&!P.leak[1]?'Fuel is going across. Watch the two tanks.':'All engines are running well.';const i=q[2],E=DE?(i<2?'The left engine':'The right engine'):'Engine '+(i+1);
   if(q[1]==='fire')return P.e[i]>0?E+' is on fire. Shut it down, then use the bottle.':E+' is on fire. Use the bottle now.';if(q[1]==='ft')return ebRun(i)?'The propeller is slower now. Keep trying to stop it.':P.e[i]>0?E+' is almost out of oil. Shut it down while the propeller can still be stopped.':JU.dry[i]?E+' has fuel again. Start it.':E+' is dead. Shut it down to stop the propeller.';if(q[0][0]==='o')return E+' is losing oil. Less power makes it last longer.';
-  if(q[1]==='sl')return E+' has a runaway propeller. Slow the ship down, then stop it.';if(q[1]==='fl')return E+' is hot. Open its cooling flaps.';if(q[1]==='pw')return E+' is still hot. Take some power off.';if(q[0][0]==='l')return(q[2]>0?'The left':'The right')+' tank is leaking. Move the fuel to the other side.';if(q[0][0]==='e')return(q[2]<0?'The left':'The right')+' tank is dry. Send it some fuel.';return'';}
+  if(q[1]==='sl')return E+' has a runaway propeller. Slow the ship down, then stop it.';if(q[1]==='fl')return E+' is hot. Open its cooling flaps.';if(q[1]==='pw')return E+' is still hot. Take some power off.';if(q[0][0]==='l')return(q[2]>0?'The left':'The right')+' tank is leaking. Move the fuel to the other side.';if(q[0]==='u')return(q[2]>0?'The left':'The right')+' side is heavier. Send fuel across until both are even.';if(q[0]==='z')return'Both sides are even. Shut the valves.';if(q[0][0]==='e')return(q[2]<0?'The left':'The right')+' tank is dry. Send it some fuel.';return'';}
 function juUi(){const s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v;},i=JU.sel,on=P.e[i]>0,bz=!!JU.q;s('egn',DE?(i<2?'LEFT ENGINE':'RIGHT ENGINE'):'ENGINE '+(i+1));s('egi',juHint());
   const B=(id,t,sub,dis,cl)=>{const e=$(id),h=`<b>${t}</b><i>${sub}</i>`;if(e._h!==h){e._h=h;e.innerHTML=h;}if(e.disabled!==!!dis)e.disabled=!!dis;if(e.className!==(cl||''))e.className=cl||'';};
   B('egf','COOLING',JU.fl[i]>.5?'Open':'Closed',!on&&!JU.ft[i],JU.fl[i]>.5?'on':'');const rw=ebRun(i),gn=ebGone(P,i);if(rw)B('egp',EB.slow?'SPEED UP':'SLOW DOWN',EB.slow?'Ship is slow':'Whole ship',false,EB.slow?'on':'hot');else B('egp','POWER',JU.pw[i]<1?'Eased':'Full',!on,JU.pw[i]<1?'on':'');B('egs',on?'SHUT DOWN':rw?'STOP PROP':JU.ft[i]?'START':'SHUT DOWN',on?'Running':gn?'Propeller gone':rw?'Running away':JU.wm[i]?'Propeller loose':'Stopped',gn,!on&&JU.ft[i]&&!JU.wm[i]?'on':'');B('ege','FIRE BOTTLE',P.fire[i]?'ON FIRE':'Ready',!P.fire[i],P.fire[i]?'hot':'');
