@@ -129,5 +129,6 @@ kisah
 undi
 tamat
 simpan
+jaga
 joystick
 net
