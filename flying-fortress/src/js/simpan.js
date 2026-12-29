@@ -5,15 +5,16 @@
 const SMP={o:null,go:0,t:0},SMV=1,SMK=()=>CAMPKEY+'F';
 const smPl=v=>v===null||typeof v!=='object'&&typeof v!=='function';
 /* salin data biasa sahaja (nombor, teks, senarai, objek biasa); objek 3D, Set dan Map dilangkau */
-function smFl(o,d=4,skip=''){if(Array.isArray(o)){if(!d)return undefined;return o.map(v=>smPl(v)?v:smFl(v,d-1)).filter(v=>v!==undefined);}
+/* objek dalaman yang mengandungi benda 3D dilangkau SELURUHNYA, supaya objek hidup tidak diganti dengan salinan yang tidak lengkap */
+function smFl(o,d=4,skip='',top=1){if(Array.isArray(o)){if(!d)return undefined;const r=[];for(const v of o){const c=smPl(v)?(v===undefined?null:v):smFl(v,d-1,'',0);if(c===undefined)return undefined;r.push(c);}return r;}
   if(!o||Object.getPrototypeOf(o)!==Object.prototype||!d)return undefined;const r={};
-  for(const k in o){if(skip.includes(' '+k+' '))continue;const v=o[k];if(smPl(v)){if(v!==undefined&&!(typeof v==='number'&&!isFinite(v)))r[k]=v;}else{const c=smFl(v,d-1);if(c!==undefined)r[k]=c;}}return r;}
+  for(const k in o){if(skip.includes(' '+k+' '))continue;const v=o[k];if(v===undefined)continue;if(smPl(v)){if(!(typeof v==='number'&&!isFinite(v)))r[k]=v;}else{const c=smFl(v,d-1,'',0);if(c!==undefined)r[k]=c;else if(!top)return undefined;}}return r;}
 const smIn=(o,s)=>{if(s)for(const k in s)o[k]=s[k];};
 const SMC='hull tail wl wr hp e fire fireT spread leak sink st'.split(' '),SMW='ok state abs abt name soft endk cause sv ss sep dtch cst'.split(' '),SMQ='ok state gone fd fy said'.split(' '),SMG='hurt dead kills claims off sub fired hit bd wt cold tr'.split(' ');
 const smPk=(o,K)=>{const r={};for(const k of K){const v=o[k];if(v===undefined)continue;r[k]=Array.isArray(v)?v.slice():v;if(!smPl(r[k])&&!Array.isArray(r[k]))delete r[k];}return r;};
 /* modul yang ingat apa yang sudah berlaku dalam misi */
 const SMM=()=>({NV:[NV,' on A B a P F fx P1 wp msg dt due '],WS:[WS,' k q wq '],RG:[RG,' on j ans opt ex trn seq '],JU:[JU,' on ev q wk r hs is msg '],EB:[EB,''],NY:[NY,' ch elY elP '],SG:[SG,' jump res '],FRM:[FRM,' led me '],CZ:[CZ,''],SQ:[SQ,' dead nm ship '],
-  SA:[SA,' hz '],SU:[SU,' q st fr lid '],CDF:[CDF,' on s rows fl pst '],SPR:[SPR,' f '],MC:[MC,' on L '],DUD:[DUD,''],WRL:[WRL,' nq '],JB:[JB,' i go '],DF:[DF,' sT '],flk:[flk,''],RB:[RB,' an rd bl el T R sv ls need fl f2 k g '],FLK:[FLK,' tr sh bl cone cs ']});
+  SA:[SA,' hz '],SU:[SU,' q st fr lid '],CDF:[CDF,' on s rows fl pst '],SPR:[SPR,' f '],MC:[MC,' on L '],DUD:[DUD,''],WRL:[WRL,' nq '],JB:[JB,' i go '],DF:[DF,' sT '],flk:[flk,''],RB:[RB,' an rd bl el T R sv sv0 ls need fl f2 k g '],FLK:[FLK,' tr sh bl cone cs ']});
 const smOk=()=>state==='play'&&(rstate==='in'||rstate==='out')&&!NET.role&&!TRN.on&&!endless&&!coopQ&&!RD.on&&!HB.on&&!WT.on&&!PGY.on&&!wxTr&&!SG.div&&!SG.res&&!!mis&&!!camp&&!!SMP.o&&P.ok;
 function smSave(){if(!smOk())return false;try{
   const air=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort'),M={},L=SMM();for(const k in L)M[k]=smFl(L[k][0],4,L[k][1]);
