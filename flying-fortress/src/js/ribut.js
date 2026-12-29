@@ -33,7 +33,7 @@ const rbSk=(k,t)=>{const c=crw(k);return Math.min(1,(c&&c.sk?c.sk.lead:.6)+trS(t
 const rbAT=['x','Reeling in the antenna',[],''];
 function rbATask(){const T=RUTA.find(a=>a.k===RGK).T[0],V=T[2].find(v=>v[2]==='knob');rbAT[0]=T[0];rbAT[2]=[[V[0],600,...V.slice(2)]];return rbAT;}
 const rbAW=k=>k===RGK&&RB.an&&RB.an.wk>0?rbAT:null;
-function rbReel(dt,hold){const a=RB.an;if(a.sl>0){a.sl-=dt;hold=false;}a.tn=clamp(a.tn+(hold?.46*(1+CU.tb*.9)+(RB.k>.3?.12:0):-.85)*dt,0,1.05);if(hold){a.u=Math.max(0,a.u-dt*.125);if(a.tn>=1){a.u=Math.min(1,a.u+.16);a.sl=1.3;a.tn=.55;a.bad=(a.bad||0)+1;sfxClunk(.7);vib(60);}}
+function rbReel(dt,hold,r){const a=RB.an;if(a.sl>0){a.sl-=dt;hold=false;}a.tn=clamp(a.tn+(hold?(r===undefined?.46:r<=1?(r*.7-a.tn)*2:(r-1)*1.3+.1)*(1+CU.tb*.9)+(RB.k>.3?.12:0):-.85)*dt,0,1.05);if(hold){a.u=Math.max(0,a.u-dt*.125*(r===undefined?1:Math.min(1.35,r)));if(a.tn>=1){a.u=Math.min(1,a.u+.16);a.sl=1.3;a.tn=.55;a.bad=(a.bad||0)+1;sfxClunk(.7);vib(60);}}
   if(a.u<=0){RB.need=false;a.wk=0;a.tn=0;sfxClunk(.6);radio(RGN+': Antenna is in.');tlAdd('Antenna reeled in');return true;}return false;}
 function rbAnt(dt){const a=RB.an;if(!RB.need||!a)return;if(UT.on&&UT.id==='ant'){a.wk=0;return;}if(TRN.on)return;const c=crw(RGK),R=hdBrain(RGK),bz=c.dead||c.ox>0||HELP&&HELP.k===RGK||R&&R.gun&&rutNear()||RUT.on&&RUT.k===RGK&&stnOn();if(bz){a.wk=0;return;}
   a.ai-=dt;if(a.ai<4&&!a.wk){a.wk=1;rbATask();if(R&&!R.gun)rutTask(rbAT,R);}if(a.ai<=0){a.aw=a.aw?a.tn>.35:a.tn>.62+.25*rbSk(RGK);if(rbReel(dt,!a.aw)&&R&&R.cur===rbAT)R.lt=1e4;}}
