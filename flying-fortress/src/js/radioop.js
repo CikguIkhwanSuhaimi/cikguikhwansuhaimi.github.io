@@ -14,7 +14,7 @@ const rgView=()=>RUT.on&&RUT.k===RGK&&!RUT.tk&&!(RUT.gun&&(rutNear()||RG.on&&RG.
 const rgCan=()=>state==='play'&&!RB.need&&!HB.on&&!MC.on&&NET.role!=='client'&&rgView()&&!stnOn()&&!paused&&!rutBomb()&&!(NY.mute>0)&&!RB.rd&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===RGK);
 /* ---- isyarat mana yang masuk akal sekarang ---- */
 function rgFoe(){const p=nvAt();let b=null,bd=1e9;for(const a of afs){if(a.n<=0)continue;const dx=a.x-p.x,dy=a.y-p.y,d=Math.hypot(dx,dy);if(d<a.rad*1.7&&d<bd){bd=d;const f=dx*p.hx+dy*p.hy,r=dx*p.hy-dy*p.hx;b={a,c:((Math.round(Math.atan2(r,f)/(Math.PI/6))+12)%12)||12};}}return b;}
-function rgPick(){const L=[];if(rstate==='in'||rstate==='out'){if(RG.wn<=0&&rgFoe())L.push('warn','warn');const e=escPlan&&(rstate==='out'?escPlan.out:escPlan.in);if(!JV&&e&&!escOn&&(e.miss||e.d-escWait>25)&&!e.rg)L.push('esc','esc','esc');if(mis.fr&&mis.fr.length&&!mis.fr[0].rg)L.push('wx');}
+function rgPick(){const L=[];if(rstate==='in'||rstate==='out'){if(RG.wn<=0&&(rstate==='in'||plnDeep())&&rgFoe())L.push('warn','warn');const e=escPlan&&(rstate==='out'?escPlan.out:escPlan.in);if(!JV&&e&&!escOn&&!SG.sep&&(e.miss||e.d-escWait>25)&&!e.rg)L.push('esc','esc','esc');if(mis.fr&&mis.fr.length&&!mis.fr[0].rg)L.push('wx');}
   if(rstate==='out'){if(RG.fix===1&&Math.abs(NV.off)*KMU>4&&nvLead())L.push('fix');if(!mis.rgS&&bombDropped)return'strike';}return L.length?pick(L):null;}
 function rgNew(k){const J=RGJ[k];RG.j={k,f:Math.round(rnd(320,600))*10,w:k==='strike'?(bombPct>=60?'HIT':DE?'TRF':'MIS'):J.s||J.w,s:!!J.s,t:0,ai:k==='sos'?rnd(12,20):rnd(20,34)};RG.st=0;RG.pos=0;RG.bad=0;RG.lk=0;RG.seq='';RG.ans='';
   if(!TRN.on&&k!=='sos'&&!(RUT.on&&RUT.k===RGK)&&RG.said<2){RG.said++;radio(RGN+': I have a signal coming in.');}if(RG.on)rgStage(1);}

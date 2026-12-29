@@ -32,7 +32,7 @@ function sgStep(dt){
     setTimeout(()=>{if(state==='play'&&SG.on){radio(pick(['Eddie: We are on our own? Out here?','Hank: Stragglers draw every fighter in the sky. Heads on a swivel.','Walt: Nobody covering our tail now. It is just us.']));}},3500);}
   if(!SG.on)return;
   // formasi hilang dari pandangan bila kita berpisah haluan
-  if(SG.sep)wingmen.forEach(w=>{if(w.ok&&w.base.z<=-860){w.m.visible=false;w.sep=true;}});
+  if(SG.sep)wingmen.forEach(w=>{if(w.ok&&!w.bk&&w.base.z<=-860){w.m.visible=false;w.sep=true;}});
   if(SG.cloudT>0){for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.mode==='approach'&&Math.random()<dt*.12){f.mode='egress';f.age=99;}SG.cloudT-=dt;if(SG.cloudT<=0)radio(pick(['Pilot: Out of the cloud. Eyes open again.','Pilot: We are in the clear. They may find us again.']));}
   if(SG.div){SG.div.T-=dt;
     if(SG.div.T<12&&!SG.div.s1){SG.div.s1=1;radio(SG.div.to==='Turkey'?'Pilot: Turkish coast ahead. Two fighters are waving us down.':SG.div.to==='Switzerland'?'Pilot: Swiss border below. Two fighters with white crosses coming up. They want us to follow them down.':'Pilot: Swedish coast ahead. A Swedish fighter is waving us down.');}
@@ -45,9 +45,9 @@ function sgStep(dt){
   const fuelKm=fuel*2900*.86,cloudy=weather==='over'||weather==='fog'||weather==='haze';
   const wreck=P.hull<15||P.wl<12||P.wr<12||P.tail<12||P.spread.some(Boolean);
   if(wreck){sgBailOrder(P.spread.some(Boolean)?'fire':'struct');return;}
-  if(rstate==='in'&&!SG.sep&&rs<sT*.75&&(eng<=2||P.hp<45)){SG.sep=true;
+  if(rstate==='in'&&!SG.sep&&rs<sT*.75&&(eng<=2||P.hp<45)){SG.sep=true;SG.decT=60;
     radio(pick(['Pilot: We will never catch them. Frank, salvo the bombs. We are turning for home.','Pilot: That is it, we are aborting. Bombs away safe, turning back for England.']));
-    tlAdd('Aborted alone, bombs jettisoned');mis.abortAlone=1;const c=nvAt(),c2={x:c.x,y:c.y};rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;NV.off=NV.oe=NV.c=0;NV.sf=0;NV.lg=4;NV.nf=rnd(20,34);rstate='out';wstate='fight';return;}
+    setTimeout(()=>{if(state==='play'&&rstate==='in')plnHome(true);},3600);return;}
   if(nt&&eng<=2&&nt.d<hk*.5&&nt.d<380&&(fuelKm<hk*1.05||P.hp<40)&&where!=='sea'){SG.div={to:nt.to,fld:nt.fld,T:rnd(70,100)};SG.sep=true;
     radio(nt.to==='Turkey'?pick(['Pilot: We will not make Africa. Turkey is closer, and Turkey is neutral.','Pilot: Turning for Turkey. Better interned than in the drink.']):nt.to==='Switzerland'?pick(['Pilot: We will not make England. Switzerland is closer. Turning south.','Pilot: Not enough fuel or engines to get home. Heading for Switzerland, boys. The war is over for us.'])
       :pick(['Pilot: We will not make it across the North Sea. Sweden it is.','Pilot: Turning for Sweden. Better interned than in the drink.']));
@@ -55,6 +55,7 @@ function sgStep(dt){
   if(cloudy&&!(TDW&&AL<2500)&&SG.cloudT<=0&&Math.random()<.6){SG.cloudT=rnd(60,110);AL=Math.max(1500,AL-rnd(250,450));
     radio(pick(['Pilot: Diving for that cloud deck. Hold on to something.','Pilot: Going down into the clouds. Let them try to find us in there.']));return;}
   if(where==='sea'&&eng<=1)return;
+  if(PLN.tn)return;if(!plnDeep()){sgSay('alone',['Pilot: Just us now. We never got as far as the enemy coast, but keep looking.','Pilot: We are alone, but still on our side. Eyes open anyway.']);return;}
   sgSay('alone',['Pilot: We are going home alone. Gunners, they will come in close. Make every burst count.','Pilot: Just us now. Keep calling them out, I will turn into their attacks.']);
 }
 /* pengurangan serangan semasa dalam awan: dipakai oleh pemilihan sasaran / pelancaran */

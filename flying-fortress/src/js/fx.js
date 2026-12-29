@@ -21,7 +21,7 @@ function updateParts(dt){
     const p=parts[i];p.age+=dt;
     if(p.age>=p.life){p.s.visible=false;(p.add?free.add:free.norm).push(p.s);parts.splice(i,1);continue;}
     const f=p.age/p.life;
-    p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=(p.vz+p.drift)*dt;
+    if(PLN.d)plnRot(p.s.position);p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=(p.vz+p.drift)*dt;
     if(p.tb){/* gelora udara: medan curl, jadi asap berpintal dan bukan bergerak lurus */const q=p.s.position,k=.055,t=p.age*.7,a=Math.sin(q.y*k+t+q.z*k*.6),b=Math.cos(q.x*k-t*.8),c=Math.sin(q.z*k*.8+q.x*k),w=dt*Math.min(2.2,.35+p.age*.35)*2.0;p.vx+=(a-c)*w;p.vy+=(c-b)*w*.7;p.vz+=(b-a)*w*.6;p.s.material.rotation+=p.sp*dt/(1+p.age*.4);}
     const sz=p.size+p.grow*f;p.s.scale.set(sz,sz,1);
     p.s.material.opacity=p.op*Math.pow(1-f,p.pw);

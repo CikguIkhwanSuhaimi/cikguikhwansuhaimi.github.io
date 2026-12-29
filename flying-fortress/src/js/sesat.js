@@ -68,6 +68,6 @@ function sqFate(f){const w=f.e.filter(v=>v>0).length*(DE?2:1)/(DE?2:1),k=DE?(w>=
   const h=clamp(k*(rstate==='in'?.75:1)+(near?.25:0)-(f.hp<40?.15:0),.05,.97);if(r<h)SQ.late++;else if(r<h+(1-h)*.45)SQ.sea++;else SQ.strag++;}
 /* tamat perjalanan: kapal yang masih jauh tertinggal ada nasib sendiri */
 function sqSettle(){if(NET.role==='client')return;for(const f of sqShips)if(f.q<2&&f.state==='form'&&f.ok&&f.fd>350){f.ok=false;f.gone=true;f.state='gone';sqFate(f);}}
-function sqNews(){const L=[];if(SQ.late)L.push(Math.random()<.65?'Control: A straggler from the other squadrons just landed. Shot up, but home.':'Control: One of the missing ships made an emergency landing near the coast. The crew is safe.');
+function sqNews(){if(SG.sep)return;const L=[];if(SQ.late)L.push(Math.random()<.65?'Control: A straggler from the other squadrons just landed. Shot up, but home.':'Control: One of the missing ships made an emergency landing near the coast. The crew is safe.');
   if(SQ.sea)L.push('Control: One of the missing ships is down in the sea. The rescue boat is on its way.');
   L.forEach((t,i)=>setTimeout(()=>{if(state==='landing'||state==='end'){radio(t);}},9000+i*9000));}

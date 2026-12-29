@@ -32,7 +32,7 @@ var VOX={st:0,idx:null,buf:{},busy:0};
 const VXR=12000;
 function loadVox(){if(VOX.st||!AC)return;VOX.st=1;const AD=DE?'audio_de/':'audio/',O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let cx=AC;try{if(O)cx=new O(1,1,VXR);}catch(e){}
   fetch(AD+'idx.json').then(r=>r.json()).then(j=>{VOX.idx={};const Q=Object.keys(j).filter(k=>TDW||!/_t$/.test(k)).sort((a,b)=>/_/.test(a)-/_/.test(b)),one=()=>{const k=Q.shift();if(!k)return Promise.resolve();return fetch(AD+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>cx.decodeAudioData(b,ok,no))).then(buf=>{const f=buf.getChannelData(0),d=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=f[i];d[i]=v>1?32767:v<-1?-32767:v*32767;}
-      const b=k.replace(/_(x|c|n|t|w|k)$/,''),P=VOX.buf[b]||(VOX.buf[b]=[]),I=VOX.idx[b]||(VOX.idx[b]={}),n=P.push({d,r:buf.sampleRate})-1;for(const t in j[k])if(!I[t]||b!==k)I[t]=[j[k][t][0],j[k][t][1],n];}).catch(()=>{}).then(one);};return Promise.all([one(),one(),one()]);}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
+      const b=k.replace(/_(x|c|n|t|w|k|b)$/,''),P=VOX.buf[b]||(VOX.buf[b]=[]),I=VOX.idx[b]||(VOX.idx[b]={}),n=P.push({d,r:buf.sampleRate})-1;for(const t in j[k])if(!I[t]||b!==k)I[t]=[j[k][t][0],j[k][t][1],n];}).catch(()=>{}).then(one);};return Promise.all([one(),one(),one()]);}).then(()=>{VOX.st=Object.keys(VOX.buf).length?2:-1;}).catch(()=>{VOX.st=-1;});}
 /* satu ayat = satu penimbal kecil; pulangkan [penimbal, [[mula, lama]..]] */
 function voxClip(sp,L){const P=VOX.buf[sp],r=P[0].r,S=[];let n=0;for(const[o,d,q]of L){const p=P[q||0],a=Math.max(0,Math.floor(o*p.r)),b=Math.min(p.d.length,Math.ceil((o+d)*p.r));S.push([p.d,a,b,n]);n+=b-a+60;}const B=AC.createBuffer(1,Math.max(1,n),r),D=B.getChannelData(0);for(const[d,a,b,m]of S)for(let i=a;i<b;i++)D[m+i-a]=d[i]/32767;return[B,S.map(q=>[q[3]/r,(q[2]-q[1])/r])];}
 const VALIAS=DE?{'Anton':'Pilot','Air-Sea Rescue':'Messerschmitt','Observer':'Karl','Bombardier':'Karl','Navigator':'Karl','Intercom':'Willi','Escort':'Messerschmitt'}:{'Fortress 1':'Pilot','Liberator 1':'Pilot','Air-Sea Rescue':'Mustang','Bombardier':'Frank','Navigator':'Ray','Intercom':'Dan'};
@@ -121,8 +121,10 @@ function radio(msg){
   if(TRN.on&&!TRN.say&&!WD.on)return;
   if(state==='play'&&Math.abs(NV.off)*KMU>12&&/(You are|exactly|:) on course/i.test(msg))return;   /* jangan kata di laluan bila sebenarnya tersasar */
   if(state==='menu'||SQ.mute||(NY.mute>0&&state==='play')||lpMute(String(msg)))return;
+  if(!plnTrue(String(msg)))return;
   if(typeof paused!=='undefined'&&paused){if(pQ.length<3)pQ.push(msg);return;}
   {const k=String(msg),now=performance.now();if(!radio._m)radio._m=new Map();const lt=radio._m.get(k);if(lt&&now-lt<150000&&k.length>14&&!/xygen|, okay\.|, check\.|Call in|check in/i.test(k))return;radio._m.set(k,now);}
+  if(!plnSaid(String(msg)))return;
   if((JV||TDW)&&!(JV?jvTx:tdTx)(String(msg)))return;
   if(NET.role==='host'&&!/^You:/.test(msg)){NET.rdq.push([++NET.rdSeq,String(msg).slice(0,120)]);if(NET.rdq.length>5)NET.rdq.shift();}
   msg=deTx(msg);const d=document.createElement('div');{const t=escW(subFix(msg)),q=t.match(/^([^:]{2,22}): (.*)$/);if(q){const b=document.createElement('b');b.textContent=q[1];d.append(b,q[2]);}else d.textContent=t;}radioEl.appendChild(d);

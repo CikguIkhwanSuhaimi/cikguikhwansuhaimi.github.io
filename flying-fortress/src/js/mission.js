@@ -213,9 +213,10 @@ function startLanding(){
   radio(SG.res&&SG.res.kind==='neut'?(SG.res.to==='Turkey'?'Pilot: Turkish field ahead. Gear down. For us the war is over.':SG.res.to==='Switzerland'?'Pilot: Swiss field ahead. Gear down. For us the war is over.':'Pilot: Swedish field ahead. Gear down. We made it, boys.'):rbAway()?'Pilot: Strange field, but it has a runway. Gear down soon.':'Pilot: Field in sight. We are going home.');
   flakRate=0;
 }
-function beginApproach(){
+let landEng=0;
+function beginApproach(){landEng=0;
   fighters.slice().forEach(removeFighter);escorts.forEach(e=>scene.remove(e.m));escorts.length=0;
-  fleet.forEach(T=>{T.cut=false;T.cutE=null;});landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;LC.hMsg=0;LC.fmT=0;LC.sMsg=0;LC.brk=(afDamaged()&&Math.random()<.45)?rnd(.5,.7):1;LC.brkMsg=0;LC.hyd=(afDamaged()&&(P.hull<45||P.e.filter(v=>v<=0).length>=2)&&Math.random()<.4)?rnd(.75,1.3):0;LC.over=0;LC.cw=clamp((windV&&windV.y||0)*5+rnd(-.05,.05),-.11,.11);
+  plnLand();fleet.forEach(T=>{T.cut=false;T.cutE=null;});landT=0;bounce=0;landV=67;landMsg=0;LC.pk=0;LC.hMsg=0;LC.fmT=0;LC.sMsg=0;LC.brk=(plnBrk()&&Math.random()<.45)?rnd(.5,.7):1;LC.brkMsg=0;LC.hyd=(plnBrk()&&(P.hull<45||LB4&&P.e[2]<=0&&P.hull<80)&&Math.random()<.4)?rnd(.75,1.3):0;LC.over=0;LC.cw=clamp((windV&&windV.y||0)*5+rnd(-.05,.05),-.11,.11);
   landGear=P.hull>25&&P.wl>25&&P.wr>25;
   const work=P.e.filter(v=>v>0).length;landQ=!landGear?'perut':(work<=2?'kasar':'lembut');
   wingmen.forEach(w=>{w.m.visible=false;});fars.forEach(f=>{f.m.visible=false;});
@@ -264,7 +265,8 @@ function updateLanding(dt){
     const alt=altT+(105-altT)*Math.pow(1-sp,1.35);
     ground.position.y=-alt;AL=alt;airfield.position.set(0,-alt,airfield.position.z+landV*dt);
     if(landMsg<1&&landT>3){landMsg=1;radio(landGear?'Pilot: Gear down. Three greens.':'Pilot: Gear will not come down! Belly landing!');}
-    if(!AFX.fired&&landT>8&&afDamaged()){AFX.fired=true;afFlare();radio(pick(['Pilot: Firing red flares. We are shot up, we land first.','Pilot: Red-red flares away. Tell them we are coming in hurt.']));}
+    if(!AFX.fired&&landT>8&&afDamaged()){AFX.fired=true;afFlare();radio(plnFl());}
+    else if(!AFX.fired&&landT>8&&plnBad()&&!landEng){landEng=1;radio(pick(['Pilot: One engine is out, but she will land fine on the rest.','Pilot: Three engines are plenty for this. Normal landing.']));}
     if(landMsg<2&&landT>14){landMsg=2;radio('Pilot: Full flaps. Speed 67.');}
     if(landMsg<3&&landT>25){landMsg=3;radio('Pilot: Runway threshold. Standby!');}
     if(sp>=1){landPh='rollout';landT=0;landSpT=0;touchdown();}
@@ -276,7 +278,7 @@ function updateLanding(dt){
     if(LC.hyd&&LC.hMsg===1&&landT>3.6){LC.hMsg=2;radio('Control: Copy, no brakes. Crash crews, runway end, go!');}
     bounce=landQ==='kasar'?Math.abs(Math.sin(landT*6))*0.9*Math.exp(-landT*2.2):(landQ==='lembut'?Math.abs(Math.sin(landT*5))*0.25*Math.exp(-landT*3):0);
     ground.position.y=-(altT+bounce);airfield.position.set(0,-(altT+bounce),airfield.position.z+landV*dt);
-    if(LC.brk<1&&!LC.hyd&&!LC.brkMsg&&landT>1.2){LC.brkMsg=1;radio('Pilot: Brakes are weak! We need more runway.');}
+    if(LC.brk<1&&!LC.hyd&&!LC.brkMsg&&landT>1.2){LC.brkMsg=1;radio(LB4&&P.e[2]<=0&&P.hull>=70?'Pilot: Number three ran the brakes. We need more runway.':'Pilot: Brakes are weak! We need more runway.');}
     if(LC.brk<1&&!LC.hyd&&LC.brkMsg===1&&landT>4.5){LC.brkMsg=2;radio('Control: Roger, crash crews are rolling. Stay on the centreline.');}
     if(landV>6&&Math.random()<dt*30)spawnPart('smoke',(Math.random()<.5?-3.4:3.4),-altT+.4,rnd(-2,3),rnd(-1,1),rnd(.5,2),0,5,11,1.6,landV);
     landSpT-=dt;
@@ -300,7 +302,7 @@ function updateLanding(dt){
     ground.position.y=-altT;AL=altT;airfield.position.set(-q.x,-altT,-q.z);GROT.x=q.x;GROT.z=q.z;
     if(landGear)setTilt(TAIL0*(1-sstep(24,36,q.v)),0,q.psi);else setTilt(0,0,q.psi);
     if(!LC.pk&&q.park){LC.pk=1;P.cut=true;afCrewTo(LC.slotMe);radio(pick(['Pilot: Brakes set. Cutting engines.','Pilot: Brakes set. Cutting engines. Home again.']));}
-    if(q.park&&LCK>=Math.max(LC.endT,LC.endMe)+2.5||ts>420){if(ts>420||!trStart()){landPh='done';endMission();}}
+    if(q.park&&LCK>=Math.min(Math.max(LC.endT,LC.endMe)+2.5,LC.endMe+7)||ts>420){if(ts>420||!trStart()){landPh='done';endMission();}}
   }
   if(landPh==='taxi'||landPh==='peel'||landPh==='turun'){}else if(landGear){const cw=LC.cw||0,cr=landPh==='approach'?cw*(1-sstep(.86,1,landT/TA)):landPh==='rollout'?cw*.15*Math.exp(-landT*1.2):0;setTilt(landPh==='approach'?.035+.03*sstep(.8,1,landT/TA):landPh==='rollout'||landPh==='stop'?TAIL0*(1-sstep(24,36,landV))+.06*sstep(40,60,landV):0,-cr*.5,cr);}else setTilt(0);
 }
@@ -567,8 +569,8 @@ function recallP(o){if(endless)return 0;const mo=camp&&camp.date?new Date(camp.d
   if(o.ev==='Adlertag')p=.3;else if(o.ev)p*=.4;   /* Adlertag: perintah tangguh sampai lewat, sebahagian kumpulan dipanggil balik di udara */
   const L=camp&&camp.log;if(L&&L.length&&L[L.length-1].rc)p*=.3;return Math.min(.25,p);}
 function doRecall(){
-  mis.recalled=1;const cur=nvAt(),c2={x:cur.x,y:cur.y};
-  rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;NV.off=NV.oe=NV.c=0;NV.sf=0;NV.lg=4;NV.nf=rnd(20,34);rstate='out';wstate='fight';
+  mis.recalled=1;
+  plnHome(false);
   if(weather!=='fog'&&weather!=='over')mis.fr=[{f:.5,wx:'over'}];
   tlAdd('RECALL: weather closing at base');show('RECALL! Return to base');
   radio('Control: All Fortress groups, Control. Recall, recall, recall. Weather is closing in at base.');
@@ -606,8 +608,8 @@ function updateRoute(dt){
     if(fuel<=0&&NET.role!=='client'){fuelOutT+=dt;if(fuelOutT>6){fuelOutT=0;const live=(DE?[0,2]:[0,1,2,3]).filter(i=>P.e[i]>0);if(live.length){const i=pick(live);P.e[i]=0;radio(`Pilot: ${ENGN(i)} is starving! Out of fuel!`);show(`${ENGU(i)}: out of fuel`);}}}
   }
   if(rstate==='in'||rstate==='out'){
-    {const r0=rs;rs=Math.min(routeL,rs+nvMove(3.6*(SPEED/90)*ff*dt*gs*rdMap()));tlKm+=(rs-r0)*KMU;}
-    if(!mis.recalled){if(!tlCi&&rs>=rcum[1]){tlCi=1;tlAdd(JV?'Past the turning point':`Crossed the ${tdCo(mis.vi)}`);}if(!tlCo&&rs>=rcum[3]&&rstate==='out'){tlCo=1;tlAdd(JV?'Half way home':`Out over the ${tdCo(mis.vo)}`);}}
+    {const r0=rs;if(!PLN.tn)rs=Math.min(routeL,rs+nvMove(3.6*(SPEED/90)*ff*dt*gs*rdMap()));tlKm+=(rs-r0)*KMU;}
+    if(!mis.recalled&&!mis.abortAlone){if(!tlCi&&rs>=rcum[1]){tlCi=1;tlAdd(JV?'Past the turning point':`Crossed the ${tdCo(mis.vi)}`);}if(!tlCo&&rs>=rcum[3]&&rstate==='out'){tlCo=1;tlAdd(JV?'Half way home':`Out over the ${tdCo(mis.vo)}`);}}
     if(rstate==='in'&&mis.rcl&&!mis.recalled&&rs>=mis.rcl*sT&&NET.role!=='client')doRecall();
     if(rstate==='in'&&rs>=sT-tcBom()){rs=sT;beginBomb();}
     else if(rstate==='out'&&rs>=routeL-tcPad()){rstate='finish';wstate='finish';rTmr=0;if(rbAway()){show(RB.C.nm+' in sight.');radio('Navigator: That is the field they gave us. Lights ahead.');}else{show('Home field in sight.');radio('Navigator: Home field ahead. Almost there.');}
@@ -623,7 +625,7 @@ function updateRoute(dt){
       const k=Math.min(1,(T-4)/5);scene.fog.density=PK+(wxTr.f1-PK)*k;
       if(k>=1){const w=weather;wxTr=null;radio(w==='clear'?'Pilot: We are out of it. Clear sky. Watch the sun.':w==='fog'?'Pilot: Socked in now. Keep the wingtips in sight.':w==='over'?'Hank: Overcast up there. They can hide in it.':'Ray: Haze is getting thicker. Visibility going down.');}}}
   {const nf=wingmen.filter(w=>w.ok&&w.state==='form'&&Math.abs(w.base.z)<180).length;boxF=(1+nf+(VG.in?Math.min(4,sqNear(2).length):0))/5;
-   if(rstate!=='form'&&nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
+   if(rstate!=='form'&&!SG.sep&&(P.fd||0)<60&&nf<boxSaid-1&&nf<=2&&state==='play'){boxSaid=nf;radio(nf===0?'Pilot: We are all alone up here. Every fighter in the sky will pick on us.':`Pilot: Only ${nf+1} ships left in the box. Tighten up, they will come for the weak spot.`);}}
   // flak ikut zon
   /* flak dari bateri sebenar sahaja (flak.js): tiada flak atas wilayah sendiri */
   flakRate=rstate==='form'||TRN.on?0:flakSys(dt,pos)*(1-.7*RB.k);
@@ -671,7 +673,7 @@ function updateRoute(dt){
   if(rstate==='finish'){rTmr+=dt;if(hbHome(dt)){}else if((!fl&&!queue.length&&!escorts.length&&rTmr>3)||rTmr>32)startLanding();}
   hudT-=dt;
   if(hudT<=0){hudT=.4;
-    const w=rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
+    const w=PLN.tn?'TURNING FOR HOME':rstate==='in'?`TO TARGET ${Math.round((sT-rs)*KMU)} km`:rstate==='bomb'?'BOMB RUN':rstate==='out'?`RETURN ${Math.round((routeL-rs)*KMU)} km`:'BASE';
     $('wave').innerHTML=`${NET.role?"CO-OP":TRN.on?"BOOT CAMP":"MISSION "+(camp.m+1)}<br><small>${w}</small>`;
     $('altl').textContent=`ALT ${DE?Math.max(0,Math.round(AL/50)*50).toLocaleString('en-US')+' m':Math.max(0,RD.on&&AL<400?Math.round((AL-rdH(0,RD.S))*3.2808/10)*10:Math.round(AL*3.2808/100)*100).toLocaleString('en-US')+' ft'} · ${oat()}°C`+(hyp>0?' · O2!':'');
   }
@@ -716,7 +718,7 @@ function startGame(){
   document.body.classList.remove('menu');$('screen').classList.remove('menu','garage');garageOn=false;libShow(false);dispM.visible=false;dispE.visible=false;dispT.visible=false;dispZ.visible=false;initAudio();applyWeather(weather);resetFleet();applyRoster();loadAmmo();holesLoad();ensureCamp();refreshLivery();aceOn=false;stats.aceK=0;recSent=null;
   wingmen.forEach((w,i)=>{const f=camp.fort[i];w.name=fname(f);w.abs=false;w.abt=false;w.endk='';w.cause='';w.dtch=false;w.dtT=0;w.soft=false;if(!w.m.parent)scene.add(w.m);w.m.visible=true;
     if(f.out>0){w.abs=true;w.ok=false;w.state='gone';scene.remove(w.m);}else if(f.dm){w.hull=f.dm.hull;w.tail=f.dm.tail;w.wl=f.dm.wl;w.wr=f.dm.wr;}});
-  stats.elost=0;dfReset();nyReset();ksReset();UDN.on=false;UDN.cd=12;RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();ebReset(1);wtReset();hbReset();anReset();rbPlan();trPlan();czStart();JB.n={};JB.i='';
+  stats.elost=0;dfReset();nyReset();ksReset();UDN.on=false;UDN.cd=12;plnReset();RG.j=null;RG.nx=rnd(8,18);RG.wn=0;RG.fix=1;RG.said=0;nvReset();cdReset();ebReset(1);wtReset();hbReset();anReset();rbPlan();trPlan();czStart();JB.n={};JB.i='';
   state='play';$('screen').classList.add('off');$('lmap').style.display='none';setTurret(0,false);
   frost=0;clearCr();GCALL={};bt={};ksT=[];ksOn=0;exBusy=0;mt=0;rs=0;rstate='in';wstate='fight';queue=[];ff=1;escOn=false;AL=CRZ();alWarn=0;hurtY=0;hurtFlash=0;downRoll=0;rTmr=0;flakMsg=-99;
   bombDropped=false;bombPct=0;hudT=0;$('bombinfo').textContent='';
@@ -756,7 +758,7 @@ const CASU=.07;
 
 /* ---- tamat misi ---- */
 const ctrF=()=>{if(JV)return 0;/* 5,500 m di khatulistiwa: sekitar -5 C, terlalu panas untuk jejak wap */const w=weather==='over'?.35:weather==='fog'?.3:weather==='haze'?.7:weather==='night'?.5:1;return w*clamp((AL-3600)/1400,0,1);};
-function endMission(kind){juHome();
+function endMission(kind){juHome();ASM.psi=0;
   castHome();
   if(state==='end')return;
   if(NET.role==='client'&&NET.started)return;
@@ -826,7 +828,7 @@ function endMission(kind){juHome();
   const bp=bombDropped?bombPct*(mis&&mis.sec?.6:1):(mis&&mis.ty==='div'&&mis.divDone?55:0);
   const earn=Math.round((bp*.45+stats.kills*3+alive*3+(lostP?0:15))*(1-tg0/170)*(mis&&mis.recalled?.3:1))+25*(stats.aceK||0);
   if(mis&&mis.recalled)notes.push('Mission RECALLED: it does not count toward the tour');
-  if(mis&&mis.home)notes.push('Bombs brought home: target covered');
+  if(mis&&mis.home)notes.push('Bombs brought home: target covered');{const q=plnNote();if(q&&!lostP)notes.push(q);}
   camp.cr+=earn;camp.kills+=stats.kills;camp.lost+=stats.lost;camp.yk+=YOU.kills;
   const MD=[];
   if(DE){const has=k=>camp.med.some(m=>m.indexOf(k)===0),ny=camp.yk+YOU.kills,nm=camp.m+((mis&&mis.recalled)?0:1);

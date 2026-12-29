@@ -63,7 +63,7 @@ function sqStep(dt){
     if(DE){f.e[1]=f.e[0];f.e[3]=f.e[2];f.fire[1]=f.fire[3]=false;f.spread[1]=f.spread[3]=false;}
     sqSlide(f,dt);sqSmoke(f,dt);if(cl||!FRM.on)continue;
     const work=f.e.filter(v=>v>0).length,cp=.62+.38*work/4;
-    if(SG.sep&&f.q<2){f.bz-=46*dt;f.bx+=(f.q?-14:14)*dt;if(f.bz<-6000){f.state='gone';scene.remove(f.m);}continue;}   /* kita berpatah balik sendiri: mereka terus ke depan */
+    if(f.bk){if(f.gone2){f.state='gone';scene.remove(f.m);}else plnShip(f);continue;}if(SG.sep&&f.q<2){f.bz-=46*dt;f.bx+=(f.q?-14:14)*dt;if(f.bz<-6000){f.state='gone';scene.remove(f.m);}continue;}   /* kita berpatah balik sendiri: mereka terus ke depan */
     if(f.q>=2)vgShip(f,dt,cp,work);else{f.v+=(90*Math.min(cp+(work===4?.05:0),FRM.p+clamp(f.fd/250,-.03,.06))-f.v)*Math.min(1,dt*.25);f.fd+=(90*FRM.p-f.v)*dt;f.bz+=(P.v-f.v)*dt;
     f.sink=work>=3?FRM.s:work===2?2.5:work===1?5:8;f.dy+=(f.sink-FRM.s)*dt;if(work>=3&&f.dy>3){f.sink-=1.6;f.dy-=1.6*dt;}}
     f.m.position.y+=((P.sink||0)-f.sink)*dt;

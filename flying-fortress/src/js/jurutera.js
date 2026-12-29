@@ -23,8 +23,8 @@ function juDo(a,i){
   if(a==='pw'){if(P.e[i]<=0)return;JU.pw[i]=JU.pw[i]<1?1:.72;sfxClunk(.3);return;}
   if(a==='sl'){ebSlow();return;}
   if(a==='ft'){if(ebGone(P,i)){JU.msg='That propeller is gone.';JU.mt=4;return;}if(ebRun(i)&&JU.ft[i]){sfxClunk(.5);ebTry(i);return;}if(JU.ft[i]){if(JU.bn[i]){JU.msg='That engine is burned out. Leave it off.';JU.mt=4;return;}if(JU.sv[i]<=0||JU.ol[i]<.12){JU.msg='It will not start again.';JU.mt=4;return;}if(JU.tk[juS(i)]<=0&&!JU.xa){JU.msg='No fuel on that side.';JU.mt=4;return;}
-      juPair(P.e,i,JU.sv[i]);JU.ft[i]=JU.wm[i]=0;JU.sv[i]=0;JU.pw[i]=1;recomputeHp(P);sfxClunk(.5);tlAdd(`${ENGU(i)} started again`);juSay('She is running again.',0);return;}
-    if(P.e[i]>0){JU.sv[i]=P.e[i];juKill(i);tlAdd(`${ENGU(i)} shut down`);}JU.ft[i]=1;sfxClunk(.5);
+      juPair(P.e,i,JU.sv[i]);JU.ft[i]=JU.wm[i]=0;JU.sv[i]=0;JU.pw[i]=1;recomputeHp(P);sfxClunk(.5);tlAdd(`${ENGU(i)} started again`);juSay('She is running again.',0);plnRun(i);return;}
+    let ct=0,wy=0;if(P.e[i]>0){wy=JU.h[i]>.72||P.fire[i]||P.e[i]<50;JU.sv[i]=P.e[i];juKill(i);ct=1;tlAdd(`${ENGU(i)} shut down`);}JU.ft[i]=1;if(ct)plnCut(i,wy);sfxClunk(.5);
     if(JU.ol[i]<.10){JU.wm[i]=1;JU.msg='No oil left. The propeller keeps turning and drags us.';JU.mt=6;juSay('No oil left. The propeller will not feather.',0);}else{JU.wm[i]=0;juSay(DE?'Shutting down the '+juNm(i)+'.':'Shutting down number '+(i+1)+'.',4);}return;}
   if(a==='bt'){if(!P.fire[i])return;juBottle(i,true);return;}
   if(a==='xf'){JU.xa=JU.xf=i;sfxClunk(.4);if(i)juSay(i<0?'Moving fuel to the left side.':'Moving fuel to the right side.',5);return;}}
@@ -82,7 +82,7 @@ const juTask=()=>EGT[JU.q&&JU.q.a==='xf'||JU.at==='aux'?'aux':'ck'];
 const juAt=()=>RUT.on&&RUT.k===EGK&&Math.abs(RUT.to-RUT.s)<.06;
 /* ---- buka dan tutup panel ---- */
 const juView=()=>RUT.on&&RUT.k===EGK&&!RUT.tk&&!(RUT.gun&&(rutNear()||JU.on&&JU.gt>1.5))&&!ext;
-const juCan=()=>state==='play'&&NET.role!=='client'&&juView()&&!stnOn()&&!BS.on&&!BS.wait&&!rutBomb()&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===EGK);
+const juCan=()=>state==='play'&&!PLN.lock&&NET.role!=='client'&&juView()&&!stnOn()&&!BS.on&&!BS.wait&&!rutBomb()&&rutOk()&&!SG.jump&&!(HELP&&HELP.go&&HELP.k===EGK);
 function juOpen(){if(!juCan())return;JU.on=true;JU.at='ck';JU.q=null;JU.msg='';JU.mt=0;JU.wk=null;JU.r={};const w=(JU.is||[]).find(q=>q[4]<10&&q[1]!=='xf');JU.sel=w?w[2]:EGI.includes(JU.sel)?JU.sel:EGI[0];document.body.classList.add('rgo','ego');rutTask(juTask(),RUT);juUi();juSize();requestAnimationFrame(juSize);sfxClunk(.3);}
 function juOff(){if(!JU.on)return;JU.on=false;JU.q=null;document.body.classList.remove('rgo','ego');if(RUT.on)RUT.lt=1e4;}
 function juPress(a,i){if(!JU.on||JU.q)return;JU.q={a,i,t:0};const n=a==='xf'?'aux':'ck';if(JU.at!==n||RUT.cur!==EGT[n]){JU.at=n;rutTask(juTask(),RUT);}juUi();}

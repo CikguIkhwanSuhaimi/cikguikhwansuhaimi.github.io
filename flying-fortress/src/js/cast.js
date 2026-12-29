@@ -75,8 +75,8 @@ function lcShip(e,sx,sy,u){
   {const tb=u1s-u,by=LC.Yov+sy,L=LC.fly?(1-sstep(18,30,tb))*sstep(0,8,tb):0;
   return{x:sx,z:LC.zb+LC.vin*tb,y:by+(60-by)*L,psi:0,bank:0,v:LC.vin,ph:'app',gear:false,sec:'in',tb};}}
 const lcMe=()=>lcShip(LC.eMe,0,0,LCK-(LC.Dp+TA));
-function castLanding(){castHome();LCK=0;LC.fly=(P.hull>60&&P.e.every(v=>v>0)&&stats.lost===0&&(stats.kills>=3||Math.random()<.2));LC.flyMsg=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=false;LB.b=0;LC.txMe=null;LC.tsMe=0;LC.cut=0;LC.endT=0;
-  const W=wingmen.filter(w=>w.ok);if(!W.length){LC.slotMe=txAssign(1)[0];return;}CAST.on=true;CAST.t=0;
+function castLanding(){castHome();LCK=0;LC.fly=(P.hull>60&&!SG.sep&&P.e.every(v=>v>0)&&stats.lost===0&&(stats.kills>=3||Math.random()<.2));LC.flyMsg=0;LC.Dp=0;LC.peel=false;LC.eMe=0;GROT.on=false;LB.b=0;LC.txMe=null;LC.tsMe=0;LC.cut=0;LC.endT=0;
+  const W=wingmen.filter(w=>w.ok&&!w.sep);if(!W.length){LC.slotMe=txAssign(1)[0];return;}CAST.on=true;CAST.t=0;
   const dmg=w=>w.hp<55||(w.e&&w.e.some(v=>v<=0))||(w.fire&&w.fire.some(Boolean));
   const meD=afDamaged();const bad=W.filter(dmg),good=W.filter(w=>!dmg(w)).sort(()=>Math.random()-.5);
   /* giliran mendarat: yang rosak dahulu (kecuali kita yang paling teruk), kemudian rawak; kita di tengah-tengah */

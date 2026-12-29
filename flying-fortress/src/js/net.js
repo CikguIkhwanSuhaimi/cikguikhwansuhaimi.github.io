@@ -278,7 +278,7 @@ function frame(now){
 }
 gxInit();byInit();lgInit();setTurret(0,false);
 WORLD.add(sunL.target);   /* sasaran ikut dunia: tanpa ini, bila TILT beralih (ekor rendah di darat) arah cahaya tersasar sampai 30 darjah */
-[SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,ambCT,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});
+[SKY,sun,sunL,hemi,ground,seaMesh,lightsMesh,stars,...cloudIM,...fars.filter(f=>f.far).map(f=>f.m)].forEach(o=>{if(o)WORLD.attach(o);});WFL.attach(ambCT);
 try{if(DE){heLoad();deFLoad();}else{glbLoad();p51Load();}vehLoad();}catch(e){}
 /* kualiti grafik: Auto turun HIGH->MEDIUM->LOW bila purata bingkai > 34 ms selama 3 s */
 const QL={lv:2,t:0};

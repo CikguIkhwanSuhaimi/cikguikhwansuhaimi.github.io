@@ -330,7 +330,7 @@ function enemyShot(f){
 }
 function initComp(T){T.e=[100,100,100,100];T.fire=[false,false,false,false];T.fireT=[0,0,0,0];T.spread=[false,false,false,false];T.wl=100;T.wr=100;T.hull=100;T.tail=100;T.leak=[false,false];T.v=90;T.sink=0;T.hp=100;}
 function recomputeHp(T){T.hp=0.30*T.hull+0.10*T.tail+0.12*T.wl+0.12*T.wr+0.09*(T.e[0]+T.e[1]+T.e[2]+T.e[3]);}
-function engStatus(T){const s=T.st;for(let i=0;i<4;i++)s[i]=T.fire[i]?2:(T.e[i]<65?1:0);}
+function engStatus(T,dt){const s=T.st;for(let i=0;i<4;i++)s[i]=T.fire[i]?2:plnSmk(T,i,dt||0);}
 const EX=ENGX,hq=new V3(),fq=new V3();
 function ignite(T,i){
   if(T.fire[i])return;
@@ -479,7 +479,8 @@ function updateFleet(dt,time,vis){
         else{const k=Math.min(1,j.t/j.T),r=(1-k)*(1-k);m.position.addScaledVector(j.o,r);T.jbk=.26*Math.sign(-j.o.x)*Math.sin(Math.PI*k)*(Math.abs(j.o.x)>60?1:.3);if(k>=1){T.jn=null;if(!j.ah&&Math.random()<.6)radio(`${T.name}: ${pick(['In position.','Tucked in on your wing.','Closed up. Good to see you.'])}`);}}}
       {const L=(T.e[0]>0)+(T.e[1]>0),R=(T.e[2]>0)+(T.e[3]>0),bz=(L-R)*.035+(T.wl-T.wr)*.0012,tw=(100-T.tail)/100,hw=(100-T.hull)/100;
        m.rotation.z=Math.sin(time*.45+T.ph)*(0.04+.05*tw)+bz+(T.jbk||0);m.rotation.x=Math.sin(time*1.3+T.ph)*.03*tw;m.rotation.y=(L-R)*.02+Math.sin(time*.9+T.ph)*.02*tw;
-       if(hw>.4)m.position.y+=Math.sin(time*6+T.ph)*hw*.4;}}
+       if(hw>.4)m.position.y+=Math.sin(time*6+T.ph)*hw*.4;}
+      if(T.bk)plnShip(T);}
     }else{const L=(T.e[0]>0)+(T.e[1]>0),R=(T.e[2]>0)+(T.e[3]>0),tw=(100-T.tail)/100,hw=(100-T.hull)/100;
       m.rotation.z=Math.sin(time*.6)*(0.015+.02*tw)+clamp((L-R)*.01+(T.wl-T.wr)*.0003,-.03,.03);
       if(!vis&&state==='play'){const bf=Math.max(tw,hw,(4-L-R)*.12);if(bf>.3)shake=Math.max(shake,bf*.04*(.6+.4*Math.sin(time*7)));}}
@@ -498,7 +499,7 @@ function updateFleet(dt,time,vis){
         if(T[k]<=0&&T.state==='form'){if(T.isPlayer)loseP('api');else{radio(`${T.name}: The wing burned through!`);loseWingman(T,'api');}}
       }
     }
-    engStatus(T);
+    engStatus(T,dt);
     if(m.userData.crew){const near=m.position.distanceToSquared(camera.position)<140*140&&!(m===bomber&&FPV&&!(DE&&ckOn));m.userData.crew.visible=near;if(m.userData.crewT)m.userData.crewT.visible=near;if(m.userData.crewB)m.userData.crewB.visible=near;if(m.userData.navF){m.userData.navF.visible=near;navSide(m,m===bomber?TURRETS[6].side:-1);}}
     m.userData.props.forEach((pg,i)=>{const run=T.e[i]>0&&!T.cut&&!(T.cutE&&T.cutE[i]);let sp=pg.userData.sp;if(sp===undefined)sp=run?40:0;
       const tg=run?40:T.isPlayer&&JU.wm[i]&&!T.cut?13+26*EB.rp[i]:0;sp+=(tg-sp)*Math.min(1,dt*(tg>sp?3:(T.cut?.55:1.6)));if(!run&&sp<.4)sp=0;pg.userData.sp=sp;pg.rotation.z+=sp*dt;   /* cakera kabur bila laju; perlahan = bilah nampak */
@@ -718,11 +719,11 @@ function flakStep(dt){
   else flk.lock=Math.max(0,flk.lock-dt*.15);
 }
 const _zAx=new V3(0,0,1),_yAx=new V3(0,1,0),_qY=new THREE.Quaternion();
-function evStep(dt){
+function evStep(dt){plnStep(dt);
   const on=state==='play'&&rstate!=='bomb'&&rstate!=='finish';EV.t+=dt;
   if(RD.on)EV.t=1e3;sunHome(on);EV.bt=on&&EV.t<EV.dur?EV.dir*(EV.amp||0):0;
   const pb=EV.b;EV.b+=(EV.bt-EV.b)*Math.min(1,dt*.42);if(!on&&state!=='play')EV.b=0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);
-  if(state==='landing'){const pb2=EV.b;EV.b=LB.b;EV.rate=(EV.b-pb2)/Math.max(dt,1e-4);WORLD.rotation.set(0,0,0);}else if(ASM.on){const p2=EV.b;EV.b=ASM.b||0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);EV.t=1e3;WORLD.quaternion.setFromAxisAngle(_zAx,-EV.b).multiply(_qY.setFromAxisAngle(_yAx,-ASM.psi));}else WORLD.rotation.set(0,0,-EV.b-CU.r);
+  if(state==='landing'){const pb2=EV.b;EV.b=LB.b;EV.rate=(EV.b-pb2)/Math.max(dt,1e-4);WORLD.rotation.set(0,0,0);}else if(ASM.on){const p2=EV.b;EV.b=ASM.b||0;EV.rate=(EV.b-pb)/Math.max(dt,1e-4);EV.t=1e3;WORLD.quaternion.setFromAxisAngle(_zAx,-EV.b).multiply(_qY.setFromAxisAngle(_yAx,-ASM.psi));}else if(ASM.psi)WORLD.quaternion.setFromAxisAngle(_zAx,-EV.b-CU.r).multiply(_qY.setFromAxisAngle(_yAx,-ASM.psi));else WORLD.rotation.set(0,0,-EV.b-CU.r);
   sunTurn(dt);
   // kapal rosak: pusingan buat kapal tak stabil, bidikan bergoyang
   if(P.hp<60&&Math.abs(EV.rate)>.01)shake=Math.max(shake,Math.min(.18,Math.abs(EV.rate)*2.2));
@@ -752,7 +753,7 @@ function flakBurst(x,y,z,real){
       FLK.in=1;for(let k=0;k<n;k++)if(dd<9||Math.random()<.85){fq.set(rnd(-14,14),rnd(-1.5,1.5),rnd(-8,12)).add(T.m.position);hitFleet(T,fq,dd<9?rnd(4,7):dd<30?rnd(1.5,3):rnd(.8,1.4));if(T===P)hitP=true;}FLK.in=0;if(T===P&&dd<30)ripFlak(x,y,z,dd);
     }
     for(const e of escorts){const de=Math.hypot(x-e.m.position.x,y-e.m.position.y,z-e.m.position.z);if(de<60&&Math.random()<(1-de/60)*0.7)hitEscort(e,{dmg:rnd(1.5,3),pos:e.m.position});}
-    if(d<1200&&mt-FLK.msgT>25&&state==='play'){FLK.msgT=mt;show('Flak! Hold her steady!');radio(pick(['Hank: Thick flak ahead! Brace yourselves!','Zeke: Look at that sky. Black with flak.','Pilot: Flak ahead. Stay in formation!','Walt: Here it comes. Flak, all around.','Ray: Heavy flak over the zone. Hold your course.']));}
+    if(d<1200&&mt-FLK.msgT>25&&state==='play'){FLK.msgT=mt;show('Flak! Hold her steady!');radio(pickQ(['Hank: Thick flak ahead! Brace yourselves!','Zeke: Look at that sky. Black with flak.','Pilot: Flak ahead. Stay in formation!','Walt: Here it comes. Flak, all around.','Ray: Heavy flak over the zone. Hold your course.'].filter(plnTrue)));}
   }
   if(hitP)radio(`Walt: ${pick(['Flak fragments! Check for damage!','That one rattled the whole airframe!','Close one! Anyone hit?','Flak! Right on top of us!','Feel that? Shrapnel on the skin!'])}`);
   if(d<5000)sndFlak(clamp(160/d,0.04,.9),d);

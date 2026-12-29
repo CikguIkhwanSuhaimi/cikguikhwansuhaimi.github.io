@@ -39,7 +39,7 @@ function jkEmit(k,x,y,z,s,iv,w0,w1){let T=JK.A.get(k);if(!T){if(s<.03)return;T=J
 function jkClear(){for(const T of JK.A.values())JK.F.push(T);JK.A.clear();if(JK.m)JK.m.visible=false;}
 function jkStep(dt){if(!JK.m){if(GX.ok&&!JK.x){JK.x=1;jkInit();}return;}if(state!=='play'&&!(state==='menu'&&AL>3600)){if(JK.A.size)jkClear();if(JK.far){JK.far.visible=false;JK.fu.st.value=0;}return;}
   JK.fr=(JK.fr||0)+1;const dz=SPEED*dt,dy=(P.sink||0)*dt;
-  for(const T of JK.A.values()){T.t+=dt;const Q=T.P;for(let i=1;i<T.n;i++){Q[i*3+1]+=dy;Q[i*3+2]+=dz;T.a[i]+=dt;}}
+  const jc=Math.cos(PLN.d),js=Math.sin(PLN.d);for(const T of JK.A.values()){T.t+=dt;const Q=T.P;for(let i=1;i<T.n;i++){if(PLN.d){const x=Q[i*3],z=Q[i*3+2];Q[i*3]=x*jc-z*js;Q[i*3+2]=x*js+z*jc;}Q[i*3+1]+=dy;Q[i*3+2]+=dz;T.a[i]+=dt;}}
   const c=ctrF();jkFarStep(dt,c);
   if(c>.02||JK.A.size){
     fleet.forEach((T,i)=>{const m=T.m;if(!m||!T.ok||!m.visible)return;for(let e=0;e<4;e++){if(DE&&(e&1))continue;const h=T.e[e];if(!(h>0)||!m.userData.eng||!m.userData.eng[e])continue;_jkV.copy(m.userData.eng[e]).applyMatrix4(m.matrixWorld);jkEmit('w'+i+e,_jkV.x,_jkV.y,_jkV.z+2,c*(.6+.4*h/100),.8,.55,DE?8.5:7);}});

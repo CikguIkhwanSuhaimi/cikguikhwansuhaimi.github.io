@@ -3,7 +3,7 @@ const CHAT=['Hank: Anyone else smell burnt coffee, or is that the engines?','Zek
 
 let exBusy=0,exLast=null,bt={},ksT=[],ksOn=0;
 const lineOk=l=>{const m=l.match(/^([A-Za-z]+):/);if(!m)return true;const g=CREW.find(x=>x.name===(DE?deNm(m[1]):m[1]));if(['Pilot','Control','Mustang','Navigator','Bombardier','Intercom'].includes(m[1]))return true;if(WNAMES.includes(m[1]))return true;return !!g&&!g.dead;};
-function exch(arr,gap){if(state!=='play')return;exBusy=performance.now()+arr.reduce((a,l)=>a+(1800+l.length*72),0)+1500;let d=0;arr.forEach(l=>{setTimeout(()=>{if(state==='play')radio(l);},d);d+=1800+l.length*72;});}
+function exch(arr,gap){if(state!=='play')return;exBusy=performance.now()+arr.reduce((a,l)=>a+(1800+l.length*72),0)+1500;let d=0;const xk=PLN.ex;arr.forEach(l=>{setTimeout(()=>{if(state==='play'&&xk===PLN.ex)radio(l);},d);d+=1800+l.length*72;});}
 const EXCH=[
 ['Eddie: Hank, were you scared the first time?','Hank: Terrified. Anyone who says otherwise is lying.','Eddie: Then what did you do?','Hank: Same as you. Kept my hands busy and my mouth shut.'],
 ['Frank: Ray, are we on time?','Ray: Right on the line, give or take a minute.','Frank: Give or take is what worries me.','Ray: Then you navigate, bombardier.'],
@@ -31,16 +31,16 @@ const EXCH=[
 ['Dan: Radio room to everyone. Base says the mess has curry tonight.','Zeke: Do not tell me that. I will fly the aeroplane myself to get back.','Pilot: Hands off the controls, Zeke.']];
 function beat(k,arr){if(bt[k])return;bt[k]=1;exch(arr);}
 function beats(){
-  if(state!=='play'||!mis)return;
+  if(state!=='play'||!mis||plnEm())return;
   if(rstate==='in'){const f=rs/Math.max(sT,1);
     if(f>.04)beat('a',['Control: Fortress group, Control. You are on course. Good hunting.','Pilot: Control, wilco. Climbing on course.']);
     if(DE&&weather==='night'){if(f>.12)beat('na',['Pilot: Night raid. We fly the Knickebein beam to the target.','Willi: Night fighters are rare. Watch the searchlights instead.']);if(f>.7)beat('nb',['Karl: London is burning ahead. You can see the fires from the coast.']);}
-    if(f>.28)beat('b',['Ray: Coast ahead. We will be over enemy territory soon.','Pilot: Oxygen masks on. Everyone test your guns.','Hank: Short bursts only. Do not waste it.']);
+    if(JV?f>.28:plnCo(130,.35))beat('b',['Ray: Coast ahead. We will be over enemy territory soon.','Pilot: Everyone test your guns.','Hank: Short bursts only. Do not waste it.']);
     if(f>.55)beat('c',['Ray: Halfway to the target. The weather is holding.','Zeke: Halfway. I could really use that sandwich.']);
     if(f>.86)beat('d',['Frank: Initial point in two minutes. I will take the run from there.','Pilot: Roger. Everyone stay tight, we are going straight in.','Hank: Here we go. Eyes open, all of you.']);}
   else if(rstate==='out'){const f=(rs-sT)/Math.max(routeL-sT,1);
-    if(f>.02)beat('e',['Pilot: Rally off the target. Turning for home.','Zeke: Is it over? Please tell me it is over.','Hank: Not until the wheels touch the runway. Eyes open.']);
-    if(f>.5)beat('f',['Ray: Coast ahead. Almost out of enemy territory.',...(RB.cl||RB.C?[]:['Dan: Control says the field is clear and the weather is good at base.'])]);
+    if(!mis.abortAlone&&!mis.recalled&&BAY.close<=0&&!bombs.length&&mt-PLN.ot>9)beat('e',['Pilot: Rally off the target. Turning for home.','Zeke: Is it over? Please tell me it is over.','Hank: Not until the wheels touch the runway. Eyes open.']);
+    if(plnDeep()&&(JV||rcum[3]<=sT?f>.5:rs>rcum[3]-60/KMU))beat('f',['Ray: Coast ahead. Almost out of enemy territory.',...(RB.cl||RB.C?[]:['Dan: Control says the field is clear and the weather is good at base.'])]);
     if(f>.8)beat('g',['Pilot: Starting our descent. Gear check soon.','Eddie: I think I am going to kiss the ground.','Hank: Wait until we are down, kid.']);}
 }
 function youKillBeat(){
@@ -54,10 +54,11 @@ function chatter(dt){
   if(state!=='play'||TRN.on)return;
   chT-=dt*(TH.av>=2.5?.5:TH.av>=1.6?.62:TH.av>=.7?.9:1.3);if(chT>0)return;
   for(const f of fighters)if(f.state==='fly'&&f.m.position.length()<800){chT=3;if(performance.now()>exBusy&&Math.random()<.18){const L=FQ.filter(lineOk);if(L.length){radio(pick(L));chT=rnd(6,10);}}return;}
+  if(plnEm()){chT=rnd(9,15);if(performance.now()>exBusy)plnTalk();return;}
   chT=rnd(16,34);
   let pool=CHAT.slice();
   const tense=CREW.some(g=>g.gugup>1)||P.hp<60;
-  if(!tense&&performance.now()>exBusy&&Math.random()<.45){const okE=EXCH.filter(x=>x!==exLast&&x.every(lineOk));if(okE.length){const e=pick(okE);exLast=e;exch(e);chT=rnd(20,32);return;}}
+  if(!tense&&performance.now()>exBusy&&Math.random()<.45){const okE=EXCH.filter(x=>x!==exLast&&x.every(lineOk)&&x.every(plnTrue)&&plnOnce('x'+x[0])&&(!DE||x.every((l,i)=>!i||deTx(l).split(':')[0]!==deTx(x[i-1]).split(':')[0])));if(okE.length){const e=pick(okE);exLast=e;PLU.add('x'+e[0]);exch(e);chT=rnd(20,32);return;}}
   if(camp&&camp.crew&&Math.random()<.5){const pool2=[];
     CREW.forEach((g,i)=>{const r=camp.crew[i];if(!r||g.sub)return;const st=r.st||0;
       if(st>=60)pool2.push(`${g.name}: ${pick(['My hands will not stop shaking. Must be the cold.','How many more of these do I have? Somebody tell me.','I keep hearing flak even when there is none.','Do not talk to me right now. Just let me watch my sector.','I dreamed about the last one. All night.'])}`);
@@ -65,8 +66,8 @@ function chatter(dt){
     const L=(camp.log||[]).filter(l=>(l.l>=2||!l.ok||l.h>25)&&TGT[l.t]);if(L.length){const l=pick(L),n=TGT[l.t].n.split(' ')[0];pool2.push(pick([`Hank: Anyone else thinking about ${n}?`,`Zeke: Nothing could be worse than ${n}. Nothing.`,`Walt: After ${n}, this is a picnic. Do not jinx it.`,`Jack: I still count the ships we lost at ${n}.`]));}
     if(pool2.length&&Math.random()<.6){radio(pick(pool2));return;}}
   if(stats.lost>chSeen){chSeen=stats.lost;chT=rnd(22,32);radio('Walt: ...I did not see any chutes.');return;}
-  if(!tense&&Math.random()<.55){const l=c2Line();if(l){radio(l);return;}}
-  if(tense)pool=['Hank: Focus. One at a time.','Walt: I am okay. I am okay.','Jack: My hands are shaking. It is fine.','Frank: Do not go quiet. Talk to me.','Pilot: All stations report. Who is hit?','Eddie: They are everywhere! Where are they all coming from?','Hank: Steady, Eddie. Pick one and follow it.','Zeke: Reloading! Cover my side!','Ray: Keep calling positions. I will log them.','Jack: Ball turret, all clear. Please say yes.','Dan: Radio room is fine. Just cold hands and a loud heart.'];
+  if(!tense&&Math.random()<.55){let l=null;for(let i=0;i<8&&!l;i++){l=c2Line();if(l&&!plnTrue(l))l=null;}if(l){radio(l);return;}}
+  if(tense)pool=['Walt: I am okay. I am okay.','Jack: My hands are shaking. It is fine.','Frank: Do not go quiet. Talk to me.','Pilot: All stations report. Who is hit?','Ray: Keep calling positions. I will log them.','Jack: Ball turret, all clear. Please say yes.','Dan: Radio room is fine. Just cold hands and a loud heart.'];
   else{
     if(typeof camp!=='undefined'&&!endless&&camp.fallen&&camp.fallen.length&&Math.random()<.5)pool.push(...['Hank: We lost good men on this crew. Fly like it means something.','Eddie: I keep thinking I will hear his voice on the intercom.','Walt: There is an empty seat on this ship. I still look at it.','Pilot: Think of the ones who are not here. Then do your job.','Zeke: He would have made a joke about all this. I wish he were here to make it.','Jack: Funny how quiet it is without him.'].filter(lineOk));
     if(typeof camp!=='undefined'&&!endless){if(camp.m<3)pool.push('Eddie: Is it always like this? Tell me it is not always like this.','Hank: First missions are the worst. Breathe.');if(camp.m>=8)pool.push('Eddie: I used to be scared. Now I am just tired.','Hank: You are a veteran now, Eddie. Look at you.');}
@@ -76,9 +77,9 @@ function chatter(dt){
     if(mt>300)pool.push('Eddie: My eyes are getting heavy. Talk to me.','Walt: Long way yet. Stay sharp.');if(stats.kills>=3)pool.push(`Hank: That is ${stats.kills} down so far. Do not get cocky.`,`Zeke: ${stats.kills} confirmed. Keep it up.`);
     if(bombDropped)pool.push('Frank: Bombs are away. Just the trip home now.','Hank: Only halfway. Do not go quiet yet.','Pilot: Bomb bay is empty. She feels lighter already.','Ray: Course for home. Keep your eyes open.');
     if(holeS.length>6)pool.push('Zeke: Wind is coming in through that hole. Cold.','Eddie: Look at all those holes in the skin...');
-    if(P.e.some(v=>v<=0))pool.push('Pilot: Three engines are enough. We will drop a little.','Pilot: Running on fewer engines. Everyone keep sharp.');
-    if(wingmen.some(w=>w.ok&&w.base.z>230))pool.push('Walt: One ship is straggling. We do not leave him.');
-    {const al=(Math.round(AL*3.2808/500)*500).toLocaleString('en-US'),mn=Math.floor(mt/60),wl=wingmen.filter(w=>w.ok),wn=wl.length?pick(wl).name:null,k=stats.kills;
+    if(plnBad())pool.push('Pilot: Three engines are enough. We will drop a little.','Pilot: Running on fewer engines. Everyone keep sharp.');
+    if(wingmen.some(w=>w.ok&&!w.sep&&w.base.z>230))pool.push('Walt: One ship is straggling. We do not leave him.');
+    {const al=(Math.round(AL*3.2808/500)*500).toLocaleString('en-US'),mn=Math.floor(mt/60),wl=wingmen.filter(w=>w.ok&&!w.sep),wn=wl.length?pick(wl).name:null,k=stats.kills;
      pool.push(`Pilot: Altitude ${AL*3.28>21000?'Twenty-one thousand':AL*3.28>19500?'Twenty thousand':AL*3.28>17000?'Eighteen thousand':AL*3.28>14000?'Fifteen thousand':'Twelve thousand'} feet. Holding steady.`,`Ray: ${mn<40?'Half an hour':mn<75?'An hour':mn<105?'An hour and a half':mn<150?'Two hours':'Three hours'} since we left the ground. Keep watching your sectors.`,`Pilot: ${mn>25?'Long day already':'Still early'}, boys. Stay focused.`,`Ray: Altitude ${AL*3.28>21000?'Twenty-one thousand':AL*3.28>19500?'Twenty thousand':AL*3.28>17000?'Eighteen thousand':AL*3.28>14000?'Fifteen thousand':'Twelve thousand'} feet. Air temperature is brutal, check your heaters.`);
      if(wn)pool.push(`${wn}: Fortress 1, I am off your ${Math.random()<.5?'left':'right'} wing. All good here.`,`Pilot: ${wn} is holding station nicely.`,`Hank: ${wn} is flying a clean formation today.`);
      if(k>=1)pool.push(`Zeke: ${k} down on this run. They will think twice.`,`Frank: That is ${k} for the gunner. I am keeping a tally.`);
@@ -90,6 +91,7 @@ function chatter(dt){
   if(stats.lost>0)pool.push('Walt: That empty slot in the formation... do not look.');
   if(escorts.length)pool.push('Mustang: High cover is clear. Keep going.','Mustang: I am right above you. Do not worry.','Mustang: Little Friends are with you. Keep the big ones in line.');
   if(wstate==='bomb')pool=['Frank: Bomb bay open. Hold her straight.','Pilot: Do not wobble. Almost there.'];
+  {const q=pool.filter(l=>lineOk(l)&&plnTrue(l)&&plnOnce(l));if(!q.length)return;pool=q;}
   pool=pool.filter(lineOk).length?pool.filter(lineOk):pool;let l;do{l=pool[(Math.random()*pool.length)|0];}while(l===chLast&&pool.length>1);
   chLast=l;radio(l);
 }

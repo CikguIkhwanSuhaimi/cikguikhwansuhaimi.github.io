@@ -127,6 +127,7 @@ kalendar
 perang
 kisah
 undi
+balik
 tamat
 simpan
 jaga

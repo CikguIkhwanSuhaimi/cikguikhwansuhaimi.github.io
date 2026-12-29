@@ -1,0 +1,8 @@
+# transkrip senario: python3 ls.py > cases ; radio+tl+fasa sampai debrief
+import json,sys
+S="window.LOGX=[];window._rr=renderer.render;renderer.render=()=>{};window.TQQ=[];window.SIMTT=0;window.setTimeout=(f,t,...a)=>{if(typeof f!=='function')return 0;TQQ.push([SIMTT+(t||0)/1000,f]);return 0;};{const p0=performance.now.bind(performance);const b=p0();performance.now=()=>b+SIMTT*1000;}window.SNX=new WeakSet();window.PHX='';window.NTL=0;window.STPX=(n,fr)=>{for(let i=0;i<n*30;i++){SIMTT+=1/30;if(fr)fr();update(1/30);for(let k=TQQ.length-1;k>=0;k--)if(TQQ[k][0]<=SIMTT){const f=TQQ.splice(k,1)[0][1];try{f();}catch(e){}}const ph=state+'/'+(state==='landing'?landPh:rstate);if(ph!==PHX){PHX=ph;LOGX.push('== '+SIMTT.toFixed(0)+'s '+tcHM(TC.h)+' '+ph);}for(const e of radioEl.children)if(!SNX.has(e)){SNX.add(e);LOGX.push(SIMTT.toFixed(0)+'  '+e.textContent);}const L=stats.tl||[];while(NTL<L.length){LOGX.push('   TL '+L[NTL++].join(' '));}if(state==='end')return true;}return false;};window.CLRX=()=>{fighters.slice().forEach(removeFighter);queue.length=0;TC.nx=1e9;};return 1"
+B="camp=newCamp();applyTheatre(THID);camp.th=THID;ensureCamp();if(TDW)camp.date=TDDAY[0];if(DE)camp.date=Date.UTC(1940,6,20);genOffers();const o=camp.offers[0];o.wx='clear';o.fr=[];o.ev=null;launch(o,1,1);beginForm(true);mis.rcl=0;RB.S=null;NTL=0;SET.tc=16;"
+E="const t=STPX(1500,CLRX);const r=LOGX.join('\\n');return 'akhir='+t+' '+state+'/'+landPh+' ok'+wingmen.filter(w=>w.ok).length+'\\n'+r"
+C=[["s",S],
+["1 TUTUP ENJIN SENDIRI, UNDI BALIK",B+"STPX(20,CLRX);const i=DE?0:1;juDo('ft',i);STPX(16,CLRX);if(UDN.on)udVote(2);UDN.pb=1;"+E]]
+json.dump(C,open('/tmp/ls.json','w'))

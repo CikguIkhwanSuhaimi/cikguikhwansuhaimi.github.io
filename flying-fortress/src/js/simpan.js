@@ -13,9 +13,9 @@ const smIn=(o,s)=>{if(s)for(const k in s)o[k]=s[k];};
 const SMC='hull tail wl wr hp e fire fireT spread leak sink st'.split(' '),SMW='ok state abs abt name soft endk cause sv ss sep dtch cst'.split(' '),SMQ='ok state gone fd fy said'.split(' '),SMG='hurt dead kills claims off sub fired hit bd wt cold tr'.split(' ');
 const smPk=(o,K)=>{const r={};for(const k of K){const v=o[k];if(v===undefined)continue;r[k]=Array.isArray(v)?v.slice():v;if(!smPl(r[k])&&!Array.isArray(r[k]))delete r[k];}return r;};
 /* modul yang ingat apa yang sudah berlaku dalam misi */
-const SMM=()=>({NV:[NV,' on A B a P F fx P1 wp msg dt due '],WS:[WS,' k q wq '],RG:[RG,' on j ans opt ex trn seq '],JU:[JU,' on ev q wk r hs is msg '],EB:[EB,''],NY:[NY,' ch elY elP '],SG:[SG,' jump res '],FRM:[FRM,' led me '],CZ:[CZ,''],SQ:[SQ,' dead nm ship '],
+const SMM=()=>({NV:[NV,' on A B a P F fx P1 wp msg dt due '],WS:[WS,' k q wq '],RG:[RG,' on j ans opt ex trn seq '],JU:[JU,' on ev q wk r hs is msg '],EB:[EB,''],PLN:[PLN,' tn d q ex '],NY:[NY,' ch elY elP '],SG:[SG,' jump res '],FRM:[FRM,' led me '],CZ:[CZ,''],SQ:[SQ,' dead nm ship '],
   SA:[SA,' hz '],SU:[SU,' q st fr lid '],CDF:[CDF,' on s rows fl pst '],SPR:[SPR,' f '],MC:[MC,' on L '],DUD:[DUD,''],WRL:[WRL,' nq '],JB:[JB,' i go '],DF:[DF,' sT '],flk:[flk,''],RB:[RB,' an rd bl el T R sv sv0 ls need fl f2 k g '],FLK:[FLK,' tr sh bl cone cs ']});
-const smOk=()=>state==='play'&&(rstate==='in'||rstate==='out')&&!NET.role&&!TRN.on&&!endless&&!coopQ&&!RD.on&&!HB.on&&!WT.on&&!PGY.on&&!wxTr&&!SG.div&&!SG.res&&!!mis&&!!camp&&!!SMP.o&&P.ok;
+const smOk=()=>state==='play'&&!PLN.tn&&(rstate==='in'||rstate==='out')&&!NET.role&&!TRN.on&&!endless&&!coopQ&&!RD.on&&!HB.on&&!WT.on&&!PGY.on&&!wxTr&&!SG.div&&!SG.res&&!!mis&&!!camp&&!!SMP.o&&P.ok;
 function smSave(){if(!smOk())return false;try{
   const air=fighters.filter(f=>f.state==='fly'&&f.kind!=='escort'),M={},L=SMM();for(const k in L)M[k]=smFl(L[k][0],4,L[k][1]);
   const S={v:SMV,camp,o:SMP.o,mis:smFl(mis,5),wx:weather,rs,rstate,wstate,mt,rpts:rpts.map(p=>({x:p.x,y:p.y})),rcum,routeL,sT,windV:{x:windV.x,y:windV.y},windX,AL,fuel,fuelSaid,fuelShort,boxSaid,hurtY,o2T,
@@ -35,7 +35,7 @@ function smLoad(){const S=smGet();if(!S)return false;camp=S.camp;saved=camp;ensu
   S.Q.forEach((s,i)=>{const f=sqShips[i];if(!f)return;smIn(f,s);if(!f.ok||f.gone||f.state!=='form'){f.ok=false;f.state='gone';scene.remove(f.m);}});SQ.dead=new Set(S.dd);
   S.C.forEach((s,i)=>CREW[i]&&smIn(CREW[i],s));S.am.forEach((a,i)=>{const s=STN[i];if(s){s.ammo=a[0]===null?1e9:a[0];s.rl=0;s.jam=a[2];if(a[3]!==undefined&&a[3]!==null)s.ck=a[3];}});ammoWarn=S.aw;YOU.kills=S.yk[0];YOU.claims=S.yk[1];
   S.af.forEach((s,i)=>afs[i]&&smIn(afs[i],s));for(const k in S.st)stats[k]=S.st[k];TRP.C=S.tc;const L=SMM();for(const k in L)smIn(L[k][0],S.M[k]);
-  smIn(TC,S.TC);TC.c=1;TC.calm=0;TC.hc=0;TC.ex=null;TC.ed=1;SX.rz=undefined;SX.t=0;weather=S.wx;if(mis.dl&&!mis.dl.done)dawnSet();else applyWeather(weather);
+  smIn(TC,S.TC);ASM.psi=PLN.psi||0;TC.c=1;TC.calm=0;TC.hc=0;TC.ex=null;TC.ed=1;SX.rz=undefined;SX.t=0;weather=S.wx;if(mis.dl&&!mis.dl.done)dawnSet();else applyWeather(weather);
   recSent={kills:stats.kills|0,mine:YOU.kills|0,aces:stats.aceK|0,shots:stats.shots|0,hits:stats.hits|0};
   try{baySync();}catch(e){}$('bombinfo').textContent='';setTurret(CREW[S.cur]&&!CREW[S.cur].off?S.cur:0,false);SMP.t=0;show(tcHM(TC.h)+' · BACK ON THE MISSION');return true;}
 const smTx=S=>{const t=S.nm||(TGT[S.mis.t]||{n:''}).n,k=S.rstate==='in'?`${Math.max(0,Math.round((S.sT-S.rs)*KMU))} km to ${t}`:`${Math.max(0,Math.round((S.routeL-S.rs)*KMU))} km from home`;return tcHM(S.TC.h)+' · '+k;};

@@ -30,7 +30,7 @@ function wdBoat(){const n=15,L=19.5,V=[],I=[],C=[],h=DE?[.46,.50,.52]:[.16,.17,.
   if(DE){E.push(oB(.03,.8,.8,1.28,1.95,-.6,[.86,.86,.84]));E.push(oB(.03,.8,.8,-1.28,1.95,-.6,[.86,.86,.84]));for(const s of[-1,1]){E.push(oB(.02,.56,.18,s*1.31,1.95,-.6,[.72,.06,.06]),oB(.02,.18,.56,s*1.31,1.95,-.6,[.72,.06,.06]));}}
   const m=new THREE.Mesh(mergeGeos(E),obM().clone());m.material.side=THREE.DoubleSide;const G=new THREE.Group();G.add(m);return G;}
 /* ---- mula ---- */
-function wdStart(){WD.id=(WD.id||0)+1;WD.on=true;WD.ph='final';WD.t=0;WD.T=0;WD.D=0;WD.res=null;WD.hold='';WD.br=[0,0];WD.nt='';WD.G=null;WD.fl=3;WD.kit=false;WD.ab=0;WD.M=[];WD.L=[];
+function wdStart(){ASM.psi=0;WD.id=(WD.id||0)+1;WD.on=true;WD.ph='final';WD.t=0;WD.T=0;WD.D=0;WD.res=null;WD.hold='';WD.br=[0,0];WD.nt='';WD.G=null;WD.fl=3;WD.kit=false;WD.ab=0;WD.M=[];WD.L=[];
   if(TRN.on){const k=DE?2:3;CREW[k].hurt=2;CREW[k].dead=true;}if(RUT.on)rutEnd(undefined,false,true);if(walk)endWalk();extOff();ckView=false;firing=false;stnShut();fighters.slice().forEach(removeFighter);escorts.forEach(e=>e.m.visible=false);wingmen.forEach(w=>w.m.visible=false);sqShips.forEach(f=>f.m.visible=false);fars.forEach(f=>f.m.visible=false);bullets.forEach(b=>b.dead=1);
   document.body.classList.add('wd');wdWaves();wdPatch();WD.p.visible=true;ground.visible=false;CLG=1;clouds.forEach(c=>placeCloud(c,false));WD.sos=TRN.on?'exact':DTS.w?DTS.w.ss:'none';WD.er=DTS.w&&DTS.w.er||0;
   wdTop();WD.b0=WD.wy-.24;const eng=EGI.filter(i=>P.e[i]>0).length/EGI.length,pl=clamp((100-P.hull)/100,0,1);WD.Q=clamp(.10+.42*(WD.H/1.9)+.26*(1-eng)+.18*pl+(P.tail<50?.12:0)-(WT.l||0)*.14+rnd(-.10,.16),0,1);WD.v=DE?42:44;P.v=WD.v;P.sink=0;downRoll=0;userYaw=userPitch=0;WD.h=46;

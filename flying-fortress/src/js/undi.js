@@ -8,13 +8,14 @@ const UDL={q:{eng:'We have lost an engine and the target is a long way off. I wa
  v:{back:['I say we go on.','I say we go home.'],lag:['We do not leave him.','We cannot help him like this.'],cloud:['Find them something else to hit.','Take them home. No more today.']}};
 const udOk=()=>state==='play'&&!NET.role&&!TRN.on&&!endless&&!coopQ&&!!mis&&!mis.recalled&&!RD.on&&!SG.sep&&!SG.div&&(rstate==='in'||rstate==='out')&&!paused;
 const udDn=()=>mis.ud||(mis.ud={});
-function udFind(){const d=udDn(),dead=P.e.filter((v,i)=>v<=0&&!(DE&&(i===1||i===3))).length;
+function udFind(){const d=udDn(),dead=plnBad();
+  if(dead&&(dead>PLN.bn||mt-PLN.bt<14))return null;   /* juruterbang cuba kawal kapal dahulu, baru bertanya */
   if(rstate==='in'&&rs<sT*.82&&!tdLow()){const why=dead?'eng':P.hp<56?'hit':CREW.some(g=>!g.off&&g.hurt>=2)?'man':'';if(why&&!d[why]&&!(d.eng||d.hit&&why==='man'))return['back',why];}
   if(!d.lag&&P.ok&&!FRM.said.slow){const w=wingmen.find(w=>w.ok&&w.state==='form'&&!w.left&&!w.jn&&!w.sep&&(w.fd||0)>70&&(w.fd||0)<420&&frmCap(w)<.97);if(w&&(P.fd||0)<90)return['lag',w.name];}
   if(!mis.obs&&rstate==='in'&&!JV&&!tdLow()&&mis.ty!=='div'&&(weather==='over'||weather==='fog')&&(sT-rs)*KMU<62&&(sT-rs)*KMU>28){mis.obs=1;if(Math.random()<(weather==='fog'?.85:.6)){if(Math.random()<(camp.m>=8?.7:.25)){mis.radar=1;tlAdd('Target covered, radar bombing');radio('Frank: Target is socked in. Pathfinder has it on radar. We bomb on their smoke markers.');}else return['cloud','cloud'];}}
   return null;}
 /* pb: kecenderungan pilot sendiri memilih pilihan KEDUA (0-1) sebelum mendengar kru */
-function udStart(k,w){const d=udDn(),dead=P.e.filter((v,i)=>v<=0&&!(DE&&(i===1||i===3))).length;d[k==='back'?w:k]=1;UDN.on=true;UDN.k=k;UDN.w=w;UDN.t=0;UDN.v=0;UDN.h='';
+function udStart(k,w){const d=udDn(),dead=plnBad();PLN.ex++;d[k==='back'?w:k]=1;UDN.on=true;UDN.k=k;UDN.w=w;UDN.t=0;UDN.v=0;UDN.h='';
   UDN.pb=k==='back'?clamp(.10+.55*(1-P.hp/100)+(DE?.42:.20)*dead+(CREW.some(g=>g.hurt>=2)?.12:0)+(fuelShort?.2:0)+.12*(1-rs/sT),.05,.95):k==='lag'?clamp((rstate==='out'?.32:.62)+.05*fighters.filter(f=>f.state==='fly'&&f.kind!=='escort').length+(fuel<.3?.15:0),.1,.9):clamp(.40+(fuel<.45?.25:0)+(P.hp<70?.15:0),.1,.9);
   radio('Pilot: '+UDL.q[k==='back'?w:k]);tcCap(.1,'DECISION');
   /* dua atau tiga orang menjawab, ikut keberanian dan apa yang mereka alami */
@@ -27,7 +28,7 @@ function udEnd(){const k=UDN.k,c=UDN.cv.filter(q=>q.s).reduce((a,q)=>a+(q.v===2?
   else if(k==='lag'){d.lb=ch?-.45:.5;FRM.dec=.6;}
   else if(k==='cloud')mis.udc=ch?'home':'sec';}
 /* patah balik sendirian: jalan yang sama seperti keputusan pilot sedia ada (strag.js) */
-function udBack(){SG.sep=true;SG.on=true;SG.t=4;tlAdd('Aborted alone, bombs jettisoned');mis.abortAlone=1;const c=nvAt(),c2={x:c.x,y:c.y};rpts=[c2,c2,c2,c2,BASE];rcum=[0,0,0,0,Math.hypot(BASE.x-c2.x,BASE.y-c2.y)];routeL=rcum[4];sT=0;rs=0;NV.off=NV.oe=NV.c=0;NV.sf=0;NV.lg=4;NV.nf=rnd(20,34);rstate='out';wstate='fight';}
+function udBack(){plnHome(true);}
 /* ketua menunggu jawapan pilot kita sebelum memutuskan nasib kapal yang baru tercicir */
 const udHold=w=>!!w&&!w.isPlayer&&udOk()&&(UDN.on&&UDN.k==='lag'||!udDn().lag&&(w.fd||0)<240&&(P.fd||0)<90&&flakRate<=1);
 const udLag=()=>mis&&mis.ud&&mis.ud.lb||0;

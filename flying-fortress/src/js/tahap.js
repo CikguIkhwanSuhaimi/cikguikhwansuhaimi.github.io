@@ -7,8 +7,8 @@ const thKn=k=>!!(TH.k[k]&&TH.k[k].kn>0);
 function thReset(){for(const s of TH.k)if(s)Object.assign(s,{L:0,kn:0,ht:-1,up:0,dn:0,off:rnd(-.035,.035),sh:0,x:0,pt:0,st:0});TH.ft=TH.ck=TH.fo=0;TH.cq.length=0;TH.sd={};for(const q of TH.it)if(q){q.m=0;q.d=0;}for(const s of TH.tl||[])s.o=0;}
 /* tahap asas ikut kawasan. off = beza orang: ada yang bersedia awal, ada yang lewat */
 function thBase(k,o){if(state!=='play')return state==='takeoff'&&rutBrace()?1:0;if(rstate==='form')return 0;if(rstate==='bomb')return 2;let L=0;
-  if(rstate==='in'){const f=rs/Math.max(sT,1)+o;L=f<(DE?.05:.14)?0:f<.27?1:2;}else if(rstate==='out'){const f=(rs-sT)/Math.max(routeL-sT,1)+o;L=f<.52?2:f<.74?1:0;}
-  if(flakRate>.6)L=Math.max(L,2);if(TH.wr)L=Math.max(L,2);if(P.hp<35)L=Math.max(L,1);return DK.who===k?Math.min(L,1):L;}
+  if(rstate==='in'){const f=rs/Math.max(sT,1)+o;L=f<(DE?.05:.14)?0:f<.27?1:2;}else if(rstate==='out'&&!plnDeep())L=0;else if(rstate==='out'){const f=(rs-sT)/Math.max(routeL-sT,1)+o;L=f<.52?2:f<.74?1:0;}
+  if(flakRate>.6)L=Math.max(L,2);if(TH.wr)L=Math.max(L,2);if(P.hp<35)L=Math.max(L,1);if(plnEm())return 2;return DK.who===k?Math.min(L,1):L;}
 function thSees(k){const o=TV[k];if(!o)return k>7;for(const f of fighters){if(f.state!=='fly'||f.kind==='escort')continue;const q=f.m.position;if(q.distanceTo(o)<1600&&(GLIM[k]?wArc(k,q.x-o.x,q.y-o.y,q.z-o.z):true))return true;}return false;}
 function thStep(dt){if(!KRON.v||!ACT.length)return;if(state!=='play'){if(TH.ps==='play')thReset();TH.ps=state;thItems(dt);return;}if(TH.ps!=='play'){thReset();TH.ps='play';}
   TH.near=!!krFoe();TH.wr=RG.wn>0&&rstate!=='finish';if(!TH.near)for(const f of fighters)if(f.state==='fly'&&f.kind!=='escort'&&f.m.position.lengthSq()<2700*2700){TH.wr=true;break;}
@@ -27,8 +27,8 @@ function thStep(dt){if(!KRON.v||!ACT.length)return;if(state!=='play'){if(TH.ps==
     s.x+=((s.L===3?1:s.L===2?.35:s.L===1?.15:0)+s.sh*.5-s.x)*Math.min(1,dt*.8);if(k<8){sum+=s.L;n++;}}
   TH.av=n?sum/n:0;
   /* juruterbang: helmet sebelum pantai; panggil semua selepas serangan reda */
-  if(NET.role!=='client'){const f=rstate==='in'?rs/Math.max(sT,1):-1;if(!TH.sd.h&&f>(DE?.02:.115)&&f<(DE?.42:.26)&&!TH.near&&performance.now()>exBusy){TH.sd.h=1;radio('Pilot: Enemy coast coming up. Helmets on, everybody.');}
-    if(!TH.sd.e&&rstate==='out'&&(rs-sT)/Math.max(routeL-sT,1)>.60&&!TH.near&&!TH.wr&&P.hp>30&&performance.now()>exBusy){TH.sd.e=1;radio('Pilot: Friendly coast ahead. You can ease up a little.');}
+  if(NET.role!=='client'){const f=rstate==='in'?rs/Math.max(sT,1):-1;if(!TH.sd.h&&(JV?f>.115&&f<.26:plnCo(55,.7))&&!TH.near&&performance.now()>exBusy){TH.sd.h=1;radio('Pilot: Enemy coast coming up. Helmets on, everybody.');}
+    if(!TH.sd.e&&rstate==='out'&&plnDeep()&&(rs-sT)/Math.max(routeL-sT,1)>.60&&!TH.near&&!TH.wr&&P.hp>30&&performance.now()>exBusy){TH.sd.e=1;radio('Pilot: Friendly coast ahead. You can ease up a little.');}
     if(TH.near){TH.ft+=dt;TH.ck=rnd(7,11);TH.cq.length=0;}else if(TH.ft>9&&!TH.wr&&!rutBomb()){if((TH.ck-=dt)<=0){TH.ft=0;if(TH.fo<3&&performance.now()>exBusy-1500){TH.fo++;thCheck();}}}
     for(let i=TH.cq.length-1;i>=0;i--){const q=TH.cq[i];if((q.t-=dt)>0)continue;TH.cq.splice(i,1);const c=crw(q.k);if(q.k>=0&&(!c||c.dead||c.hurt||c.ox>0))continue;radio(q.m);}}
   thItems(dt);}

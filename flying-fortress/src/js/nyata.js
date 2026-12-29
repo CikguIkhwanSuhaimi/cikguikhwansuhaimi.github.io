@@ -37,16 +37,16 @@ function colStep(dt){if(state!=='play'||NET.role==='client')return;
 /* 3. bangkai sampai ke darat: letupan, asap yang kekal bergerak bersama tanah; laut = cincin putih */
 const WRK=[];
 const wrkLand=()=>{if(!rpts.length)return true;const q=nvAt();return LAND.some(pl=>pip(q.x,q.y,pl));};
-function wrkHit(p,k,ours){if(state!=='play')return;const land=wrkLand(),g=new THREE.Group(),vis=(weather==='fog'?.15:weather==='over'?.35:weather==='haze'?.7:1),L=[];WORLD.updateMatrixWorld(true);_cpt.copy(p);WORLD.worldToLocal(_cpt);g.position.set(_cpt.x,ground.position.y+2,_cpt.z);WORLD.add(g);
+function wrkHit(p,k,ours){if(state!=='play')return;const land=wrkLand(),g=new THREE.Group(),vis=(weather==='fog'?.15:weather==='over'?.35:weather==='haze'?.7:1),L=[];WFL.updateWorldMatrix(true,false);_cpt.copy(p);WFL.worldToLocal(_cpt);g.position.set(_cpt.x,ground.position.y+2,_cpt.z);WFL.add(g);
   const S=(c,add)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:c,transparent:true,opacity:0,depthWrite:false,fog:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));s.renderOrder=-5;g.add(s);return s;};
   if(land)for(let i=0;i<5;i++)L.push(S(i<2?0x1d1a17:i<3?0x35312d:0x57534e));else for(let i=0;i<2;i++)L.push(S(0xe8f0f2));
-  WRK.push({g,L,f:land?S(0xffb060,true):null,t:0,k,land,vis,wx:(windV&&windV.x||0),wz:(windV&&windV.y||0)});if(WRK.length>8){const w=WRK.shift();WORLD.remove(w.g);}
+  WRK.push({g,L,f:land?S(0xffb060,true):null,t:0,k,land,vis,wx:(windV&&windV.x||0),wz:(windV&&windV.y||0)});if(WRK.length>8){const w=WRK.shift();WFL.remove(w.g);}
   if(mt-NY.gT>38&&Math.random()<(ours?.9:.45)&&vis>.3){NY.gT=mt;const W=SQW.low;setTimeout(()=>{if(state==='play')radio(!land?`${W}: He went into the sea. Just a white ring left.`:ours?`${W}: One of ours just hit the ground. I can see the smoke.`:`${W}: He hit the ground. Big fire down there.`);},1200);}}
 function wrkStep(dt){for(let i=WRK.length-1;i>=0;i--){const w=WRK[i];w.t+=dt;w.g.position.z+=(GROT.on?0:SPEED)*dt;w.g.position.y=ground.position.y+2;const t=w.t,k=w.k;
     if(w.land){const grow=Math.min(1,t/26);w.L.forEach((s,j)=>{const u=(j+.6)/5,h=u*520*k*grow,z=(58+175*u*grow)*k;s.position.set(w.wx*h*.7+Math.sin(j*2.1+t*.1)*9,20*k+h,w.wz*h*.7);s.scale.set(z,z,1);s.material.opacity=w.vis*(.82-.5*u)*Math.min(1,t/(1+j*2.2));});
       const fl=t<1.2?1+(1-t/1.2)*2.4:.75+.25*Math.sin(t*9+i);w.f.position.set(0,14,0);w.f.scale.set(95*k*fl,75*k*fl,1);w.f.material.opacity=Math.min(1,w.vis*(t<1.2?1:weather==='night'?1:.75))*clamp((150-t)/60,0,1);}
     else w.L.forEach((s,j)=>{const z=(40+Math.min(120,t*(j?14:9)))*k;s.position.set(0,4+j,0);s.scale.set(z,z*.45,1);s.material.opacity=w.vis*(j?.35:.75)*clamp(1-t/(j?34:16),0,1);});
-    if(w.g.position.z>8000||(!w.land&&t>36)||state!=='play'){WORLD.remove(w.g);w.g.children.forEach(s=>s.material.dispose());WRK.splice(i,1);}}}
+    if(w.g.position.z>8000||(!w.land&&t>36)||state!=='play'){WFL.remove(w.g);w.g.children.forEach(s=>s.material.dispose());WRK.splice(i,1);}}}
 /* 4. payung terjun: kira, tanda, dan nasib setiap krew */
 const NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
 function chuteLog(T,ch){if(NET.role==='client')return;NY.ch.push({n:T.sq?`${SQ.nm[T.q]||'another'} squadron`:T.name,ch,w:sgWhere()});

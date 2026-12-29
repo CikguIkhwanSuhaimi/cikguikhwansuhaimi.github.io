@@ -18,7 +18,7 @@ function tcHold(fl,quiet){
   if(rstate==='bomb')return[1,'TARGET'];if(rstate==='form')return[1,'ASSEMBLY'];if(rstate==='finish')return[1,'HOME'];
   if(fl||queue.length)return[1,'CONTACT'];if(RD.on)return[1,'LOW LEVEL'];if(flakRate>=.75)return[1,'FLAK'];
   if(rstate==='in'&&(sT-rs)*KMU<18&&!mis.recalled)return[1,'TARGET'];
-  if(P.fire.some(v=>v))return[1,'FIRE'];if(P.sink>.4)return[1,'SINKING'];
+  if(PLN.tn)return[1,'TURNING HOME'];if(P.fire.some(v=>v))return[1,'FIRE'];if(P.sink>.4)return[1,'SINKING'];
   if(WS.q.length||WS.tst===.5)return[1,'ALERT'];if(flakRate>=.35)return[4,'FLAK'];if(thBusy())return[4,'GETTING READY'];return[99,''];}
 function tcStep(dt,fl,quiet){
   if(tcOld()){ff+=((quiet?dkFf():1)-ff)*Math.min(1,dt*.8);TC.c=ff/tcF(1);TC.q+=dt*ff;TC.h+=dt*ff/3600*40*KMU;TC.why='';return;}
@@ -45,7 +45,7 @@ function tcPlan(){TC.c=1;TC.q=0;TC.nx=rnd(0,6);TC.jn=0;TC.calm=9;TC.hc=0;TC.rq=9
 const _tcC=new THREE.Color();
 function tcSunStep(dt){if(SX.night||!mis||!camp||tcOld()||!(state==='play'||state==='takeoff'||state==='landing'||state==='down'))return false;
   const S=tcSun(TC.h,tcLL()),e=S[0];TC.e=e;
-  if(state==='play'&&rstate!=='form'){const q=routeAt(rs),T=S[1]-Math.atan2(q.hx,q.hy);if(SX.rz===undefined)SX.rz=T;SX.rz+=Math.tan(EV.b)*9.8/95*dt;const d=Math.atan2(Math.sin(T-SX.rz),Math.cos(T-SX.rz));SX.dT=d;const r=dt*(.014+.05*Math.min(1,TC.c/16));SX.rz+=clamp(d,-r,r);}
+  if(state==='play'&&rstate!=='form'){const q=routeAt(rs),T=S[1]-Math.atan2(q.hx,q.hy)-(ASM.on?0:PLN.A?PLN.s*PLN.A:0);if(SX.rz===undefined)SX.rz=T;if(!PLN.tn)SX.rz+=Math.tan(EV.b)*9.8/95*dt;const d=Math.atan2(Math.sin(T-SX.rz),Math.cos(T-SX.rz));SX.dT=d;const r=dt*(.014+.05*Math.min(1,TC.c/16));SX.rz+=clamp(d,-r,r);}
   else if(SX.rz===undefined)SX.rz=Math.atan2(SX.b.x,-SX.b.z);
   if((SX.t-=dt)>0&&TC.wn===wxN)return true;TC.wn=wxN;SX.t=.1;const nt=clamp(-tcX(e),0,1),y=nt>0?.55:Math.max(e,.035),c=Math.cos(y),az=nt>0?SX.rz+2.4:SX.rz;/* malam: bulan */sunDir.set(Math.sin(az)*c,Math.sin(y),-Math.cos(az)*c).normalize();sunL.position.copy(sunDir);sun.position.copy(sunDir).multiplyScalar(5000);
   /* petang: langit siang -> senja -> gelap, cahaya yang sama seperti subuh diterbalikkan */
