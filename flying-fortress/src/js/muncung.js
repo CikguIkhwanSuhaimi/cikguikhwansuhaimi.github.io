@@ -15,10 +15,12 @@ function mzInit(){
   mat.customProgramCacheKey=()=>'mz1';
   const m=MZK.m=new THREE.InstancedMesh(geo,mat,MZK.n);m.frustumCulled=false;m.renderOrder=6;m.setColorAt(0,_mzK.setRGB(1,1,1));m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);}
 /* hujung laras model: [z hujung, x laras berkembar] */
-function mzTip(pv){const u=pv.userData;if(u.mz===undefined){const b=new THREE.Box3();pv.traverse(o=>{if(o.geometry&&!o.userData.dr){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox);}});if(!isFinite(b.min.z))return false;u.mz=b.min.z;u.mx=b.max.x>.12?b.max.x-.03:0;}return true;}
+function mzTip(pv){const u=pv.userData;if(u.mz===undefined){const L=[],v=new THREE.Vector3();let z=9;pv.traverse(o=>{if(!o.geometry||o.userData.dr||!o.geometry.attributes.position)return;const M=new THREE.Matrix4();for(let q=o;q&&q!==pv;q=q.parent){q.updateMatrix();M.premultiply(q.matrix);}const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);if(v.z<z)z=v.z;L.push(v.x,v.y,v.z);}});if(!L.length)return false;
+  /* pusat lubang laras: tengah gelang bucu paling hadapan (sebelah kanan jika berkembar) */
+  let x0=9,x1=-9,y0=9,y1=-9,tw=false;for(let i=0;i<L.length;i+=3)if(L[i+2]<z+.02&&Math.abs(L[i])>.07)tw=true;for(let i=0;i<L.length;i+=3)if(L[i+2]<z+.02){const x=tw?Math.abs(L[i]):L[i];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,L[i+1]);y1=Math.max(y1,L[i+1]);}u.mz=z;u.mx=tw?(x0+x1)/2:0;u.my=(y0+y1)/2;}return true;}
 function mzPut(key,o,p,d,s){let e=MZK.L.find(q=>q.key===key&&q.o===o);if(!e){if(MZK.L.length>=MZK.n/2)MZK.L.shift();e={key,o,p:new THREE.Vector3(),d:new THREE.Vector3()};MZK.L.push(e);}e.p.copy(p);e.d.copy(d);e.s=s*rnd(.8,1.2);e.r=rnd(0,6.283);e.t=0;e.n=0;}
 function mzGun(m,k,dir,o){if(!m)return;const pv=m.userData.gunPiv&&m.userData.gunPiv[k];
-  if(pv&&!pv.userData.off&&mzTip(pv)){const u=pv.userData;u.mf=!u.mf;_mzA.set(u.mx?(u.mf?u.mx:-u.mx):0,0,u.mz-.02);mzPut(k*2+(u.mf?1:0),pv,_mzA,_mzB.set(0,0,-1),DE?.62:1);return;}
+  if(pv&&!pv.userData.off&&mzTip(pv)){const u=pv.userData;u.mf=!u.mf;_mzA.set(u.mx?(u.mf?u.mx:-u.mx):0,u.my||0,u.mz-.02);mzPut(k*2+(u.mf?1:0),pv,_mzA,_mzB.set(0,0,-1),DE?.62:1);return;}
   /* kapal jauh tanpa senapang bergerak: sepanjang arah tembakan, melekat pada kapal */
   m.updateMatrixWorld();_mzQ.copy(m.getWorldQuaternion(_mzQ)).invert();_mzB.copy(dir).applyQuaternion(_mzQ);m.worldToLocal(_mzA.copy(o));_mzA.addScaledVector(_mzB,1.25);mzPut(k*2,m,_mzA,_mzB,DE?.62:1);}
 /* laras pejuang [x, y, z] kiri dan kanan; diukur dengan sinar pada model setiap jenis (dev/tests mzg_*.json) */

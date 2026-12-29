@@ -63,7 +63,7 @@ function sgTargetW(){return SG.cloudT>0?.35:VG.in?1.15:(SG.on||SG.lone)?2.1:1;}
 function sgBailOrder(why){if(state!=='play')return;if(RD.on&&AL<400){rdCrash();return;}dnCause=why==='fire'?'api':'badan';
   SG.bailSaid=1;radio(why==='bomb'?'Pilot: Everybody out! Jump! I am right behind you!':why==='low'?'Pilot: We are too low to go on. Everybody out! Jump!':why==='fire'?'Pilot: The wing is burning, she is going to blow! Bail out! Bail out!':'Pilot: She is coming apart! Bail out! Everybody out!');SG.low=why==='low';loseP(dnCause);SG.low=false;}
 function sgBellTick(dt){if(!AC||muted)return;SG.bell-=dt;if(SG.bell>0)return;SG.bell=.11;const t=AC.currentTime;
-  const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1180;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1);}
+  const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1180;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(MXB.s);o.start(t);o.stop(t+.1);}
 function sgDownStep(dt){
   // dipanggil semasa state 'down'. Ditch: tunggang kapal ke laut. Lain: bail out.
   if(dnCause==='ditch')return false;

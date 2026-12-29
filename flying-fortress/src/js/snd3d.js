@@ -11,7 +11,7 @@ function s3Init(){if(S3.on||!AC||!master)return;S3.on=true;
     const out=AC.createGain();out.gain.value=0;
     let pn=null;try{pn=AC.createPanner();pn.panningModel=matchMedia('(pointer:coarse)').matches?'equalpower':'HRTF';   /* HRTF berat untuk fon */pn.distanceModel='inverse';pn.refDistance=45;pn.rolloffFactor=1.1;pn.maxDistance=4000;}catch(e){pn=null;}
     o.connect(vg);o2.connect(g2);g2.connect(vg);ns.connect(nf);nf.connect(ng);ng.connect(vg);vg.connect(lp);lp.connect(out);
-    if(pn){out.connect(pn);pn.connect(master);}else out.connect(master);
+    if(pn){out.connect(pn);pn.connect(MXB.a);}else out.connect(MXB.a);
     o.start();o2.start();am.start();ns.start();
     S3.v.push({o,o2,am,lp,out,pn,f:null,base:96});}
 }

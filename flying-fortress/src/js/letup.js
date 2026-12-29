@@ -50,7 +50,7 @@ function ebStep(dt){if(state!=='play'||NET.role==='client')return;let run=0;
   if(EB.slow&&!run){EB.slow=0;if(!SG.on)radio('Pilot: Bringing the speed back up.');}
   ebSnd(run?Math.max(...EGI.map(i=>EB.rp[i])):0);}
 /* raungan propeller yang lari: nada bilah naik ikut putaran */
-let ebO=null;function ebSnd(v){if(!AC)return;const on=v>.45&&!muted&&!paused;if(!ebO){if(!on)return;const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';o2.type='sawtooth';f.type='bandpass';f.Q.value=.8;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start();o2.start();ebO={o,o2,g,f};}
+let ebO=null;function ebSnd(v){if(!AC)return;const on=v>.45&&!muted&&!paused;if(!ebO){if(!on)return;const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';o2.type='sawtooth';f.type='bandpass';f.Q.value=.8;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(MXB.s);o.start();o2.start();ebO={o,o2,g,f};}
   const t=AC.currentTime,h=62+120*v;ebO.o.frequency.setTargetAtTime(h,t,.2);ebO.o2.frequency.setTargetAtTime(h*1.012,t,.2);ebO.f.frequency.setTargetAtTime(h*3.4,t,.2);ebO.g.gain.setTargetAtTime(on?.05+.10*clamp((v-.45)/.5,0,1):0,t,.3);}
 /* dari panel jurutera atau jurutera komputer */
 function ebSlow(){EB.slow=EB.slow?0:1;sfxClunk(.4);if(EB.slow){radio('Pilot: Slowing her down. We will fall behind the group.');tlAdd('Slowed down to save a propeller');}else radio('Pilot: Bringing the speed back up.');}

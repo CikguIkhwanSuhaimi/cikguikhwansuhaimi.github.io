@@ -47,10 +47,10 @@ const CHO={g:null,q:new THREE.Quaternion(),k:0};
 function chkRest(sd,o){return o.setFromEuler(_rlE.set(-.10,-sd*.80,0));}
 function chkSwap(sd){const pv=P.m.userData.gunPiv[6];if(CHO.g){CHO.g.quaternion.copy(pv.quaternion);TL.key='';}}
 function chkStep(dt){if(DE)return;const pv=P.m&&P.m.userData.gunPiv&&P.m.userData.gunPiv[6];if(!pv||!pv.children[0])return;
-  if(!CHO.g||CHO.g.parent!==pv.parent||CHO.n!==pv.children.length){if(CHO.g&&CHO.g.parent)CHO.g.parent.remove(CHO.g);const g=CHO.g=new THREE.Group();CHO.n=pv.children.length;for(const c of pv.children)g.add(c.clone());g.scale.copy(pv.scale);g.quaternion.copy(chkRest(pv.position.x<0?1:-1,CHO.q));pv.parent.add(g);if(P.m.userData.chk0)P.m.userData.chk0.visible=false;TL.key='';}
+  if(!CHO.g||CHO.g.parent!==pv.parent||CHO.n!==pv.children.filter(c=>!c.userData.mfl).length){if(CHO.g&&CHO.g.parent)CHO.g.parent.remove(CHO.g);const g=CHO.g=new THREE.Group();CHO.n=pv.children.filter(c=>!c.userData.mfl).length;for(const c of pv.children)if(!c.userData.mfl)g.add(c.clone());g.scale.copy(pv.scale);g.quaternion.copy(chkRest(pv.position.x<0?1:-1,CHO.q));pv.parent.add(g);if(P.m.userData.chk0)P.m.userData.chk0.visible=false;TL.key='';}
   const g=CHO.g,sd=pv.position.x<0?1:-1;g.position.set(-pv.position.x,pv.position.y,pv.position.z);g.visible=pv.visible&&!pv.userData.off;g.quaternion.slerp(chkRest(sd,CHO.q),1-Math.exp(-dt*2.2));}
 /* tembakan dari muncung sebenar, menumpu pada titik pandang */
-function realShoot(){{const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}const k=cur,pv=P.m.userData.gunPiv[k];gnFire(k);const tw=pv.userData.mx||0;_rlA.set(tw?(GN.n%2?-tw:tw):0,0,(pv.userData.mz||-1)-.1);pv.updateWorldMatrix(true,false);pv.localToWorld(_rlA);
+function realShoot(){{const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}const k=cur,pv=P.m.userData.gunPiv[k];gnFire(k);const tw=pv.userData.mx||0;_rlA.set(tw?(GN.n%2?-tw:tw):0,pv.userData.my||0,(pv.userData.mz||-1)-.1);pv.updateWorldMatrix(true,false);pv.localToWorld(_rlA);
   _rlB.set(0,0,-1).applyQuaternion(camera.quaternion);const s=.0032*(1+2*hurtY);_rlB.x+=rnd(-1,1)*s;_rlB.y+=rnd(-1,1)*s;_rlB.normalize();const pg=CREW[k];if(pg){pg.jl=.09;pg.aimV=pg.aimV||new V3();pg.aimV.copy(_rlB);pg.aimT=.5;}
   _rlB.multiplyScalar(420).add(camera.position).sub(_rlA).normalize();spawnBullet(NET.role==='client'?'cp':'p',_rlA,_rlB,720,1.25,1,YOU);stats.shots++;sndShot();shake=Math.max(shake,.13);}
 /* laras merah bila panas: bahan senapang sendiri */

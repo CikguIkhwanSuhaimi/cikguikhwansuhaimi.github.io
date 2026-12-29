@@ -9,12 +9,12 @@ function mldLoad(n){const L=MLD.ld;if(MLD.buf[n]||L[n]&&(L[n]===1||L[n]>performa
 /* hanya simpan lagu yang sedang atau akan dimainkan (satu lagu ~15-30 MB selepas dinyahkod) */
 function mldFree(keep){for(const n in MLD.buf)if(!keep.includes(n)&&!(MLD.cur&&MLD.cur.n===n))delete MLD.buf[n];}
 function mldStop(f){const c=MLD.cur;if(!c)return;MLD.cur=null;const t=AC.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+f);try{c.s.stop(t+f+.05);}catch(e){}setTimeout(()=>{try{c.g.disconnect();}catch(e){}},(f+.3)*1000);}
-function mldPlay(n,rad,v){const b=MLD.buf[n];if(!b){mldLoad(n);return false;}mldStop(.6);const s=AC.createBufferSource(),g=AC.createGain(),c={n,s,g,rad,done:0};s.buffer=b;g.gain.value=v;s.connect(g);g.connect(rad?rdBus():MLD.g||(MLD.g=(()=>{const x=AC.createGain();x.gain.value=1;x.connect(master);return x;})()));s.onended=()=>{c.done=1;};s.start(c.t0=AC.currentTime+.05);MLD.cur=c;return true;}
+function mldPlay(n,rad,v){const b=MLD.buf[n];if(!b){mldLoad(n);return false;}mldStop(.6);const s=AC.createBufferSource(),g=AC.createGain(),c={n,s,g,rad,done:0};s.buffer=b;g.gain.value=v;s.connect(g);g.connect(rad?rdBus():MLD.g||(MLD.g=(()=>{const x=AC.createGain();x.gain.value=1;x.connect(MXB.m);return x;})()));s.onended=()=>{c.done=1;};s.start(c.t0=AC.currentTime+.05);MLD.cur=c;return true;}
 /* TABOH dalam hutan: gendang sahaja masa berjalan; tawak bila rondaan ada, bebendai bila dekat, engkerumong bila lari atau kapal penyelamat sampai */
 const TBH={t:null,ld:0,k:-1,h:0};
 function tbWant(){if(!LBR||!RM.on||SET.music===false||!RM.tb)return 0;if(RM.v&&RM.v.cap)return 1;if(RM.pl&&RM.pl.parent)return 4;if(RM.ui&&RM.ui.t==='RUN')return 4;if(JL.on)return JL.mu;let l=RM.tb;if(RM.jp.length&&RM.me){let m=99;for(const A of RM.jp)m=Math.min(m,Math.hypot(A.p.x-RM.me.p.x,A.p.z-RM.me.p.z));l=Math.max(l,m<11?3:2);}return l;}
 function tbStep(dt){const w=tbWant();if(!RM.on){if(TBH.t){const t=TBH.t;TBH.t=null;TBH.k=-1;t.stop(1.6);setTimeout(()=>{try{t.bus.disconnect();}catch(e){}},2200);}return;}
-  if(!w&&!TBH.t)return;if(!TBH.t){if(TBH.ld>performance.now())return;TBH.ld=performance.now()+20000;const t=Taboh(AC,master,'music/tb_');t.bus.gain.value=.30;t.load().then(()=>{TBH.ld=0;if(RM.on&&!TBH.t){TBH.t=t;TBH.k=0;}else t.bus.disconnect();}).catch(()=>{});return;}
+  if(!w&&!TBH.t)return;if(!TBH.t){if(TBH.ld>performance.now())return;TBH.ld=performance.now()+20000;const t=Taboh(AC,MXB.m,'music/tb_');t.bus.gain.value=.30;t.load().then(()=>{TBH.ld=0;if(RM.on&&!TBH.t){TBH.t=t;TBH.k=0;}else t.bus.disconnect();}).catch(()=>{});return;}
   if(w===TBH.k){TBH.h=0;return;}if(w<TBH.k&&w>0&&(TBH.h+=dt)<3.5)return;TBH.h=0;TBH.k=w;if(w)TBH.t.start().level(w);else TBH.t.stop(1.5);}
 /* dipanggil setiap bingkai oleh musicTick */
 function mldTick(dt){if(!AC||!master||AC.state!=='running')return;tbStep(dt);

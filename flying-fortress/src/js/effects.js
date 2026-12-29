@@ -14,7 +14,7 @@ function addCrack(){
   g.beginPath();g.arc(x,y,3.5*k,0,6.283);g.fillStyle='rgba(240,248,255,.85)';g.fill();g.restore();if(pc)pc.tx.needsUpdate=true;
 }
 function clearCr(){fitCr();for(const k in WET)delete WET[k];portals.forEach(g=>{if(g){const c=g.userData.wt;c.cv.getContext('2d').clearRect(0,0,c.cv.width,c.cv.height);c.tx.needsUpdate=true;}});wetEl.getContext('2d').clearRect(0,0,wetEl.width,wetEl.height);crEl.getContext('2d').clearRect(0,0,crEl.width,crEl.height);portals.forEach(g=>{if(g){const c=g.userData.cr;c.n=0;c.cv.getContext('2d').clearRect(0,0,c.cv.width,c.cv.height);c.tx.needsUpdate=true;}});}
-function tinnitus(){if(!AC||muted||!SET.voice&&false)return;const now=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=4300;g.gain.setValueAtTime(.03,now);g.gain.exponentialRampToValueAtTime(.0004,now+2.3);o.connect(g);g.connect(master);o.start(now);o.stop(now+2.4);
+function tinnitus(){if(!AC||muted||!SET.voice&&false)return;const now=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=4300;g.gain.setValueAtTime(.03,now);g.gain.exponentialRampToValueAtTime(.0004,now+2.3);o.connect(g);g.connect(MXB.s);o.start(now);o.stop(now+2.4);
   master.gain.cancelScheduledValues(now);master.gain.setValueAtTime(.16,now);master.gain.linearRampToValueAtTime(.55,now+1.9);}
 
 /* ---- titisan embun/air di kaca ---- */

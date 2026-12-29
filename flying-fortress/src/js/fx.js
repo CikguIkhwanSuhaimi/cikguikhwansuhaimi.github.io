@@ -80,7 +80,7 @@ function updateChutes(dt){
 /* ---------- peluru ---------- */
 /* tracer: 1 dalam 5 (.50 dan MG Jerman); peluru musuh 1 dalam 2 supaya arah tembakan boleh dibaca. Rupa dilukis dalam peluru.js */
 const trc={};
-function tracerize(b,team){const en=team==='e'||team==='c',n=(trc[team]=(trc[team]||0)+1);b.trc=n%(en?2:5)===0;b.sm=b.trc&&(en?n%4===0:true);b.run=0;b.sp=null;b.sq=0;b.sd=Math.random()*9;b.cal=(b.dmg>1.6&&en)?1.7:1;}
+function tracerize(b,team){const en=team==='e'||team==='c',n=(trc[team]=(trc[team]||0)+1);b.trc=n%(en?2:team==='p'&&!DE&&P&&P.m&&P.m.userData.gunPiv&&(P.m.userData.gunPiv[RUT.on?RUT.k:cur]||{userData:{}}).userData.mx?3:5)===1%(en?2:5);b.sm=b.trc&&(en?n%4===0:true);b.run=0;b.sp=null;b.sq=0;b.sd=Math.random()*9;b.cal=(b.dmg>1.6&&en)?1.7:1;}
 const trStub={visible:false};
 const bullets=[],bpool=[];
 for(let i=0;i<520;i++)bpool.push({mesh:trStub,pos:new V3(),prev:new V3(),vel:new V3(),life:0,team:'p',dmg:1,owner:null,trc:false,run:0,sd:0});
@@ -96,8 +96,8 @@ function sndNpc(team,pos,owner){
   let at=t0;const per=en?0:DE?.061:TUN.rf;if(owner&&per){let b=NPS.m.get(owner);if(!b)NPS.m.set(owner,b={at:0});at=sfxBeat(b,per);}
   const dl=Math.min(d/340,1.6),t=at+dl;
   _cr.set(1,0,0).applyQuaternion(camera.quaternion);_cw.copy(pos).sub(camera.getWorldPosition(_cv));
-  const pan=Math.max(-1,Math.min(1,_cw.dot(_cr)/(d+1)));let out=master;
-  if(AC.createStereoPanner){const sp=AC.createStereoPanner();sp.pan.value=pan*.9;sp.connect(master);out=sp;}
+  const pan=Math.max(-1,Math.min(1,_cw.dot(_cr)/(d+1)));let out=MXB.s;
+  if(AC.createStereoPanner){const sp=AC.createStereoPanner();sp.pan.value=pan*.9;sp.connect(MXB.s);out=sp;}
   const L=d<22?0:d<85?1:d<230?2:3,v=bkPlay('n'+(en?1:0)+L,t,g,out,rnd(.93,1.07));
   if(v)V.push({e:t+.17,g,n:v});else{const o=AC.createGain();o.gain.value=g;o.connect(out);synN(AC,o,t,en?.09:.13,'lowpass',NPL[L],NPL[L],en?.7:.9);synT(AC,o,t,en?150:110,en?51:37,.12,.8,'sine');V.push({e:t+.17,g,n:o});}
 }

@@ -26,7 +26,7 @@ function tlStep(dt){if(!INT.g||!KJ.ok||!KJ.root||!KRON.v)return;if(!TL.ok)tlInit
   tlFoto();if(!DE&&gp[6])tlFlip(gp[6].position.x<0?-1:1);
   if(!CHO.g)return;let key='';{const q=CHO.g.quaternion;key=(q.x*300|0)+','+(q.y*300|0)+','+(q.z*300|0)+';';}for(const b of TL.L){if(b.tg>b.ph){b.ph+=Math.min(b.tg-b.ph,Math.max(9,(b.tg-b.ph)*8)*dt);}if(b.k>=0){const q=gp[b.k].quaternion;key+=(q.x*400|0)+','+(q.y*400|0)+','+(q.z*400|0)+';';}key+=(b.ph*24|0)+'|';const S=b.k>=0?STN[b.k]:null;b.c0=0;b.c1=1;if(S&&state==='play'){if(S.rl>0){const u=gnU(S);b.c1=tlU(u);key+='r'+(u*300|0);}else if(b.len&&(S.bl||0)>0){b.c0=clamp(1-(TLB-S.bl)*TLP/b.len,0,1);if(b.c0>0)key+='h'+S.bl;}}}
   if(key===TL.key)return;TL.key=key;let n=0;
-  for(const b of TL.L){const C=b.cv,P0=C.points,N=P0.length;
+  for(const b of TL.L){if(b.k===7&&gp[7].userData.off)continue;const C=b.cv,P0=C.points,N=P0.length;
     if(b.pl)b.pl.forEach((p,i)=>tlLoc(b.k,p,P0[i]));else if(b.f){const kk=b.of?66:b.k;tlLoc(kk,b.f,P0[N-1]);_tlC.copy(b.f).add(b.d);tlLoc(kk,_tlC,P0[N-2]);if(b.k>=0&&b.k<4){const p=P0[N-2];p.x=Math.sign(p.x)*Math.min(Math.abs(p.x),.86);}}   /* di sebelah dalam bingkai tingkap */
     const a1=_tlC.set(0,0,-1);if(b.of)a1.applyQuaternion(CHO.g.quaternion);else if(b.k>=0)a1.applyQuaternion(gp[b.k].quaternion);else a1.copy(b.a1);const M=56,D=b.D||(b.D=new Float32Array((M+1)*4));let L=0;
     for(let i=0;i<=M;i++){C.getPoint(i/M,_tlA);if(i){L+=Math.hypot(_tlA.x-D[i*4-4],_tlA.y-D[i*4-3],_tlA.z-D[i*4-2]);}D[i*4]=_tlA.x;D[i*4+1]=_tlA.y;D[i*4+2]=_tlA.z;D[i*4+3]=L;}

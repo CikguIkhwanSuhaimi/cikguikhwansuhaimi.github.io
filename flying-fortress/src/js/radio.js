@@ -20,7 +20,7 @@ function voiceLineTTS(msg){
   const u=new SpeechSynthesisUtterance(m[2].replace(/!\s/g,'! ... ').replace(/\.\.\.\s*$/,''));
   const v=ttsL.length?ttsL[pr[2]%ttsL.length]:ttsV;
   if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-GB';
-  u.pitch=clamp(pr[0]+(tense?.12:0)+(Math.random()-.5)*.08,.3,2);u.rate=clamp(pr[1]+(tense?.18:0)+(P.hp<35?.08:0)+(Math.random()-.5)*.06,.7,1.6);u.volume=.9;
+  u.pitch=clamp(pr[0]+(tense?.12:0)+(Math.random()-.5)*.08,.3,2);u.rate=clamp(pr[1]+(tense?.18:0)+(P.hp<35?.08:0)+(Math.random()-.5)*.06,.7,1.6);u.volume=.9*Math.min(1,mxG('v')*mxG('all'));
   let st=null;
   u.onstart=()=>{sndSquelch();if(AC&&!muted)st=setInterval(()=>{noiseBurst(.12,'bandpass',1800+Math.random()*900,1800,.035);},110);};
   u.onend=u.onerror=()=>{if(st){clearInterval(st);st=null;sndSquelch();}};
@@ -68,7 +68,7 @@ function voxSay(sp,t){
   const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=480;
   const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=(state==='play'&&AL>3000)?2250:2700;   /* topeng oksigen: suara lebih tersekat */
   const sh=AC.createWaveShaper();sh.curve=VOX.ws;
-  vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(vo);vo.connect(master);
+  vg.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(vo);vo.connect(MXB.v);
   // dropout / fading seperti sinyal lemah
   const T0=at,T1=at+tot;const dly=Math.max(0,at-now);for(let t=T0+.15+Math.random()*.2;t<T1;t+=.18+Math.random()*.5){vg.gain.setValueAtTime(1.25,t);vg.gain.linearRampToValueAtTime(.55+Math.random()*.25,t+.02);vg.gain.linearRampToValueAtTime(1.25,t+.05+Math.random()*.06);}
   const[B,SG0]=voxClip(sp,ks.map(k=>I[k]));for(const[o,d]of SG0){const src=AC.createBufferSource();src.buffer=B;src.playbackRate.value=rate;src.connect(vg);src.start(at,o,d);at+=d/rate+.02;}
@@ -76,7 +76,7 @@ function voxSay(sp,t){
   VOX.busy=at+.3;
   // statik: hiss berterusan + retak
   if(noiseBuf){const ns=AC.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;const nb=AC.createBiquadFilter();nb.type='bandpass';nb.frequency.value=2000;nb.Q.value=.6;const ng=AC.createGain();ng.gain.value=.085;
-    ns.connect(nb);nb.connect(ng);ng.connect(master);ns.start(T0-.06);ns.stop(T1+.12);
+    ns.connect(nb);nb.connect(ng);ng.connect(MXB.v);ns.start(T0-.06);ns.stop(T1+.12);
     for(let t=T0;t<T1;t+=.03+Math.random()*.09){ng.gain.setValueAtTime(.05+Math.random()*.09+(Math.random()<.12?.22:0),t);}
     ng.gain.setValueAtTime(.2,T0-.06);ng.gain.setValueAtTime(.2,T1);ng.gain.linearRampToValueAtTime(0,T1+.1);}
   setTimeout(sndSquelch,dly*1000);setTimeout(sndSquelch,(dly+tot)*1000+120);

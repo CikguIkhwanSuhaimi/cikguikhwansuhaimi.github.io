@@ -32,7 +32,7 @@ function hfThink(R,dt){if(!R.tk)return;if(!hfCan()){hfDrop();if(R.k===5&&rutBomb
 const rutCurBusy=(R,G)=>R.cur!==G;
 /* satu butir dari laras sebenar (bukan dari tengah skrin): serakan lebih besar daripada sight */
 function hfShoot(){if(!HPF.rdy)return;const pv=hfPv();if(!pv)return;{const n=performance.now();if(n-vibT>95){vibT=n;vib(9);}}
-  const k=RUT.k;gnFire(k);const tw=pv.userData.mx||0,x=tw?(GN.n%2?-tw:tw):0;pv.updateWorldMatrix(true,false);_hfP.set(x,0,(pv.userData.mz||-1)-.1);pv.localToWorld(_hfP);
+  const k=RUT.k;gnFire(k);const tw=pv.userData.mx||0,x=tw?(GN.n%2?-tw:tw):0;pv.updateWorldMatrix(true,false);_hfP.set(x,pv.userData.my||0,(pv.userData.mz||-1)-.1);pv.localToWorld(_hfP);
   hfDir(pv,_hfD);const s=(GLIM[k][4]<1.5?.008:.013)*(1+.9*heat+hurtY);_hfD.x+=rnd(-1,1)*s;_hfD.y+=rnd(-1,1)*s;_hfD.z+=rnd(-1,1)*s;_hfD.normalize();
   spawnBullet('p',_hfP,_hfD,720,1.25,1,YOU);stats.shots++;sndShot();shake=Math.max(shake,.10);}
 /* kurungan longgar: tunjuk ke mana LARAS menghala, bukan sight */

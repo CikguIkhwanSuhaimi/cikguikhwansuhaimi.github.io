@@ -6,6 +6,7 @@ audio
 alam
 fx
 peluru
+kilatp
 radio
 prestasi
 ai
@@ -117,5 +118,6 @@ rendah_d
 pentas
 photo
 lobi
+campur
 joystick
 net

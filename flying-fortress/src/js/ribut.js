@@ -47,11 +47,11 @@ function rbBolt(a,b,w,life){const V=[],q=new V3(),seg=(p,r,n,wd,br)=>{const L=p.
 /* sambaran jauh: kilat dulu, guruh mengikut jarak */
 function rbFar(d){const an=rnd(-1.1,1.1),x=Math.sin(an)*d,z=-Math.cos(an)*d*(RB.k>.25&&Math.random()<.35?-1:1),y=rnd(200,700),n=clamp(1-d/7000,.1,1);
   if(Math.random()<.6)rbBolt(new V3(x,y+d*.25,z),new V3(x+rnd(-.3,.3)*d,-rnd(300,900)-d*.1,z+rnd(-.2,.2)*d),1.2+d*.0022);RB.fl=Math.max(RB.fl,.25+.55*n);RB.f2=Math.random()<.5?rnd(.09,.16):0;if(d<1500)dlAdd(_rbV.set(x*.12,30,z*.12),1.1*n,60,9000,.30);
-  if(AC&&!muted){const t=Math.min(9,d/340)*1000,v=.05+.32*n*n;setTimeout(()=>{if((state==='play'||state==='landing')&&!paused&&!muted){noiseBurst(1.6+d/900,'lowpass',170+240*n,42,v);if(d<700)noiseBurst(.10,'bandpass',2600,900,v*.8);}},t);}}
+  if(AC&&!muted){const t=Math.min(9,d/340)*1000,v=.05+.32*n*n;setTimeout(()=>{if((state==='play'||state==='landing')&&!paused&&!muted){guruh(d,.22+.62*n*n,Math.sin(an+userYaw)*.8);}},t);}}
 const _rbV=new THREE.Vector3();
 /* kita disambar */
 function rbHit(){const a=RB.an,ant=a.u>.25;if(ant)CZ.s.ha=1;const s=Math.random()<.5?-1:1;RB.hits++;const p=new V3(ant?0:s*rnd(9,14),ant?-1:.5,ant?9:rnd(-3,1));P.m.localToWorld(p);rbBolt(new V3(p.x+rnd(-60,60),p.y+190,p.z-rnd(40,120)),p,.32,.36);rbBolt(p,new V3(p.x+rnd(-80,80),p.y-260,p.z+rnd(20,120)),.28,.36);RB.fl=1;RB.f2=.11;dlAdd(p,2.4,12,9000,.34);shake=Math.max(shake,.55);vib([60,30,90]);gpBuzz(.9,.9,260);
-  if(AC&&!muted){sndBoom&&sndBoom(.8);noiseBurst(.16,'highpass',2400,1200,.55);noiseBurst(1.8,'lowpass',420,45,.5);}sparks(p,16,SPEED);
+  if(AC&&!muted){sndBoom&&sndBoom(.8);noiseBurst(.16,'highpass',2400,1200,.55);noiseBurst(1.8,'lowpass',420,45,.5);guruh(120,.9);}sparks(p,16,SPEED);
   damageAt(P,P.m.worldToLocal(p.clone()),rnd(.8,1.8));show('LIGHTNING STRIKE');
   if(ant){a.u=0;RB.need=false;a.wk=0;if(UT.on&&UT.id==='ant')utOff();tlAdd('Lightning burned off the antenna');if(Math.random()<.72){RB.rd=true;RB.rt=rnd(70,115);if(RG.j)RG.j=null;if(RG.on)rgOff();radio(RGN+': It came down the antenna! My set is dead!');tlAdd('Radio burned out');}else radio(RGN+': It took the antenna with it! The set still works.');}
   else{radio('Pilot: We are hit! Lightning! Is everybody all right?');if(Math.random()<.45&&!(NY.el>0))elOut();}

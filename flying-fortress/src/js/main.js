@@ -96,7 +96,7 @@ function update(dt){
     if(cruiseGround)ground.position.y=-Math.max(tdLow()?8:300,AL);
   }
   GALT.value=Math.max(0,AL*.8);evStep(dt);frmStep(dt);sgStep(dt);nyStep(dt);vgStep(dt);egStep(dt);sqStep(dt);sqCrew(dt);rdStep(dt);s3Step(dt);p51Lod();debrStep(dt);updateDrone(dt);k13Step(dt);if(state==='takeoff'||state==='landing')afStep(dt,time);
-  updateBullets(dt);plStep(dt);wrStep(dt);
+  updateBullets(dt);plStep(dt);mfStep(dt);wrStep(dt);
   updateParts(dt);flapStep(time);o2Step(dt);updateChutes(dt);updBay(dt);updWet(dt);updateBombs(dt);updateDebris(dt);
   SPEED+=(P.v-SPEED)*Math.min(1,dt*0.15);
   if(state==='landing')SPEED=landV;

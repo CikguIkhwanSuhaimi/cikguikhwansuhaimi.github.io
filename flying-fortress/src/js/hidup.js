@@ -32,7 +32,7 @@ function hdGreet(n,A){if(state!=='play'||NET.role==='client'||HD.gap>0||HELP||ru
   radio(pickQ(M));const s=HDSP[A.k],r=n===8?(s==='Dan'?null:s+': Gauges look good from here.'):s==='Frank'?null:s+': Just checking on you.';if(r&&Math.random()<.8)setTimeout(()=>{if(state==='play')radio(r);},3000);}
 /* nafas dalam topeng oksigen (atas 10,000 kaki): laju dan berat bila takut. Wap nampak bila sejuk */
 function hdAir(inh,dur,g){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.Q.value=inh?1.6:.9;f.frequency.setValueAtTime(inh?750:620,t);f.frequency.linearRampToValueAtTime(inh?1350:380,t+dur);
-  a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+dur*(inh?.6:.22));a.gain.linearRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(master);s.start(t,Math.random()*.4);s.stop(t+dur+.05);}
+  a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+dur*(inh?.6:.22));a.gain.linearRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(MXB.s);s.start(t,Math.random()*.4);s.stop(t+dur+.05);}
 let hdTx=null;
 function hdPuff(pos,dir,op){if(!HD.sp.length){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),r=g.createRadialGradient(24,24,1,24,24,23);r.addColorStop(0,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,48,48);hdTx=new THREE.CanvasTexture(c);
     for(let i=0;i<52;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:hdTx,color:0xdfe6ea,transparent:true,opacity:0,depthWrite:false,fog:false}));s.visible=false;s.userData={t:9,d:new THREE.Vector3(),o:0};P.m.add(s);HD.sp.push(s);}}
