@@ -71,5 +71,9 @@ function ckCam(sh,time){const p=_pvA.set(Math.sin(time*1.3)*.004+sh*rnd(-1,1),.8
 const _pvE=new THREE.Euler(0,0,0,'YXZ');
 
 /* butang tugas duduk di bawah jam dan kad amaran, tidak menindihnya */
-let hcO=-1;function hcTop(){const e=$('hctx'),p=innerHeight>innerWidth,h=p&&e&&e.offsetHeight&&!document.body.classList.contains('rgo')?e.offsetHeight+8:0;if(h===hcO)return;hcO=h;document.documentElement.style.setProperty('--hco',h+'px');}
+let hcO=-1;/* butang kerja di lajur kiri: dua yang muncul serentak disusun ke bawah, tidak pernah bertindih, dalam apa-apa susunan skrin */
+const BTL=['bailbtn','o2btn','bsbtn','rgbtn','nvbtn','egbtn','mdbtn','obbtn','cdbtn','wtbtn','utbtn','lobtn','lox','jobc'];let btC=0;
+function btnTier(){if(++btC%6)return;const D=[];for(const i of BTL){const e=$(i);if(!e||!e.offsetHeight){if(e&&e.bt){e.bt=0;e.style.marginTop='';}continue;}const x=e.offsetLeft,w=e.offsetWidth,h=e.offsetHeight;let y=e.offsetTop-(e.bt||0),m=0;for(let n=0;n<8;n++){const q=D.find(q=>x<q.x+q.w&&q.x<x+w&&y+m<q.y+q.h+7&&q.y<y+m+h+7);if(!q)break;m=q.y+q.h+8-y;}
+    if(m!==(e.bt||0)){e.bt=m;e.style.marginTop=m?m+'px':'';}D.push({x,w,h,y:y+m});}}
+function hcTop(){btnTier();const e=$('hctx'),p=innerHeight>innerWidth,h=p&&e&&e.offsetHeight&&!document.body.classList.contains('rgo')?e.offsetHeight+8:0;if(h===hcO)return;hcO=h;document.documentElement.style.setProperty('--hco',h+'px');}
 {const s=document.createElement('style');s.textContent=`@media (orientation:portrait){body.rut #rgbtn,body.rut #nvbtn,#egbtn,#mdbtn,#obbtn,#cdbtn,#wtbtn,#utbtn,#lobtn,#lox,#jobc{transform:translateY(var(--hco,0px))}#rgbtn[style*="block"]~#utbtn,#egbtn[style*="block"]~#utbtn,#nvbtn[style*="block"]~#utbtn{top:calc(154px + var(--st))}#utbtn[style*="block"]~#lobtn{top:calc(208px + var(--st))}body.rgo #jobc{display:none!important}}@media (orientation:landscape) and (max-height:560px){#rgbtn[style*="block"]~#utbtn,#egbtn[style*="block"]~#utbtn,#nvbtn[style*="block"]~#utbtn{bottom:calc(var(--rb) + 60px + var(--sb))}}`;document.head.appendChild(s);}

@@ -89,6 +89,7 @@ function spawnFighter(type,sOv,af,q){
   pfSet(f,DE?(f.m.userData.rk==='spit'?'spit':'hurri'):JV?(f.m.userData.fm==='ki43'||!f.m.userData.fm&&jvArmy()?'ki43':'a6m'):'bfG');const v0=f.vL*(f.tac==='dive'?1.12:1.02);if(!head){f.mode='reposition';f.standOff.x=Math.abs(f.standOff.x)*f.s+(q?(q.j-(q.k-1)/2)*70:0);}   /* dipandu memotong dari sisi, kemudian berpusing masuk di belakang (dulu mengejar lurus dari 5 km) */
   wp.copy(tc).add(head?f.off:f.standOff);interceptDir(dd,p,wp,v0);
   initFlyer(f,dd,v0);
+  f.G=G||null;if(head)f.fireT=rnd(.03,.25);else f.fireT=rnd(.1,.45);
   f.af=af||null;scene.add(f.m);fighters.push(f);
   if(camp&&Math.random()<Math.min(.03,.004+camp.m*.0007)){
     aceOn=true;f.ace=true;f.sk=Math.max(f.sk,rnd(.88,.98));for(const k in f.c)f.c[k]*=1.5;f.c0=null;f.hp*=1.3;f.max=f.hp;
@@ -228,6 +229,10 @@ function downEscort(e,cause){
   fighters.push(e);stats.elost=(stats.elost||0)+1;
   radio('Mustang: I am hit! Bailing out!');spawnChutes(e.m.position,1);
 }
+/* kumpulan memutuskan bersama: ketua berpusing untuk serangan lagi atau pulang, dan orang lain ikut. Dulu setiap orang membaling dadu sendiri, jadi daripada empat hanya satu berpatah balik */
+function fgBack(f){const G=f.G||(f.G={sk:f.sk||.5}),n=f.pass;if(n>=(f.sk>.7?4:3))return false;G.rt=G.rt||{};
+  if(G.rt[n]===undefined){const L=fighters.filter(o=>o.G===G&&o.state==='fly').length,lost=1-L/Math.max(1,f.gk||1);G.rt[n]=lost<.5&&Math.random()<clamp(.62+.45*(G.sk===undefined?.5:G.sk)-.26*(n-1)-.5*lost-(DE?.12:0),0,.93);}
+  return G.rt[n]&&Math.random()<.92;}
 function updateFighter(f,dt){
   const p=f.m.position;
   f.m.userData.prop.rotation.z+=(f.engOut?(f.state==='dead'?0:6):40*(1-.45*(f.dm?f.dm.eng:0)))*dt;
@@ -257,7 +262,7 @@ function updateFighter(f,dt){
   const tc=f.tgt.m.position;
   uu.copy(tc).sub(p);const d=uu.length()||1;uu.multiplyScalar(1/d);
   f.t+=dt;f.age+=dt;
-  if(f.age>150&&f.mode!=='egress'&&f.mode!=='evade'){f.mode='egress';f.t=0;}
+  if(f.age>330&&f.mode!=='egress'&&f.mode!=='evade'){f.mode='egress';f.t=0;}
   if(f.mode!=='evade'&&f.mode!=='egress'){
     for(const e of escorts){
       wp.copy(p).sub(e.m.position);const de=wp.length();
@@ -266,10 +271,10 @@ function updateFighter(f,dt){
   }
   let vT=f.vc,g=Math.min(f.g,4.5);const gk=f.g/6.5;
   if(f.mode==='approach'){
-    const sc=clamp((d-820)/350,0,1);   /* titik laluan di atas sasaran hanya masa menghampiri; dalam jarak tembak hidung mesti ke sasaran (dulu peluru lalu ~15-20 m di atas) */
+    const sc=f.type==='head'?clamp((d-1500)/600,0,1):clamp((d-1050)/450,0,1);   /* titik laluan di atas sasaran hanya masa menghampiri; dalam jarak tembak hidung mesti ke sasaran (dulu peluru lalu ~15-20 m di atas) */
     wp.copy(tc).addScaledVector(f.off,sc);
     uw.copy(wp).sub(p);const dw=uw.length()||1;uw.multiplyScalar(1/dw);
-    if(dw>950)interceptDir(dd,p,wp,pfV(f,dw>1700?235:f.vatk));else gunDir(dd,f.vel,uw,520);
+    if(dw>(f.type==='head'?1750:1150))interceptDir(dd,p,wp,pfV(f,dw>1700?235:f.vatk));else gunDir(dd,f.vel,uw,520);
     vT=dw>1700?235:f.vatk;
     if(d<330)f.closeSeen=true;
     const away=-f.vel.dot(uu);
@@ -277,7 +282,7 @@ function updateFighter(f,dt){
     f.dw=dw;if(f.burst>0){f.burstT-=dt;if(f.burstT<=0){f.burstT=DE?.04:.07;f.burst--;enemyShot(f);}}
     else if(aligned){f.fireT-=dt;if(f.fireT<=0){f.burst=(DE?rnd(TUN.db,TUN.db*2):rnd(6,12))|0;f.fireT=rnd(.5,1.1);f.burstT=0;const bq=.006*TUN.dq;f.bx=rnd(-bq,bq);f.by=rnd(-bq,bq);}}
     const cl=Math.max(0,f.vel.dot(uu));   /* jarak pecah ikut laju rapat dan kadar guling pesawat */
-    if(d<(f.type==='head'?190+1.15*cl:170+1.7*cl)+260*rk+150*rk*boxF||(f.closeSeen&&away>0&&d<500)){f.mode='break';f.t=0;f.pass++;f.closeSeen=false;f.burst=0;}
+    if(d<(f.type==='head'?190+.62*cl+130*rk:170+1.7*cl+200*rk+110*rk*boxF)||(f.closeSeen&&away>0&&d<500)){f.mode='break';f.t=0;f.pass++;f.closeSeen=false;f.burst=0;}
   }else if(f.mode==='break'){
     const ox=Math.abs(p.x-tc.x)>4?Math.sign(p.x-tc.x):f.s;
     dd.copy(f.fw).multiplyScalar(0.2);wp.set(ox*0.75,(p.y>tc.y+6?-0.65:0.65),0);dd.add(wp).normalize();
@@ -286,7 +291,7 @@ function updateFighter(f,dt){
     dd.set(f.fw.x,Math.min(f.fw.y,0.05)*0.5-0.02,f.fw.z).normalize();vT=225;
     if(d>950||f.t>9){
       f.t=0;
-      if(f.pass>=(f.sk>.7?3:2)||f.hp<f.max*(.35+.3*(1-(f.sk||.5)))||Math.random()<.35+.45*(1-(f.sk||.5)))f.mode='egress';
+      if(f.hp<f.max*(.35+.3*(1-(f.sk||.5)))||!fgBack(f))f.mode='egress';
       else{f.mode='reposition';f.standOff.set(f.s*rnd(100,350),rnd(40,200),f.type==='head'?-1300:1000);}
     }
   }else if(f.mode==='reposition'){
@@ -315,7 +320,9 @@ function updateFighter(f,dt){
 const TUN={op:1.25,bl:1.1,ps:.65,ab:.065,rf:.080,jm:.0004,tw:.6,cn:.35,dc:2.3,mg:.5,hd:1.3,de:3.2,db:10,sq:.5,sqn:.8,bb:1.45,ef:DE?.02:.02,dq:DE?1.2:2.6,cr:DE?.09:.013};
 /* cr: jarang, tembakan kena tempat genting (tangki, kabel kawalan, tiang utama): boleh melumpuhkan dengan satu salvo, sebab itu sasaran mudah pun tak pernah 100% selamat */
 /* atas pucuk pokok: tiada serangan dari bawah dan pemburu mesti tarik naik awal */
-function shotDmg(f){return shotDm0(f)*(TDW&&RD.on&&AL<400?.72:1);}
+/* FDMG: pemburu kini betul-betul menembak dan berpatah balik (v232), jadi setiap tembakan dikecilkan supaya kadar hilang kekal macam sebenar. Ukur dengan dev/int/ls5.py */
+let FDMG=.55;
+function shotDmg(f){return shotDm0(f)*FDMG*(TDW&&RD.on&&AL<400?.72:1);}
 function shotDm0(f){if(JV)return jvDmg(f);if(Math.random()<TUN.cr*(DE?1:TUN.cn/.35))return rnd(10,26);
   if(DE)return .6*TUN.de*rnd(.6,1.4);const c=Math.random()<TUN.cn;return(c?TUN.dc*rnd(.7,1.3):TUN.mg)*(f.type==='head'?TUN.hd:1);}
 function enemyShot(f){
@@ -604,7 +611,7 @@ function gPmin(k,y){const L=GLIM[k];if(!DE&&k===0){const a=Math.abs(Math.atan2(M
   if(DE&&(k===2||k===3)){const r=(k===2?1:-1)*Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0]));return r>-.05?-.19:r<-.13?.06:-.19+.25*(-.05-r)/.08;}
   return L[2];}
 /* dongak maksimum ikut arah: dagu B-17, bucu atas tingkap hidung menghalang mata */
-const GBOL=[[0,-9],[24,-8],[36,-4],[48,-3],[180,-3]];   /* bola B-24: perut hidung lebih rendah daripada turret (dev/int/clear_lb.py) */
+const GBOL=[[0,0],[24,2],[48,2],[60,5],[180,5]];   /* bola B-24 selepas diturunkan keluar .44 m (bola.js bolLow; diukur dengan dev/int/clear_lb.py) */
 function gPmax(k,y){const L=GLIM[k];if(LB4&&k===1){const a=Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))/D;for(let i=1;i<GBOL.length;i++)if(a<=GBOL[i][0]){const p=GBOL[i-1],q=GBOL[i];return(p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0]))*D;}}if(!DE&&!NCH&&k===5){const a=Math.abs(Math.atan2(Math.sin(y-L[0]),Math.cos(y-L[0])));return L[3]-1.3*Math.max(0,a-.39);}return L[3];}
 /* sasaran dalam sektor senapang itu sahaja (kapal lain) */
 function wArc(k,dx,dy,dz){const L=GLIM[k],h=Math.hypot(dx,dz),b=L[0],y=Math.atan2(-dx,-dz)-b,p=Math.atan2(dy,h);if(L[1]<3&&Math.abs(Math.atan2(Math.sin(y),Math.cos(y)))>L[1]+.03)return false;return p>=gPmin(k,y+b)-.03&&p<=gPmax(k,y+b)+.03;}

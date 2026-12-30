@@ -73,10 +73,17 @@ function bolHull(){  /* buang kubah palsu, tiang tengah dan kotak yang menghalan
   potong([[[-.56,.56,-.77,-.25,-.60,.50],[0,0,0]],[[-.18,.18,-.21,.81,-.10,.01],[0,0,0]],[[-.23,.23,-.24,-.12,-.16,.06],[0,0,0]],[[-.49,.49,-.56,-.16,-.27,.16],[0,0,0]]],[-.62,.52]);
   /* kulit dan rusuk perut yang melintang di dalam bola */
   const g=INT.g,p=g.attributes.position.array,I=g.index.array;for(let i=0;i<I.length;i+=3){if(I[i]===I[i+1])continue;let y=-9,m=9,c=[0,0];for(let k=0;k<3;k++){const v=I[i+k]*3,X=p[v],Z=p[v+2]*BZ+.16;y=Math.max(y,p[v+1]);m=Math.min(m,Math.hypot(X,Z));c[0]+=X/3;c[1]+=Z/3;}if(y<-1.02&&(Math.hypot(c[0],c[1])<.60||m<.52))I[i+1]=I[i+2]=I[i];}g.index.needsUpdate=true;}
+/* B-24: bola ditarik masuk di darat dan diturunkan keluar .44 m selepas Jack di dalam dan pintunya tertutup. Dulu ia kekal di dalam perut kapal, jadi mata Jack berada di dalam badan */
+const BXL={d:.44,e:0,y:null,on:false};
+function bolLow(dt,want){if(!LB4)return;const pv=P.m.userData.gunPiv[1];if(BXL.y===null){BXL.y=pv.position.y;BXL.t=TURRETS[1].p[1];BXL.g=GUNPOS[1][1];BXL.h=pv.userData.hs.position.y;}
+  const t=want?BXL.d:0,o=BXL.e;BXL.e+=clamp(t-o,-.24*dt,.24*dt);if(BXL.e!==o&&BXL.e===t&&AC&&(cur===1||RUT.on&&RUT.k===1))sfxClunk(.6);
+  const e=BXL.e;pv.position.y=BXL.y-e;pv.userData.hs.position.y=BXL.h-e;TURRETS[1].p[1]=BXL.t-e;TV[1].y=BXL.t-e;GUNPOS[1][1]=BXL.g-e;
+  const fl=state==='play';for(const w of wingmen){const q=w.m&&w.m.userData.gunPiv&&w.m.userData.gunPiv[1];if(!q)continue;w.bx=(w.bx||0)+clamp((fl?BXL.d:0)-(w.bx||0),-.24*dt,.24*dt);q.position.y=BXL.y-w.bx;if(q.userData.hs)q.userData.hs.position.y=BXL.h-w.bx;}}
 function bolStep(dt){if(DE||!INT.g||!KRON.v||!ACT.length)return;const pv=P.m.userData.gunPiv&&P.m.userData.gunPiv[1],hs=pv&&pv.userData.hs;if(!hs||!GLB.hsOwn)return;if(!BO.ok){BO.ok=true;bolHull();bolBuild(hs);}
   const R=bolJ(),s1=bolS1(R),pl=state==='play',me=pl&&cur===1&&!RUT.on;if(me){R.s=R.to;R.v=0;}   /* pemain mengambil bola: Jack memang sudah di dalam */
   const out=pl&&!me&&(R.s>.006||R.to>.1),far=R.s>s1+.35&&R.to>s1,go=out&&!(far&&BO.dr<.02&&0);BO.dn=(out||bbKnock())&&!me;
-  const u=pv.userData;BO.al=BO.dn&&Math.abs((u.pt===undefined?0:u.pt)+1.5708)<.03&&Math.abs(angD(0,u.yw||0))<.05;
+  bolLow(dt,pl&&!BO.dn&&(me||R.s<.006&&R.to<.1));
+  const u=pv.userData;BO.al=BO.dn&&BXL.e<.01&&Math.abs((u.pt===undefined?0:u.pt)+1.5708)<.03&&Math.abs(angD(0,u.yw||0))<.05;
   let d=!BO.dn?0:R.s<s1?(R.s<.006&&R.to>.1?(BO.al&&!bbHold()?1:0):R.to>=s1?1:kjS(.16,.30,R.s/s1)):BO.al&&!(bbHold()&&BO.dr<.02)?1:0;if(!pl)BO.dr=0;const v=R.s<s1&&BO.dn&&R.to<.01?9:1.1;BO.dr+=clamp(d-BO.dr,-v*dt,v*dt);if(me)BO.dr=0;BO.H.rotation.x=-BO.dr*1.69;
   {const gp=NCH||(LIVD[0]&&LIVD[0].gp)==='od';if(gp!==BO.gp){BO.gp=gp;if(BO.mO.map)BO.mO.map.dispose();BO.mO.map=bolTex(false,gp);BO.mO.needsUpdate=true;}}   /* sewarna dengan cat kapal */
   BO.G.visible=!!(P.m.userData.intM&&P.m.userData.intM.visible);

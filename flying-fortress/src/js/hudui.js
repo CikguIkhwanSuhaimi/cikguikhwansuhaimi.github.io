@@ -32,7 +32,7 @@ function fsLand(){const D=document;if(SET.fsl===false||!bsLs()||D.fullscreenElem
 document.addEventListener('pointerup',fsLand,true);addEventListener('resize',()=>{if(innerHeight>innerWidth)ORI.lt=false;});
 /* status kiri: masa tenang hanya HULL; kill, bilangan kapal dan ketinggian keluar bila bertempur, berlepas, mendarat, atau bila nilainya berubah */
 const TLQ={s:'',t:0,al:0,c:0,co:0};
-function tenStep(){if(++TLQ.c%12===0){const v=innerHeight>innerWidth?Math.max(0,...['jobc','rgbtn','egbtn','mdbtn','cdbtn','nvbtn','obbtn','lobtn'].map(i=>{const j=$(i);return j&&j.offsetHeight?j.offsetTop+j.offsetHeight+10:0;})):0;if(v!==TLQ.co){TLQ.co=v;document.documentElement.style.setProperty('--cot',v+'px');}}   /* tegak: teks amaran turun ke bawah kad kerja */
+function tenStep(){if(++TLQ.c%12===0){const v=innerHeight>innerWidth?Math.max(0,...['jobc','rgbtn','egbtn','mdbtn','cdbtn','nvbtn','obbtn','lobtn','utbtn'].map(i=>{const j=$(i);return j&&j.offsetHeight?j.offsetTop+j.offsetHeight+10:0;})):0;if(v!==TLQ.co){TLQ.co=v;document.documentElement.style.setProperty('--cot',v+'px');}}   /* tegak: teks amaran turun ke bawah kad kerja */
   const n=performance.now(),k=$('kills').textContent+$('fort').textContent+(P.hull|0)/10+'|'+state+rstate;if(k!==TLQ.s||Math.abs(AL-TLQ.al)>120){TLQ.s=k;TLQ.al=AL;TLQ.t=n;}if(state!=='play'||flakRate>=.6||hyp>0||document.body.classList.contains('bnd'))TLQ.t=n;const q=n-TLQ.t>8000;if(document.body.classList.contains('tlq')!==q)document.body.classList.toggle('tlq',q);}
 document.addEventListener('pointerup',()=>{if(SET.ori!=='auto'&&!document.fullscreenElement&&!ORI.tr){ORI.tr=true;oriSet(true);}},true);
 if(SET.ori!=='auto')oriSet(false);
